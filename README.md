@@ -1,5 +1,7 @@
 # Jelajah Padurenan
 
+**[Mainkan Jelajah Padurenan](https://tddgnwn99.github.io/jelajah-padurenan/)**
+
 Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V6 mencakup lima kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
 
 ## Menjalankan game
@@ -8,7 +10,7 @@ Buka `docs/index.html` atau jalankan `python -m http.server 8000 --directory doc
 
 ## Merilis pembaruan
 
-GitHub Pages menggunakan branch `main` dan folder `/docs`. Setelah pengguna mengaktifkan Pages untuk sumber tersebut, perubahan di folder itu dipublikasikan saat push ke main. Periksa hasil pada tab Actions.
+GitHub Pages menerbitkan branch `main`. Jika sumbernya `/(root)`, halaman utama mengarahkan pemain ke `docs/`. Jika sumbernya `/docs`, game terbuka langsung. Kedua pengaturan memakai file game yang sama. Periksa hasil publikasi pada tab Actions.
 
 - Sunting isi `docs/` di clone terbaru. Gunakan path relatif dan perbarui parameter versi file yang berubah.
 - Jalankan `node tools/check.cjs` untuk memeriksa referensi file, membuat dunia 3D dan menguji dua rute. Gunakan Node.js 20 atau lebih baru.
