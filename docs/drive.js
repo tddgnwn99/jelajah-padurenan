@@ -1,0 +1,287 @@
+'use strict';
+const deltaAngle=t=>Math.atan2(sin(t),cos(t));
+function closestVehicle(){
+ let best=null,d=4.15;
+ for(let v of fleet){
+ let dist=Math.hypot(pos.x-v.x,pos.z-v.z);
+ if(dist<d&&Math.abs(here5()-surface5(v.x,v.z,v.deck))<1.85){d=dist;best=v}
+ }
+ return best
+}
+function usableRoad(x,z,w=0){
+ if(z< -187&&z> -281&&x>-62&&x<1){
+ if(pos.deck&&z> -277&&z< -188)return distanceTo5(atas,x,z)<2.29-w*.81;
+ if(z> -247&&z< -232&&!pos.deck&&x> -30&&x< -18&&abs(z+239.35)<.48+w)return false;
+ }
+ if(x> -196&&x< -184&&Math.hypot(x+190,z+217)<4.7+w||x>54&&x<64&&Math.hypot(x-59,z+261)<3.32+w)return false;
+ if(occupied(x,z,w))return false;
+ if(inSchool(x,z)&&z>315&&z<327&&x< -587)return true;
+ if(x>=-630&&x<=-620&&z>316&&z<320)return true;
+ if(x> -2&&x<5&&z< -8&&z> -15.2)return true;
+ if(x>-3.65&&x<2.29&&z>=13&&z<=30)return true;
+ if(x>-14&&x<0&&z>35.4&&z<40.3)return true;
+ return segments.some(([a,b,c,d,h,deck])=>(!deck||pos.deck||z< -253||z> -230)&&distLine(x,z,a,b,c,d)<Math.max(.78,h+(h>4?1.6:.64)-w))
+}
+function laneMatch(x,z){
+ let best=Infinity,out;
+ for(let [a,b,c,d,w,deck] of segments){
+ if(z> -253&&z< -230&&x> -55&&x<0&&!!deck!==!!pos.deck)continue;
+ let u=c-a,v=d-b,t=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v),0,1),X=a+t*u,Z=b+t*v,dist=Math.hypot(X-x,Z-z);
+ if(dist<best){best=dist;out={x:X,z:Z,yaw:Math.atan2(u,-v),a:[a,b],b:[c,d],width:w}}
+ }
+ return out
+}
+const apart=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+let returning=false;
+function directions(){
+ if(returning&&Math.hypot(pos.x,pos.z)<2.3)return [[pos.x,pos.z]];
+ if(!returning){
+ if(Math.hypot(pos.x+628,pos.z-318)<2.81)return [[pos.x,pos.z]];
+ if(inSchool(pos.x,pos.z)&&pos.x> -624&&pos.z>314&&pos.z<329)return [[pos.x,pos.z],[Math.min(pos.x,-620),318],[-632,318]];
+ }
+ const {x,z,a,b}=laneMatch(pos.x,pos.z),start=[x,z],nodes=new Map();
+ function node(p){
+ let k=p.join(',');
+ if(!nodes.has(k))nodes.set(k,{p,edges:[],dist:Infinity});
+ return nodes.get(k)
+ }
+ function join(p,q){let A=node(p),B=node(q);A.edges.push(B);B.edges.push(A)}
+ for(let [a,b,c,d] of segments)join([a,b],[c,d]);
+ join(start,a);join(start,b);
+ let goal=node(returning?[0,0]:[-632,318]),source=node(start);goal.dist=0;
+ let unseen=new Set(nodes.values());
+ while(unseen.size){
+ let n=null;for(let q of unseen)if(!n||q.dist<n.dist)n=q;
+ if(n===source||!isFinite(n.dist))break;
+ unseen.delete(n);
+ for(let e of n.edges){
+ let cost=apart(n.p,e.p);
+ if(returning&&((n.p[0]===-588&&e.p[0]===-563)||(n.p[0]===-563&&e.p[0]===-588)||n.p[0]===-636&&e.p[0]===-585||n.p[0]===-585&&e.p[0]===-636))cost+=2400;
+ if(n.p[0]===-185&&n.p[1]===-208||n.p[0]===47&&n.p[1]===-270)cost+=100;
+ let d=n.dist+cost;
+ if(d<e.dist){e.dist=d;e.next=n}
+ }}
+ let steps=[[pos.x,pos.z]];
+ for(let n=source;n;n=n.next)if(apart(steps.at(-1),n.p)>.04)steps.push(n.p);
+ return steps
+}
+let steerValue=0,chaseYaw=null,armDistance=0,plan=[],lean=0;
+function curvedDrive(raw){
+ // Round corners inside their road widths and precompute a braking envelope.
+ let v=raw.map(p=>p.slice()),out=[v[0]];
+ if(v.length>2&&apart(v[0],v[1])<2.9&&apart(v[1],v[2])>6){
+ let f=3.3/apart(v[1],v[2]);v[1]=v[1].map((n,j)=>mix(n,v[2][j],f))
+ }
+ if(v.at(-1)[0]===-632&&v.at(-1)[1]===318&&v.at(-2)[0]<-622)v.push([-628,318]);
+ const add=p=>{if(apart(p,out.at(-1))>.008)out.push(p)};
+ for(let i=1;i<v.length-1;i++){
+ let prev=v[i-1],p=v[i],next=v[i+1],l=apart(prev,p),m=apart(p,next);
+ if(l<.03||m<.03)continue;
+ let theta=abs(deltaAngle(Math.atan2(p[0]-prev[0],prev[1]-p[1])-Math.atan2(next[0]-p[0],p[1]-next[1])));
+ if(theta<.045){add(p);continue}
+ let r=Math.min(l*.42,m*.42,theta>1.95?.65:theta>1?2.25:theta>.55?3.4:5.7);
+ let a=p.map((n,j)=>mix(n,prev[j],r/l)),b=p.map((n,j)=>mix(n,next[j],r/m));
+ for(let k=0;k<=10;k++){let t=k/10;add(p.map((n,j)=>(1-t)**2*a[j]+2*(1-t)*t*n+t*t*b[j]))}
+ }
+ add(v.at(-1));plan=out.map(()=>0);
+ for(let i=out.length-2;i>=0;i--){
+ let a=out[i],b=out[i+1],c=out[i+2],l=apart(a,b);
+ let cap=16;
+ if(c){
+ let angle=abs(deltaAngle(Math.atan2(b[0]-a[0],a[1]-b[1])-Math.atan2(c[0]-b[0],b[1]-c[1])));
+ let r=(l+apart(b,c))*.5/Math.max(angle,.0001);
+ cap=clamp(Math.sqrt(r*4.1),2.24,16)
+ }
+ plan[i]=Math.min(cap,Math.sqrt(plan[i+1]**2+9*l))
+ }
+ return out
+}
+function lookDownPath(distance){
+ let a=navPath[0];
+ for(let b of navPath.slice(1)){let d=apart(a,b);if(d>=distance)return [mix(a[0],b[0],distance/d),mix(a[1],b[1],distance/d)];distance-=d;a=b}
+ return a
+}
+function pilotToggle(){
+ if(!vehicle||orbit)return;
+ if(pilot){pilot=false;speed=0;notice('Kemudi manual')}
+ else{
+ navPath=directions();if(navPath.length<=1)return;
+ navPath=curvedDrive(navPath);if(navPath.length<2)return;pilot=true;speed=Math.max(speed,0);notice(returning?'K Teknik lewat Vida · Gerakkan kemudi untuk mengambil alih':'Menuju Al-Muhtadin · Gerakkan kemudi untuk mengambil alih')
+ }
+ dirty=true
+}
+function board(v){
+ stop();land();orbit=false;pitchLoad=0;armDistance=0;vehicle=v;chaseYaw=null;lean=steerValue=0;tps=true;speed=driverAim=roll=0;pilot=false;
+ pos={x:v.x,z:v.z,yaw:v.yaw,pitch:-.21,deck:layer5(v.x,v.z,v.deck)};
+ returning=v.z< -117||v.x< -480&&v.z<218||Math.hypot(v.x+632,v.z-318)<29;
+ selected=-1;navPath=directions();updateUI();dirty=true
+}
+function spawn(type){
+ let m=laneMatch(pos.x,pos.z),angle=m.yaw;
+ if(cos(angle-pos.yaw)<0)angle+=PI;
+ if(spawned)fleet.splice(fleet.indexOf(spawned),1);
+ let [x,z]=[m.x,m.z];
+ for(let u of [0,3,-3,5,-5,8,-8,11,-11]){
+ let a=m.x+u*sin(angle),b=m.z-u*cos(angle);
+ if(usableRoad(a,b,.65)&&fleet.every(v=>Math.hypot(a-v.x,b-v.z)>(v.type<2&&type<2?1.13:2.91))){x=a;z=b;break}
+ }
+ spawned={x,z,type,yaw:angle,deck:pos.deck};fleet.push(spawned);board(spawned)
+}
+function park(findSide=true){
+ if(!vehicle)return;
+ const v=vehicle;
+ if(findSide){
+ let w=v.type<2?.89:1.43,found=false;
+ for(let r of [PI/2,-PI/2,PI*.75,-PI*.75,PI,0]){
+ let x=v.x+sin(v.yaw+r)*(abs(cos(r))>.5?w*1.73:w),z=v.z-cos(v.yaw+r)*(abs(cos(r))>.5?w*1.73:w);
+ if(usableRoad(x,z,.23)&&!fleet.some(other=>other!==v&&Math.hypot(other.x-x,other.z-z)<(other.type<2?.73:1.85))){pos.x=x;pos.z=z;found=true;break}
+ }
+ if(!found)[pos.x,pos.z]=nearestLane(v.x,v.z)
+ }
+ vehicle=null;chaseYaw=null;speed=0;lean=steerValue=0;pilot=false;driverAim=0;stride=0;pos.pitch=tps?-.17:0;dirty=true
+}
+function useVehicle(){
+ if(flying||orbit||auto)return;
+ stop();if(vehicle)park();else{let v=closestVehicle();if(v)board(v);else notice('Dekati kendaraan atau pilih dari Garasi')}
+ updateUI();dirty=true
+}
+function perspective(){
+ stop();land();orbit=false;tps=!tps;pos.pitch=tps?-.18:vehicle?-.231:0;driverAim=0;dirty=true;updateUI()
+}
+function drive(dt,f,s){
+ if(orbit)return;
+ if(abs(s)<.12)s=0;if(abs(f)<.12)f=0;
+ if(f||s||held.Space)pilot=false;
+ const v=vehicle,lastYaw=v.yaw,two=v.type<2,top=models[v.type][3];
+ let accel=[4.85,6.4,3.15,2.96,4.3][v.type],slow=held.Space?14:f*speed<0?10:!f?2.8:accel;
+ let target=held.Space?0:clamp(f,-1,1)*(f<0?4.35:top);
+ if(pilot){
+ let a=[pos.x,pos.z],q=navPath[1];
+ target=Math.min(top,plan[0],Math.sqrt(plan[1]**2+9*apart(a,q)),returning&&pos.z< -115&&pos.x>-61?6.5:returning&&pos.x< -160?11:pos.x< -590?11.5:pos.x< -205?8:pos.z>86?6.4:8.6);
+ slow=target<speed?7:accel
+ }
+ steerValue+=(clamp(s,-1,1)-steerValue)*(1-Math.exp(-dt*13));
+  braking=speed>target+.1;
+ speed+=clamp(target-speed,-slow*dt,slow*dt);
+ if(!drag){driverAim*=Math.exp(-dt*(abs(speed)>.5?4:0));if(abs(driverAim)<.001)driverAim=0}
+ if(pilot){
+ let dist=speed*dt;
+ while(navPath.length>1){
+ let q=navPath[1],l=apart([pos.x,pos.z],q);
+ if(l<=dist+.001){pos.x=q[0];pos.z=q[1];dist-=l;navPath.shift();plan.shift();continue}
+ pos.x=mix(pos.x,q[0],dist/l);pos.z=mix(pos.z,q[1],dist/l);break
+ }
+ navPath[0]=[pos.x,pos.z];
+ if(!returning&&!drag&&Math.hypot(pos.x+628,pos.z-318)<7)pos.pitch+=(-.065-pos.pitch)*(1-Math.exp(-dt*2.1));
+ if(navPath.length===1){speed=0;pilot=false;dirty=true;notice(returning?'Tiba di K Teknik':'Tiba di gerbang Al-Muhtadin')}
+ else{
+ let q=lookDownPath(1.03+speed*.27),angle=Math.atan2(q[0]-pos.x,pos.z-q[1]);
+ v.yaw+=clamp(deltaAngle(angle-v.yaw)*(1-Math.exp(-dt*9)),-2.09*dt,2.09*dt)
+ }
+ }else{
+ let travel=speed*dt;
+ // Light steering assistance only on narrow lanes with the stick centred.
+ if(!s&&speed>.1&&!inSchool(v.x,v.z)){
+ let m=laneMatch(v.x,v.z),a=m.yaw;
+ if(cos(a-v.yaw)<0)a+=PI;
+ let angle=deltaAngle(a-v.yaw);
+ if(abs(angle)<1.08&&m.width<4){
+ let edge=(m.x-v.x)*cos(a)+(m.z-v.z)*sin(a);
+ let correction=clamp(edge*.22,-.38,.38);
+ v.yaw+=(angle+correction)*(1-Math.exp(-dt*4.4))
+ }}
+ 
+ v.yaw+=steerValue*dt*Math.min(1,abs(speed)/1.55)*(two?1.89:1.48)*(speed<-.15?-1:1)*(1-.32*abs(speed)/top);
+ let n=Math.ceil(abs(travel)/.15);
+ for(let i=0;i<n;i++){
+ let u=sin(v.yaw)*travel/n,w=-cos(v.yaw)*travel/n,x=pos.x+u,z=pos.z+w;
+ const ok=(x,z)=>usableRoad(x,z,two?.32:.79);
+ if(ok(x,z)){pos.x=x;pos.z=z}
+ else if(abs(w)>.002&&ok(pos.x,z)){pos.z=z;speed*=.91}
+ else if(abs(u)>.002&&ok(x,pos.z)){pos.x=x;speed*=.91}
+ else{speed=0;break}
+ }
+ }
+ if(abs(speed)>.01||s||abs(driverAim)>.001||pos.yaw!==v.yaw+driverAim||pos.x!==v.x||pos.z!==v.z)dirty=true;
+ let load=clamp((target-speed)*.007,-.057,.044);
+ pitchLoad+=(load-pitchLoad)*(1-Math.exp(-dt*5.5));
+ let bank=two?clamp(deltaAngle(v.yaw-lastYaw)/dt*speed*.038,-.29,.29):0;
+ lean+=(bank-lean)*(1-Math.exp(-dt*6.8));
+ if(chaseYaw===null)chaseYaw=v.yaw;
+ chaseYaw+=deltaAngle(v.yaw-chaseYaw)*(1-Math.exp(-dt*9));
+ if(abs(deltaAngle(v.yaw-chaseYaw))<.0004)chaseYaw=v.yaw;
+ if(abs(lean)>.001||chaseYaw!==v.yaw)dirty=true;
+ v.x=pos.x;v.z=pos.z;v.deck=pos.deck=layer5(pos.x,pos.z,pos.deck);pos.yaw=(tps?chaseYaw:v.yaw)+driverAim;roll+=speed*dt/(two?(v.type===1?.305:.257):.297);
+}
+let cameraRecovery=.32;
+function chase(c){
+ if(orbit||flying||auto)return c;
+ if(!tps){
+ if(vehicle){
+ const bike=vehicle.type<2;
+ c.y=here5()+(bike?1.55:vehicle.type===4?1.31:1.48);
+ if(bike){c.x-=sin(vehicle.yaw)*.12;c.z+=cos(vehicle.yaw)*.12}
+ }
+ return c
+ }
+ let car=vehicle&&vehicle.type>1,d=car?6.45:vehicle?4.32:3.27;
+ let pitch=clamp(pos.pitch,-1.24,.13),a=sin(pos.yaw)*cos(pitch),b=-cos(pos.yaw)*cos(pitch);
+ for(let u=.5;u<=d;u+=.2)if(occupied(pos.x-u*a,pos.z-u*b,.23)){d=Math.max(.44,u-.24);break}
+ armDistance=armDistance?Math.min(d,armDistance+Math.max(.01,d-armDistance)*cameraRecovery):d;d=armDistance;
+ let y=here5()+(car?1.31:1.13)-d*sin(pitch);
+ if(innerWidth>innerHeight*1.84&&innerHeight<550){pitch-=.079;y+=.14}
+ return {...c,x:pos.x-d*a,z:pos.z-d*b,y:Math.max(y,level(pos.z-d*b,pos.x-d*a)+.42),pitch,zoom:innerWidth<innerHeight?.77:.94}
+}
+function hud(){engine();
+ let available=!orbit&&!flying&&!auto,near=vehicle||closestVehicle();
+ $('#ride').hidden=!available||!near;
+ if(near)$('#ride').textContent=vehicle?'Turun':'Naik '+models[near.type][0];
+ $('#dash').hidden=!available||!vehicle;
+ if(vehicle&&available){
+ if(!pilot&&(navPath[0]?.[0]!==pos.x||navPath[0]?.[1]!==pos.z||!navPath.length))navPath=directions();
+ let dist=navPath.reduce((a,p,i)=>i?a+apart(p,navPath[i-1]):0,0);
+ let nearest=Infinity,name='Padurenan';
+ for(let p of places){let d=Math.hypot(p[2]-pos.x,p[3]-pos.z);if(d<nearest){name=p[0];nearest=d}}
+ if(nearest>35)name=location5(pos.x,pos.z)||(pos.x<-585?'Raya Narogong':pos.x<-212&&pos.z<296?'Gang kampung':pos.x<0&&pos.x>=-212&&pos.z>95&&pos.z<267?'Jalan Saba':'Padurenan');
+ if(pos.z< -226&&pos.z> -255&&pos.x> -49&&pos.x<2)name=pos.deck?'Atas jembatan':'Kolong jembatan';
+ if($('#area').textContent!==name)$('#area').textContent=name;
+ $('#speed').textContent=(speed<0?'R ':'')+Math.round(abs(speed)*3.6);
+ $('#assist').textContent=pilot?'Stop otomatis':dist<3?'Sudah tiba':returning?'Ke K Teknik':'Ke Al-Muhtadin';
+ $('#target5').textContent=returning?'⇄  Ke sekolah':'⇄  Ke K Teknik';
+ $('#assist').disabled=dist<3&&!pilot;$('#assist').classList.toggle('active',pilot);
+ $('#distance').textContent=Math.round(dist)+' m'
+ }
+ $('#camera').textContent=tps?'FPS':'TPS';$('#camera').title=tps?'Pakai kamera orang pertama (C)':'Pakai kamera orang ketiga (C)';
+ $('#camera').hidden=orbit||flying||auto;
+ document.body.classList.toggle('driving',!!vehicle&&!orbit);
+}
+let motorAudio=null;
+function engine(){
+ if(!singing||!audio)return;
+ if(!motorAudio){
+ let osc=audio.createOscillator(),g=audio.createGain(),filter=audio.createBiquadFilter();
+ osc.type='sawtooth';filter.frequency.value=245;g.gain.value=0;
+ osc.connect(filter);filter.connect(g);g.connect(audio.destination);osc.start();
+ motorAudio={osc,g}
+ }
+ let t=audio.currentTime;
+ motorAudio.g.gain.setTargetAtTime(vehicle?.033:0,t,.05);
+ let rev=vehicle?Math.min(1,abs(speed)/models[vehicle.type][3]):0;
+ motorAudio.osc.frequency.setTargetAtTime((vehicle&&vehicle.type<2?52:35)+rev*64+(rev*3%1)*37,t,.09)
+}
+function startVida(){
+ go(16);spawn(0);returning=true;pilotToggle();updateUI()
+}
+function initDrive(){
+ $('#return5').onclick=startVida;
+ $('#target5').onclick=()=>{pilot=false;speed=0;returning=!returning;navPath=directions();dirty=true;updateUI()};
+ $('#ride').onclick=useVehicle;$('#camera').onclick=perspective;$('#assist').onclick=pilotToggle;
+ $('#garage').onclick=()=>menu('#garagePane');
+ models.forEach(([name,kind,col,top],i)=>{
+ let b=document.createElement('button');b.className='choice';
+ let wheel='<g fill="#20332f"><circle cx="16" cy="31" r="7"/><circle cx="57" cy="31" r="7"/></g><g fill="#e4ede1"><circle cx="16" cy="31" r="3"/><circle cx="57" cy="31" r="3"/></g>';
+ let shape=['M8 25Q9 17 29 18L35 27H44L48 20 44 10H52L61 22H53L48 31H30L23 24Z','M3 15L25 20 38 13 47 15 52 8 64 19 51 22 44 30 30 28Z','M3 18H38V9H56L65 18 69 21V30H3Z','M3 31V12Q3 7 10 7H54L68 19V31Z','M4 31V16L10 10H43L56 20 68 23V31Z'][i];
+ b.innerHTML='<svg viewBox="0 0 74 42" aria-hidden="true">'+(i<2?wheel:'')+'<path fill="#'+col.toString(16).padStart(6,'0')+'" d="'+shape+'"/>'+(i>=2?'<path fill="#315567" d="'+['M41 11H55L61 18H41Z','M7 10H20V19H7ZM23 10H37V19H23ZM40 10H54L63 19H40Z','M11 12H25V20H8ZM28 12H42L52 20H28Z'][i-2]+'"/>'+wheel:'<path stroke="#253732" stroke-width="3" d="M10 17H28M43 9H50L57 31"/>')+'</svg><span>'+name+'<small>'+kind+' · '+Math.round(top*3.6)+' km/jam</small></span><b>Naik</b>';
+ b.onclick=()=>spawn(i);$('#garagePane').append(b)
+ })
+}

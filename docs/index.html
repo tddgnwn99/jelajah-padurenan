@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#154b3a">
+<title>Jelajah Padurenan • Tur 3D Bekasi V6</title>
+<style>
+:root{--g:#115644;--ink:#182e28;--paper:#fffefa;--sun:#ffc454;--gap:clamp(16px,2.5vw,34px);--top:max(env(safe-area-inset-top),var(--gap));--bot:max(env(safe-area-inset-bottom),var(--gap));--lt:max(env(safe-area-inset-left),var(--gap));--rt:max(env(safe-area-inset-right),var(--gap));--shadow:0 4px 20px #15281829,0 1px 4px #101c1421}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;overflow:hidden;height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);overscroll-behavior:none;background:#cdddc1;user-select:none;touch-action:none}body{position:fixed;inset:0}#view{width:100%;height:100%;display:block;cursor:grab}#view:active{cursor:grabbing}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}button{background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:620;padding:0 17px;min-height:46px;border-radius:28px;white-space:nowrap;transition:background .15s,transform .15s}button:hover{background:#e9f1e9}button:active{transform:scale(.96)}button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}#brand,.circle,nav,#compass,#mini,.panel,#label,.zoom{position:absolute;background:var(--paper);box-shadow:var(--shadow)}
+#brand{top:var(--top);left:var(--lt);padding:12px 21px 12px 13px;border-radius:21px;display:flex;gap:13px;align-items:center}
+#brand svg{width:46px;height:46px;border-radius:15px;background:#115644;stroke:none}
+h1{font-size:21px;line-height:1.24;letter-spacing:-.75px;margin:0}#brand small{color:#576a60;font-size:13px;display:block;line-height:1.6}
+#tools{position:absolute;right:var(--rt);top:var(--top);display:flex;gap:10px}.circle{position:relative;width:48px;min-height:48px;padding:0}.circle.active{background:var(--g);color:white}
+nav{left:50%;transform:translateX(-50%);bottom:var(--bot);display:flex;align-items:center;gap:3px;border-radius:36px;padding:7px;z-index:3}
+#tour{background:var(--g);color:white;padding:0 21px}#tour svg{height:18px;width:18px;fill:currentColor}#tour:hover{background:#23725a}#tour.active{background:#faaf44;color:#30260e}
+#label{transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;border-radius:20px;padding:8px 13px 8px 9px;box-shadow:0 2px 11px #142e253b}
+#label:after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--paper)}
+#label svg{width:20px;height:20px;fill:#e89428;stroke:#e89428}
+#hint,#toast{position:absolute;bottom:calc(var(--bot) + 76px);left:50%;transform:translateX(-50%);background:#0e281fce;color:#fff;font-size:13px;padding:9px 17px;border-radius:23px;white-space:nowrap;pointer-events:none;transition:opacity .3s}
+#toast{top:calc(var(--top) + 82px);bottom:auto;white-space:normal;text-align:center;max-width:82%;width:max-content;z-index:6}
+#mini{border-radius:100%;overflow:hidden;width:148px;height:148px;left:var(--lt);bottom:var(--bot);padding:0;border:4px solid white}#mini canvas{width:100%;height:100%}
+#compass{right:var(--rt);bottom:var(--bot);width:65px;min-height:65px;padding:0;border-radius:100%}#needle{height:55px;width:55px;position:relative;display:grid;place-items:center}#needle b{font-size:11px;position:absolute;top:0}#needle svg{height:40px;width:40px;stroke:none;margin-top:6px}
+.panel{bottom:calc(var(--bot) + 75px);width:min(365px,calc(100vw - 32px));max-height:calc(100dvh - 110px - var(--bot));overflow:auto;touch-action:pan-y;left:50%;transform:translateX(-50%);z-index:5;padding:17px 19px 19px;border-radius:24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:13px;margin-bottom:8px}h2{font-size:19px;margin:0;letter-spacing:-.55px}header button{min-height:36px;width:36px;padding:0;background:#eff2eb}header svg{width:19px}
+.panel p{font-size:15px;line-height:1.5;color:#42584e}.panel a{font-size:14px;color:var(--g);text-decoration:underline}.spot{justify-content:start;width:100%;border-radius:13px;gap:12px;padding:6px 10px;min-height:54px;text-align:left}.spot svg{color:var(--g)}.spot small{display:block;font-weight:400;color:#54685f;font-size:13px}.spot.chosen{background:#edf3e9}
+#stick{position:absolute;bottom:calc(var(--bot) + 76px);left:var(--lt);width:111px;height:111px;background:#173a3038;border:2px solid #ffffffe0;border-radius:50%;display:none;place-items:center;box-shadow:0 1px 9px #0002,inset 0 0 18px #0001}#knob{width:47px;height:47px;border-radius:50%;background:#fffefaeb;box-shadow:var(--shadow)}
+.zoom{right:var(--rt);top:50%;transform:translateY(-50%);border-radius:25px;display:grid}.zoom button{width:46px;padding:0}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#ecf3df;color:var(--g);font-size:18px;z-index:10;font-weight:bold}
+[hidden]{display:none!important}
+@media(pointer:coarse),(max-width:740px),(max-height:540px) and (max-width:1024px){#stick{display:grid}#mini{width:96px;height:96px;right:var(--rt);left:auto;bottom:calc(var(--bot) + 78px);border-width:3px}#compass{display:none}#hint{bottom:calc(var(--bot) + 200px);font-size:12px}nav{padding:5px;gap:0}nav button,#tour{padding:0 13px;font-size:14px;min-height:45px;gap:7px}nav svg{width:20px}#brand{padding:9px 14px 9px 9px;gap:9px;border-radius:17px}#brand svg{width:38px;height:38px;border-radius:12px}h1{font-size:17px}#brand small{font-size:12px}.circle{width:42px;min-height:42px}#tools{gap:7px}.panel{bottom:calc(var(--bot) + 66px)}}
+@media(max-width:490px){#brand{padding:8px 10px}#brand svg{display:none}nav button,#tour{padding:0 10px;font-size:13px;gap:5px}#hint{max-width:92%;text-align:center;white-space:normal}.circle{width:40px;min-height:40px}#tools{gap:5px}#stick{width:99px;height:99px}}
+@media(max-width:359px){#brand small{display:none}#brand{height:40px}nav button,#tour{font-size:12px;padding:0 8px}nav button svg{width:16px}}
+@media(max-height:540px) and (orientation:landscape){:root{--gap:13px}#mini,#stick{bottom:var(--bot);width:94px;height:94px}#hint{bottom:calc(var(--bot) + 65px)}#brand{padding:7px 13px}#brand svg{width:36px;height:36px}#brand h1{font-size:17px}#compass{bottom:var(--bot)}#tools button{width:40px;min-height:40px}.panel{max-height:calc(100dvh - 98px)}nav{padding:5px}nav button,#tour{font-size:13px;padding:0 11px;min-height:42px}.zoom{right:var(--rt)}}
+.waypoint{position:absolute;display:flex;background:#154f40ed;color:white;padding:0 11px;min-height:33px;gap:5px;box-shadow:var(--shadow);font-size:13px;transform:translate(-50%,-50%);z-index:1}.waypoint svg{width:15px;height:15px}.waypoint:hover{background:#27765d}.waypoint:active{transform:translate(-50%,-50%) scale(.96)}#label{z-index:1}#tools,#mini,#brand,#compass,.zoom,#stick{z-index:2}
+@media(max-width:490px){#hint{width:max-content;max-width:90%}}
+.focus #brand,.focus #mini,.focus #compass,.focus #label,.focus .waypoint,.focus #tools button:not(#full),.focus #hint,.focus nav,.focus .zoom{display:none!important}.focus #full{opacity:.68}
+
+#lift{position:absolute;right:var(--rt);top:50%;transform:translateY(-50%);display:grid;place-items:center;border-radius:30px;background:var(--paper);box-shadow:var(--shadow);z-index:3;overflow:hidden}
+#lift button{font-size:24px;padding:0;width:54px;min-height:49px;touch-action:none}#lift button:active{background:#cce7d8}#height{font-size:13px;min-width:48px;text-align:center;color:var(--g);font-weight:700}
+#fly.active{background:#e0efe3;color:var(--g)}.flying #mini,.flying #hint{display:none}
+.setting{display:flex;gap:9px;align-items:center;font-size:14px;margin:12px 0;justify-content:space-between}input{accent-color:var(--g);min-width:0}#sensitivity{width:37%;touch-action:none}#crowd{width:20px;height:20px}.panel{overscroll-behavior:contain}
+@media(max-width:830px){nav button,#tour{padding:0 10px;font-size:13px;gap:5px}}
+@media(max-width:600px),(max-height:460px) and (max-width:730px){nav{width:min(93vw,360px);padding:4px;border-radius:24px}nav button,#tour{flex:1 1 0;min-width:0;min-height:50px;flex-direction:column;padding:3px 0;gap:2px;font-size:12px;border-radius:20px}nav svg{width:19px;height:19px}#lift{top:45%}#lift button{width:47px;min-height:43px}}
+@media(max-height:430px) and (max-width:610px){nav{width:calc(100vw - 230px)}#mini,#stick{width:77px;height:77px}}
+#camera{width:auto;padding:0 17px;color:var(--g);font-weight:800}#garage{background:var(--g);color:white}#garage:hover{background:#17745b}#tour:not(.active){background:transparent;color:var(--ink)}
+#ride{position:absolute;right:var(--rt);bottom:calc(var(--bot) + 90px);background:#ffc453;box-shadow:var(--shadow);color:#382808;z-index:3;padding:0 20px;min-height:51px}
+#ride:hover{background:#ffda81}
+#dash{position:absolute;top:calc(var(--top) + 83px);left:var(--lt);background:#103e35ed;color:white;box-shadow:var(--shadow);display:grid;grid-template-columns:auto auto;align-items:center;gap:5px 13px;padding:11px 13px;border-radius:19px;font-size:12px;z-index:3}
+#speed{font-size:24px;letter-spacing:-1px}#distance{text-align:right;font-size:14px;color:#ffda8f}#assist{background:#fffdf5;min-height:36px;color:var(--g);font-size:13px;grid-column:1/-1}#assist.active{background:var(--sun);color:#442e11}
+#garagePane p{font-size:13px;margin:4px 0 10px}.choice{justify-content:start;border-radius:15px;gap:12px;padding:7px;width:100%;min-height:66px;text-align:left}.choice svg{width:71px;height:51px;padding:4px;background:#e7efe6;stroke:none;border-radius:11px}.choice small{display:block;font-size:12px;color:#577065;font-weight:400}.choice b{color:var(--g);font-size:12px;margin-left:auto}.choice:hover{background:#ecf3e9}
+.driving #brand small{display:none}.focus #tools #camera,.focus nav{display:flex!important}
+@media(max-width:1000px){nav button,#tour{padding:0 10px;font-size:13px;gap:5px}}
+@media(pointer:coarse),(max-width:820px),(max-height:540px) and (max-width:1024px){
+ #ride{bottom:calc(var(--bot) + 187px);min-height:45px;font-size:14px}#hint{display:none}
+ #dash{top:calc(var(--top) + 62px);padding:8px 10px}#speed{font-size:21px}
+ #camera{padding:0 11px;font-size:13px}#mini{width:91px;height:91px;right:var(--rt);left:auto;bottom:calc(var(--bot) + 78px)}#compass{display:none}
+}
+@media(max-width:710px),(max-height:500px) and (max-width:880px){
+ nav{width:min(95vw,390px);gap:0;padding:4px;border-radius:24px}nav button,#tour{flex:1 1 0;min-width:0;min-height:50px;flex-direction:column;padding:3px 0;gap:2px;font-size:12px;border-radius:20px}nav svg{width:19px;height:19px}
+}
+@media(max-width:400px){#brand small{display:none}#brand{height:40px}#brand h1{font-size:15px}#tools{gap:4px}#camera{padding:0 9px}}
+@media(max-width:340px){:root{--gap:8px}#tools .circle{min-height:35px;width:35px}#tools #camera{width:43px}nav button,#tour{font-size:10px}}
+@media(max-height:540px) and (orientation:landscape){
+ #mini,#stick{bottom:var(--bot);width:84px;height:84px}#ride{bottom:calc(var(--bot) + 99px);min-height:41px;font-size:13px;padding:0 14px}
+ #dash{top:calc(var(--top) + 58px);padding:6px 9px;gap:4px 8px}#assist{min-height:32px;padding:0 9px;font-size:12px}#speed{font-size:18px}
+ nav{max-width:calc(100vw - 219px)}.driving #brand{display:none}.driving #dash{top:var(--top)}
+ #toast{top:var(--top);max-width:38%;font-size:12px}
+}
+@media(max-height:460px) and (max-width:600px){nav{width:calc(100vw - 195px)}nav button,#tour{font-size:10px}}
+#return5{background:#155a48;color:white;width:100%;border-radius:16px;justify-content:start;white-space:normal;text-align:left;padding:12px 14px;margin:4px 0 8px}
+#return5 small{display:block;color:#c9e5d7;font-size:12px;font-weight:400;margin-top:4px}
+#return5:hover{background:#21785e}#return5 b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#3e3212;background:#ffd273}
+#target5{grid-column:1/-1;color:#e0f4e8;font-size:12px;min-height:26px;padding:0 6px}#target5:hover{background:#ffffff26}
+@media(max-height:460px){#target5{min-height:22px}#dash{gap:1px 6px}}
+#quick5{position:absolute;left:var(--lt);top:calc(var(--top) + 82px);color:white;background:#155a48;min-height:42px;padding:0 16px 0 12px;font-size:14px;box-shadow:var(--shadow);z-index:2}#quick5:hover{background:#227960}#quick5 svg{width:17px;color:#ffc453}
+@media(pointer:coarse),(max-width:740px),(max-height:540px){#quick5{top:calc(var(--top) + 67px);min-height:37px;font-size:12px;padding:0 12px;gap:5px}}
+@media(max-width:400px),(max-height:540px){#quick5{top:calc(var(--top) + 55px)}}
+.focus #quick5{display:none}
+</style><link rel="stylesheet" href="six.css?v=6"></head>
+<body>
+<canvas id="view" aria-label="Lingkungan tiga dimensi Padurenan"></canvas>
+<div id="brand"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="31" cy="13" r="5" fill="#ffc155"/><path d="M0 27L16 12 31 26 46 21V46H0Z" fill="#8bbd75"/><path d="M0 31Q14 34 26 26T46 25V46H0Z" fill="#499772"/><path d="M5 46C7 34 33 35 21 27Q17 25 20 22C20 28 32 26 31 31C30 36 18 36 18 46" fill="#fff6cd"/></svg><div><h1>Padurenan</h1><small>Mustika Jaya, Bekasi</small></div></div>
+<div id="tools"><button class="circle" id="clock6" title="Suasana"></button><button class="circle" id="camera" title="Ubah kamera">TPS</button><button class="circle" id="sound" title="Suara alam dan mesin" aria-label="Suara alam dan mesin"></button><button class="circle" id="help" title="Panduan" aria-label="Panduan"></button><button class="circle" id="full" title="Layar penuh" aria-label="Layar penuh"></button></div>
+<div id="label" hidden></div><button id="mini" title="Lihat dari udara" aria-label="Ganti sudut pandang"><canvas id="map" width="320" height="320"></canvas></button>
+<button id="compass" title="Hadap utara" aria-label="Hadap utara"><div id="needle"><b>U</b><svg viewBox="0 0 40 40"><path fill="#cf6141" d="M20 5L27 22L20 19L13 22Z"/><path fill="#3c5b50" d="M20 35L13 22L20 19L27 22Z"/></svg></div></button>
+<div id="stick"><div id="knob"></div></div><div class="zoom" hidden><button id="plus" aria-label="Perbesar"></button><button id="minus" aria-label="Perkecil"></button></div>
+<button id="quick5" hidden title="Dari Al-Muhtadin ke K Teknik (V)"><svg viewBox="0 0 24 24"><path d="M5 3L20 12L5 21Z" fill="currentColor" stroke="none"/></svg>Rute pulang via Vida</button>
+<div id="hint">V rute pulang · E naik · WASD bergerak · G garasi</div><div id="toast" role="status" hidden></div>
+<div id="lift" hidden><button aria-label="Naik" id="up">+</button><span id="height">18 m</span><button aria-label="Turun" id="down">−</button></div>
+<button id="ride" hidden>Naik</button>
+<div id="dash" hidden><strong id="area" style="grid-column:span 2;color:#d8ede3;font-size:12px"></strong><span><b id="speed">0</b> km/jam</span><b id="distance"></b><button id="assist">Ke Al-Muhtadin</button><button id="target5">⇄ Ke K Teknik</button></div>
+<section class="panel" id="garagePane" hidden><header><h2>Garasi</h2><button class="close" aria-label="Tutup"></button></header><p>Pilih kendaraan untuk langsung naik di jalan terdekat. Kendaraan panggilan sebelumnya akan diganti.</p><button id="inspectOpen6"><svg viewBox="0 0 24 24"><path d="m12 3 9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9"/></svg>Lihat model 360°</button></section>
+<nav><button id="garage"><svg viewBox="0 0 24 24"><path d="M2 12 5 5h14l3 7v6H2ZM2 12h20M5 15h2m10 0h2M5 18v2m14-2v2"/></svg>Garasi</button><button id="tour"></button><button id="fly"></button><button id="air"></button><button id="spots"></button></nav>
+<section class="panel" id="places" hidden><header><h2>Pilih lokasi</h2><button class="close" aria-label="Tutup"></button></header><button id="return5"><b>▶</b><span>Rute pulang via Vida<small>Al-Muhtadin → K Teknik · 1,5 km · V</small></span></button></section>
+<section class="panel" id="guide" hidden><header><h2>Panduan jelajah</h2><button class="close" aria-label="Tutup"></button></header>
+<p><b>Suasana dan koreksi</b><br>Pilih ikon matahari atau bulan untuk mengganti waktu dan kualitas grafis. Pilih Tandai lokasi ini atau tekan M untuk mencatat perbedaan. Ekspor catatan dari menu yang sama.</p><p><a id="pano" target="_blank" rel="noopener noreferrer">Bandingkan titik ini di Street View ↗</a><br><small>Google Maps akan mencari panorama terdekat sesuai arah pandangmu. Posisi bisa bergeser.</small></p>
+<p><b>Rute pulang via Vida</b><br>Tekan V atau buka Lokasi untuk langsung naik Stylo dari sekolah dan mengikuti rute pulang. Gerakkan kemudi untuk mengambil alih. Tombol ⇄ di panel kendaraan mengganti tujuan. Tekan R untuk mulai atau berhenti.</p>
+<a target="_blank" rel="noopener" href="https://maps.app.goo.gl/HdcQPkiEe3Q16nZ89">Lihat rute pulang di Google Maps ↗</a><p><b>Kendaraan dan kamera</b><br>Dekati titik kuning di peta lalu tekan Naik atau E. G membuka Garasi. C mengganti kamera TPS dan FPS. Tekan Turun atau E untuk parkir.</p>
+<p><b>Mengemudi</b><br>Dorong joystick atau W untuk gas, tarik atau S untuk rem dan mundur. Belok dengan joystick atau A dan D. Spasi untuk rem. Geser layar untuk melihat sekitar.</p>
+<p><b>Ke Al-Muhtadin</b><br>Ikuti garis biru di peta kecil atau tekan R untuk berkendara otomatis. Gerakkan kemudi untuk mengambil alih. Gunakan Lokasi untuk langsung pindah.</p>
+<p><b>Jalan kaki</b><br>Gunakan joystick kiri atau WASD. Geser kanan untuk menoleh ke kanan dan geser atas untuk melihat ke atas. Tombol panah kiri dan kanan juga bisa memutar pandangan.</p>
+<label class="setting">Sensitivitas <input id="sensitivity" type="range" min="45" max="180" step="5" value="100"><span id="gain">100%</span></label><label class="setting">Warga berjalan<input id="crowd" type="checkbox" checked></label>
+<p><b>Terbang</b><br>Tekan F atau pilih Terbang. Gerak bebas dengan joystick atau WASD. Tahan + atau E untuk naik dan − atau Q untuk turun. Ketinggian 13–85 m menjaga kamera di atas pepohonan. Mendarat membawamu ke jalur terdekat.</p>
+<p><b>Orbit</b><br>Seret untuk memutari lokasi. Gunakan tombol plus dan minus atau roda mouse untuk mengubah jarak.</p>
+<p><b>Tur otomatis</b><br>Ikuti gang dari jalan beton ke arah utara, melewati area kayu dan rumah hijau. Tekan Jeda untuk berhenti atau gerakkan kamera untuk menjelajah sendiri.</p>
+<p>Rekonstruksi ilustratif dari peta, citra satelit, dan Google Street View di sekitar K Teknik (Januari 2019 dan Februari 2022), jalur Saba dan kampung (Maret 2025), serta Narogong, kawasan Vida, Padurenan Baru dan depan sekolah (Mei 2025). Warga adalah karakter ilustratif. Posisi, elevasi, serta detail bangunan merupakan perkiraan. Penanda K Teknik mengikuti pin di peta.</p>
+<a href="https://maps.app.goo.gl/UPwUv32LN9ryZMmx6" target="_blank" rel="noopener">Buka referensi Google Maps</a></section>
+<section id="inspect6" class="panel v6panel" hidden><header><h2>Garasi 360°</h2><button class="close" aria-label="Tutup"></button></header>
+<canvas id="turn6" width="600" height="352" tabindex="0" aria-label="Model kendaraan, geser untuk memutar"></canvas><p>Geser model untuk memutar</p>
+<div id="switch6"><button id="prev6" aria-label="Kendaraan sebelumnya"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><div><b id="title6"></b><small id="info6"></small></div><button id="next6" aria-label="Kendaraan berikutnya"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div><button id="drive6">Naik</button></section>
+<section class="panel v6panel" id="panel6" hidden><header><h2>Suasana</h2><button class="close" aria-label="Tutup"></button></header>
+<div id="times6"></div><label class="setting">Kualitas grafis<select id="quality6"><option value="auto">Otomatis</option><option value="low">Hemat</option><option value="mid">Sedang</option><option value="high">Tinggi</option><option value="ultra">Ultra</option></select></label>
+<button id="record6">Tandai lokasi ini</button><p>Simpan gambar game, posisi, dan arah pandang. Catatan hanya tersimpan di perangkat ini.</p>
+<button id="export6">Ekspor catatan</button><div id="notes6"></div></section>
+<section class="panel v6panel" id="form6" hidden><header><h2>Koreksi lingkungan</h2><button class="close" aria-label="Tutup"></button></header><p id="coord6"></p><img id="image6" alt="Sudut pandang yang ditandai"><a id="compare6" target="_blank" rel="noopener">Bandingkan di Street View</a>
+<textarea rows="3" maxlength="800" aria-label="Catatan koreksi" id="text6" placeholder="Apa yang berbeda di lokasi ini?"></textarea><button id="save6">Simpan catatan</button></section>
+<div id="loading">Menyiapkan Padurenan…</div>
+<script src="render.js?v=6"></script><script src="terrain.js?v=6"></script><script src="world.js?v=6"></script><script src="details.js?v=6"></script><script src="west.js?v=6"></script><script src="streets.js?v=6"></script><script src="vida.js?v=6"></script><script src="motors.js?v=6"></script><script src="drive.js?v=6"></script><script src="people.js?v=6"></script><script src="fly.js?v=6"></script><script src="six.js?v=6"></script><script src="vehicles6.js?v=6"></script><script src="blocks6.js?v=6"></script><script src="app.js?v=6"></script>
+</body></html>
