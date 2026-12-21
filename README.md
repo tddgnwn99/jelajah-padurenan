@@ -2,7 +2,13 @@
 
 **[Mainkan Jelajah Padurenan](https://tddgnwn99.github.io/jelajah-padurenan/)**
 
-Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V6 mencakup lima kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V6.1 mencakup lima kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+
+## Menu utama
+
+Pilih **Mulai Jelajah** untuk masuk di K Teknik atau **Pilih Lokasi** untuk berangkat dari titik lain. Tombol roda gigi mengatur waktu, kualitas grafis, sensitivitas dan warga yang berjalan. Ilustrasi Home terpisah dari tampilan 3D.
+
+Saat bermain, tekan **Esc** atau ketuk **ikon rumah** di kiri atas. Pilih **Lanjutkan** untuk kembali ke posisi sebelumnya. Jeda ini berlaku selama halaman tetap terbuka. Memuat ulang halaman akan mengulang sesi.
 
 ## Menjalankan game
 

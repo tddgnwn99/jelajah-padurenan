@@ -40,7 +40,7 @@ function initSix(){showroom6();
  notes6=JSON.parse(localStorage.getItem('catatan-padurenan')||'[]')
  }catch{}
  function settings(){
- d.title='Suasana · '+light6().hr;d.setAttribute('aria-label',d.title);
+ d.title='Suasana · '+light6().hr;d.dataset.time=light6().hr;d.setAttribute('aria-label',d.title);
  d.innerHTML='<svg viewBox="0 0 24 24">'+(time6>4?'<path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m0-14-1.4 1.4M6.4 17.6 5 19"/>')+'</svg>';
  $('#quality6').value=quality6;
  [...$('#times6').children].forEach((e,i)=>e.setAttribute('aria-pressed',i===time6));
@@ -50,10 +50,10 @@ function initSix(){showroom6();
  for(let [i,m] of lights6.entries()){
  let b=document.createElement('button');b.style.setProperty('--sky',m.blue);b.style.setProperty('--low',m.low);
  b.innerHTML='<i></i><strong>'+m.hr+'</strong><small>'+m.name+'</small>';
- b.onclick=()=>{time6=i;settings();hide();notice(m.name+' · '+m.hr)};
+ b.onclick=()=>{time6=i;settings();if(!onHome){hide();notice(m.name+' · '+m.hr)}};
  $('#times6').append(b)
  }
- $('#quality6').onchange=e=>{quality6=e.target.value;budget6=perf6=0;settings();hide();notice('Grafis · '+e.target.selectedOptions[0].text)};
+ $('#quality6').onchange=e=>{quality6=e.target.value;budget6=perf6=0;settings();if(!onHome){hide();notice('Grafis · '+e.target.selectedOptions[0].text)}};
  settings();
  d.onclick=()=>{menu('#panel6');pane.scrollTop=0;refresh()};
  function refresh(){
@@ -92,7 +92,7 @@ function initSix(){showroom6();
  $('#export6').onclick=()=>{
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes6,null,2)],{type:'application/json'}));a.download='Padurenan-V6-koreksi.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)
  };
- addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&!e.target.matches('input,textarea,select')){hide();$('#record6').click()}})
+ addEventListener('keydown',e=>{if(!onHome&&$('#veil').hidden&&e.code==='KeyM'&&!e.repeat&&!e.target.matches('input,textarea,select')){hide();$('#record6').click()}})
 }
 // Render the actual riding meshes, using the software depth buffer only on drag.
 function showroom6(){

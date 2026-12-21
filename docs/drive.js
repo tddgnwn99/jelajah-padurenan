@@ -233,17 +233,25 @@ function chase(c){
  return {...c,x:pos.x-d*a,z:pos.z-d*b,y:Math.max(y,level(pos.z-d*b,pos.x-d*a)+.42),pitch,zoom:innerWidth<innerHeight?.77:.94}
 }
 function hud(){engine();
- let available=!orbit&&!flying&&!auto,near=vehicle||closestVehicle();
- $('#ride').hidden=!available||!near;
- if(near)$('#ride').textContent=vehicle?'Turun':'Naik '+models[near.type][0];
- $('#dash').hidden=!available||!vehicle;
- if(vehicle&&available){
- if(!pilot&&(navPath[0]?.[0]!==pos.x||navPath[0]?.[1]!==pos.z||!navPath.length))navPath=directions();
- let dist=navPath.reduce((a,p,i)=>i?a+apart(p,navPath[i-1]):0,0);
  let nearest=Infinity,name='Padurenan';
  for(let p of places){let d=Math.hypot(p[2]-pos.x,p[3]-pos.z);if(d<nearest){name=p[0];nearest=d}}
  if(nearest>35)name=location5(pos.x,pos.z)||(pos.x<-585?'Raya Narogong':pos.x<-212&&pos.z<296?'Gang kampung':pos.x<0&&pos.x>=-212&&pos.z>95&&pos.z<267?'Jalan Saba':'Padurenan');
  if(pos.z< -226&&pos.z> -255&&pos.x> -49&&pos.x<2)name=pos.deck?'Atas jembatan':'Kolong jembatan';
+ if($('#placeName').textContent!==name)$('#placeName').textContent=name;
+ let available=!orbit&&!flying&&!auto,near=vehicle||closestVehicle();
+ $('#ride').hidden=!available||!near;
+ if(near){
+ const caption=vehicle?'Turun':'Naik '+models[near.type][0];
+ if($('#rideText').textContent!==caption){
+ $('#rideText').textContent=caption;
+ $('#rideMark').innerHTML=icon(vehicle?'walk':near.type<2?'ride':'car');
+ $('#ride').setAttribute?.('aria-label',caption)
+ }
+ }
+ $('#dash').hidden=!available||!vehicle;
+ if(vehicle&&available){
+ if(!pilot&&(navPath[0]?.[0]!==pos.x||navPath[0]?.[1]!==pos.z||!navPath.length))navPath=directions();
+ let dist=navPath.reduce((a,p,i)=>i?a+apart(p,navPath[i-1]):0,0);
  if($('#area').textContent!==name)$('#area').textContent=name;
  $('#speed').textContent=(speed<0?'R ':'')+Math.round(abs(speed)*3.6);
  $('#assist').textContent=pilot?'Stop otomatis':dist<3?'Sudah tiba':returning?'Ke K Teknik':'Ke Al-Muhtadin';
@@ -257,7 +265,7 @@ function hud(){engine();
 }
 let motorAudio=null;
 function engine(){
- if(!singing||!audio)return;
+ if(!singing||!audio||onHome)return;
  if(!motorAudio){
  let osc=audio.createOscillator(),g=audio.createGain(),filter=audio.createBiquadFilter();
  osc.type='sawtooth';filter.frequency.value=245;g.gain.value=0;

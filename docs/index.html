@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#154b3a">
-<title>Jelajah Padurenan • Tur 3D Bekasi V6</title>
+<title>Jelajah Padurenan • Tur 3D Bekasi V6.1</title>
 <style>
 :root{--g:#115644;--ink:#182e28;--paper:#fffefa;--sun:#ffc454;--gap:clamp(16px,2.5vw,34px);--top:max(env(safe-area-inset-top),var(--gap));--bot:max(env(safe-area-inset-bottom),var(--gap));--lt:max(env(safe-area-inset-left),var(--gap));--rt:max(env(safe-area-inset-right),var(--gap));--shadow:0 4px 20px #15281829,0 1px 4px #101c1421}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;overflow:hidden;height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);overscroll-behavior:none;background:#cdddc1;user-select:none;touch-action:none}body{position:fixed;inset:0}#view{width:100%;height:100%;display:block;cursor:grab}#view:active{cursor:grabbing}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -74,18 +74,47 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
 @media(pointer:coarse),(max-width:740px),(max-height:540px){#quick5{top:calc(var(--top) + 67px);min-height:37px;font-size:12px;padding:0 12px;gap:5px}}
 @media(max-width:400px),(max-height:540px){#quick5{top:calc(var(--top) + 55px)}}
 .focus #quick5{display:none}
-</style><link rel="stylesheet" href="six.css?v=6"></head>
-<body>
+</style><link rel="stylesheet" href="six.css?v=6"><link rel="stylesheet" href="menu.css?v=61"></head>
+<body class="atHome"><main id="home">
+ <img id="painting" src="padurenan.webp" fetchpriority="high" alt="">
+ <div class="sunflecks" aria-hidden="true"></div>
+ <div id="homeMenu">
+  <h1><img src="judul.svg" alt="Jelajah Padurenan"></h1>
+  <div class="region"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>Mustika Jaya, Bekasi</div>
+  <div class="actions">
+   <button id="startGame" class="sunbutton"><svg viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor"><path d="M6 4a1 1 0 0 1 1.6-.9l13 8a1 1 0 0 1 0 1.8l-13 8A1 1 0 0 1 6 20z"/></svg><span>Mulai Jelajah</span></button>
+   <button id="chooseStart"><svg viewBox="0 0 24 24"><path d="M2.5 5.5 9 3l6 2.5L21.5 3v15.5L15 21l-6-2.5L2.5 21ZM9 3v15.5m6-13V21"/></svg>Pilih Lokasi</button>
+   <button id="guideStart"><svg viewBox="0 0 24 24"><path d="M2 4.5Q7 3 12 6Q17 3 22 4.5v15Q17 18 12 21Q7 18 2 19.5ZM12 6v15"/></svg>Panduan</button>
+  </div>
+ </div>
+ <div class="homeTools">
+  <button id="homeSound" title="Suara" aria-label="Suara" aria-pressed="false"></button>
+  <button id="prefs" title="Pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><path d="M9.6 3.1 10 2h4l.7 2.5 2 .9L19 4.3l2.6 3.5L20 9.7v3.6l1.7 2-2.3 3.6-2.6-.7-2 1.2L14 22h-4l-.8-2.6-2-1.2-2.6.7-2.3-3.6 1.7-2V9.7L2.4 7.8 5 4.3l2.3 1.1 2-.9Z"/><circle cx="12" cy="12" r="3.6"/></svg></button>
+  <button id="homeFull" title="Layar penuh" aria-label="Layar penuh"></button>
+ </div>
+ <small class="version">V6.1</small>
+</main>
+<button id="veil" hidden aria-label="Tutup panel" tabindex="-1"></button>
+<section class="panel v6panel" id="firstGuide" hidden>
+ <header><h2>Panduan bermain</h2><button class="close" aria-label="Tutup"></button></header>
+ <div class="lesson" data-symbol="walk"><div><b>Berjalan &amp; melihat</b><p>Gerakkan joystick atau pakai WASD. Geser layar untuk menoleh.</p></div></div>
+ <div class="lesson" data-symbol="ride"><div><b>Naik kendaraan</b><p>Dekati Stylo lalu pilih Naik atau tekan E. Kamu juga bisa memanggil kendaraan dari Garasi.</p></div></div>
+ <div class="lesson" data-symbol="sign"><div><b>Ikuti rute</b><p>Pilih tujuan di panel kendaraan untuk melaju otomatis. Gerakkan kemudi untuk mengambil alih.</p></div></div>
+ <div class="lesson" data-symbol="fly"><div><b>Lihat dari atas</b><p>Pilih Terbang untuk menjelajah bebas. Ketuk peta untuk mengitari satu tempat.</p></div></div>
+ <div class="lesson" data-symbol="house"><div><b>Istirahat sejenak</b><p>Ketuk ikon rumah untuk menjeda. Pilih Lanjutkan untuk kembali selama tab masih terbuka.</p></div></div>
+ <button class="closeGuide">Mengerti</button>
+</section>
+
 <canvas id="view" aria-label="Lingkungan tiga dimensi Padurenan"></canvas>
-<div id="brand"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="31" cy="13" r="5" fill="#ffc155"/><path d="M0 27L16 12 31 26 46 21V46H0Z" fill="#8bbd75"/><path d="M0 31Q14 34 26 26T46 25V46H0Z" fill="#499772"/><path d="M5 46C7 34 33 35 21 27Q17 25 20 22C20 28 32 26 31 31C30 36 18 36 18 46" fill="#fff6cd"/></svg><div><h1>Padurenan</h1><small>Mustika Jaya, Bekasi</small></div></div>
+<button id="brand" title="Menu utama (Esc)" aria-label="Menu utama"><span class="homeMark"></span><span class="where"><b id="placeName">K Teknik</b><small>Padurenan</small></span></button>
 <div id="tools"><button class="circle" id="clock6" title="Suasana"></button><button class="circle" id="camera" title="Ubah kamera">TPS</button><button class="circle" id="sound" title="Suara alam dan mesin" aria-label="Suara alam dan mesin"></button><button class="circle" id="help" title="Panduan" aria-label="Panduan"></button><button class="circle" id="full" title="Layar penuh" aria-label="Layar penuh"></button></div>
 <div id="label" hidden></div><button id="mini" title="Lihat dari udara" aria-label="Ganti sudut pandang"><canvas id="map" width="320" height="320"></canvas></button>
 <button id="compass" title="Hadap utara" aria-label="Hadap utara"><div id="needle"><b>U</b><svg viewBox="0 0 40 40"><path fill="#cf6141" d="M20 5L27 22L20 19L13 22Z"/><path fill="#3c5b50" d="M20 35L13 22L20 19L27 22Z"/></svg></div></button>
 <div id="stick"><div id="knob"></div></div><div class="zoom" hidden><button id="plus" aria-label="Perbesar"></button><button id="minus" aria-label="Perkecil"></button></div>
 <button id="quick5" hidden title="Dari Al-Muhtadin ke K Teknik (V)"><svg viewBox="0 0 24 24"><path d="M5 3L20 12L5 21Z" fill="currentColor" stroke="none"/></svg>Rute pulang via Vida</button>
-<div id="hint">V rute pulang · E naik · WASD bergerak · G garasi</div><div id="toast" role="status" hidden></div>
+<div id="hint"><kbd>WASD</kbd> Bergerak <kbd>G</kbd> Garasi <kbd>C</kbd> Kamera</div><div id="toast" role="status" hidden></div>
 <div id="lift" hidden><button aria-label="Naik" id="up">+</button><span id="height">18 m</span><button aria-label="Turun" id="down">−</button></div>
-<button id="ride" hidden>Naik</button>
+<button id="ride" hidden><span id="rideMark"></span><span id="rideText">Naik</span><kbd>E</kbd></button>
 <div id="dash" hidden><strong id="area" style="grid-column:span 2;color:#d8ede3;font-size:12px"></strong><span><b id="speed">0</b> km/jam</span><b id="distance"></b><button id="assist">Ke Al-Muhtadin</button><button id="target5">⇄ Ke K Teknik</button></div>
 <section class="panel" id="garagePane" hidden><header><h2>Garasi</h2><button class="close" aria-label="Tutup"></button></header><p>Pilih kendaraan untuk langsung naik di jalan terdekat. Kendaraan panggilan sebelumnya akan diganti.</p><button id="inspectOpen6"><svg viewBox="0 0 24 24"><path d="m12 3 9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9"/></svg>Lihat model 360°</button></section>
 <nav><button id="garage"><svg viewBox="0 0 24 24"><path d="M2 12 5 5h14l3 7v6H2ZM2 12h20M5 15h2m10 0h2M5 18v2m14-2v2"/></svg>Garasi</button><button id="tour"></button><button id="fly"></button><button id="air"></button><button id="spots"></button></nav>
@@ -106,12 +135,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
 <section id="inspect6" class="panel v6panel" hidden><header><h2>Garasi 360°</h2><button class="close" aria-label="Tutup"></button></header>
 <canvas id="turn6" width="600" height="352" tabindex="0" aria-label="Model kendaraan, geser untuk memutar"></canvas><p>Geser model untuk memutar</p>
 <div id="switch6"><button id="prev6" aria-label="Kendaraan sebelumnya"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><div><b id="title6"></b><small id="info6"></small></div><button id="next6" aria-label="Kendaraan berikutnya"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div><button id="drive6">Naik</button></section>
-<section class="panel v6panel" id="panel6" hidden><header><h2>Suasana</h2><button class="close" aria-label="Tutup"></button></header>
-<div id="times6"></div><label class="setting">Kualitas grafis<select id="quality6"><option value="auto">Otomatis</option><option value="low">Hemat</option><option value="mid">Sedang</option><option value="high">Tinggi</option><option value="ultra">Ultra</option></select></label>
-<button id="record6">Tandai lokasi ini</button><p>Simpan gambar game, posisi, dan arah pandang. Catatan hanya tersimpan di perangkat ini.</p>
-<button id="export6">Ekspor catatan</button><div id="notes6"></div></section>
+<section class="panel v6panel" id="panel6" hidden><header><h2 id="prefTitle">Suasana</h2><button class="close" aria-label="Tutup"></button></header>
+<div class="sectionTag">Waktu</div><div id="times6"></div><label class="setting">Kualitas grafis<select id="quality6"><option value="auto">Otomatis</option><option value="low">Hemat</option><option value="mid">Sedang</option><option value="high">Tinggi</option><option value="ultra">Ultra</option></select></label>
+<div id="homeOptions"></div><div id="correction"><button id="record6">Tandai lokasi ini</button><p>Simpan gambar game, posisi, dan arah pandang. Catatan hanya tersimpan di perangkat ini.</p>
+<button id="export6">Ekspor catatan</button><div id="notes6"></div></div></section>
 <section class="panel v6panel" id="form6" hidden><header><h2>Koreksi lingkungan</h2><button class="close" aria-label="Tutup"></button></header><p id="coord6"></p><img id="image6" alt="Sudut pandang yang ditandai"><a id="compare6" target="_blank" rel="noopener">Bandingkan di Street View</a>
 <textarea rows="3" maxlength="800" aria-label="Catatan koreksi" id="text6" placeholder="Apa yang berbeda di lokasi ini?"></textarea><button id="save6">Simpan catatan</button></section>
-<div id="loading">Menyiapkan Padurenan…</div>
-<script src="render.js?v=6"></script><script src="terrain.js?v=6"></script><script src="world.js?v=6"></script><script src="details.js?v=6"></script><script src="west.js?v=6"></script><script src="streets.js?v=6"></script><script src="vida.js?v=6"></script><script src="motors.js?v=6"></script><script src="drive.js?v=6"></script><script src="people.js?v=6"></script><script src="fly.js?v=6"></script><script src="six.js?v=6"></script><script src="vehicles6.js?v=6"></script><script src="blocks6.js?v=6"></script><script src="app.js?v=6"></script>
+<div id="loading" hidden role="status"><div><span></span><b>Menyiapkan Padurenan…</b></div></div>
+<script src="render.js?v=6"></script><script src="terrain.js?v=6"></script><script src="world.js?v=6"></script><script src="details.js?v=6"></script><script src="west.js?v=6"></script><script src="streets.js?v=6"></script><script src="vida.js?v=6"></script><script src="motors.js?v=6"></script><script src="drive.js?v=61"></script><script src="people.js?v=6"></script><script src="fly.js?v=6"></script><script src="six.js?v=61"></script><script src="vehicles6.js?v=6"></script><script src="blocks6.js?v=6"></script><script src="app.js?v=61"></script><script src="menu.js?v=61"></script>
 </body></html>
