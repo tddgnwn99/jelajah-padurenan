@@ -1,0 +1,92 @@
+'use strict';
+// Small, reusable procedural sounds. All audio is unlocked by the sound button.
+let mix7=null,noise7=null,hum7=null,waterAudio7=null,nextAudio7=0,nextStep7=0,nextSong7=0,volume7=.65;
+function buildMixer7(){
+ if(mix7)return;
+ mix7=audio.createGain();mix7.gain.value=volume7;mix7.connect(audio.destination);
+ noise7=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);
+ const a=noise7.getChannelData(0);
+ for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+ function loop(hz,source){
+  let o=source?audio.createOscillator():audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),p=audio.createStereoPanner?.();
+  if(source){o.type='triangle';o.frequency.value=hz}else{o.buffer=noise7;o.loop=true}
+  f.type='lowpass';f.frequency.value=source?385:hz;g.gain.value=0;
+  o.connect(f).connect(g);if(p)g.connect(p).connect(mix7);else g.connect(mix7);
+  o.start();return {o,g:g.gain,p:p?.pan}
+ }
+ hum7=loop(87,true);waterAudio7=loop(860,false)
+}
+function cue7(hz,to,duration,level,pan=0,delay=0,timbre='sine'){
+ if(!singing||!mix7)return;
+ const t=audio.currentTime+delay,n=timbre==='noise',o=n?audio.createBufferSource():audio.createOscillator(),g=audio.createGain(),p=audio.createStereoPanner?.();
+ if(n){
+  const f=audio.createBiquadFilter();f.type='lowpass';f.frequency.value=hz;
+  o.buffer=noise7;o.connect(f).connect(g)
+ }else{
+  o.type=timbre;o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(to,t+duration);o.connect(g)
+ }
+ g.gain.setValueAtTime(.00001,t);g.gain.linearRampToValueAtTime(level,t+Math.min(.021,duration*.23));
+ g.gain.exponentialRampToValueAtTime(.00001,t+duration);
+ if(p){p.pan.value=clamp(pan,-1,1);g.connect(p).connect(mix7)}else g.connect(mix7);
+ o.start(t);o.stop(t+duration+.03)
+}
+function horn7(){
+ if(!vehicle)return;
+ if(!singing){notice('Aktifkan suara untuk mendengar klakson');return}
+ for(let hz of vehicle.type<2?[425,534]:[351,442])cue7(hz,hz*.986,.48,.089,0,0,'triangle')
+}
+function hush7(){
+ if(!mix7)return;
+ for(let node of [hum7,waterAudio7])node.g.setTargetAtTime(0,audio.currentTime,.08)
+}
+function environmentAudio7(){
+ if(!singing||onHome||!audio||townTime<nextAudio7)return;
+ nextAudio7=townTime+.105;buildMixer7();
+ const t=audio.currentTime,heading=orbit?az:pos.yaw;
+ let closest=38,passer=null,side=0;
+ if(cars7)for(const v of traffic7){
+  const dx=v.x-pos.x,dz=v.z-pos.z,d=Math.hypot(dx,dz);
+  if(d<closest){closest=d;passer=v;side=(cos(heading)*dx+sin(heading)*dz)/Math.max(1,d)}
+ }
+ const factor=orbit?.14:flying?.32:1;
+ hum7.g.setTargetAtTime(factor*.074*(1-closest/38)**2,t,.104);
+ hum7.p?.setTargetAtTime(side,t,.08);
+ if(passer)hum7.o.frequency.setTargetAtTime((passer.type===6?82:44)+4.6*passer.v,t,.095);
+ const lake=distanceTo5(water5,pos.x,pos.z);
+ waterAudio7.g.setTargetAtTime(.066*factor*clamp(1-lake/32,0,1),t,.15);
+ if(!vehicle&&!flying&&!orbit&&gait>.28&&townTime>=nextStep7){
+  nextStep7=townTime+(held.ShiftLeft?.207:.328);
+  const dirt=pos.x>-8&&pos.x<8&&pos.z<38&&pos.z>-57;
+  cue7(dirt?2250:935,0,.133,.075,0,0,'noise');cue7(dirt?145:225,61,.127,.049)
+ }
+ if(townTime<nextSong7)return;
+ nextSong7=townTime+2.4+Math.random()*3.7;
+ const corner=1-2*Math.random(),night=time6>4;
+ if(night){
+  for(let j=0;j<8;j++)cue7(4090,4270,.088,.016,corner,j*.125);
+ }else{
+  const hz=1920+Math.random()*800;
+  for(let j=0;j<3;j++)cue7(hz+j*46,hz+702,.196,.026,corner,j*.242);
+  if(time6<2&&Math.random()<.52)
+   for(let i=0;i<4;i++)cue7([555,647,702,836][i],i===3?570:803,i===3?1.14:.251,.019,-corner,.96+i*.197,'triangle')
+ }
+ if(peopleOn&&Math.hypot(pos.x+2,pos.z-31)<17){
+  cue7(1442,1423,.57,.04,-corner,.78);cue7(1281,1270,.58,.04,-corner,.94)
+ }
+ if(peopleOn&&Math.hypot(pos.x-63,pos.z+24)<20&&time6<5)cue7(163,68,.227,.077,corner,.31)
+ if(peopleOn&&[[-3,112],[-238,270],[-296,-156]].some(([x,z])=>Math.hypot(pos.x-x,pos.z-z)<18)){
+  for(let j=0;j<4;j++)cue7(940+827*(j%2),912+767*(j%2),.22,.026,.31,j*.19,'triangle')
+ }
+}
+function settings7(){
+ const cars=$('#cars7'),vol=$('#ambience7');
+ try{
+  cars7=localStorage.getItem('lalu-lintas7')!=='0';
+  const saved=localStorage.getItem('suasana7');
+  if(saved!==null)volume7=clamp(Number(saved)||0,0,1)
+ }catch{}
+ cars.checked=cars7;vol.value=volume7*100;
+ cars.onchange=()=>{cars7=cars.checked;dirty=true;try{localStorage.setItem('lalu-lintas7',cars7?'1':'0')}catch{}};
+ vol.oninput=()=>{volume7=vol.value/100;if(mix7)mix7.gain.setTargetAtTime(volume7,audio.currentTime,.05);try{localStorage.setItem('suasana7',volume7)}catch{}};
+ $('#greet7').onclick=greet7;$('#horn7').onclick=horn7
+}

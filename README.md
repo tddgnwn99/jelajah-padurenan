@@ -2,7 +2,14 @@
 
 **[Mainkan Jelajah Padurenan](https://tddgnwn99.github.io/jelajah-padurenan/)**
 
-Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V6.1 mencakup lima kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V7 mencakup lima kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+
+## Yang baru di V7
+
+- Langit berawan, dedaunan yang bergerak, genteng, pot bunga, teras, cahaya sore dan pantulan di danau. Pilih **16.30 Sore** untuk suasana yang mendekati ilustrasi Home.
+- Dari **Pilih Lokasi → Teras rumah hijau**, dekati Bu Rini saat sore. Hadap ke arahnya lalu pilih **Sapa** atau tekan **T**. Aktivitas warga berubah sesuai waktu. Nama dan dialog warga fiktif.
+- Motor dan mobil melintas dua arah. Angkot berhenti di dekat sekolah. Ketuk ikon suara untuk mengaktifkan audio lingkungan dan kendaraan. Ketuk klakson atau tekan **H** saat berkendara.
+- Pilihan **Otomatis** menyesuaikan resolusi saat bergerak. Untuk HP yang kesulitan, pilih **Hemat** dan kurangi aktivitas dengan mematikan kendaraan lewat atau warga.
 
 ## Menu utama
 
@@ -12,14 +19,14 @@ Saat bermain, tekan **Esc** atau ketuk **ikon rumah** di kiri atas. Pilih **Lanj
 
 ## Menjalankan game
 
-Buka `docs/index.html` atau jalankan `python -m http.server 8000 --directory docs` dari root repo dan buka http://localhost:8000/. Tidak ada dependensi yang perlu diunduh untuk memainkan game.
+Jalankan `python -m http.server 8000 --directory docs` dari root repo dan buka http://localhost:8000/. Seluruh aset dan [Three.js r160](docs/vendor/LICENSE-THREE.txt) disertakan secara lokal. Renderer Three.js memakai WebGL dengan geometri yang dikelompokkan per area dan tingkat detail. Jika WebGL tidak tersedia, game memakai Canvas dengan efek yang lebih sederhana.
 
 ## Merilis pembaruan
 
 GitHub Pages menerbitkan branch `main`. Jika sumbernya `/(root)`, halaman utama mengarahkan pemain ke `docs/`. Jika sumbernya `/docs`, game terbuka langsung. Kedua pengaturan memakai file game yang sama. Periksa hasil publikasi pada tab Actions.
 
 - Sunting isi `docs/` di clone terbaru. Gunakan path relatif dan perbarui parameter versi file yang berubah.
-- Jalankan `node tools/check.cjs` untuk memeriksa referensi file, membuat dunia 3D dan menguji dua rute. Gunakan Node.js 20 atau lebih baru.
+- Jalankan `node tools/check.cjs` untuk memeriksa referensi file, memvalidasi geometri Three.js, titik awal, simulasi lalu lintas dan dua rute. Gunakan Node.js 20 atau lebih baru.
 - Periksa tampilan desktop, portrait dan landscape.
 - Dari clone dengan Git yang sudah terautentikasi, `node tools/release.cjs "V7 - Perbarui lingkungan"` menjalankan uji lalu melakukan commit dan push untuk perubahan game di `docs/`. Perintah ini menolak tujuan lain, konflik versi dan file di luar pola rilis.
 - Untuk perubahan selain file game, tinjau dan commit secara terpisah. Jangan simpan kredensial dalam repo.

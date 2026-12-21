@@ -155,7 +155,7 @@ function streets(){
  let t=j/5,p=P(mix(x,prev[0],t)+m*.096,6.24-m*.103-(.42+.091*m)*sin(PI*t),mix(z,prev[1],t));
  if(last)rod(last,p,.014,.014,0x383732,3);last=p
  }}
- if(!prev||rand()<.65){at(x,z,rot);rod(P(0,4.45,0),P(0,4.97,1.18),.034,.028,grey,5);box(0,4.9,1.28,.212,.082,.51,0x46433d);box(0,4.869,1.28,.172,.045,.46,cream);at()}
+ if(!prev||rand()<.65){at(x,z,rot);rod(P(0,4.45,0),P(0,4.97,1.18),.034,.028,grey,5);box(0,4.9,1.28,.212,.082,.51,0x46433d);box(0,4.869,1.28,.172,.045,.46,0xffecaf);at()}
  prev=[x,z]
  }}
  function scatter(r,len,w){

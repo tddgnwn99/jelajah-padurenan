@@ -21,7 +21,7 @@ function resetInput(){
 }
 function backHome(){
  if(onHome)return;
- hide();resetInput();onHome=true;cancelAnimationFrame(loopId);
+ hide();hush7();resetInput();onHome=true;cancelAnimationFrame(loopId);
  document.body.classList.remove('focus');
  document.body.classList.add('atHome');
  $('#home').hidden=false;$('#toast').hidden=$('#hint').hidden=true;
@@ -58,7 +58,9 @@ function enterGame(action){
    $('#loading').hidden=false;$('#loading').onclick=()=>location.reload();console.error(error)
   }finally{preparing=false}
  }
- if(loadedWorld)run();else requestAnimationFrame(()=>requestAnimationFrame(run))
+ if(loadedWorld)run();else loadArt7().then(images=>{
+  art7=images;requestAnimationFrame(()=>requestAnimationFrame(run))
+ })
 }
 function syncHome(){
  $('#homeSound').innerHTML=icon(singing?'sound':'mute');
@@ -67,7 +69,7 @@ function syncHome(){
  $('#homeFull').innerHTML=icon(document.fullscreenElement||document.webkitFullscreenElement?'small':'full')
 }
 function setupMenus(){
- initSix();attachFlight();initDrive();
+ initSix();settings7();attachFlight();initDrive();
  $('#brand').onclick=backHome;$('.homeMark').innerHTML=icon('house');
  document.querySelectorAll('.lesson').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.symbol)));
  document.querySelectorAll('.panel').forEach(panel=>{

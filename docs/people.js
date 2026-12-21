@@ -60,8 +60,12 @@ let walkersVisible=false;
 function walkers(c){
  const data=[];walkersVisible=false;if(c.y>57)return data;
  const prev=seed;crowd=data;traffic(c);
+ if(Math.hypot(c.x-5,c.z+12)<38){flutter7();walkersVisible=true}
+ if(peopleOn)life7(c);
+
  if(peopleOn)
  residents.forEach(([road,offset,speed,shirt,pants,style],i)=>{
+ if(time6===6&&i%3||time6===5&&i%2)return;
  let s=townTime*(road===0?1.18:speed)+offset+(road===0?37:0);
  let [x,z]=walkAt(road,s),dx=x-c.x,dz=z-c.z,dist=Math.hypot(dx,dz),front=dx*sx-dz*cz;
  if(dist>(gl?52:35)||dist<.33&&c.y<6||front< -c.y||abs(dx*cz+dz*sx)>Math.max(front,0)*CX/fx+c.y+3)return;

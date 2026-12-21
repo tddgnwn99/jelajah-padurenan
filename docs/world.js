@@ -49,9 +49,9 @@ const timber=0x98623b,cream=0xffe6b9,dark=0x423a33,glass=0x374747;
 function roof(w,d,y,rise,col,fine=false,open=false){
  let a=w/2,b=d/2;
  for(let s of [-1,1]){
- let c=tone(col,s===1?1:.86);
+ let c=tone(col,s===1?1:.86);surfaceKind7=Math.abs(co)>.7?7:10;
  quad(P(-a,y,s*b),P(a,y,s*b),P(a,y+rise,0),P(-a,y+rise,0),c);
- quad(P(-a,y-.12,s*b),P(a,y-.12,s*b),P(a,y+rise-.12,0),P(-a,y+rise-.12,0),0x664333);
+ surfaceKind7=0;quad(P(-a,y-.12,s*b),P(a,y-.12,s*b),P(a,y+rise-.12,0),P(-a,y+rise-.12,0),0x664333);
  box(0,y-.19,s*b,w,.21,.129,0x89563b);
  if(fine){
  detail=1;
@@ -205,4 +205,4 @@ function field(){
  at(19,-145);for(let s of [-1,1])for(let t of [-1,1])for(let i=0;i<8;i++){let w=4-.44*i,v=w-.44;rod(P(w*s,i*4,w*t),P(v*s,i*4+4,v*t),.125,.12,0x6d7675,4);rod(P(w*s,i*4,w*t),P(-v*s,i*4+4,v*t),.062,.059,0x6d7675,4);rod(P(w*s,i*4,w*t),P(v*s,i*4+4,-v*t),.066,.066,0x6d7675,4)}
  for(let h of [20,25,30])box(0,h,0,15,.3,.4,0x6d7675);at()
 }
-function generate(){ground();buildings();field();greenery();landmarks();streets();neighbourhood();west();vida();streetDetails6()}
+function generate(){ground();buildings();field();greenery();landmarks();streets();neighbourhood();west();vida();streetDetails6();decorate7()}

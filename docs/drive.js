@@ -240,6 +240,9 @@ function hud(){engine();
  if($('#placeName').textContent!==name)$('#placeName').textContent=name;
  let available=!orbit&&!flying&&!auto,near=vehicle||closestVehicle();
  $('#ride').hidden=!available||!near;
+ if(typeof document.getElementById==='function'){
+  findNeighbour7();$('#horn7').hidden=!available||!vehicle
+ }
  if(near){
  const caption=vehicle?'Turun':'Naik '+models[near.type][0];
  if($('#rideText').textContent!==caption){

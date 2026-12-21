@@ -183,3 +183,20 @@ kbd{font:700 11px system-ui;display:inline-block;border:1px solid #fff6;border-r
 }
 @media(min-aspect-ratio:21/10){#painting{object-position:77% 82%}}
 @media(prefers-reduced-motion:reduce){.sunflecks{display:none}#homeMenu,.panel{animation:none}button{transition:none}}
+#engine7{display:block;color:#48695d;background:#ecf2e9;padding:9px 13px;border-radius:12px}
+#ambience7{width:42%}#cars7{width:20px;height:20px}
+#horn7,#greet7{z-index:3;position:absolute;box-shadow:var(--shadow);color:#fff8da;background:var(--hud);border:var(--rim);min-height:45px;border-radius:15px}
+#horn7{bottom:calc(var(--bot) + 78px);right:calc(var(--rt) + 149px);width:45px;padding:0}
+#horn7:active,#greet7:hover{background:var(--g)}
+#greet7{right:var(--rt);bottom:calc(var(--bot) + 143px)}
+#ride[hidden]+#greet7{bottom:calc(var(--bot) + 78px)}
+@media(pointer:coarse),(max-width:820px),(max-height:540px){
+ #horn7{bottom:calc(var(--bot) + 185px);right:calc(var(--rt) + 118px)}
+ #greet7{bottom:calc(var(--bot) + 239px);font-size:13px;padding:0 12px}
+ #greet7 kbd{display:none}#ride[hidden]+#greet7{bottom:calc(var(--bot) + 186px)}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #horn7{bottom:calc(var(--bot) + 99px);right:calc(var(--rt) + 111px);min-height:40px;width:41px}
+ #greet7{bottom:calc(var(--bot) + 149px);min-height:39px}
+ #ride[hidden]+#greet7{bottom:calc(var(--bot) + 100px)}
+}

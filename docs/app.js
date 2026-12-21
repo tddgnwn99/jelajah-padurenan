@@ -48,7 +48,8 @@ const places=[
  ['Bundaran','Belok ke Surya Kencana',39,-251,.95,'sign'],
  ['Surya Kencana','Gang penghubung ke jembatan',44,-279,-1.63,'tree'],
  ['Atas jembatan','Jalan Padurenan Baru',-24,-240,2.71,'pin'],
- ['Padurenan Baru','Pagar beton dan jalan kampung',-4,-170,2.22,'tree']
+ ['Padurenan Baru','Pagar beton dan jalan kampung',-4,-170,2.22,'tree'],
+ ['Teras rumah hijau','Sapa Bu Rini pada sore hari',2.18,-11.39,1.93,'pin']
 ];
 let pos={x:0,z:0,yaw:0,pitch:0},orbit=false,az=.39,el=.79,radius=66,auto=false,paused=false,seconds=0,dirty=true,lastMove=0,held={},joy=[0,0],drag=null,joystick=null,bob=0,lastFrame=0,lastTime=0,timer,selected=0;
 function notice(s){$('#toast').textContent=s;$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,2500)}
@@ -78,7 +79,7 @@ function stop(){if(auto||paused){auto=paused=false;updateUI()}$('#hint').hidden=
 function go(i){park(false);armDistance=0;
  walking6=[0,0];stepUp6=0;flying=false;lift=0;let p=places[i];pos={x:p[2],z:p[3],deck:layer5(p[2],p[3],i===25),yaw:p[4],pitch:tps?-.17:i===0?(innerWidth>innerHeight*1.84?-.16:-.074):i===8?.113:.015};auto=paused=orbit=false;selected=i;bob=stride=gait=0;hide();dirty=true;updateUI()
 }
-[0,8,16,17,18,19,20,21,22,23,24,25,26,1,2,7,5,11,12,10,13,14,15,9,6,3,4].forEach(i=>{let p=places[i],b=document.createElement('button');b.className='spot';b.innerHTML=icon(p[5])+'<span>'+p[0]+'<small>'+p[1]+'</small></span>';b.onclick=()=>{go(i);$('#hint').hidden=true};$('#places').append(b);b.dataset.idx=i});
+[0,27,8,16,17,18,19,20,21,22,23,24,25,26,1,2,7,5,11,12,10,13,14,15,9,6,3,4].forEach(i=>{let p=places[i],b=document.createElement('button');b.className='spot';b.innerHTML=icon(p[5])+'<span>'+p[0]+'<small>'+p[1]+'</small></span>';b.onclick=()=>{go(i);$('#hint').hidden=true};$('#places').append(b);b.dataset.idx=i});
 function aerial(){speed=0;pilot=false;stop();land();orbit=!orbit;az=.25;el=.87;radius=innerWidth<innerHeight?98:78;dirty=true;updateUI()}
 $('#air').onclick=$('#mini').onclick=aerial;
 $('#compass').onclick=()=>{stop();if(orbit)az=-.262;else if(vehicle)driverAim=0;else{pos.yaw=-.262;pos.pitch=0}dirty=true};
@@ -143,7 +144,7 @@ let loopId=0,lastMap=-100,gait=0,stepUp6=0,walking6=[0,0];
 function frame(now){
  if(onHome)return;
  let dt=clamp((now-lastTime)*.001,.0001,.1);lastTime=now;
- if(!document.hidden)townTime+=dt;
+ if(!document.hidden){townTime+=dt;tickTraffic7(dt);environmentAudio7()}
  if(flying){let u=lift+Number(!!held.KeyE)-Number(!!held.KeyQ);if(u)changeAltitude(13*dt*u)}
  if(auto&&!document.hidden){seconds+=dt;follow()}
  let turn=(held.ArrowRight?1:0)-(held.ArrowLeft?1:0),f=(held.KeyW||held.ArrowUp?1:0)-(held.KeyS||held.ArrowDown?1:0)-joy[1],s=(held.KeyD?1:0)-(held.KeyA?1:0)+joy[0];
@@ -164,7 +165,7 @@ function frame(now){
  }
  let moving=pilot||abs(speed)>.02||auto||!!drag||!!s||!!f||!!turn||!!joystick||!!lift||!!held.KeyE||!!held.KeyQ;
  if(!document.hidden&&gl&&now-lastFrame>85)dirty=true;
- if(dirty||lastMove&&now-lastMove>160||peopleOn&&!document.hidden&&now-lastFrame>(walkersVisible?(gl?14:26):220)){
+ if(dirty||lastMove&&now-lastMove>160||!document.hidden&&now-lastFrame>(walkersVisible?(gl?15:55):190)){
  if(!gl&&moving&&now-lastFrame<13){loopId=requestAnimationFrame(frame);return}
  lastMove=moving?now:0;lastFrame=now;dirty=false;
  let c=orbit?{x:pos.x-sin(az)*cos(el)*radius,y:here5()+1.6+sin(el)*radius,z:pos.z+cos(az)*cos(el)*radius,yaw:az,pitch:-el,zoom:1.14}:{...pos,y:here5()+(flying?alt:1.716+.013*gait*sin(bob)),zoom:innerWidth<innerHeight?.715:innerWidth>innerHeight*1.84?.87:1};
@@ -181,6 +182,8 @@ addEventListener('keydown',e=>{
  if(e.code==='Space' && e.target.closest('button') && !vehicle)return;
  if(e.target.matches('input,textarea,select')||!$('#form6').hidden)return;
  if(!e.repeat){
+ if(e.code==='KeyT')greet7();
+ if(e.code==='KeyH')horn7();
  if(e.code==='KeyV')startVida();
  if(e.code==='KeyC')perspective();
  if(e.code==='KeyG')menu('#garagePane');
@@ -207,9 +210,8 @@ $('#full').onclick=async()=>{hide();if(document.body.classList.contains('focus')
 let audio,singing=false,birds;
 $('#sound').onclick=async()=>{
  try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();let buf=audio.createBuffer(1,2*audio.sampleRate,audio.sampleRate),ar=buf.getChannelData(0),n=0;for(let i=0;i<ar.length;i++){n=.983*n+.017*(Math.random()*2-1);ar[i]=n*.11}
- let wind=audio.createBufferSource();wind.buffer=buf;wind.loop=true;wind.connect(audio.destination);wind.start()}
- if(singing){clearTimeout(birds);await audio.suspend();singing=false}else{await audio.resume();singing=true;engine();chirp()}
+ let wind=audio.createBufferSource();wind.buffer=buf;wind.loop=true;buildMixer7();wind.connect(mix7);wind.start()}
+ if(singing){clearTimeout(birds);await audio.suspend();singing=false}else{await audio.resume();singing=true;engine();nextSong7=0}
  $('#sound').innerHTML=icon(singing?'sound':'mute');$('#sound').classList.toggle('active',singing);$('#sound').setAttribute('aria-pressed',singing)
  }catch{notice('Browser ini tidak dapat memutar suara.')}}
-function chirp(){if(!singing)return;for(let i=0;i<3;i++){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+.19*i;o.frequency.setValueAtTime(2180+rn(-260,440),t);o.frequency.exponentialRampToValueAtTime(3230,t+.074);o.frequency.exponentialRampToValueAtTime(2140,t+.145);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.016,t+.04);g.gain.linearRampToValueAtTime(0,t+.16);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.18)}birds=setTimeout(chirp,rn(3600,8500))}
 addEventListener('resize',()=>{dirty=true;if(!onHome)updateUI()});

@@ -68,10 +68,10 @@ function traffic(c){
  at();continue
  }
  spot(0,0,two?.427:1.09,two?1.17:2.23,0x806951,.058,12);
- instantiate(v,active,d,c.y>27);
+ instantiate(v,active,d,c.y>27);if(active)vehicleLights7({...v,turn:steerValue,brake:braking});
  at()
  }
- if(peopleOn)passing(c)
+ if(cars7)passing(c)
 }
 // Moving traffic on the opposite lane. Fixed local meshes avoid rebuilding
 // wheel rims, windows and the articulated rider every animation frame.
@@ -136,27 +136,5 @@ function instantiate(v,active,d,high){
  let X=x*c+h*s;c0.push(v.x+X*cs-z*sn,y+h*c-x*s+z*slope,v.z+X*sn+z*cs)
  }
  c0.push(mesh[i+9])
- }
-}
-const artery5=survey([...vidaRoads[6].slice(1).reverse(),...sili.slice(1).reverse(),...raya]);
-const parkway5=survey([...tirta,...sunda.slice(1)]);
-function passing(c){
- if(c.y>38)return;
- for(let route of [0,1]){
- if(route===0&&c.x>-395||route===1&&c.z>-41)continue;
- const fn=route?parkway5:artery5,n=route?9:24;
- for(let i=0;i<n;i++){
- const t=(townTime*(route?6.93:8.17)+(route?51:30)*i)%(route?459:720),s=route?563-t:720-t;
- const type=route?[6,4,6,6,2][i%5]:[3,6,4,5,2,6,4][i%7];
- const k=route?s>468&&s<513?5.36:2.48:type===6?3.23:2.63;
- const [x,z]=fn(s,k),[a,b]=fn(s-3,k),d=Math.hypot(c.x-x,c.z-z);
- if(d>79||((x-c.x)*sx-(z-c.z)*cz)< -4)continue;
- if(!pos.deck&&Math.hypot(pos.x-x,pos.z-z)<(type===6?.43:.91)&&!tps)continue;
- walkersVisible=true;let yaw=Math.atan2(a-x,z-b);
-
- at(x,z,-yaw);
- spot(0,0,type===6?.46:1.17,type===6?1.19:type===5?3.29:2.34,0x514d49,.062,8);
- instantiate({x,z,yaw,type},false,d,false);at()
- }
  }
 }

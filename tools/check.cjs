@@ -29,6 +29,40 @@ let N=0;for(let b of cells.values()){assert(b.data.every(Number.isFinite));asser
 console.log({N,mem:Math.round(process.memoryUsage().rss/1e6),lots:lots.length,segments:segments.length,models:models.length,places:places.length});
 for(let i=0;i<=6;i++)for(let near of [true,false]){let m=vehicleMesh(i,i<5,near,false);assert(m.every(Number.isFinite));if(near)console.log(i,m.length/10)}
 for(let i=0;i<places.length;i++){go(i);let y=here5();assert(Number.isFinite(y));assert(!occupied(pos.x,pos.z,.2),places[i][0])}
+assert.equal(THREE.REVISION,'160');
+for(const g of cells.values()){
+ g.data=g.data.subarray(0,g.used*10);g.mat=g.mat.subarray(0,g.used);g.r*=1.42;
+}
+const root7=buildTiles7(new THREE.ShaderMaterial());
+assert(root7 instanceof THREE.Group);
+let total7=0;
+for(const mesh of root7.children){
+ const position=mesh.geometry.attributes.position;
+ assert(position.array.every(Number.isFinite));
+ assert.equal(position.count,mesh.geometry.attributes.pigment.count);
+ assert(Number.isFinite(mesh.geometry.boundingSphere.radius));
+ total7+=position.count;
+}
+assert.equal(total7,N*3);
+const attr7=new THREE.BufferAttribute(new Float32Array(9),3);
+attr7.clearUpdateRanges();attr7.addUpdateRange(0,9);
+for(let i=0;i<places.length;i++){
+ go(i);sx=sin(pos.yaw);cz=cos(pos.yaw);CX=fx=500;
+ const dynamic=walkers({...pos,y:here5()+1.716});
+ assert(dynamic.every(Number.isFinite),places[i][0]);
+ assert.equal(dynamic.length%10,0);
+}
+let stopped7=false;
+go(0);
+for(let frame=0;frame<2400;frame++){
+ tickTraffic7(.05);
+ for(const v of traffic7){
+  assert(Number.isFinite(v.x+v.z+v.yaw+v.v));
+  if(v.wait>0&&v.v<.1)stopped7=true;
+ }
+}
+assert(stopped7,'Angkot stops near school');
+console.log({tiles:root7.children.length,vertices:total7,traffic:traffic7.length,stopped7});
 for(let rr=0;rr<2;rr++){
  if(!rr){go(0);board(fleet[0]);pilotToggle()}else startVida();
  let s=0,top=0,under=0,dist=0,last=null,blocked=0;const collisions=[];
