@@ -246,6 +246,7 @@ function initThree7(gl){
  fill([0,0,0,1,1,0,1,0,0,0x000000]);
  renderer.compile(scene,camera);
  if(shaderError)throw shaderError;
+ const sync8=bikeScene8(scene,uniforms);
  const nearby=[];
  return {webgl2,renderer,scene,camera,resize(w,h){renderer.setSize(w,h,false)},
  render(c,a){
@@ -269,6 +270,6 @@ function initThree7(gl){
    for(let i=0;i<4;i++)points[i].fromArray(nearby[i]||[0,-999,0]);
    uniforms.beam.value.set(vehicle?pos.x:999,vehicle?pos.z:999,pos.yaw)
   }
-  fill(a);renderer.render(scene,camera)
+  sync8();fill(a);renderer.render(scene,camera)
  }}
 }

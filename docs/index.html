@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#154b3a">
-<title>Jelajah Padurenan • Tur 3D Bekasi V7</title>
+<title>Jelajah Padurenan • Tur 3D Bekasi V8</title>
 <style>
 :root{--g:#115644;--ink:#182e28;--paper:#fffefa;--sun:#ffc454;--gap:clamp(16px,2.5vw,34px);--top:max(env(safe-area-inset-top),var(--gap));--bot:max(env(safe-area-inset-bottom),var(--gap));--lt:max(env(safe-area-inset-left),var(--gap));--rt:max(env(safe-area-inset-right),var(--gap));--shadow:0 4px 20px #15281829,0 1px 4px #101c1421}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;overflow:hidden;height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);overscroll-behavior:none;background:#cdddc1;user-select:none;touch-action:none}body{position:fixed;inset:0}#view{width:100%;height:100%;display:block;cursor:grab}#view:active{cursor:grabbing}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -74,7 +74,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
 @media(pointer:coarse),(max-width:740px),(max-height:540px){#quick5{top:calc(var(--top) + 67px);min-height:37px;font-size:12px;padding:0 12px;gap:5px}}
 @media(max-width:400px),(max-height:540px){#quick5{top:calc(var(--top) + 55px)}}
 .focus #quick5{display:none}
-</style><link rel="stylesheet" href="six.css?v=7"><link rel="stylesheet" href="menu.css?v=7"></head>
+</style><link rel="stylesheet" href="six.css?v=8"><link rel="stylesheet" href="menu.css?v=8"></head>
 <body class="atHome"><main id="home">
  <img id="painting" src="padurenan.webp" fetchpriority="high" alt="">
  <div class="sunflecks" aria-hidden="true"></div>
@@ -92,7 +92,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
   <button id="prefs" title="Pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><path d="M9.6 3.1 10 2h4l.7 2.5 2 .9L19 4.3l2.6 3.5L20 9.7v3.6l1.7 2-2.3 3.6-2.6-.7-2 1.2L14 22h-4l-.8-2.6-2-1.2-2.6.7-2.3-3.6 1.7-2V9.7L2.4 7.8 5 4.3l2.3 1.1 2-.9Z"/><circle cx="12" cy="12" r="3.6"/></svg></button>
   <button id="homeFull" title="Layar penuh" aria-label="Layar penuh"></button>
  </div>
- <small class="version">V7</small>
+ <small class="version">V8</small>
 </main>
 <button id="veil" hidden aria-label="Tutup panel" tabindex="-1"></button>
 <section class="panel v6panel" id="firstGuide" hidden>
@@ -117,7 +117,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
 <button id="ride" hidden><span id="rideMark"></span><span id="rideText">Naik</span><kbd>E</kbd></button>
 <button id="greet7" hidden><svg viewBox="0 0 24 24"><path d="M3 4h18v13H10l-6 4V4M8 10h.1m3.9 0h.1m3.9 0h.1"/></svg><span>Sapa</span><kbd>T</kbd></button>
 <button id="horn7" hidden title="Klakson (H)" aria-label="Klakson"><svg viewBox="0 0 24 24"><path d="M2 11h6l8-5v13l-8-5H2zM8 11v3m11-5q3 3 0 7m2-10q5 6 0 13"/></svg></button>
-<div id="dash" hidden><strong id="area" style="grid-column:span 2;color:#d8ede3;font-size:12px"></strong><span><b id="speed">0</b> km/jam</span><b id="distance"></b><button id="assist">Ke Al-Muhtadin</button><button id="target5">⇄ Ke K Teknik</button></div>
+<div id="dash" hidden><strong id="area" style="grid-column:span 2;color:#d8ede3;font-size:12px"></strong><span><b id="speed">0</b> km/jam</span><b id="distance"></b><button id="assist">Ke Al-Muhtadin</button><button id="target5">⇄ Ke K Teknik</button><div id="signals8" hidden><button data-blink="-1" aria-label="Sein kiri" aria-pressed="false">←</button><button data-blink="2" aria-label="Hazard" aria-pressed="false">△</button><button data-blink="1" aria-label="Sein kanan" aria-pressed="false">→</button></div></div>
 <section class="panel" id="garagePane" hidden><header><h2>Garasi</h2><button class="close" aria-label="Tutup"></button></header><p>Pilih kendaraan untuk langsung naik di jalan terdekat. Kendaraan panggilan sebelumnya akan diganti.</p><button id="inspectOpen6"><svg viewBox="0 0 24 24"><path d="m12 3 9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9"/></svg>Lihat model 360°</button></section>
 <nav><button id="garage"><svg viewBox="0 0 24 24"><path d="M2 12 5 5h14l3 7v6H2ZM2 12h20M5 15h2m10 0h2M5 18v2m14-2v2"/></svg>Garasi</button><button id="tour"></button><button id="fly"></button><button id="air"></button><button id="spots"></button></nav>
 <section class="panel" id="places" hidden><header><h2>Pilih lokasi</h2><button class="close" aria-label="Tutup"></button></header><button id="return5"><b>▶</b><span>Rute pulang via Vida<small>Al-Muhtadin → K Teknik · 1,5 km · V</small></span></button></section>
@@ -125,7 +125,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
 <p><b>Warga &amp; lalu lintas</b><br>Berjalanlah ke arah warga yang sedang beraktivitas. Pilih Sapa atau tekan T. Saat berkendara, tekan H untuk membunyikan klakson. Aktifkan suara untuk mendengar aktivitas di sekitarmu. Pilih waktu berbeda untuk melihat rutinitas warga.</p>
 <p><b>Suasana dan koreksi</b><br>Pilih ikon matahari atau bulan untuk mengganti waktu dan kualitas grafis. Pilih Tandai lokasi ini atau tekan M untuk mencatat perbedaan. Ekspor catatan dari menu yang sama.</p><p><a id="pano" target="_blank" rel="noopener noreferrer">Bandingkan titik ini di Street View ↗</a><br><small>Google Maps akan mencari panorama terdekat sesuai arah pandangmu. Posisi bisa bergeser.</small></p>
 <p><b>Rute pulang via Vida</b><br>Tekan V atau buka Lokasi untuk langsung naik Stylo dari sekolah dan mengikuti rute pulang. Gerakkan kemudi untuk mengambil alih. Tombol ⇄ di panel kendaraan mengganti tujuan. Tekan R untuk mulai atau berhenti.</p>
-<a target="_blank" rel="noopener" href="https://maps.app.goo.gl/HdcQPkiEe3Q16nZ89">Lihat rute pulang di Google Maps ↗</a><p><b>Kendaraan dan kamera</b><br>Dekati titik kuning di peta lalu tekan Naik atau E. G membuka Garasi. C mengganti kamera TPS dan FPS. Tekan Turun atau E untuk parkir.</p>
+<a target="_blank" rel="noopener" href="https://maps.app.goo.gl/HdcQPkiEe3Q16nZ89">Lihat rute pulang di Google Maps ↗</a><p><b>Kendaraan dan kamera</b><br>Dekati titik kuning di peta lalu tekan Naik atau E. G membuka Garasi. C mengganti kamera. Saat berkendara pilih TPS, kokpit, jarak dekat atau kamera sinematik. Geser layar untuk menoleh. Di Stylo gunakan Z dan X untuk sein, B untuk hazard. Tekan sekali lagi untuk mematikan. Tekan Turun atau E untuk parkir.</p>
 <p><b>Mengemudi</b><br>Dorong joystick atau W untuk gas, tarik atau S untuk rem dan mundur. Belok dengan joystick atau A dan D. Spasi untuk rem. Geser layar untuk melihat sekitar.</p>
 <p><b>Ke Al-Muhtadin</b><br>Ikuti garis biru di peta kecil atau tekan R untuk berkendara otomatis. Gerakkan kemudi untuk mengambil alih. Gunakan Lokasi untuk langsung pindah.</p>
 <p><b>Jalan kaki</b><br>Gunakan joystick kiri atau WASD. Geser kanan untuk menoleh ke kanan dan geser atas untuk melihat ke atas. Tombol panah kiri dan kanan juga bisa memutar pandangan.</p>
@@ -136,8 +136,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
 <p>Rekonstruksi ilustratif dari peta, citra satelit, dan Google Street View di sekitar K Teknik (Januari 2019 dan Februari 2022), jalur Saba dan kampung (Maret 2025), serta Narogong, kawasan Vida, Padurenan Baru dan depan sekolah (Mei 2025). Warga adalah karakter ilustratif. Posisi, elevasi, serta detail bangunan merupakan perkiraan. Penanda K Teknik mengikuti pin di peta.</p>
 <a href="https://maps.app.goo.gl/UPwUv32LN9ryZMmx6" target="_blank" rel="noopener">Buka referensi Google Maps</a></section>
 <section id="inspect6" class="panel v6panel" hidden><header><h2>Garasi 360°</h2><button class="close" aria-label="Tutup"></button></header>
-<canvas id="turn6" width="600" height="352" tabindex="0" aria-label="Model kendaraan, geser untuk memutar"></canvas><p>Geser model untuk memutar</p>
-<div id="switch6"><button id="prev6" aria-label="Kendaraan sebelumnya"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><div><b id="title6"></b><small id="info6"></small></div><button id="next6" aria-label="Kendaraan berikutnya"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div><button id="drive6">Naik</button></section>
+<canvas id="turn6" width="960" height="560" tabindex="0" aria-label="Model kendaraan, geser untuk memutar"></canvas><div id="views8"><button data-a="0">Depan</button><button data-a="1.571">Kanan</button><button data-a="3.142">Belakang</button><button data-a="-1.571">Kiri</button><button data-a=".83">¾</button></div>
+<div id="switch6"><button id="prev6" aria-label="Kendaraan sebelumnya"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><div><b id="title6"></b><small id="info6"></small></div><button id="next6" aria-label="Kendaraan berikutnya"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div><div id="options8">
+ <div id="paint8"><b id="tone8">Krem</b><button aria-label="Krem" style="--swatch:#f3e2c6"></button><button aria-label="Hijau" style="--swatch:#285952"></button><button aria-label="Burgundi" style="--swatch:#842539"></button><button aria-label="Biru" style="--swatch:#334462"></button><button aria-label="Grafit" style="--swatch:#39363a"></button></div>
+ <div id="demo8"><button id="light8" aria-pressed="false">Lampu</button><button id="rev8">Dengar mesin</button></div>
+ </div><button id="drive6">Naik</button></section>
 <section class="panel v6panel" id="panel6" hidden><header><h2 id="prefTitle">Suasana</h2><button class="close" aria-label="Tutup"></button></header>
 <div class="sectionTag">Waktu</div><div id="times6"></div><label class="setting">Kualitas grafis<select id="quality6"><option value="auto">Otomatis</option><option value="low">Hemat</option><option value="mid">Sedang</option><option value="high">Tinggi</option><option value="ultra">Ultra</option></select></label>
 <label class="setting">Kendaraan lewat<input type="checkbox" id="cars7" checked></label>
@@ -148,5 +151,5 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
 <section class="panel v6panel" id="form6" hidden><header><h2>Koreksi lingkungan</h2><button class="close" aria-label="Tutup"></button></header><p id="coord6"></p><img id="image6" alt="Sudut pandang yang ditandai"><a id="compare6" target="_blank" rel="noopener">Bandingkan di Street View</a>
 <textarea rows="3" maxlength="800" aria-label="Catatan koreksi" id="text6" placeholder="Apa yang berbeda di lokasi ini?"></textarea><button id="save6">Simpan catatan</button></section>
 <div id="loading" hidden role="status"><div><span></span><b>Menyiapkan Padurenan…</b></div></div>
-<script src="vendor/three.min.js?v=160"></script><script src="render.js?v=7"></script><script src="terrain.js?v=7"></script><script src="world.js?v=7"></script><script src="details.js?v=7"></script><script src="west.js?v=7"></script><script src="streets.js?v=7"></script><script src="vida.js?v=7"></script><script src="motors.js?v=7"></script><script src="drive.js?v=7"></script><script src="people.js?v=7"></script><script src="fly.js?v=7"></script><script src="six.js?v=7"></script><script src="vehicles6.js?v=7"></script><script src="blocks6.js?v=7"></script><script src="three7.js?v=7"></script><script src="kampung7.js?v=7"></script><script src="living7.js?v=7"></script><script src="sound7.js?v=7"></script><script src="app.js?v=7"></script><script src="menu.js?v=7"></script>
+<script src="vendor/three.min.js?v=160"></script><script src="render.js?v=8"></script><script src="terrain.js?v=8"></script><script src="world.js?v=8"></script><script src="details.js?v=8"></script><script src="west.js?v=8"></script><script src="streets.js?v=8"></script><script src="vida.js?v=8"></script><script src="motors.js?v=8"></script><script src="drive.js?v=8"></script><script src="people.js?v=8"></script><script src="fly.js?v=8"></script><script src="six.js?v=8"></script><script src="vehicles6.js?v=8"></script><script src="blocks6.js?v=8"></script><script src="three7.js?v=8"></script><script src="kampung7.js?v=8"></script><script src="living7.js?v=8"></script><script src="sound7.js?v=8"></script><script src="stylo8.js?v=8"></script><script src="app.js?v=8"></script><script src="menu.js?v=8"></script>
 </body></html>

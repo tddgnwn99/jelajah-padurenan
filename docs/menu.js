@@ -58,7 +58,7 @@ function enterGame(action){
    $('#loading').hidden=false;$('#loading').onclick=()=>location.reload();console.error(error)
   }finally{preparing=false}
  }
- if(loadedWorld)run();else loadArt7().then(images=>{
+ if(loadedWorld)run();else Promise.all([loadArt7(),loadBike8()]).then(([images])=>{
   art7=images;requestAnimationFrame(()=>requestAnimationFrame(run))
  })
 }

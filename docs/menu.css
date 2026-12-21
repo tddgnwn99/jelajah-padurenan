@@ -200,3 +200,30 @@ kbd{font:700 11px system-ui;display:inline-block;border:1px solid #fff6;border-r
  #greet7{bottom:calc(var(--bot) + 149px);min-height:39px}
  #ride[hidden]+#greet7{bottom:calc(var(--bot) + 100px)}
 }
+#signals8,#views8,#paint8,#demo8{display:flex;gap:6px;align-items:center}
+#signals8{grid-column:1/-1}
+#signals8 button{padding:0;flex:1;min-height:34px;background:#ffffff15;color:#fff4ca;border-radius:10px;font-size:21px}
+#signals8 button[aria-pressed=true]{background:#ffcd60;color:#3f2a12;animation:blink8 .77s infinite}
+@keyframes blink8{50%{background:#ce852f}}
+#views8{margin-top:7px}
+#views8 button,#demo8 button{padding:0 5px;min-height:36px;flex:1;background:#e8efe7;font-size:13px;border-radius:10px}
+#views8 button:hover,#demo8 button:hover,#demo8 button[aria-pressed=true]{background:#195846;color:white}
+#turn6{background:radial-gradient(ellipse at 50% 42%,#fffcf2,#e4ede6 64%,#c9ded4);border:1px solid #12372718}
+#paint8{justify-content:center}
+#paint8 b{font-size:14px;min-width:70px}
+#paint8 button{width:36px;min-height:36px;border-radius:100%;padding:0;background:var(--swatch);border:3px solid #fffdf4;box-shadow:inset 0 0 0 1px #0001,0 0 0 1px #143d3828}
+#paint8 button[aria-pressed=true]{box-shadow:0 0 0 2px #164c3c}
+#demo8{margin:11px 0}
+#inspect6 #drive6{min-height:44px;border-radius:13px;background:#145c4a;font-size:15px;font-weight:700}
+@media (max-height:490px) and (orientation:landscape){
+ #inspect6{width:min(97vw,780px);display:grid;grid-template-columns:1.32fr 1fr;gap:6px 12px}
+ #inspect6 header{grid-column:1/-1;padding:5px 0;margin:-5px 0 0;top:0;position:static}
+ #inspect6 #turn6{width:100%;grid-row:2/4;align-self:center;max-height:calc(100dvh - 149px);object-fit:contain}
+ #inspect6 #views8{grid-column:1;grid-row:4;margin:0}
+ #views8 button{font-size:11px;padding:0 2px}
+ #switch6{grid-column:2;grid-row:2;margin:0}
+ #options8{grid-column:2;grid-row:3}#demo8{margin:10px 0 0}
+ #inspect6 #drive6{width:100%;grid-column:2;grid-row:4;min-height:36px}
+ #paint8 button{min-height:30px;width:30px}#paint8 b{font-size:12px;min-width:52px}
+ #signals8 button{min-height:27px}
+}

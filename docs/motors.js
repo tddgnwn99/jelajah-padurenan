@@ -7,7 +7,7 @@ const models=[
  ['Hatchback','Mobil kota',0xf49933,16]
 ];
 const fleet=[
- [0,1.28,-13.42,3.95],[1,2.04,25.8,3.68],[2,-2.45,17.3,2.92],[3,-8.5,36.82,1.48],[4,63.06,94,.1],
+ [0,1.28,-13.42,4.63],[1,2.04,25.8,3.68],[2,-2.45,17.3,2.92],[3,-8.5,36.82,1.48],[4,63.06,94,.1],
  [4,20,112.8,4.72],[1,-210.58,211,3.34],[3,-638.9,399.9,.01],[0,-442,282.01,4.64],
  [2,-480.6,337.5,.01],[4,-602.3,265,.45],[3,-628.7,328.4,3.25],[3,-620.6,301.4,3.55],[1,-612,326,4.64],[0,-610,326.2,4.6],[4,42,287.55,4.78],
  [1,-494.6,-104,.09],[4,-448,-131.8,1.62],[0,-320,-157,1.18],[3,-137,-225,1.31],[1,15,-242,1.4],[0,49,-279.71,-1.58],[1,11,-156,2.21]
@@ -52,6 +52,7 @@ function motorist(){
  }
 }
 function traffic(c){
+ queue8.length=0;
  if(tps&&!vehicle&&!orbit&&!flying&&!auto){
  seed=401;walker(4,pos.x,pos.z,PI-pos.yaw,stride,0x0c8478,0x213650,3,false)
  }
@@ -60,6 +61,10 @@ function traffic(c){
  if(d>85||front< -c.y-1||abs(dx*cz+dz*sx)>Math.max(front,0)*CX/fx+c.y+4)continue;
  seed=295+i;let two=v.type<2,col=models[v.type][2];
  at(v.x,v.z,-v.yaw);
+ if(v.type===0&&bikes8[0]&&typeof THREE!=='undefined'){
+  spot(0,0,.347,1.027,0x695747,.058,12);
+  bikeDraw8(v,active,d);at();continue
+ }
  if(active&&!tps&&!orbit){
  if(two){bike6(col,v.type===1,true,true);for(let side of [-1,1]){rod(P(.244*side,1.12,.12),P(.294*side,1.058,-.316),.075,.053,0x0e776a);oval(.294*side,1.058,-.337,.057,.048,.079,0x563f37,7)}}
  else{box(0,1.03,-1.57,1.75,.059,.64,col);box(0,1.05,-1.19,1.67,.078,.25,rubber);
@@ -100,7 +105,16 @@ function vehicleMesh(type,active,near,far){
  if(models3D.has(key))return models3D.get(key);
  let old=crowd,m=[],col=models[type]?.[2],two=type<2,spin=roll;
  roll=0;crowd=m;at(0,0,0);
- if(type===6){bike6(0xb53a33,true,near,false);motorist()}else if(type===5)deliveryTruck(far);else if(far){
+ if(type===6&&far){
+  for(let z of [-.632,.632])rod(P(-.077,.316,z),P(.077,.316,z),.29,.29,rubber,9);
+  box(0,.34,0,.34,.316,1.17,0xb53a33);box(0,.65,.22,.317,.154,.84,rubber);
+  rod(P(0,.801,.16),P(0,1.41,-.05),.19,.215,0x0e776a,6);
+  oval(0,1.607,-.075,.217,.22,.21,0xffb337,6);
+  for(let s of [-1,1]){
+   rod(P(.151*s,1.36,-.05),P(.247*s,.985,-.398),.08,.05,0x0e776a,4);
+   rod(P(.13*s,.847,.13),P(.166*s,.319,-.09),.119,.067,0x24314b,4)
+  }
+ }else if(type===6){bike6(0xb53a33,true,near,false);motorist()}else if(type===5)deliveryTruck(far);else if(far){
  box(0,.26,0,two?.42:1.76,two?.43:.61,two?1.51:3.67,col);
  box(0,.77,type===2?-1:0,two?.33:1.56,two?.17:.71,two?1.2:type===2?1.46:2.92,glass)
  }else if(two){

@@ -2,9 +2,27 @@
 
 **[Mainkan Jelajah Padurenan](https://tddgnwn99.github.io/jelajah-padurenan/)**
 
-Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V7 mencakup lima kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V8 mencakup lima kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
 
-## Yang baru di V7
+## V8.0 • Stylo 160
+
+Mulai di K Teknik dan naik ke Stylo krem di depan rumah hijau. Gas lurus untuk keluar dari teras dengan bantuan kemudi. Belok manual untuk mengambil alih. Pilih **Garasi → Lihat model 360°** untuk melihat lima sudut, memutar motor, mencoba warna dan lampu, serta mendengar simulasi suara mesin. Warna garasi berlaku untuk motor panggilan. Stylo yang semula di depan rumah tetap krem.
+
+- **C** atau tombol kamera mengganti tampilan antara TPS jauh, kokpit, TPS dekat dan sinematik. Geser layar untuk menoleh.
+- **Z** dan **X** menyalakan sein kiri dan kanan pada Stylo. **B** untuk hazard. Tekan lagi untuk mematikan. Tombol juga tersedia di panel kecepatan.
+- **H** membunyikan klakson jika suara aktif. Audio mesin, ban, rem dan sein disintesis secara lokal.
+- **E** untuk naik atau turun. Dalam TPS, berhenti dahulu untuk melihat animasi turun. Speedometer kokpit mengikuti kecepatan di dalam game.
+
+Model Stylo dibuat khusus berdasarkan [foto produk Honda](https://www.astra-honda.com/product/stylo-160), [brosur Honda](https://asset.astra-honda.com/uploads/download/fa-ahm-e-brochure-honda-stylo-2026-1080x1920-px-1-23092026-062229.pdf) dan [galeri OTO](https://www.oto.com/motor-baru/honda/stylo-160/gambar). Warna, detail, animasi dan suara adalah interpretasi artistik. Empat kendaraan lain masih menggunakan model generasi sebelumnya.
+
+### Aset dan performa
+
+- Jalankan `python tools/stylo.py` dengan NumPy untuk membuat ulang kedua berkas GLB terkompresi. Pemain cukup membuka situs. Model menyimpan warna dan bayangan kontak pada vertex. Atribut khusus `_STYLE` menyimpan jenis material serta kelompok komponen bergerak.
+- Paket jalanan memuat 392, 1.932, 6.630 dan 13.892 segitiga per motor sesuai jarak, perangkat dan pengaturan grafis. Model studio 21.628 segitiga dimuat saat melihat Stylo di garasi. WebGL memakai geometri bersama dan instancing untuk motor parkir. Canvas memakai mesh yang lebih sederhana saat bermain.
+- Gunakan HTTP untuk memuat file lokal. Jika browser gagal membuka aset terkompresi, game tetap dapat berjalan dengan model sebelumnya.
+- `node tools/check.cjs` memeriksa integritas GLB, jarak sumbu roda, batas jumlah segitiga, kamera, jumlah instans, keluar dari teras dan kedua rute otomatis. FPS bergantung pada perangkat.
+
+## Lingkungan V7
 
 - Langit berawan, dedaunan yang bergerak, genteng, pot bunga, teras, cahaya sore dan pantulan di danau. Pilih **16.30 Sore** untuk suasana yang mendekati ilustrasi Home.
 - Dari **Pilih Lokasi → Teras rumah hijau**, dekati Bu Rini saat sore. Hadap ke arahnya lalu pilih **Sapa** atau tekan **T**. Aktivitas warga berubah sesuai waktu. Nama dan dialog warga fiktif.
@@ -28,7 +46,7 @@ GitHub Pages menerbitkan branch `main`. Jika sumbernya `/(root)`, halaman utama 
 - Sunting isi `docs/` di clone terbaru. Gunakan path relatif dan perbarui parameter versi file yang berubah.
 - Jalankan `node tools/check.cjs` untuk memeriksa referensi file, memvalidasi geometri Three.js, titik awal, simulasi lalu lintas dan dua rute. Gunakan Node.js 20 atau lebih baru.
 - Periksa tampilan desktop, portrait dan landscape.
-- Dari clone dengan Git yang sudah terautentikasi, `node tools/release.cjs "V7 - Perbarui lingkungan"` menjalankan uji lalu melakukan commit dan push untuk perubahan game di `docs/`. Perintah ini menolak tujuan lain, konflik versi dan file di luar pola rilis.
+- Dari clone dengan Git yang sudah terautentikasi, `node tools/release.cjs "V8 - Perbarui kendaraan"` menjalankan uji lalu melakukan commit dan push untuk perubahan game di `docs/`. Perintah ini menolak tujuan lain, konflik versi dan file di luar pola rilis.
 - Untuk perubahan selain file game, tinjau dan commit secara terpisah. Jangan simpan kredensial dalam repo.
 
 Pengaturan pemain dan catatan koreksi berada di penyimpanan lokal browser masing-masing. Data lokal tidak berpindah antar-domain.

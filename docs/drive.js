@@ -65,7 +65,7 @@ function directions(){
  for(let n=source;n;n=n.next)if(apart(steps.at(-1),n.p)>.04)steps.push(n.p);
  return steps
 }
-let steerValue=0,chaseYaw=null,armDistance=0,plan=[],lean=0;
+let leavePorch8=false,steerValue=0,chaseYaw=null,armDistance=0,plan=[],lean=0;
 function curvedDrive(raw){
  // Round corners inside their road widths and precompute a braking envelope.
  let v=raw.map(p=>p.slice()),out=[v[0]];
@@ -111,6 +111,9 @@ function pilotToggle(){
  dirty=true
 }
 function board(v){
+ leavePorch8=v===fleet[0]&&abs(v.z+13.42)<.1&&abs(v.x-1.28)<.1&&abs(v.yaw-4.63)<.02;
+ mountSide8=(pos.x-v.x)*cos(v.yaw)+(pos.z-v.z)*sin(v.yaw)>0?1:-1;
+ mount8=0;dropping8=false;cam8=0;changeSignal8(0);velocity8=bump8=0;braking=false;starter8(v.type);
  stop();land();orbit=false;pitchLoad=0;armDistance=0;vehicle=v;chaseYaw=null;lean=steerValue=0;tps=true;speed=driverAim=roll=0;pilot=false;
  pos={x:v.x,z:v.z,yaw:v.yaw,pitch:-.21,deck:layer5(v.x,v.z,v.deck)};
  returning=v.z< -117||v.x< -480&&v.z<218||Math.hypot(v.x+632,v.z-318)<29;
@@ -128,11 +131,12 @@ function spawn(type){
  spawned={x,z,type,yaw:angle,deck:pos.deck};fleet.push(spawned);board(spawned)
 }
 function park(findSide=true){
+ dropping8=false;changeSignal8(0);
  if(!vehicle)return;
  const v=vehicle;
  if(findSide){
  let w=v.type<2?.89:1.43,found=false;
- for(let r of [PI/2,-PI/2,PI*.75,-PI*.75,PI,0]){
+ for(let r of [mountSide8*PI/2,-mountSide8*PI/2,PI*.75,-PI*.75,PI,0]){
  let x=v.x+sin(v.yaw+r)*(abs(cos(r))>.5?w*1.73:w),z=v.z-cos(v.yaw+r)*(abs(cos(r))>.5?w*1.73:w);
  if(usableRoad(x,z,.23)&&!fleet.some(other=>other!==v&&Math.hypot(other.x-x,other.z-z)<(other.type<2?.73:1.85))){pos.x=x;pos.z=z;found=true;break}
  }
@@ -142,11 +146,21 @@ function park(findSide=true){
 }
 function useVehicle(){
  if(flying||orbit||auto)return;
- stop();if(vehicle)park();else{let v=closestVehicle();if(v)board(v);else notice('Dekati kendaraan atau pilih dari Garasi')}
+ stop();
+ if(vehicle?.type===0&&tps&&bikes8[2]&&!dropping8&&!pilot&&abs(speed)<.2){
+  dropping8=true;dirty=true;return
+ }
+ if(vehicle)park();else{let v=closestVehicle();if(v)board(v);else notice('Dekati kendaraan atau pilih dari Garasi')}
  updateUI();dirty=true
 }
 function perspective(){
- stop();land();orbit=false;tps=!tps;pos.pitch=tps?-.18:vehicle?-.231:0;driverAim=0;dirty=true;updateUI()
+ stop();land();orbit=false;
+ if(vehicle){
+  cam8=(cam8+1)%4;tps=cam8!==1;armDistance=0;
+  pos.pitch=[-.21,vehicle.type<2?(innerWidth>innerHeight*1.9?-.389:-.328):-.26,-.235,-.136][cam8];
+  notice(['TPS jauh','Kokpit','TPS dekat','Sinematik'][cam8])
+ }else{tps=!tps;pos.pitch=tps?-.18:0}
+ driverAim=0;dirty=true;updateUI()
 }
 function drive(dt,f,s){
  if(orbit)return;
@@ -163,7 +177,7 @@ function drive(dt,f,s){
  steerValue+=(clamp(s,-1,1)-steerValue)*(1-Math.exp(-dt*13));
   braking=speed>target+.1;
  speed+=clamp(target-speed,-slow*dt,slow*dt);
- if(!drag){driverAim*=Math.exp(-dt*(abs(speed)>.5?4:0));if(abs(driverAim)<.001)driverAim=0}
+ if(!drag&&cam8!==3){driverAim*=Math.exp(-dt*(abs(speed)>.5?4:0));if(abs(driverAim)<.001)driverAim=0}
  if(pilot){
  let dist=speed*dt;
  while(navPath.length>1){
@@ -180,8 +194,16 @@ function drive(dt,f,s){
  }
  }else{
  let travel=speed*dt;
+ // Feed the same light lane assist through the first curve out of the driveway.
+ if(s||f<0||pilot)leavePorch8=false;
+ if(leavePorch8&&travel>0){
+  const angle=deltaAngle(3.09-v.yaw);
+  v.yaw+=clamp(angle,-.545*travel,.545*travel);
+  steerValue=Math.max(-.89,angle*1.5);
+  if(abs(angle)<.02)leavePorch8=false
+ }
  // Light steering assistance only on narrow lanes with the stick centred.
- if(!s&&speed>.1&&!inSchool(v.x,v.z)){
+ if(!s&&!leavePorch8&&speed>.1&&!inSchool(v.x,v.z)){
  let m=laneMatch(v.x,v.z),a=m.yaw;
  if(cos(a-v.yaw)<0)a+=PI;
  let angle=deltaAngle(a-v.yaw);
@@ -191,7 +213,7 @@ function drive(dt,f,s){
  v.yaw+=(angle+correction)*(1-Math.exp(-dt*4.4))
  }}
  
- v.yaw+=steerValue*dt*Math.min(1,abs(speed)/1.55)*(two?1.89:1.48)*(speed<-.15?-1:1)*(1-.32*abs(speed)/top);
+ if(!leavePorch8)v.yaw+=steerValue*dt*Math.min(1,abs(speed)/1.55)*(two?1.89:1.48)*(speed<-.15?-1:1)*(1-.32*abs(speed)/top);
  let n=Math.ceil(abs(travel)/.15);
  for(let i=0;i<n;i++){
  let u=sin(v.yaw)*travel/n,w=-cos(v.yaw)*travel/n,x=pos.x+u,z=pos.z+w;
@@ -205,13 +227,16 @@ function drive(dt,f,s){
  if(abs(speed)>.01||s||abs(driverAim)>.001||pos.yaw!==v.yaw+driverAim||pos.x!==v.x||pos.z!==v.z)dirty=true;
  let load=clamp((target-speed)*.007,-.057,.044);
  pitchLoad+=(load-pitchLoad)*(1-Math.exp(-dt*5.5));
+ if(pilot)leavePorch8=false;
+ if(pilot)steerValue=clamp(deltaAngle(v.yaw-lastYaw)/dt*.46,-1,1);
  let bank=two?clamp(deltaAngle(v.yaw-lastYaw)/dt*speed*.038,-.29,.29):0;
  lean+=(bank-lean)*(1-Math.exp(-dt*6.8));
  if(chaseYaw===null)chaseYaw=v.yaw;
  chaseYaw+=deltaAngle(v.yaw-chaseYaw)*(1-Math.exp(-dt*9));
  if(abs(deltaAngle(v.yaw-chaseYaw))<.0004)chaseYaw=v.yaw;
  if(abs(lean)>.001||chaseYaw!==v.yaw)dirty=true;
- v.x=pos.x;v.z=pos.z;v.deck=pos.deck=layer5(pos.x,pos.z,pos.deck);pos.yaw=(tps?chaseYaw:v.yaw)+driverAim;roll+=speed*dt/(two?(v.type===1?.305:.257):.297);
+ v.x=pos.x;v.z=pos.z;v.deck=pos.deck=layer5(pos.x,pos.z,pos.deck);pos.yaw=(tps?chaseYaw:v.yaw)+driverAim+(cam8===3?.46*sin(townTime*.39):0);roll+=speed*dt/(two?(v.type===1?.305:.256):.297);
+ stepBike8(dt,v);
 }
 let cameraRecovery=.32;
 function chase(c){
@@ -220,17 +245,22 @@ function chase(c){
  if(vehicle){
  const bike=vehicle.type<2;
  c.y=here5()+(bike?1.55:vehicle.type===4?1.31:1.48);
- if(bike){c.x-=sin(vehicle.yaw)*.12;c.z+=cos(vehicle.yaw)*.12}
+ if(vehicle.type===0&&bikes8[0]){c.y=here5()+1.48+bump8*.63;c.zoom=innerWidth<innerHeight?.535:innerWidth/innerHeight>1.9?.723:.78}
+ if(bike){c.x-=sin(vehicle.yaw)*.164;c.z+=cos(vehicle.yaw)*.164}
  }
  return c
  }
- let car=vehicle&&vehicle.type>1,d=car?6.45:vehicle?4.32:3.27;
+ let car=vehicle&&vehicle.type>1,d=vehicle&&cam8===2?(car?4.55:2.47):vehicle&&cam8===3?(car?7.32:5.02):car?6.45:vehicle?4.32:3.27;
  let pitch=clamp(pos.pitch,-1.24,.13),a=sin(pos.yaw)*cos(pitch),b=-cos(pos.yaw)*cos(pitch);
  for(let u=.5;u<=d;u+=.2)if(occupied(pos.x-u*a,pos.z-u*b,.23)){d=Math.max(.44,u-.24);break}
  armDistance=armDistance?Math.min(d,armDistance+Math.max(.01,d-armDistance)*cameraRecovery):d;d=armDistance;
  let y=here5()+(car?1.31:1.13)-d*sin(pitch);
  if(innerWidth>innerHeight*1.84&&innerHeight<550){pitch-=.079;y+=.14}
  return {...c,x:pos.x-d*a,z:pos.z-d*b,y:Math.max(y,level(pos.z-d*b,pos.x-d*a)+.42),pitch,zoom:innerWidth<innerHeight?.77:.94}
+}
+function syncSpeed8(){
+ const el=$('#speed'),value=(speed<0?'R ':'')+Math.round(abs(speed)*3.6);
+ if(el.textContent!==value)el.textContent=value
 }
 function hud(){engine();
  let nearest=Infinity,name='Padurenan';
@@ -244,7 +274,7 @@ function hud(){engine();
   findNeighbour7();$('#horn7').hidden=!available||!vehicle
  }
  if(near){
- const caption=vehicle?'Turun':'Naik '+models[near.type][0];
+ const caption=vehicle?'Turun':'Naik '+(near.type===0&&near.paint8?'Stylo '+['krem','hijau','burgundi','biru','grafit'][near.paint8]:models[near.type][0]);
  if($('#rideText').textContent!==caption){
  $('#rideText').textContent=caption;
  $('#rideMark').innerHTML=icon(vehicle?'walk':near.type<2?'ride':'car');
@@ -256,13 +286,14 @@ function hud(){engine();
  if(!pilot&&(navPath[0]?.[0]!==pos.x||navPath[0]?.[1]!==pos.z||!navPath.length))navPath=directions();
  let dist=navPath.reduce((a,p,i)=>i?a+apart(p,navPath[i-1]):0,0);
  if($('#area').textContent!==name)$('#area').textContent=name;
- $('#speed').textContent=(speed<0?'R ':'')+Math.round(abs(speed)*3.6);
+ syncSpeed8();
  $('#assist').textContent=pilot?'Stop otomatis':dist<3?'Sudah tiba':returning?'Ke K Teknik':'Ke Al-Muhtadin';
  $('#target5').textContent=returning?'⇄  Ke sekolah':'⇄  Ke K Teknik';
  $('#assist').disabled=dist<3&&!pilot;$('#assist').classList.toggle('active',pilot);
  $('#distance').textContent=Math.round(dist)+' m'
  }
- $('#camera').textContent=tps?'FPS':'TPS';$('#camera').title=tps?'Pakai kamera orang pertama (C)':'Pakai kamera orang ketiga (C)';
+ $('#signals8').hidden=!vehicle||vehicle.type!==0||orbit||flying||auto;
+ $('#camera').textContent=vehicle?['FPS','TPS+','Film','TPS'][cam8]:tps?'FPS':'TPS';$('#camera').title=vehicle?'Kamera berikutnya (C)':tps?'Pakai kamera orang pertama (C)':'Pakai kamera orang ketiga (C)';
  $('#camera').hidden=orbit||flying||auto;
  document.body.classList.toggle('driving',!!vehicle&&!orbit);
 }
@@ -278,7 +309,7 @@ function engine(){
  let t=audio.currentTime;
  motorAudio.g.gain.setTargetAtTime(vehicle?.033:0,t,.05);
  let rev=vehicle?Math.min(1,abs(speed)/models[vehicle.type][3]):0;
- motorAudio.osc.frequency.setTargetAtTime((vehicle&&vehicle.type<2?52:35)+rev*64+(rev*3%1)*37,t,.09)
+ motorAudio.osc.frequency.setTargetAtTime((vehicle?[58,82,42,39,53][vehicle.type]:35)+rev*(vehicle?.type===0?93:74)+(vehicle?.type===0?Math.sqrt(rev)*19:(rev*3%1)*37),t,.09)
 }
 function startVida(){
  go(16);spawn(0);returning=true;pilotToggle();updateUI()

@@ -1,5 +1,6 @@
 'use strict';
 // Small, reusable procedural sounds. All audio is unlocked by the sound button.
+let road8=null,lastTick8=-1,brakingSound8=false;
 let mix7=null,noise7=null,hum7=null,waterAudio7=null,nextAudio7=0,nextStep7=0,nextSong7=0,volume7=.65;
 function buildMixer7(){
  if(mix7)return;
@@ -14,7 +15,7 @@ function buildMixer7(){
   o.connect(f).connect(g);if(p)g.connect(p).connect(mix7);else g.connect(mix7);
   o.start();return {o,g:g.gain,p:p?.pan}
  }
- hum7=loop(87,true);waterAudio7=loop(860,false)
+ hum7=loop(87,true);waterAudio7=loop(860,false);road8=loop(1150,false)
 }
 function cue7(hz,to,duration,level,pan=0,delay=0,timbre='sine'){
  if(!singing||!mix7)return;
@@ -33,21 +34,30 @@ function cue7(hz,to,duration,level,pan=0,delay=0,timbre='sine'){
 function horn7(){
  if(!vehicle)return;
  if(!singing){notice('Aktifkan suara untuk mendengar klakson');return}
- for(let hz of vehicle.type<2?[425,534]:[351,442])cue7(hz,hz*.986,.48,.089,0,0,'triangle')
+ for(let hz of [[462,582],[425,534],[330,393],[312,367],[391,494]][vehicle.type])cue7(hz,hz*.986,.48,.089,0,0,'triangle')
 }
 function hush7(){
  if(!mix7)return;
- for(let node of [hum7,waterAudio7])node.g.setTargetAtTime(0,audio.currentTime,.08)
+ for(let node of [hum7,waterAudio7,road8])node.g.setTargetAtTime(0,audio.currentTime,.08)
 }
 function environmentAudio7(){
  if(!singing||onHome||!audio||townTime<nextAudio7)return;
  nextAudio7=townTime+.105;buildMixer7();
+ if(vehicle&&braking&&abs(speed)>4&&!brakingSound8)cue7(1140,360,.31,.043,0,0,'noise');
+ brakingSound8=!!vehicle&&braking;
+ if(vehicle?.type===0&&(signal8||abs(steerValue)>.45)&&Math.floor(townTime*2.6)!==lastTick8){
+  lastTick8=Math.floor(townTime*2.6);cue7(lastTick8%2?1440:880,417,.043,.045)
+ }
  const t=audio.currentTime,heading=orbit?az:pos.yaw;
  let closest=38,passer=null,side=0;
  if(cars7)for(const v of traffic7){
   const dx=v.x-pos.x,dz=v.z-pos.z,d=Math.hypot(dx,dz);
   if(d<closest){closest=d;passer=v;side=(cos(heading)*dx+sin(heading)*dz)/Math.max(1,d)}
  }
+ const surface8=pos.x>-8&&pos.x<8&&pos.z<38&&pos.z>-57;
+ const drift8=vehicle&&!orbit?Math.min(1,abs(speed)/13):0;
+ road8.g.setTargetAtTime(drift8*(surface8?.069:.031),t,.19);
+ road8.o.playbackRate.setTargetAtTime((surface8?.34:.81)+drift8*.39,t,.13);
  const factor=orbit?.14:flying?.32:1;
  hum7.g.setTargetAtTime(factor*.074*(1-closest/38)**2,t,.104);
  hum7.p?.setTargetAtTime(side,t,.08);

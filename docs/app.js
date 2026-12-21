@@ -173,7 +173,7 @@ function frame(now){
  stepUp6= mix(stepUp6,porch,1-Math.exp(-dt*18));c.y+=stepUp6;
  if(abs(stepUp6-porch)>.002)dirty=true;
  cameraRecovery=1-Math.exp(-dt*5.6);
- draw(chase(c),moving);if(now-lastMap>86||!moving&&!walkersVisible){hud();minimap();lastMap=now}marker();if(flying)$('#height').textContent=Math.round(alt)+' m'
+ draw(chase(c),moving);if(vehicle&&!tps)syncSpeed8();if(now-lastMap>86||!moving&&!walkersVisible){hud();minimap();lastMap=now}marker();if(flying)$('#height').textContent=Math.round(alt)+' m'
  }
  loopId=requestAnimationFrame(frame)
 }
@@ -184,6 +184,7 @@ addEventListener('keydown',e=>{
  if(!e.repeat){
  if(e.code==='KeyT')greet7();
  if(e.code==='KeyH')horn7();
+ if(vehicle?.type===0&&['KeyZ','KeyX','KeyB'].includes(e.code))changeSignal8({KeyZ:-1,KeyX:1,KeyB:2}[e.code]);
  if(e.code==='KeyV')startVida();
  if(e.code==='KeyC')perspective();
  if(e.code==='KeyG')menu('#garagePane');

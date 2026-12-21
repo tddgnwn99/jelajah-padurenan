@@ -90,14 +90,16 @@ function initSix(){showroom6();
 function showroom6(){
  const stage=$('#turn6'),g=stage.getContext('2d'),panel=$('#inspect6'),w=stage.width,h=stage.height,
  depth6=new Float32Array(w*h),rgb6=new Uint32Array(w*h),img=g.createImageData(w,h),out=new Uint32Array(img.data.buffer);
- let id=0,a=-1.025,e=.19,grab=null,scheduled=false;
+ let id=0,a=.88,e=.17,grab=null,scheduled=false;
  function paint(){
  scheduled=false;
  if(panel.hidden)return;
- let data=vehicleMesh(id,false,true,false),bike=id<2;
- let r=bike?4.1:8.7,dy=bike?.643:id===4?.781:1.01,fl=bike?823:799;
+ const model=id===0&&typeof THREE!=='undefined'&&(bikes8[4]||bikes8[3]);
+ let data=model?triangles8(model,rig8(false),colors8[preview8],lamps8(false,lights8),a):vehicleMesh(id,false,true,false),bike=id<2;
+ let r=bike?4.1:8.7,dy=bike?.643:id===4?.781:1.01,fl=(bike?823:799)*w/600;
  const sa=sin(a),ca=cos(a),se=sin(e),ce=cos(e),pt=new Float64Array(9);
  const head=Math.abs(ca);
+ if(model)fl*=1.08;
  r+=Math.max(0,se-.15)*(bike?5.7:5.1)*(.35+head*.76)+(bike?.57:0)*head*head;
  rgb6.fill(0);depth6.fill(0);let old=pixels;pixels=rgb6;
  try{
@@ -106,7 +108,7 @@ function showroom6(){
  const x=data[i+k],y=data[i+k+1]-dy,z=data[i+k+2],X=ca*x+sa*z,Z=ca*z-sa*x,Y=ce*y+se*Z,D=1/(r+ce*Z-se*y);
  pt[k]=w*.5+X*fl*D;pt[k+1]=h*.494-Y*fl*D;pt[k+2]=D
  }
- raster(pt[0],pt[1],pt[2],pt[3],pt[4],pt[5],pt[6],pt[7],pt[8],data[i+9],w,h,depth6,false)
+ if(model)shadeStudio8(pt,i/10*3,model,w,h,depth6);else raster(pt[0],pt[1],pt[2],pt[3],pt[4],pt[5],pt[6],pt[7],pt[8],data[i+9],w,h,depth6,false)
  }
  }finally{pixels=old}
  for(let j=0;j<rgb6.length;j++){let k=rgb6[j];out[j]=depth6[j]?0xff000000|(k&255)<<16|(k&65280)|(k>>16):0}
@@ -131,13 +133,35 @@ function showroom6(){
  function pickModel(i){
  id=(i+models.length)%models.length;
  let [name,kind,,top]=models[id];
+ $('#options8').hidden=id!==0||!bikes8[3];
+ $('#paint8').querySelectorAll('button').forEach((el,i)=>{
+  el.setAttribute('aria-pressed',i===preview8);
+  if(i===preview8)$('#tone8').textContent=el.getAttribute('aria-label')
+ });
  $('#title6').textContent=name;$('#info6').textContent=kind+' · '+Math.round(top*3.6)+' km/jam';
+ if(!id&&bikes8[3]){
+  $('#title6').textContent='Stylo 160';
+  $('#info6').textContent='156,9 cc · Roda 12″ · Jok 768 mm';
+  name='Stylo '+$('#tone8').textContent.toLowerCase();
+  if(!bikes8[4])loadBike8(true).then(()=>{if(!id&&!panel.hidden)paint()})
+ }
  $('#drive6').textContent='Naik '+name;
  paint()
  }
  $('#inspectOpen6').onclick=()=>{menu('#inspect6');pickModel(vehicle?.type??id)};
  $('#prev6').onclick=()=>pickModel(id-1);$('#next6').onclick=()=>pickModel(id+1);
- $('#drive6').onclick=()=>spawn(id);
+ $('#drive6').onclick=()=>{spawn(id);if(!id)vehicle.paint8=preview8;dirty=true;updateUI()};
+ document.querySelectorAll('#paint8 button').forEach((el,i)=>el.onclick=()=>{preview8=i;pickModel(0)});
+ document.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>{a=Number(el.dataset.a);e=.115;paint()});
+ document.querySelectorAll('[data-blink]').forEach(el=>el.onclick=()=>changeSignal8(+el.dataset.blink));
+ $('#light8').onclick=()=>{lights8=!lights8;$('#light8').setAttribute('aria-pressed',lights8);paint()};
+ $('#rev8').onclick=async()=>{
+  if(!singing)await $('#sound').onclick();
+  if(!singing)return;
+  starter8(id,true);
+  $('#rev8').textContent='Mesin menyala';
+  setTimeout(()=>$('#rev8').textContent='Dengar mesin',2500)
+ };
  stage.onpointerdown=v=>{stage.setPointerCapture(v.pointerId);grab=[v.clientX,v.clientY,a,e]};
  stage.onpointermove=v=>{
  if(!grab)return;
