@@ -17,7 +17,7 @@ function dismiss(){
  lastTrigger=null
 }
 function resetInput(){
- held={};walking6=[0,0];lift=0;drag=null;endStick();
+ clearPads81();climb81=0;held={};walking6=[0,0];lift=0;drag=null;endStick();
 }
 function backHome(){
  if(onHome)return;
@@ -69,7 +69,7 @@ function syncHome(){
  $('#homeFull').innerHTML=icon(document.fullscreenElement||document.webkitFullscreenElement?'small':'full')
 }
 function setupMenus(){
- initSix();settings7();attachFlight();initDrive();
+ initSix();settings7();attachFlight();initDrive();controls81();
  $('#brand').onclick=backHome;$('.homeMark').innerHTML=icon('house');
  document.querySelectorAll('.lesson').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.symbol)));
  document.querySelectorAll('.panel').forEach(panel=>{

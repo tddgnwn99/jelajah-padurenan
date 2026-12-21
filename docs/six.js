@@ -71,7 +71,7 @@ function initSix(){showroom6();
  draw(cam,false);g.drawImage(gl?view:ctx.canvas,0,0,shot.width,shot.height);
  let angle=Math.round((cam.yaw*180/PI+15)%360+360)%360;
  let lat=+(-6.3252614+(-.25882*cam.x-.96593*cam.z)/110580).toFixed(7),lon=+(106.9882698+(.96593*cam.x-.25882*cam.z)/110650).toFixed(7);
- pending6={versi:7,lokasi:loc[0],tanggal:new Date().toISOString(),pemain:[pos.x,pos.z],kamera:[cam.x,cam.y,cam.z],pitch:cam.pitch,yaw:cam.yaw,zoom:cam.zoom,arah:angle,lat,lon,diJembatan:!!pos.deck,waktu:light6().hr,gambar:shot.toDataURL('image/jpeg',.75)};
+ pending6={versi:8.1,lokasi:loc[0],tanggal:new Date().toISOString(),pemain:[pos.x,pos.z],kamera:[cam.x,cam.y,cam.z],pitch:cam.pitch,yaw:cam.yaw,zoom:cam.zoom,arah:angle,lat,lon,diJembatan:!!pos.deck,waktu:light6().hr,gambar:shot.toDataURL('image/jpeg',.75)};
  $('#image6').src=pending6.gambar;$('#coord6').textContent=loc[0]+' · '+angle+'°';
  $('#compare6').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat+','+lon+'&heading='+angle+'&pitch='+Math.round(cam.pitch*180/PI);
  menu('#form6');$('#text6').value='';$('#form6').scrollTop=0
@@ -150,7 +150,7 @@ function showroom6(){
  }
  $('#inspectOpen6').onclick=()=>{menu('#inspect6');pickModel(vehicle?.type??id)};
  $('#prev6').onclick=()=>pickModel(id-1);$('#next6').onclick=()=>pickModel(id+1);
- $('#drive6').onclick=()=>{spawn(id);if(!id)vehicle.paint8=preview8;dirty=true;updateUI()};
+ $('#drive6').onclick=()=>{if(!spawn(id))return;if(!id)vehicle.paint8=preview8;dirty=true;updateUI()};
  document.querySelectorAll('#paint8 button').forEach((el,i)=>el.onclick=()=>{preview8=i;pickModel(0)});
  document.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>{a=Number(el.dataset.a);e=.115;paint()});
  document.querySelectorAll('[data-blink]').forEach(el=>el.onclick=()=>changeSignal8(+el.dataset.blink));

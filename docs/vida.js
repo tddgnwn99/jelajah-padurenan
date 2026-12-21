@@ -20,7 +20,7 @@ function layer5(x,z,last=false){
  return last
 }
 function surface5(x,z,isTop){return level(z,x)+(isTop?deckHeight(z):0)}
-function here5(){return surface5(pos.x,pos.z,pos.deck)}
+function here5(){return !vehicle&&!auto&&feet81!==null?feet81:surface5(pos.x,pos.z,pos.deck)}
 function location5(x,z){
  if(z< -115&&x> -570&&x<80){
  if(z< -275&&x> -58)return 'Surya Kencana';

@@ -49,12 +49,13 @@ const places=[
  ['Surya Kencana','Gang penghubung ke jembatan',44,-279,-1.63,'tree'],
  ['Atas jembatan','Jalan Padurenan Baru',-24,-240,2.71,'pin'],
  ['Padurenan Baru','Pagar beton dan jalan kampung',-4,-170,2.22,'tree'],
- ['Teras rumah hijau','Sapa Bu Rini pada sore hari',2.18,-11.39,1.93,'pin']
+ ['Teras rumah hijau','Sapa Bu Rini pada sore hari',2.18,-11.39,1.93,'pin'],
+ ['Masjid Al-Ikhlas','Seberang Al-Muhtadin',-626.8,317,-1.64,'pin']
 ];
 let pos={x:0,z:0,yaw:0,pitch:0},orbit=false,az=.39,el=.79,radius=66,auto=false,paused=false,seconds=0,dirty=true,lastMove=0,held={},joy=[0,0],drag=null,joystick=null,bob=0,lastFrame=0,lastTime=0,timer,selected=0;
 function notice(s){$('#toast').textContent=s;$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,2500)}
 function hide(){$('#veil').hidden=true;document.querySelectorAll('.v6panel').forEach(e=>e.hidden=true);$('#garagePane').hidden=$('#places').hidden=$('#guide').hidden=true}
-function menu(id){if(vehicle&&!onHome){speed=0;pilot=false;dirty=true}let show=$(id).hidden;held={};walking6=[0,0];endStick();hide();if(auto&&!onHome)toggleTour();$(id).hidden=!show;$('#veil').hidden=!show;if(show)openPanel($(id));$('#hint').hidden=true}
+function menu(id){if(vehicle&&!onHome){speed=0;pilot=false;dirty=true}let show=$(id).hidden;resetInput();hide();if(auto&&!onHome)toggleTour();$(id).hidden=!show;$('#veil').hidden=!show;if(show)openPanel($(id));$('#hint').hidden=true}
 $('#quick5').onclick=startVida;
 $('#help').onclick=()=>{
  menu('#guide');
@@ -72,15 +73,15 @@ function updateUI(){lastMap=-100;hud();
  $('#fly').innerHTML=flying?icon('land')+'Mendarat':icon('fly')+'Terbang';
  $('#fly').classList.toggle('active',flying);$('#lift').hidden=!flying;
  document.body.classList.toggle('flying',flying);
- $('.zoom').hidden=!orbit;$('#stick').hidden=orbit;$('#mini').title=orbit?'Kembali ke jalan':'Lihat dari udara';
+ $('.zoom').hidden=!orbit;$('#stick').hidden=orbit||!!vehicle&&split81;$('#pedals81').hidden=orbit||!vehicle||!split81;$('#mini').title=orbit?'Kembali ke jalan':'Lihat dari udara';
  document.querySelectorAll('.spot').forEach((b,i)=>b.classList.toggle('chosen',selected===Number(b.dataset.idx)))
 }
 function stop(){if(auto||paused){auto=paused=false;updateUI()}$('#hint').hidden=true;hide()}
-function go(i){park(false);armDistance=0;
- walking6=[0,0];stepUp6=0;flying=false;lift=0;let p=places[i];pos={x:p[2],z:p[3],deck:layer5(p[2],p[3],i===25),yaw:p[4],pitch:tps?-.17:i===0?(innerWidth>innerHeight*1.84?-.16:-.074):i===8?.113:.015};auto=paused=orbit=false;selected=i;bob=stride=gait=0;hide();dirty=true;updateUI()
+function go(i){park(false);resetInput();resetFeet81();armDistance=0;
+ walking6=[0,0];flying=false;lift=0;let p=places[i];pos={x:p[2],z:p[3],deck:layer5(p[2],p[3],i===25),yaw:p[4],pitch:i===28?(tps?.222:.289):tps?-.17:i===0?(innerWidth>innerHeight*1.84?-.16:-.074):i===8?.113:i===18?-.074:.015};auto=paused=orbit=false;selected=i;bob=stride=gait=0;hide();dirty=true;updateUI()
 }
-[0,27,8,16,17,18,19,20,21,22,23,24,25,26,1,2,7,5,11,12,10,13,14,15,9,6,3,4].forEach(i=>{let p=places[i],b=document.createElement('button');b.className='spot';b.innerHTML=icon(p[5])+'<span>'+p[0]+'<small>'+p[1]+'</small></span>';b.onclick=()=>{go(i);$('#hint').hidden=true};$('#places').append(b);b.dataset.idx=i});
-function aerial(){speed=0;pilot=false;stop();land();orbit=!orbit;az=.25;el=.87;radius=innerWidth<innerHeight?98:78;dirty=true;updateUI()}
+[0,27,8,28,16,17,18,19,20,21,22,23,24,25,26,1,2,7,5,11,12,10,13,14,15,9,6,3,4].forEach(i=>{let p=places[i],b=document.createElement('button');b.className='spot';b.innerHTML=icon(p[5])+'<span>'+p[0]+'<small>'+p[1]+'</small></span>';b.onclick=()=>{go(i);$('#hint').hidden=true};$('#places').append(b);b.dataset.idx=i});
+function aerial(){resetInput();speed=0;pilot=false;stop();land();orbit=!orbit;az=.25;el=.87;radius=innerWidth<innerHeight?98:78;dirty=true;updateUI()}
 $('#air').onclick=$('#mini').onclick=aerial;
 $('#compass').onclick=()=>{stop();if(orbit)az=-.262;else if(vehicle)driverAim=0;else{pos.yaw=-.262;pos.pitch=0}dirty=true};
 function zoom(n){radius=clamp(radius*n,19,118);dirty=true}
@@ -90,7 +91,7 @@ function follow(){
  let k=route.findIndex(q=>q[0]>seconds);if(k===-1){auto=paused=false;selected=3;updateUI();notice('Tur selesai. Kamu bisa lanjut berjalan.');return}
  let a=route[k-1],b=route[k],t=(seconds-a[0])/(b[0]-a[0]);selected=-1;pos.x=mix(a[1],b[1],t);pos.z=mix(a[2],b[2],t);t=t*t*(3-2*t);pos.yaw=mix(a[3],b[3],t);if(innerWidth<innerHeight)pos.yaw-=.2*clamp((pos.yaw-2.2)/.78,0,1);pos.pitch=mix(a[4],b[4],t);dirty=true
 }
-function toggleTour(){park(false);hide();$('#hint').hidden=true;if(auto){auto=false;paused=true}else{land();orbit=false;if(!paused)seconds=0;paused=false;auto=true;follow()}updateUI();dirty=true}
+function toggleTour(){park(false);hide();$('#hint').hidden=true;if(auto){auto=false;paused=true}else{land();resetFeet81();pos.deck=false;orbit=false;if(!paused)seconds=0;paused=false;auto=true;follow()}updateUI();dirty=true}
 $('#tour').onclick=toggleTour;
 const map=$('#map').getContext('2d');
 function minimap(){
@@ -127,37 +128,43 @@ function marker(){
 
 }
 $('#label').innerHTML=icon('pin')+'K Teknik';
-function valid(x,z){
- if(x>1.35&&x<12&&z< -8.18&&z> -16.9&&!occupied(x,z,.2)&&!(z>-11.85&&z< -11.13&&(abs(x-5.85)<.36||abs(x-9.73)<.36)))return true;
- if(x>=44&&x<=82&&z>=-59&&z<=1)return true;
- return usableRoad(x,z,.26);
-
-}
 function move(dx,dz){
  let x=pos.x,z=pos.z;
- if(flying){pos.x=clamp(x+dx,-695,150);pos.z=clamp(z+dz,-361,468);dirty=true;return}
+ if(flying){
+  let X=x+dx,Z=z+dz;
+  if(open81(X,Z,.2)){
+   pos.x=X;pos.z=Z;
+   // Rise over solid walls when approaching below the roof line.
+   if(occupied(X,Z)&&!occupied(x,z))feet81=Math.max(here5(),floor81(X,Z));
+   dirty=true
+  }
+  return
+ }
  if(valid(x+dx,z+dz)){pos.x+=dx;pos.z+=dz}
  else if(abs(dx)>.0001&&valid(x+dx,z))pos.x+=dx;else if(abs(dz)>.0001&&valid(x,z+dz))pos.z+=dz;
  if(x!==pos.x||z!==pos.z){pos.deck=layer5(pos.x,pos.z,pos.deck);if(selected>=0&&Math.hypot(pos.x-places[selected][2],pos.z-places[selected][3])>4){selected=-1;updateUI()}bob+=Math.hypot(pos.x-x,pos.z-z)*4;dirty=true}
 }
-let loopId=0,lastMap=-100,gait=0,stepUp6=0,walking6=[0,0];
+let loopId=0,lastMap=-100,gait=0,walking6=[0,0];
 function frame(now){
  if(onHome)return;
  let dt=clamp((now-lastTime)*.001,.0001,.1);lastTime=now;
  if(!document.hidden){townTime+=dt;tickTraffic7(dt);environmentAudio7()}
- if(flying){let u=lift+Number(!!held.KeyE)-Number(!!held.KeyQ);if(u)changeAltitude(13*dt*u)}
+
  if(auto&&!document.hidden){seconds+=dt;follow()}
  let turn=(held.ArrowRight?1:0)-(held.ArrowLeft?1:0),f=(held.KeyW||held.ArrowUp?1:0)-(held.KeyS||held.ArrowDown?1:0)-joy[1],s=(held.KeyD?1:0)-(held.KeyA?1:0)+joy[0];
- if(vehicle&&!orbit){let steps=Math.max(1,Math.ceil(dt/.032));for(let i=0;i<steps;i++)drive(dt/steps,f,s+turn)}
+ if(vehicle&&!orbit){
+ if(split81&&fingers81.size){let [gas,turnPad]=readPads81();if(gas)f=gas;s+=turnPad}
+ let steps=Math.max(1,Math.ceil(dt/.032));for(let i=0;i<steps&&vehicle;i++)drive(dt/steps,f,s+turn)}
  else{
  if(turn){if(orbit)az+=turn*dt*1.31;else pos.yaw+=turn*dt*1.43;dirty=true}
  let wants=!!(s||f),ease=1-Math.exp(-dt*(wants?19:29));
  for(let i=0;i<2;i++){walking6[i]=mix(walking6[i],i?f:s,ease);if(abs(walking6[i])<.016)walking6[i]=0}
- if(!orbit&&!flying)[s,f]=walking6;else walking6=[0,0];
- if(s||f){if(orbit){az+=s*dt;zoom(Math.exp(-f*dt))}else{let d=dt*(flying?(held.ShiftLeft?31:13.6):held.ShiftLeft?4.9:2.64)/Math.max(1,Math.hypot(s,f));move((s*cos(pos.yaw)+f*sin(pos.yaw))*d,(s*sin(pos.yaw)-f*cos(pos.yaw))*d)}}
+ if(!orbit)[s,f]=walking6;else walking6=[0,0];
+ if(s||f){if(orbit){az+=s*dt;zoom(Math.exp(-f*dt))}else{let d=dt*(flying?(held.ControlLeft?32:9.8):held.ShiftLeft?4.9:2.64)/Math.max(1,Math.hypot(s,f));move((s*cos(pos.yaw)+f*sin(pos.yaw))*d,(s*sin(pos.yaw)-f*cos(pos.yaw))*d)}}
  }
+ tickFeet81(dt);
  if(!vehicle){
- let stepping=!orbit&&!flying&&!auto&&bob!==stride,old=gait;
+ let stepping=!orbit&&!flying&&!auto&&!fall81&&bob!==stride,old=gait;
  gait+=((stepping?1:0)-gait)*(1-Math.exp(-dt*(stepping?17:12)));
  if(gait<.001)gait=0;
  if(gait!==old)dirty=true;
@@ -168,20 +175,18 @@ function frame(now){
  if(dirty||lastMove&&now-lastMove>160||!document.hidden&&now-lastFrame>(walkersVisible?(gl?15:55):190)){
  if(!gl&&moving&&now-lastFrame<13){loopId=requestAnimationFrame(frame);return}
  lastMove=moving?now:0;lastFrame=now;dirty=false;
- let c=orbit?{x:pos.x-sin(az)*cos(el)*radius,y:here5()+1.6+sin(el)*radius,z:pos.z+cos(az)*cos(el)*radius,yaw:az,pitch:-el,zoom:1.14}:{...pos,y:here5()+(flying?alt:1.716+.013*gait*sin(bob)),zoom:innerWidth<innerHeight?.715:innerWidth>innerHeight*1.84?.87:1};
- let porch=!vehicle&&!orbit&&!flying&&pos.x>5&&pos.x<10.3&&pos.z> -12.92&&pos.z< -8?clamp((pos.z+12.92)*.38,0,.32):0;
- stepUp6= mix(stepUp6,porch,1-Math.exp(-dt*18));c.y+=stepUp6;
- if(abs(stepUp6-porch)>.002)dirty=true;
+ let c=orbit?{x:pos.x-sin(az)*cos(el)*radius,y:here5()+1.6+sin(el)*radius,z:pos.z+cos(az)*cos(el)*radius,yaw:az,pitch:-el,zoom:1.14}:{...pos,y:here5()+1.716+.013*gait*sin(bob),zoom:innerWidth<innerHeight?.715:innerWidth>innerHeight*1.84?.87:1};
  cameraRecovery=1-Math.exp(-dt*5.6);
- draw(chase(c),moving);if(vehicle&&!tps)syncSpeed8();if(now-lastMap>86||!moving&&!walkersVisible){hud();minimap();lastMap=now}marker();if(flying)$('#height').textContent=Math.round(alt)+' m'
+ draw(chase(c),moving);if(vehicle&&!tps)syncSpeed8();if(now-lastMap>86||!moving&&!walkersVisible){hud();minimap();lastMap=now}marker();if(flying)$('#height').textContent=Math.round(here5()-level(pos.z,pos.x))+' m'
  }
  loopId=requestAnimationFrame(frame)
 }
 addEventListener('keydown',e=>{
  if(e.code==='Escape'||onHome||!$('#veil').hidden)return;
- if(e.code==='Space' && e.target.closest('button') && !vehicle)return;
+
  if(e.target.matches('input,textarea,select')||!$('#form6').hidden)return;
  if(!e.repeat){
+ if(e.code==='Space'&&!vehicle&&!orbit){e.preventDefault();jump81(e.timeStamp)}
  if(e.code==='KeyT')greet7();
  if(e.code==='KeyH')horn7();
  if(vehicle?.type===0&&['KeyZ','KeyX','KeyB'].includes(e.code))changeSignal8({KeyZ:-1,KeyX:1,KeyB:2}[e.code]);
@@ -192,21 +197,22 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyR'&&vehicle)pilotToggle()
  }
  if(e.code==='KeyF' &&!e.repeat)fly();
- if(flying&&!e.repeat&&(e.code==='KeyE'||e.code==='KeyQ'))changeAltitude(e.code==='KeyE'?1:-1);
- if(['Space','KeyE','KeyQ','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft'].includes(e.code)){stop();held[e.code]=true;e.preventDefault()}
+ if(e.code==='ControlLeft'&&!flying)return;
+
+ if(['Space','KeyE','KeyQ','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','ControlLeft'].includes(e.code)){stop();held[e.code]=true;e.preventDefault()}
 });
-addEventListener('keyup',e=>held[e.code]=false);addEventListener('blur',()=>{held={};speed=0;pilot=false;lift=0;drag=null;endStick()});
+addEventListener('keyup',e=>{held[e.code]=false;if(e.code==='KeyS'||e.code==='ArrowDown')brakeLatch81=false});addEventListener('blur',()=>{resetInput();speed=0;pilot=false});
 function controls(){
  let el=$('#view');el.onpointerdown=e=>{if(drag)return;stop();el.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,e.pointerId]};
  el.onpointermove=e=>{if(!drag||drag[2]!==e.pointerId)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1],gain=3.18*Number($('#sensitivity').value)/100/Math.max(480,innerWidth);drag[0]=e.clientX;drag[1]=e.clientY;
- if(orbit){az+=dx*gain;elv(-dy*gain)}else{if(vehicle)driverAim+=dx*gain;pos.yaw+=dx*gain;pos.pitch=clamp(pos.pitch-dy*gain,tps&&!flying?-1.24:-1.55,tps&&!flying?.13:1.36)}dirty=true};
+ if(orbit){az+=dx*gain;elv(-dy*gain)}else{if(vehicle)driverAim+=dx*gain;pos.yaw+=dx*gain;pos.pitch=clamp(pos.pitch-dy*gain,tps&&!flying?-1.24:-1.55,tps&&!flying?(vehicle?.13:.34):1.36)}dirty=true};
  el.onlostpointercapture=el.onpointerup=el.onpointercancel=e=>{if(drag&&drag[2]===e.pointerId)drag=null};
  el.onwheel=e=>{e.preventDefault();if(orbit)zoom(Math.exp(e.deltaY*.0015));else if(flying)changeAltitude(-Math.sign(e.deltaY)*2.5);else if(!vehicle){stop();move(-sin(pos.yaw)*Math.sign(e.deltaY)*.85,cos(pos.yaw)*Math.sign(e.deltaY)*.85)}};
 }
 function elv(d){el=clamp(el-d,.3,1.55)}
 let stick=$('#stick');function steer(e){if(joystick!==e.pointerId)return;let b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,l=Math.max(31,Math.hypot(x,y));joy=[x/l,y/l];$('#knob').style.transform='translate('+joy[0]*28+'px,'+joy[1]*28+'px)'}
 function endStick(){joystick=null;joy=[0,0];$('#knob').style.transform=''}
-stick.onpointerdown=e=>{stop();joystick=e.pointerId;stick.setPointerCapture(joystick);steer(e)};stick.onpointermove=steer;stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=endStick;
+stick.onpointerdown=e=>{if(joystick!==null)return;stop();joystick=e.pointerId;stick.setPointerCapture(joystick);steer(e)};stick.onpointermove=steer;stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{if(e.pointerId===joystick)endStick()};
 $('#full').onclick=async()=>{hide();if(document.body.classList.contains('focus')){document.body.classList.remove('focus');$('#full').innerHTML=icon('full');return}try{if(document.webkitFullscreenElement)await document.webkitExitFullscreen();else if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else if(document.documentElement.webkitRequestFullscreen)document.documentElement.webkitRequestFullscreen();else throw Error()}catch{document.body.classList.add('focus');$('#full').innerHTML=icon('small');notice('Layar penuh tidak tersedia. Mode fokus aktif.')}};document.onfullscreenchange=()=>{$('#full').innerHTML=icon(document.fullscreenElement?'small':'full');dirty=true};
 let audio,singing=false,birds;
 $('#sound').onclick=async()=>{

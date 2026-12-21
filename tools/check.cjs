@@ -121,6 +121,60 @@ go(0);board(fleet[0]);
 for(let i=0;i<100;i++)drive(.02,1,0);
 assert(pos.z>-8&&usableRoad(pos.x,pos.z,.32),'Stylo leaves the driveway');
 park(false);Object.assign(fleet[0],original8);
+
+// Continuous vertical travel, untouched horizontal position and rendered TPS feet.
+for(const [x,z,minimum] of [[-3.58,-6.7,8],[6,-1,4],[-655,316,11],[-24,-240,5],[222,506,0]]){
+ go(0);fly();changeAltitude(38);move(x-pos.x,z-pos.z);
+ const target=floor81(x,z);
+ assert(target-level(z,x)>=minimum);
+ for(let i=0;i<20;i++)tickFeet81(.016);
+ assert(here5()>target+1);
+ land();
+ for(let i=0;i<200;i++)tickFeet81(.02);
+ assert(Math.hypot(pos.x-x,pos.z-z)<.00001);
+ assert(abs(here5()-target)<.005,'landing');
+ assert(valid(x,z),'move after landing');
+ crowd=[];walker(4,x,z,0,0,0x0c8478,0x213650,3,false);
+ let low=Infinity,high=-Infinity;
+ for(let i=0;i<crowd.length;i+=10)for(let j=1;j<10;j+=3){
+  low=Math.min(low,crowd[i+j]);high=Math.max(high,crowd[i+j])
+ }
+ crowd=null;assert(abs(low-target)<.13&&high-target>1.65&&high-target<2.1);
+ console.log('landing',x,z,(target-level(z,x)).toFixed(2))
+}
+go(22);fly();move(-24-pos.x,-242-pos.z);changeAltitude(-8);land();
+tickFeet81(.02);assert(!pos.deck&&here5()<1,'remain below the overpass');
+go(4);jump81(500);tickFeet81(.02);jump81(710);assert(flying);
+changeAltitude(2);assert(here5()-level(pos.z,pos.x)<5);
+changeAltitude(5);const hover81=here5();tickFeet81(.1);assert.equal(here5(),hover81);
+jump81(1100);jump81(1230);assert(!flying);
+go(18);let start81=level(pos.z,pos.x),previous81=start81;
+for(let i=6;i<=90;i++){
+ let [x,z]=lake5(i,0),y=level(z,x);
+ assert(y<=previous81+.003&&previous81-y<.11,'Vida descent');previous81=y
+}
+assert(start81-previous81>3);
+console.log('Vida drop',(start81-previous81).toFixed(2));
+for(let type=0;type<5;type++){
+ go(0);
+ let v={type,x:223,z:530,yaw:0,deck:false};
+ board(v);assert(!usableRoad(v.x,v.z));
+ for(let i=0;i<55;i++)drive(.02,1,0);
+ assert(speed>2&&v.z<529);
+ for(let i=0;i<20;i++)drive(.02,1,1);
+ assert(v.yaw>.08);
+ for(let i=0;i<90;i++)drive(.02,-1,0);
+ assert.equal(speed,0);assert(braking);
+ drive(.02,0,0);drive(.02,-1,0);assert(speed<0);
+ park();assert(Math.hypot(pos.x-v.x,pos.z-v.z)<3);
+ const m=vehicleMesh(type,true,true,false);assert.equal(m.wheels.length,type<2?2:4);
+}
+go(0);pos.x=209;pos.z=540;assert(spawn(4));
+assert.equal(vehicle.x,209);assert.equal(vehicle.z,540);park();
+fleet.splice(fleet.indexOf(spawned),1);spawned=null;
+fingers81.set(15,'left');fingers81.set(23,'gas');assert.deepEqual(readPads81(),[1,-1]);
+fingers81.delete(15);assert.deepEqual(readPads81(),[1,0]);resetInput();assert.deepEqual(readPads81(),[0,0]);
+go(0);console.log('V8.1 steering, braking, flight and TPS passed');
 let stopped7=false;
 go(0);
 for(let frame=0;frame<2400;frame++){

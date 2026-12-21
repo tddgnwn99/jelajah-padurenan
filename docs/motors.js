@@ -53,14 +53,14 @@ function motorist(){
 }
 function traffic(c){
  queue8.length=0;
- if(tps&&!vehicle&&!orbit&&!flying&&!auto){
+ if(tps&&armDistance>.82&&!vehicle&&!orbit&&!flying&&!auto){
  seed=401;walker(4,pos.x,pos.z,PI-pos.yaw,stride,0x0c8478,0x213650,3,false)
  }
  for(let [i,v] of fleet.entries()){
  let active=vehicle===v,dx=v.x-c.x,dz=v.z-c.z,d=Math.hypot(dx,dz),front=dx*sx-dz*cz;
  if(d>85||front< -c.y-1||abs(dx*cz+dz*sx)>Math.max(front,0)*CX/fx+c.y+4)continue;
  seed=295+i;let two=v.type<2,col=models[v.type][2];
- at(v.x,v.z,-v.yaw);
+ at(v.x,v.z,-v.yaw);platform=surface5(v.x,v.z,v.deck);
  if(v.type===0&&bikes8[0]&&typeof THREE!=='undefined'){
   spot(0,0,.347,1.027,0x695747,.058,12);
   bikeDraw8(v,active,d);at();continue
@@ -86,7 +86,10 @@ function deliveryTruck(far){
  box(0,.72,.79,2.16,2.41,4.04,body);
  box(0,.38,-2.04,2.01,1.99,1.51,cab);
  box(0,1.32,-2.71,1.89,.87,.21,0x354955);
- if(far)return;
+ if(far){
+  for(let z of [-2.07,1.85])rod(P(-1.04,.4,z),P(1.04,.4,z),.356,.356,rubber,8);
+  return
+ }
  box(0,.37,.03,1.82,.36,5.72,rubber);
  box(0,.59,-2.822,1.07,.35,.055,rubber);
  for(let s of [-1,1]){
@@ -104,7 +107,7 @@ function vehicleMesh(type,active,near,far){
  let key=type+'-'+ +active+'-'+ +near+'-'+ +far+'-'+ +(active&&braking);
  if(models3D.has(key))return models3D.get(key);
  let old=crowd,m=[],col=models[type]?.[2],two=type<2,spin=roll;
- roll=0;crowd=m;at(0,0,0);
+ roll=0;crowd=m;m.wheels=[];at(0,0,0);platform=level(0);
  if(type===6&&far){
   for(let z of [-.632,.632])rod(P(-.077,.316,z),P(.077,.316,z),.29,.29,rubber,9);
   box(0,.34,0,.34,.316,1.17,0xb53a33);box(0,.65,.22,.317,.154,.84,rubber);
@@ -115,6 +118,11 @@ function vehicleMesh(type,active,near,far){
    rod(P(.13*s,.847,.13),P(.166*s,.319,-.09),.119,.067,0x24314b,4)
   }
  }else if(type===6){bike6(0xb53a33,true,near,false);motorist()}else if(type===5)deliveryTruck(far);else if(far){
+ const base=type===3?1.126:1.19;
+ for(let z of type===2?[-1.335,.972]:[-base,base]){
+  const w=two?.078:.9;
+  rod(P(-w,.338,z),P(w,.338,z),.296,.296,rubber,8)
+ }
  box(0,.26,0,two?.42:1.76,two?.43:.61,two?1.51:3.67,col);
  box(0,.77,type===2?-1:0,two?.33:1.56,two?.17:.71,two?1.2:type===2?1.46:2.92,glass)
  }else if(two){
@@ -131,18 +139,20 @@ function instantiate(v,active,d,high){
  y=(back+nose)*.5;
  const slope=(back-nose)/(span*2),rock=active?pitchLoad:0,cl=cos(roll),sl=sin(roll),turn=active?steerValue*(two?.39:.32):0;
  const st=sin(turn),ct=cos(turn),rest=active?clamp(1-abs(speed)*.58,0,1):0;
+ let axle=0;
  for(let i=0;i<mesh.length;i+=10){
+ const wheel=active&&mesh.wheels[axle];
+ const onWheel=wheel&&i>=wheel.start&&i<wheel.end;
+ if(onWheel&&i+10===wheel.end)axle++;
  for(let j=i;j<i+9;j+=3){
  let x=mesh[j],h=mesh[j+1],z=mesh[j+2];
- let center=two?.632:v.type===2?(z<0?1.335:.972):v.type===3?1.126:1.19;
- let r=two?(v.type===1?.305:.257):.297,dz=z-Math.sign(z)*center,dy=h-r-.044;
  if(active&&two&&rest>0&&i>=mesh.rider&&h<.71&&x<-.05){
  let k=rest*clamp((.68-h)/.26,0,1);x-=k*.188;h-=k*.291;z+=k*.127
  }
- const wheel=active&&dz*dz+dy*dy<r*r*1.04&&(two?abs(x)<.095:abs(x)>.872);
- if(wheel){
- if(abs(x)>(two?.066:.904)){z+=dz*(cl-1)+dy*sl;h+=dy*(cl-1)-dz*sl}
- if(z<0){let X=x-(two?0:Math.sign(x)*.789),Z=z+center;x+=X*(ct-1)-Z*st;z+=X*st+Z*(ct-1)}
+ if(onWheel){
+ const dz=z-wheel.z,dy=h-wheel.r-.044;
+ z+=dz*(cl-1)+dy*sl;h+=dy*(cl-1)-dz*sl;
+ if(wheel.z<0){let X=x-wheel.x,Z=z-wheel.z;x+=X*(ct-1)-Z*st;z+=X*st+Z*(ct-1)}
  }else if(active){
  h-=z*rock*(two?.75:.46);
  if(two&&h>.97&&z<-.28){let u=x,w=z+.41;x+=u*(ct-1)-w*st;z+=u*st+w*(ct-1)}

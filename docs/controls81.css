@@ -1,0 +1,93 @@
+/* Navigation belongs to the top edge. Only movement controls occupy the thumb zones. */
+:root{--gap:clamp(10px,1.5vw,20px);--hudRow:calc(var(--top) + 58px);--pad:clamp(58px,16vw,78px)}
+body #brand,body.driving #brand{display:flex;height:48px;min-height:0;max-width:22vw;padding:4px 12px 4px 4px;gap:8px;border-radius:16px}
+#brand .homeMark{width:38px;height:38px;border-radius:12px}
+#placeName{font-size:14px;white-space:nowrap}
+#tools{height:48px;padding:3px;gap:0;border-radius:16px}
+#tools .circle{min-height:40px;width:41px}
+#tools #clock6,#tools #camera{font-size:13px;padding:0 9px}
+#hint,#label{display:none}
+body nav{top:var(--top);bottom:auto;padding:3px;gap:1px;border-radius:17px;height:48px}
+body nav button,body nav #tour,body nav #tour:not(.active){font-size:13px;min-height:40px;gap:6px;padding:0 11px;border-radius:13px}
+body nav svg{width:19px;height:19px}
+body #mini{display:flex;left:var(--lt);top:var(--hudRow);bottom:auto;right:auto;width:98px;height:98px;border-width:3px}
+#compass{left:calc(var(--lt) + 75px);top:calc(var(--hudRow) + 61px);bottom:auto;right:auto;min-height:39px;width:39px}
+#needle{width:34px;height:34px}#needle b{font-size:9px}#needle svg{width:24px;height:24px}
+body #quick5{top:var(--hudRow);left:calc(var(--lt) + 112px);font-size:12px;min-height:38px;padding:0 12px}
+body #ride,body #greet7,body #ride[hidden]+#greet7,body #horn7{top:var(--hudRow);bottom:auto;right:var(--rt);min-height:42px;border-radius:15px;padding:0 13px;font-size:14px;gap:7px}
+body #greet7{top:calc(var(--hudRow) + 50px)}
+body #horn7{right:calc(var(--rt) + 138px);width:43px;padding:0}
+body #toast{top:calc(var(--hudRow) + 52px);font-size:13px;pointer-events:none;white-space:normal;text-align:center}
+body.driving #dash{left:calc(var(--lt) + 111px);top:var(--hudRow);grid-template-columns:auto auto;min-width:168px;padding:7px;gap:4px 7px;border-radius:17px;font-size:11px}
+#dash>span{padding-left:4px}#speed{font-size:21px}#distance{padding-right:4px;font-size:12px}
+body #dash #assist,body #dash #target5{grid-column:1/-1;min-height:32px;font-size:12px;padding:0 9px}
+#signals8{gap:4px}#signals8 button{min-height:36px}
+body #stick{bottom:calc(var(--bot) + 9px);left:calc(var(--lt) + 8px);width:108px;height:108px;touch-action:none}
+body #lift,body .zoom{top:auto;bottom:var(--bot);transform:none;right:var(--rt);border-radius:20px}
+#lift button{width:58px;min-height:52px}
+#lift button:active{background:#ffffff30}
+.pad81{display:flex;align-items:end;gap:clamp(7px,1vw,12px);position:absolute;bottom:calc(var(--bot) + 8px);z-index:3}
+.steer81{left:calc(var(--lt) + 4px)}
+.power81{right:calc(var(--rt) + 4px)}
+.pad81 button{width:var(--pad);height:var(--pad);border-radius:32%;padding:0;color:white;background:#0a2d2cdb;border:1.5px solid #fff9dcab;box-shadow:inset 0 -4px #0002,var(--shadow);touch-action:none;-webkit-touch-callout:none;transition:transform .09s,background .09s}
+.pad81 svg{width:52%;height:52%;stroke-width:3.2}
+.power81 button{font-size:11px;letter-spacing:.07em;flex-direction:column;gap:3px}
+.power81 svg{height:26px;stroke-width:2.2}
+.power81 [data-pedal=brake]{color:#fff3e8;background:#873e37ed;border-color:#ffc6b0}
+.power81 [data-pedal=gas]{background:var(--amber);color:#17372f;border-color:#fff5c4;height:calc(var(--pad)*1.27);border-radius:24px}
+.pad81 button.pressed{background:#e9fff3;color:#104e42;transform:scale(.93);box-shadow:0 0 0 4px #fff5}
+@media(max-width:1130px){
+ body nav{width:min(39vw,340px);max-width:none;height:50px}
+ body nav button,body nav #tour,body nav #tour:not(.active){flex:1 1 0;min-width:0;padding:2px 0;gap:2px;font-size:10px;flex-direction:column;min-height:42px}
+ body nav svg,body nav #tour svg{width:18px;height:18px}
+ #tools #clock6:after{display:none}#tools #clock6,#tools .circle{width:37px;padding:0}#tools #camera{padding:0 6px}
+ #tools svg{width:19px;height:19px}
+ body #ride kbd{display:none}body #horn7{right:calc(var(--rt) + 110px)}
+}
+@media(max-width:760px),(max-height:550px){
+ :root{--gap:9px;--hudRow:calc(var(--top) + 55px);--pad:clamp(55px,16vw,72px)}
+ body #brand,body.driving #brand{height:46px;max-width:calc(100vw - 225px)}
+ #brand .homeMark{width:36px;height:36px}#brand .where{display:grid}#brand small,#compass{display:none}
+ body #mini{width:80px;height:80px}
+ body #quick5{left:calc(var(--lt) + 91px);min-height:37px;font-size:11px}
+ body.driving #dash{left:calc(var(--lt) + 91px);min-width:144px;gap:3px 4px;padding:5px;font-size:10px}
+ body #dash #assist,body #dash #target5{font-size:11px;min-height:30px}
+ #speed{font-size:17px}#distance{font-size:11px}#signals8 button{min-height:32px}
+ body #ride,body #greet7,body #ride[hidden]+#greet7{font-size:12px;min-height:40px;padding:0 11px}
+ body #horn7{right:calc(var(--rt) + 97px);min-height:40px;width:40px}
+ body #stick{width:95px;height:95px}
+}
+@media(min-width:711px) and (max-width:930px){
+ body #brand,body.driving #brand{max-width:20vw}
+ body nav{left:46%;width:38vw}
+}
+@media(max-width:710px){
+ :root{--hudRow:calc(var(--top) + 112px)}
+ body nav{top:calc(var(--top) + 54px);width:min(394px,100vw - var(--lt) - var(--rt))}
+ body nav button,body nav #tour,body nav #tour:not(.active){font-size:11px}
+ body #quick5{top:calc(var(--hudRow) + 48px);right:var(--rt);left:auto}
+ body #greet7{top:calc(var(--hudRow) + 92px)}
+ body #horn7{right:var(--rt);top:calc(var(--hudRow) + 47px)}
+ body #toast{top:calc(var(--hudRow) + 144px);font-size:12px;max-width:88vw;width:max-content}
+ #rideMark svg{width:17px;height:17px}
+}
+@media(max-width:365px){
+ :root{--pad:15.8vw}
+ body #mini{width:63px;height:63px}
+ body.driving #dash{left:calc(var(--lt) + 71px);min-width:128px}
+ .driving #rideMark{display:none}
+ #tools #clock6,#tools .circle{width:35px}
+}
+@media(max-height:500px){
+ body #stick{height:86px;width:86px}body #lift button{min-height:44px}
+ body #toast{top:48%;max-width:46vw}
+ body #greet7{top:calc(var(--hudRow) + 45px)}
+}
+@media(max-width:710px) and (max-height:500px){
+ :root{--hudRow:calc(var(--top) + 53px);--pad:clamp(48px,18vh,65px)}
+ body #brand,body.driving #brand{padding:4px}#brand .where{display:none}
+ body nav{width:calc(100vw - 287px);left:67px;transform:none;top:var(--top)}
+ body nav button,body nav #tour,body nav #tour:not(.active){font-size:0;gap:0}
+ body #greet7{top:calc(var(--hudRow) + 91px)}
+ body #toast{max-width:40vw;left:56%}
+}

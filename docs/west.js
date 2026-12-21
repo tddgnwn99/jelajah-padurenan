@@ -85,6 +85,7 @@ function campus(){
  tree(-623,306,8,4);tree(-625,338,9,4.3);
 }
 function inSchool(x,z){return x>-627&&x< -572&&z>302&&z<340}
+function mosqueSite81(x,z){return x< -635&&x> -674&&z>299&&z<338}
 function west(){
  campus();
  const colors=[0xf4dbb1,0xe6ac77,0xb0cfa3,0x81cabe,0xe8bc99,0xd3ccc0,0xb7b4ab,0xffda8f];
@@ -121,18 +122,18 @@ function west(){
  for(let side of [-1,1]){
  for(let l=4;l<len;l+=9.8){
  let [x,z]=point(l,side*(w+rn(6.4,7.65)));
- if(inSchool(x,z)||occupied(x,z,4.61)||segments.some(([a,b,c,d,u])=>distLine(x,z,a,b,c,d)<u+4.9))continue;
+ if(mosqueSite81(x,z)||inSchool(x,z)||occupied(x,z,4.61)||segments.some(([a,b,c,d,u])=>distLine(x,z,a,b,c,d)<u+4.9))continue;
  if((j===0&&side===1)||(rand()<.18))grove(x,z,rn(5,10));
  else shop(x,z,Math.atan2(-side*dz,side*dx),rn(6.7,8.97),rand()<.18?6.57:rn(3.18,4.02))
  }
  for(let l=2;l<len;l+=11.5){
  let [x,z]=point(l,side*(w+2.2));
- if(inSchool(x,z)||segments.some(([a,b,c,d,u])=>distLine(x,z,a,b,c,d)<u+1))continue;
+ if(mosqueSite81(x,z)||inSchool(x,z)||segments.some(([a,b,c,d,u])=>distLine(x,z,a,b,c,d)<u+1))continue;
  if(rand()<.35)grove(x,z,rn(5,9));else if(rand()<.48)plant(x,z,rn(.68,1.42));
  }
  }
  for(let l=1;l<len;l+=24){
- let [x,z]=point(l,w+1.56);if(j===3&&abs(z-318)<6)continue;
+ let [x,z]=point(l,w+1.56);if(j===3&&abs(z-318)<6||mosqueSite81(x,z))continue;
  if(segments.some(([a,b,c,d,u])=>distLine(x,z,a,b,c,d)<u+.52))continue;
  rod(P(x,0,z),P(x,7,z),.128,.085,0x71675e,5);
  if(prev)for(let m of [-.18,.18]){
@@ -147,7 +148,103 @@ function west(){
  });
  for(let i=0;i<520;i++){
  let x=rn(-716,-74),z=rn(48,453);
- if(!(x>-308&&x< -90&&z<208)&&!inSchool(x,z)&&!occupied(x,z,2)&&!segments.some(([a,b,c,d,w])=>distLine(x,z,a,b,c,d)<w+6))grove(x,z,rn(4,12))
+ if(!(x>-308&&x< -90&&z<208)&&!mosqueSite81(x,z)&&!inSchool(x,z)&&!occupied(x,z,2)&&!segments.some(([a,b,c,d,w])=>distLine(x,z,a,b,c,d)<w+6))grove(x,z,rn(4,12))
  }
  
+}
+
+// Jl. Siliwangi, looking across from the school. Dimensions are visual estimates.
+function mosque81(){
+ const ivory=0xffedc9,sand=0xe5c494,gold=0xcf9648,bronze=0x805638,ink=0x28323a,green=0x19554c;
+ const r=1.32;
+ at(-655,316,r);
+ function solid(x,z,w,d){
+  const p=P(x,0,z);block(p[0],p[2],w,d,r)
+ }
+ function arch(x,y,z,w,h,trim,fill){
+  const dot=(i,k)=>P(x+cos(i*PI/16)*(w+k),y+sin(i*PI/16)*(h+k),z);
+  for(let i=0;i<16;i++){
+   quad(dot(i,0),dot(i+1,0),dot(i+1,.13),dot(i,.13),trim);
+   if(fill)tri(P(x,y,z),dot(i,0),dot(i+1,0),fill)
+  }
+ }
+ function dome(x,y,z,rise,width){
+  let prev=width;
+  for(let i=1;i<=9;i++){
+   let t=i*PI/18,u=(i-1)*PI/18,next=width*cos(t);
+   rod(P(x,y+rise*sin(u),z),P(x,y+rise*sin(t),z),prev,next,i<3?gold:0xefbe65,24);
+   prev=next
+  }
+  rod(P(x,y+rise,z),P(x,y+rise+1.65,z),.075,.024,bronze);
+  for(let i=0;i<3;i++)oval(x,y+rise+.14+i*.31,z,.18-i*.043,.17-i*.036,.18-i*.043,bronze,8)
+ }
+ box(0,-.17,1.8,26,.26,25,0xc8b59a);
+ box(0,0,-1,23.5,8.58,16,ivory);solid(0,-1,23.5,16);
+ box(0,.08,8.68,23.8,.21,3.54,sand);
+ for(let [y,w,d,h,c] of [[3.96,24.1,19.7,.39,sand],[4.35,24.3,19.9,.1,gold],[8.3,24.8,20,.35,sand],[8.65,25.2,20.5,.12,gold],[8.77,25.6,20.8,.13,ivory],[8.9,18.7,16,.52,ivory],[9.42,19.2,16.4,.22,gold]])box(0,y,0,w,h,d,c);
+ dome(0,9.63,2.4,4.46,4.75);
+ box(0,4.39,8.22,23.7,3.94,3.04,ivory);
+ for(let i=-3;i<=3;i++){
+  const x=i*3.32;
+  box(x,.29,7.04,2.73,3.09,.14,ink);
+  box(x,.3,7.14,.09,3,.08,bronze);
+  arch(x,2.61,9.86,1.42,1.32,gold);
+  if(abs(i)>1){
+   for(let j=-1;j<=1;j++){
+    box(x+j*.71,5.22,9.78,.74,1.58,.11,ink);
+    box(x+j*.71,5.36,9.851,.55,1.32,.04,0x425260)
+   }
+   arch(x,6.76,9.83,.35,.56,ink,ink)
+  }
+ }
+ for(let i=0;i<=7;i++){
+  let x=(i-3.5)*3.32;
+  box(x,.28,9.66,.47,3.69,.5,sand);solid(x,9.66,.47,.5);
+  box(x,.28,9.66,.65,.54,.62,bronze);box(x,2.5,9.66,.63,.21,.61,gold);
+  box(x,4.42,9.7,.31,3.86,.23,sand)
+ }
+ box(0,4.42,9.92,9.73,3.85,.33,sand);
+ arch(0,4.51,10.12,2.74,2.18,gold,ivory);
+ panelText('MASJID AL-IKHLAS',0,7.55,10.11,.123,ink);
+ // Recessed entrance, gilded arch and green ironwork.
+ for(let s of [-1,1]){
+  box(s*3.64,0,13.4,.81,6.7,.8,sand);solid(s*3.64,13.4,.81,.8);
+  box(s*3.64,.1,13.4,1,1,.94,bronze);
+  box(s*3.64,1.1,13.4,.97,.14,1,gold);
+  for(let i=0;i<=5;i++){
+   let x=s*(4+i*1.8);
+   box(x,0,13.5,.31,1.75,.31,green);box(x,1.74,13.5,.42,.09,.42,sand);
+   if(i<5){
+    box(x+.9*s,0,13.5,1.8,.32,.23,ivory);
+    box(x+.9*s,1.32,13.5,1.8,.055,.061,green);
+    for(let j=1;j<9;j++)box(x+.2*s*j,.31,13.5,.031,1.16,.031,green)
+   }
+  }
+  for(let i=0;i<3;i++)blob(s*(6+i*2.4),.87,12.28,1.2,.95,1.17,0x538343,7)
+ }
+ box(0,5.67,13.4,7.31,.96,.46,sand);box(0,6.62,13.4,8.5,.19,1.06,gold);
+ box(0,5.91,13.7,6.37,.48,.05,green);panelText('AL-IKHLAS',0,6.15,13.74,.067,ivory);
+ arch(0,2.22,13.74,3.22,3.38,gold);
+ for(let i=0;i<24;i++){
+  const edge=(j,top)=>P(3.3*cos(PI*j/24),top?5.75:2.22+3.47*sin(PI*j/24),13.655);
+  quad(edge(i,0),edge(i+1,0),edge(i+1,1),edge(i,1),i%2?sand:0xe2ba94)
+ }
+ // Square minaret with stepped cornices and octagonal lantern.
+ const x=-12.05,z=8.31;
+ solid(x,z,3.75,3.75);
+ box(x,0,z,3.75,18,3.75,ivory);
+ for(let y of [0,4.3,8.2,12.1,17.6]){
+  box(x,y,z,4.12,.2,4.12,gold);box(x,y+.2,z,4.28,.23,4.28,sand);
+  if(y<16){
+   box(x,y+1.2,z+1.9,1,1.62,.08,ink);arch(x,y+2.82,z+1.95,.5,.62,gold,ink);
+   for(let s of [-1,1])box(x+s*1.89,y+1.2,z,.08,1.86,1,ink)
+  }
+ }
+ rod(P(x,18,z),P(x,20.63,z),1.8,1.68,ivory,8);
+ for(let i=0;i<8;i++){
+  let a=(i+.5)*PI/4;
+  rod(P(x+1.66*cos(a),18.45,z+1.66*sin(a)),P(x+1.62*cos(a),20.2,z+1.62*sin(a)),.21,.18,ink,6)
+ }
+ rod(P(x,20.56,z),P(x,20.9,z),1.95,1.94,gold,8);dome(x,20.89,z,1.76,1.79);
+ at()
 }

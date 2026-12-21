@@ -16,6 +16,13 @@ function hull6(sections,col,n=12,round=.6){
  for(let i=1;i<n-1;i++)tri(prev[0],prev[i],prev[i+1],col,.94)
 }
 function wheel6(x,z,r,w,near,bike){
+ if(crowd?.wheels){
+  let start=crowd.length;
+  tire81(x,z,r,w,near,bike);
+  crowd.wheels.push({start,end:crowd.length,x,z,r});
+ }else tire81(x,z,r,w,near,bike)
+}
+function tire81(x,z,r,w,near,bike){
  let y=r+.044,n=near?(bike?20:16):10;
  let p=(x1,h,z1)=>P(x+x1,y+h,z+z1),disk=(a,b,R,K,col,n1=n)=>rod(p(a,0,0),p(b,0,0),R,K,col,n1);
  if(!near){disk(-w,w,r,r,0x222326);for(let s of [-1,1]){

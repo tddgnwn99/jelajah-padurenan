@@ -106,6 +106,14 @@ function pilotToggle(){
  if(pilot){pilot=false;speed=0;notice('Kemudi manual')}
  else{
  navPath=directions();if(navPath.length<=1)return;
+ // Do not drive through a row of houses when joining a road from open land.
+ const [origin,join]=navPath;
+ const length=apart(origin,join);
+ if(length>4)for(let s=.4;s<length;s+=.4){
+  if(!free81(mix(origin[0],join[0],s/length),mix(origin[1],join[1],s/length),vehicle.type<2?.32:.78)){
+   notice('Akses terhalang. Dekati jalan untuk kemudi otomatis.');return
+  }
+ }
  navPath=curvedDrive(navPath);if(navPath.length<2)return;pilot=true;speed=Math.max(speed,0);notice(returning?'K Teknik lewat Vida · Gerakkan kemudi untuk mengambil alih':'Menuju Al-Muhtadin · Gerakkan kemudi untuk mengambil alih')
  }
  dirty=true
@@ -114,21 +122,25 @@ function board(v){
  leavePorch8=v===fleet[0]&&abs(v.z+13.42)<.1&&abs(v.x-1.28)<.1&&abs(v.yaw-4.63)<.02;
  mountSide8=(pos.x-v.x)*cos(v.yaw)+(pos.z-v.z)*sin(v.yaw)>0?1:-1;
  mount8=0;dropping8=false;cam8=0;changeSignal8(0);velocity8=bump8=0;braking=false;starter8(v.type);
- stop();land();orbit=false;pitchLoad=0;armDistance=0;vehicle=v;chaseYaw=null;lean=steerValue=0;tps=true;speed=driverAim=roll=0;pilot=false;
+ stop();land();resetFeet81();resetInput();orbit=false;pitchLoad=0;armDistance=0;vehicle=v;chaseYaw=null;lean=steerValue=0;tps=true;speed=driverAim=roll=0;pilot=false;
  pos={x:v.x,z:v.z,yaw:v.yaw,pitch:-.21,deck:layer5(v.x,v.z,v.deck)};
  returning=v.z< -117||v.x< -480&&v.z<218||Math.hypot(v.x+632,v.z-318)<29;
  selected=-1;navPath=directions();updateUI();dirty=true
 }
 function spawn(type){
- let m=laneMatch(pos.x,pos.z),angle=m.yaw;
+ let m=laneMatch(pos.x,pos.z);
+ const offroad=Math.hypot(pos.x-m.x,pos.z-m.z)>m.width+1.5;
+ if(offroad)m={x:pos.x,z:pos.z,yaw:pos.yaw};
+ let angle=m.yaw;
  if(cos(angle-pos.yaw)<0)angle+=PI;
- if(spawned)fleet.splice(fleet.indexOf(spawned),1);
- let [x,z]=[m.x,m.z];
+ let x,z;
  for(let u of [0,3,-3,5,-5,8,-8,11,-11]){
  let a=m.x+u*sin(angle),b=m.z-u*cos(angle);
- if(usableRoad(a,b,.65)&&fleet.every(v=>Math.hypot(a-v.x,b-v.z)>(v.type<2&&type<2?1.13:2.91))){x=a;z=b;break}
+ if((offroad?free81(a,b,type<2?.43:1):usableRoad(a,b,.65))&&fleet.every(v=>v===spawned||Math.hypot(a-v.x,b-v.z)>(v.type<2&&type<2?1.13:2.91))){x=a;z=b;break}
  }
- spawned={x,z,type,yaw:angle,deck:pos.deck};fleet.push(spawned);board(spawned)
+ if(x===undefined){notice('Cari tempat terbuka untuk memanggil kendaraan');return}
+ if(spawned)fleet.splice(fleet.indexOf(spawned),1);
+ spawned={x,z,type,yaw:angle,deck:layer5(x,z,pos.deck)};fleet.push(spawned);board(spawned);return true
 }
 function park(findSide=true){
  dropping8=false;changeSignal8(0);
@@ -138,11 +150,11 @@ function park(findSide=true){
  let w=v.type<2?.89:1.43,found=false;
  for(let r of [mountSide8*PI/2,-mountSide8*PI/2,PI*.75,-PI*.75,PI,0]){
  let x=v.x+sin(v.yaw+r)*(abs(cos(r))>.5?w*1.73:w),z=v.z-cos(v.yaw+r)*(abs(cos(r))>.5?w*1.73:w);
- if(usableRoad(x,z,.23)&&!fleet.some(other=>other!==v&&Math.hypot(other.x-x,other.z-z)<(other.type<2?.73:1.85))){pos.x=x;pos.z=z;found=true;break}
+ if(free81(x,z,.23)&&(!v.deck||distanceTo5(atas,x,z)<2.27)&&!fleet.some(other=>other!==v&&Math.hypot(other.x-x,other.z-z)<(other.type<2?.73:1.85))){pos.x=x;pos.z=z;found=true;break}
  }
- if(!found)[pos.x,pos.z]=nearestLane(v.x,v.z)
+ if(!found){pos.x=v.x;pos.z=v.z}
  }
- vehicle=null;chaseYaw=null;speed=0;lean=steerValue=0;pilot=false;driverAim=0;stride=0;pos.pitch=tps?-.17:0;dirty=true
+ resetInput();resetFeet81();vehicle=null;chaseYaw=null;speed=0;lean=steerValue=0;pilot=false;driverAim=0;stride=0;pos.pitch=tps?-.17:0;dirty=true
 }
 function useVehicle(){
  if(flying||orbit||auto)return;
@@ -163,19 +175,28 @@ function perspective(){
  driverAim=0;dirty=true;updateUI()
 }
 function drive(dt,f,s){
- if(orbit)return;
+ if(orbit||!vehicle)return;
  if(abs(s)<.12)s=0;if(abs(f)<.12)f=0;
  if(f||s||held.Space)pilot=false;
+ if(dropping8){f=s=0;speed=0}
  const v=vehicle,lastYaw=v.yaw,two=v.type<2,top=models[v.type][3];
- let accel=[4.85,6.4,3.15,2.96,4.3][v.type],slow=held.Space?14:f*speed<0?10:!f?2.8:accel;
- let target=held.Space?0:clamp(f,-1,1)*(f<0?4.35:top);
+ const ratio=Math.min(1,abs(speed)/top);
+ // A continuous press stops at zero. A second press at rest selects reverse.
+ if(f>=0)brakeLatch81=false;
+ else if(speed>0)brakeLatch81=true;
+ const stopNow=held.Space||brakeLatch81;
+ const accel=[5.25,6.75,3.85,3.37,4.7][v.type]*(1-.29*ratio);
+ let slow=held.Space?15.5:brakeLatch81||f*speed<0?10.9:!f?1.65+ratio*1.32:f<0?3.6:accel;
+ let target=stopNow?0:clamp(f,-1,1)*(f<0?3.65:top);
  if(pilot){
  let a=[pos.x,pos.z],q=navPath[1];
  target=Math.min(top,plan[0],Math.sqrt(plan[1]**2+9*apart(a,q)),returning&&pos.z< -115&&pos.x>-61?6.5:returning&&pos.x< -160?11:pos.x< -590?11.5:pos.x< -205?8:pos.z>86?6.4:8.6);
  slow=target<speed?7:accel
  }
- steerValue+=(clamp(s,-1,1)-steerValue)*(1-Math.exp(-dt*13));
-  braking=speed>target+.1;
+ const response=!s?17:steerValue*s<0?15:11.8-4.8*ratio;
+ steerValue=mix(steerValue,clamp(s,-1,1),1-Math.exp(-dt*response));
+ if(!s&&abs(steerValue)<.001)steerValue=0;
+ braking=!!stopNow||speed*target<0||pilot&&speed>target+.2;
  speed+=clamp(target-speed,-slow*dt,slow*dt);
  if(!drag&&cam8!==3){driverAim*=Math.exp(-dt*(abs(speed)>.5?4:0));if(abs(driverAim)<.001)driverAim=0}
  if(pilot){
@@ -202,22 +223,16 @@ function drive(dt,f,s){
   steerValue=Math.max(-.89,angle*1.5);
   if(abs(angle)<.02)leavePorch8=false
  }
- // Light steering assistance only on narrow lanes with the stick centred.
- if(!s&&!leavePorch8&&speed>.1&&!inSchool(v.x,v.z)){
- let m=laneMatch(v.x,v.z),a=m.yaw;
- if(cos(a-v.yaw)<0)a+=PI;
- let angle=deltaAngle(a-v.yaw);
- if(abs(angle)<1.08&&m.width<4){
- let edge=(m.x-v.x)*cos(a)+(m.z-v.z)*sin(a);
- let correction=clamp(edge*.22,-.38,.38);
- v.yaw+=(angle+correction)*(1-Math.exp(-dt*4.4))
- }}
- 
- if(!leavePorch8)v.yaw+=steerValue*dt*Math.min(1,abs(speed)/1.55)*(two?1.89:1.48)*(speed<-.15?-1:1)*(1-.32*abs(speed)/top);
+ // The rider owns the heading off-road. Tight low-speed turns, calmer at speed.
+ if(!leavePorch8){
+  const angular=(two?1.83:1.39)/(1+ratio*ratio*1.16);
+  v.yaw+=steerValue*dt*angular*clamp(speed/(two?2.62:3.8),-1,1)
+ }
  let n=Math.ceil(abs(travel)/.15);
  for(let i=0;i<n;i++){
  let u=sin(v.yaw)*travel/n,w=-cos(v.yaw)*travel/n,x=pos.x+u,z=pos.z+w;
- const ok=(x,z)=>usableRoad(x,z,two?.32:.79);
+ const ok=(x,z)=>free81(x,z,two?.33:.81)&&
+  (!pos.deck||deckHeight(z)<.33||distanceTo5(atas,x,z)<(two?2.09:1.65));
  if(ok(x,z)){pos.x=x;pos.z=z}
  else if(abs(w)>.002&&ok(pos.x,z)){pos.z=z;speed*=.91}
  else if(abs(u)>.002&&ok(x,pos.z)){pos.x=x;speed*=.91}
@@ -239,10 +254,16 @@ function drive(dt,f,s){
  stepBike8(dt,v);
 }
 let cameraRecovery=.32;
+function gradeView81(c){
+ if(!vehicle)return 0;
+ const a=sin(c.yaw)*2.2,b=-cos(c.yaw)*2.2;
+ return Math.atan2(surface5(pos.x+a,pos.z+b,pos.deck)-surface5(pos.x-a,pos.z-b,pos.deck),4.4)*.82
+}
 function chase(c){
  if(orbit||flying||auto)return c;
  if(!tps){
  if(vehicle){
+ c.pitch+=gradeView81(c);
  const bike=vehicle.type<2;
  c.y=here5()+(bike?1.55:vehicle.type===4?1.31:1.48);
  if(vehicle.type===0&&bikes8[0]){c.y=here5()+1.48+bump8*.63;c.zoom=innerWidth<innerHeight?.535:innerWidth/innerHeight>1.9?.723:.78}
@@ -251,11 +272,11 @@ function chase(c){
  return c
  }
  let car=vehicle&&vehicle.type>1,d=vehicle&&cam8===2?(car?4.55:2.47):vehicle&&cam8===3?(car?7.32:5.02):car?6.45:vehicle?4.32:3.27;
- let pitch=clamp(pos.pitch,-1.24,.13),a=sin(pos.yaw)*cos(pitch),b=-cos(pos.yaw)*cos(pitch);
- for(let u=.5;u<=d;u+=.2)if(occupied(pos.x-u*a,pos.z-u*b,.23)){d=Math.max(.44,u-.24);break}
+ let pitch=clamp(pos.pitch+gradeView81(c),-1.24,vehicle?.13:.34),a=sin(pos.yaw)*cos(pitch),b=-cos(pos.yaw)*cos(pitch);
+ for(let u=.5;u<=d;u+=.2)if(occupied(pos.x-u*a,pos.z-u*b,.23)&&floor81(pos.x-u*a,pos.z-u*b)>here5()+.92-u*sin(pitch)){d=Math.max(.44,u-.24);break}
  armDistance=armDistance?Math.min(d,armDistance+Math.max(.01,d-armDistance)*cameraRecovery):d;d=armDistance;
  let y=here5()+(car?1.31:1.13)-d*sin(pitch);
- if(innerWidth>innerHeight*1.84&&innerHeight<550){pitch-=.079;y+=.14}
+ if(innerWidth>innerHeight*1.84&&innerHeight<550&&pitch<0){pitch-=.079;y+=.14}
  return {...c,x:pos.x-d*a,z:pos.z-d*b,y:Math.max(y,level(pos.z-d*b,pos.x-d*a)+.42),pitch,zoom:innerWidth<innerHeight?.77:.94}
 }
 function syncSpeed8(){
@@ -312,7 +333,7 @@ function engine(){
  motorAudio.osc.frequency.setTargetAtTime((vehicle?[58,82,42,39,53][vehicle.type]:35)+rev*(vehicle?.type===0?93:74)+(vehicle?.type===0?Math.sqrt(rev)*19:(rev*3%1)*37),t,.09)
 }
 function startVida(){
- go(16);spawn(0);returning=true;pilotToggle();updateUI()
+ go(16);if(!spawn(0))return;returning=true;pilotToggle();updateUI()
 }
 function initDrive(){
  $('#return5').onclick=startVida;
@@ -326,4 +347,45 @@ function initDrive(){
  b.innerHTML='<svg viewBox="0 0 74 42" aria-hidden="true">'+(i<2?wheel:'')+'<path fill="#'+col.toString(16).padStart(6,'0')+'" d="'+shape+'"/>'+(i>=2?'<path fill="#315567" d="'+['M41 11H55L61 18H41Z','M7 10H20V19H7ZM23 10H37V19H23ZM40 10H54L63 19H40Z','M11 12H25V20H8ZM28 12H42L52 20H28Z'][i-2]+'"/>'+wheel:'<path stroke="#253732" stroke-width="3" d="M10 17H28M43 9H50L57 31"/>')+'</svg><span>'+name+'<small>'+kind+' · '+Math.round(top*3.6)+' km/jam</small></span><b>Naik</b>';
  b.onclick=()=>spawn(i);$('#garagePane').append(b)
  })
+}
+
+// Independent pointer capture keeps simultaneous turning and braking reliable.
+let split81=true,brakeLatch81=false;
+const fingers81=new Map();
+function clearPads81(){
+ fingers81.clear();brakeLatch81=false;
+ document.querySelectorAll('[data-pedal]').forEach(el=>el.classList.toggle('pressed',false))
+}
+function readPads81(){
+ let gas=false,brake=false,left=false,right=false;
+ for(const action of fingers81.values()){
+  gas||=action==='gas';brake||=action==='brake';
+  left||=action==='left';right||=action==='right'
+ }
+ return [brake?-1:gas?1:0,Number(right)-Number(left)]
+}
+function controls81(){
+ const pref=$('#controls81');
+ try{split81=localStorage.getItem('padurenan-controls')!=='stick'}catch{}
+ pref.value=split81?'split':'stick';
+ pref.onchange=()=>{
+  split81=pref.value==='split';resetInput();updateUI();
+  try{localStorage.setItem('padurenan-controls',pref.value)}catch{}
+ };
+ for(const el of document.querySelectorAll('[data-pedal]')){
+  el.oncontextmenu=e=>e.preventDefault();
+  el.onpointerdown=e=>{
+   if(!vehicle||orbit||e.button!==0)return;
+   e.preventDefault();el.setPointerCapture(e.pointerId);
+   fingers81.set(e.pointerId,el.dataset.pedal);el.classList.toggle('pressed',true);
+   pilot=false;dirty=true
+  };
+  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
+   if(!fingers81.delete(e.pointerId))return;
+   const down=[...fingers81.values()].includes(el.dataset.pedal);
+   if(el.dataset.pedal==='brake'&&!down)brakeLatch81=false;
+   el.classList.toggle('pressed',down)
+  }
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInput()})
 }

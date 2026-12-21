@@ -32,7 +32,7 @@ function tickTraffic7(dt){
  for(const v of traffic7){
   v.active=v.id===0||((v.id*7+3)%13)/13<density;
   if(!v.active)continue;
-  const alley=v.width<1,dx=pos.x-v.x,dz=pos.z-v.z,near=dx*dx+dz*dz<289&&!pos.deck;
+  const alley=v.width<1,dx=pos.x-v.x,dz=pos.z-v.z,near=dx*dx+dz*dz<289&&!pos.deck&&here5()-level(pos.z,pos.x)<2;
   const angkot=v.type===3&&v.dir===1;
   let wanted=v.cruise,offset=v.width;
   if(angkot){
@@ -88,7 +88,7 @@ function vehicleLights7(v){
  const flash=turn&&Math.floor(townTime*2.8)%2===0;
  if(!(time6>4||flash||v.brake))return;
  at(v.x,v.z,-v.yaw);
- if(v.deck)platform+=deckHeight(v.z);
+ platform=surface5(v.x,v.z,v.deck);
  for(const s of [-1,1]){
   const x=s*(small?.093:.644),y=small?.709:.622;
   if(time6>4)box(x,small?.86:.53,-l,.154,.074,.074,0xffecaf);
@@ -106,7 +106,7 @@ function passing(c){
   if(d>far||ahead< -5||abs(dx*cz+dz*sx)>Math.max(ahead,0)*CX/fx+c.y+4)continue;
   if(!pos.deck&&Math.hypot(v.x-pos.x,v.z-pos.z)<(v.type===6?.53:1.15))continue;
   walkersVisible=true;
-  at(v.x,v.z,-v.yaw);spot(0,0,v.type===6?.47:1.12,v.type===6?1.22:2.36,0x49423e,.062,9);
+  at(v.x,v.z,-v.yaw);platform=surface5(v.x,v.z,v.deck);spot(0,0,v.type===6?.47:1.12,v.type===6?1.22:2.36,0x49423e,.062,9);
   instantiate(v,false,d,d>(gl?39:27));vehicleLights7(v);at();
   if(v.wait>0&&peopleOn){
    const t=5.5-v.wait;
@@ -137,7 +137,7 @@ function active7(v){
  return v.role==='sekolah'?time6<4:v.role==='bola'||v.role==='sepeda'?time6<5:v.role==='gerobak'||v.role==='ojek'?time6!==6:time6>0&&time6<5
 }
 function findNeighbour7(){
- const ok=peopleOn&&!vehicle&&!flying&&!orbit&&!auto&&!onHome;
+ const ok=peopleOn&&here5()-level(pos.z,pos.x)<1.6&&!vehicle&&!flying&&!orbit&&!auto&&!onHome;
  let best=3.4,n=null;
  if(ok)for(const v of villagers7){
   if(!active7(v))continue;

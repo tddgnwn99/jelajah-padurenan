@@ -337,7 +337,7 @@ function neighbourhood(){
  for(let s=a;s<b;s+=rn(.51,1.8)){
  let [x,z]=r(s,(limit+rn(.04,.57))*k);
  detail=2;
- const driveway=x< -622&&x> -636&&abs(z-318)<3.5;
+ const driveway=x< -622&&x> -643&&abs(z-318)<4.1;
  for(let n=0;n<12;n++){
  let u=x+rn(-.36,.36),v=z+rn(-.36,.36),h=rn(.064,.34);
  let top=P(u+rn(-.22,.22),h,v+rn(-.21,.21)),color=pick([0x557830,0x88904b,0x567345,0x94a449]);if(!driveway)tri(P(u-.037,.037,v),P(u+.047,.037,v),top,color)
@@ -347,7 +347,7 @@ function neighbourhood(){
  for(let s=a;s<b;s+=rn(4,9)){
  if(r===bend&&k===1&&s>78&&s<230)continue;
  let [x,z,v]=r(s,k*rn(15,24));
- if(occupied(x,z,1)||inSchool(x,z)||segments.some(([u,v,y,w,d])=>distLine(x,z,u,v,y,w)<d+6))continue;
+ if(mosqueSite81(x,z)||occupied(x,z,1)||inSchool(x,z)||segments.some(([u,v,y,w,d])=>distLine(x,z,u,v,y,w)<d+6))continue;
  if(rand()<.5)crown(x,z,rn(7.4,12),rn(3.4,5.8),false);
  else{
  at(x,z,v);let h=rn(3.24,6.88);

@@ -2,7 +2,7 @@
 // Relative visual profile, local vertical datum. No surveyed elevations are available.
 const grades=[[-470,.25],[-174,.25],[-155,.85],[-143,2.7],[-134,3.81],[-100,2.24],[-86,.74],[-78,.39],[-64,1.04],[-48,1.24],[-35,1.83],[-17,1.94],[6,2.03],[20,2.51],[31,2.48],[41,2.09],[56,2.02],[74,1.84],[89,1.65],[111,1.9],[145,2.32],[188,1.55],[221,1.74],[255,2.42],[290,2.21],[345,2.21],[386,1.9],[800,1.9]];
 // Cross slopes are approximate. Preserve flat water and flat school forecourt.
-const relief=[[-1000,.68],[-597,.68],[-518,.37],[-466,.45],[-415,.27],[-348,0],[-221,0],[-174,.28],[-118,.44],[-65,.12],[-36,0],[15,0],[44,.39],[84,.39],[141,.18],[500,.18]];
+const relief=[[-1000,.68],[-597,.68],[-518,.37],[-489,.45],[-479,.45],[-431,.32],[-412,.27],[-348,0],[-221,0],[-174,.28],[-118,.44],[-65,.12],[-36,0],[15,0],[44,.39],[84,.39],[141,.18],[500,.18]];
 function lateral(x){
  if(x>=-36&&x<=15)return 0;
  for(let i=1;i<relief.length;i++)if(x<=relief[i][0]){
@@ -12,8 +12,10 @@ function lateral(x){
 function level(z,x=0){
  let h=elevation(z);
  // Low banks around Tirta Utama, higher ground on the Padurenan side.
- if(x< -174&&x> -415&&z< -78&&z> -174){
- const t=Math.min(1,(x+415)/67,(-174-x)/47);
+ if(x< -174&&x> -489&&z< -78&&z> -174){
+ // The descent starts just beyond the Siliwangi junction.
+ const ramp=x< -479?(x+489)*.005:x< -431?.05+(x+479)*.0175:.89+(x+431)*.11/19;
+ const t=Math.min(1,ramp,(-174-x)/47,(-78-z)/8,(z+174)/19);
  h=mix(h,.25+Math.max(0,z+155)*.14/77,t);
  }
  return h+lateral(x)

@@ -4,6 +4,14 @@
 
 Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V8 mencakup lima kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
 
+## V8.1 • Kontrol dan eksplorasi
+
+- **Kemudi di kiri, gas dan rem di kanan.** Tahan rem sampai berhenti. Lepas dan tekan lagi untuk mundur. Di pengaturan suasana, pilih **Kontrol kendaraan** untuk beralih ke joystick. Pilihan tersimpan di browser.
+- **WASD** atau tombol panah untuk menyetir, **Spasi** untuk rem tangan. Kemudi menyesuaikan kecepatan. Kendaraan manual dan pejalan kaki dapat menjelajahi lahan di luar rute. Kemudi otomatis tetap memakai jaringan jalan.
+- **Terbang** dengan F atau dua kali Spasi. Tahan +, E atau Spasi untuk naik. Tahan −, Q atau Shift untuk turun. Ctrl mempercepat penerbangan. Pilih Mendarat atau tekan F untuk turun vertikal. Di darat, satu ketukan Spasi untuk melompat.
+- **Lokasi → Masjid Al-Ikhlas** menghadap masjid di seberang Al-Muhtadin. **Gerbang Vida** menghadap turunan Jalan Tirta Utama. Bentuk dan kemiringannya diperkirakan dari [Street View masjid](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.32656,106.98201&heading=285&pitch=3) dan [pintu Vida](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.32298,106.98437&heading=105&pitch=-4).
+- Area permainan mengikuti cakupan tanah yang dimodelkan. Bangunan padat belum dilengkapi interior. Pendaratan menggunakan permukaan geometri statis, termasuk tajuk, atap dan jembatan. Ranting tipis dan kendaraan bergerak tidak menjadi pijakan.
+
 ## V8.0 • Stylo 160
 
 Mulai di K Teknik dan naik ke Stylo krem di depan rumah hijau. Gas lurus untuk keluar dari teras dengan bantuan kemudi. Belok manual untuk mengambil alih. Pilih **Garasi → Lihat model 360°** untuk melihat lima sudut, memutar motor, mencoba warna dan lampu, serta mendengar simulasi suara mesin. Warna garasi berlaku untuk motor panggilan. Stylo yang semula di depan rumah tetap krem.

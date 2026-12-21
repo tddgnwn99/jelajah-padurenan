@@ -26,11 +26,16 @@ function walkAt(route,t){
  return [q.a+u*q.dx-side*q.dz,q.b+u*q.dz+side*q.dx]
 }
 function walker(i,x,z,r,phase,shirt,pants,style,far){
- at(x,z,r);if(style===3)platform+=stepUp6;const skin=[0xb87950,0xd29569,0x9e6744,0xd19868][i%4],hair=0x352c26,shoe=0x322d29,h=.94+.05*(i%3);
+ at(x,z,r);if(style===3)platform=here5();const skin=[0xb87950,0xd29569,0x9e6744,0xd19868][i%4],hair=0x352c26,shoe=0x322d29,h=.94+.05*(i%3);
  let weight=style===3?gait:1,breathe=.016*cos(2*phase)*weight+.006*sin(townTime*2.6+i)*(1-weight),hip=.91+breathe,coat=style===1,steps=far?4:7;
  const limb=(a,b,u,v,col)=>rod(a,b,u*h,v*h,col,steps),pt=(x,y,z)=>P(x*h,.048+y*h,z*h);
  // Contact shadow and a soft, offset body silhouette on the sloping road.
- for(let j=0;j<2;j++){let a=P(0,0,0);at();spot(a[0]+.12-j*.1,a[2]-.07+j*.05,.39-j*.16,.31-j*.12,j?0x594537:0x84654c,.054+j*.004,8);at(x,z,r)}
+ const stand=platform;
+ if(style!==3||!fall81){
+  at();platform=stand;
+  for(let j=0;j<2;j++)spot(x+.12-j*.1,z-.07+j*.05,.39-j*.16,.31-j*.12,j?0x594537:0x84654c,.054+j*.004,8);
+  at(x,z,r);platform=stand
+ }
  limb(pt(0,hip-.04,0),pt(0,hip+.46,.014),.175,.211,shirt);
  limb(pt(0,hip+.46,.014),pt(0,hip+.54,.01),.211,.107,shirt);
  limb(pt(0,hip+.48,.016),pt(0,hip+.67,.02),.079,.071,skin);
@@ -46,7 +51,8 @@ function walker(i,x,z,r,phase,shirt,pants,style,far){
  }
  for(let side of [-1,1]){
  let a=phase+(side<0?PI:0),u=sin(a)*weight,v=weight*Math.max(0,cos(a)),f=u*.294,foot=.087+.138*v;
- foot+=clamp(level(z+f*cos(r),x+f*sin(r))-level(z,x),-.11,.11);let L=hip-foot,D=Math.hypot(L,f),bend=Math.sqrt(Math.max(.001,.455**2-D*D*.25)),knee=pt(.107*side,(hip+foot)*.5+f*bend/D,f*.5+L*bend/D);
+ const tx=x+f*sin(r),tz=z+f*cos(r);
+ foot+=clamp(style===3&&!fall81?floor81(tx,tz,stand+.24)-stand:level(tz,tx)-level(z,x),-.11,.11);let L=hip-foot,D=Math.hypot(L,f),bend=Math.sqrt(Math.max(.001,.455**2-D*D*.25)),knee=pt(.107*side,(hip+foot)*.5+f*bend/D,f*.5+L*bend/D);
  let ankle=pt(side*.111,foot,f),thigh=pt(side*.107,hip,0);
  limb(thigh,knee,.106,.092,pants);limb(knee,ankle,.092,.07,pants);
  limb(pt(side*.11,foot-.025,f-.065),pt(side*.11,foot-.025,f+.137),.074,.066,shoe);
@@ -58,7 +64,7 @@ function walker(i,x,z,r,phase,shirt,pants,style,far){
 }
 let walkersVisible=false;
 function walkers(c){
- const data=[];walkersVisible=false;if(c.y>57)return data;
+ const data=[];walkersVisible=false;queue8.length=0;if(c.y>57)return data;
  const prev=seed;crowd=data;traffic(c);
  if(Math.hypot(c.x-5,c.z+12)<38){flutter7();walkersVisible=true}
  if(peopleOn)life7(c);

@@ -54,7 +54,7 @@ void main(){
  float h=smoothstep(-.05,.19,p.y);
  float u=abs(fract(atan(p.x,-p.z)/6.283185+.645+clock*.00013)*2.-1.);
  vec3 sky=texture2D(cloudArt,vec2(u,clamp(1.02-p.y*1.62,0.,1.))).rgb;
- sky=mix(sky,vec3(.11,.5,.77),smoothstep(.56,.85,p.y));
+ sky=mix(sky,vec3(.11,.5,.77),smoothstep(.44,.635,p.y));
  float sun=max(0.,dot(p,normalize(vec3(-.6,.46,.73))));
  sky+=vec3(.52,.32,.14)*pow(sun,16.)*(.42+sunset);
  sky=mix(sky*tint,sky*vec3(.057,.12,.24),night);
