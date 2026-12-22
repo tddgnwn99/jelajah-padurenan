@@ -161,8 +161,10 @@ let loopId=0,lastMap=-100,gait=0,walking6=[0,0];
 function frame(now){
  if(onHome)return;
  let dt=clamp((now-lastTime)*.001,.0001,.1);lastTime=now;
- if(!document.hidden){
-  townTime+=dt;advance10(dt);
+ if(document.hidden){loopId=requestAnimationFrame(frame);return}
+ if(photo9){photoFrame104(now,dt);loopId=requestAnimationFrame(frame);return}
+ {
+  townTime+=dt;advance10(dt);climate104(dt);tickLocal104(dt);
   if(focus103?.target&&!active103(focus103.target))endWatch103();
   tickTraffic7(dt);environmentAudio7()
  }
@@ -190,12 +192,16 @@ function frame(now){
  animate9(dt,s,f);
  let moving=!!fall81||!!climb81||pilot||abs(speed)>.02||auto||!!drag||!!s||!!f||!!turn||!!joystick||!!lift||!!held.KeyE||!!held.KeyQ;
  if(!document.hidden&&gl&&now-lastFrame>85)dirty=true;
+ // Cap low-tier drawing only. Physics and input still run every animation tick.
+ if(gl&&quality6==='low'&&!shutter9&&now-lastFrame<30){
+  loopId=requestAnimationFrame(frame);return
+ }
  if(dirty||lastMove&&now-lastMove>160||!document.hidden&&now-lastFrame>(walkersVisible?(gl?15:55):190)){
  if(!gl&&moving&&now-lastFrame<13){loopId=requestAnimationFrame(frame);return}
  lastMove=moving?now:0;lastFrame=now;dirty=false;
- let c=orbit?{x:pos.x-sin(az)*cos(el)*radius,y:here5()+1.6+sin(el)*radius,z:pos.z+cos(az)*cos(el)*radius,yaw:az,pitch:-el,zoom:1.14}:{...pos,y:here5()+1.716+.013*gait*sin(bob),zoom:innerWidth<innerHeight?.715:innerWidth>innerHeight*1.84?.87:1};
+ let c=orbit?{x:pos.x-sin(az)*cos(el)*radius,y:here5()+1.6+sin(el)*radius,z:pos.z+cos(az)*cos(el)*radius,yaw:az,pitch:-el,zoom:1.14}:{...pos,y:here5()+1.716,zoom:innerWidth<innerHeight?.715:innerWidth>innerHeight*1.84?.87:1};
  cameraRecovery=1-Math.exp(-dt*5.6);
- let eye9=focus103?watchEye103(dt):survey9===null?chase(c):observation9(survey9);if(photo9)eye9.zoom*=Number($("#lens9").value)/100;draw(eye9,moving);after9(now,eye9);if(vehicle&&!tps)syncSpeed8();if(now-lastMap>86||!moving&&!walkersVisible){hud();minimap();lastMap=now}marker();if(flying)$('#height').textContent=Math.round(here5()-level(pos.z,pos.x))+' m'
+ let eye9=focus103?watchEye103(dt):survey9===null?chase(c):observation9(survey9);draw(lens104(eye9,dt),moving);after9(now,eye9);if(vehicle&&!tps)syncSpeed8();if(now-lastMap>86||!moving&&!walkersVisible){hud();minimap();lastMap=now}marker();if(flying)$('#height').textContent=Math.round(here5()-level(pos.z,pos.x))+' m'
  }
  loopId=requestAnimationFrame(frame)
 }
@@ -206,6 +212,8 @@ addEventListener('keydown',e=>{
  if(!e.repeat){
  if(e.code==='Space'&&!vehicle&&!orbit){e.preventDefault();jump81(e.timeStamp)}
  if(e.code==='KeyT')greet7();
+ if(e.code==='KeyI')actions104();
+ if(e.code==='KeyO')setPhoto9(true);
  if(e.code==='KeyH')horn7();
  if(vehicle&&e.code==='KeyL')toggleBeam101();
  if(vehicle&&e.code==='KeyP')togglePassenger101();
@@ -223,11 +231,11 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{held[e.code]=false;if(e.code==='KeyS'||e.code==='ArrowDown')brakeLatch81=false});addEventListener('blur',()=>{resetInput();speed=0;pilot=false});
 function controls(){
- let el=$('#view');el.onpointerdown=e=>{if(drag)return;stop();el.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,e.pointerId]};
+ let el=$('#view');el.onpointerdown=e=>{if(drag)return;if(!photo9)stop();el.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,e.pointerId]};
  el.onpointermove=e=>{if(!drag||drag[2]!==e.pointerId)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1],gain=3.18*Number($('#sensitivity').value)/100/Math.max(480,innerWidth);drag[0]=e.clientX;drag[1]=e.clientY;
- if(focus103){focus103.yaw+=dx*gain;focus103.pitch=clamp(focus103.pitch-dy*gain,-.78,focus103.seat?.55:.09)}else if(orbit){az+=dx*gain;elv(-dy*gain)}else{if(vehicle)driverAim+=dx*gain;pos.yaw+=dx*gain;pos.pitch=clamp(pos.pitch-dy*gain,tps&&!flying?-1.24:-1.55,tps&&!flying?(vehicle?.13:.34):1.36)}dirty=true};
+ if(photo9){turnPhoto104(dx*gain,-dy*gain)}else if(focus103){focus103.yaw+=dx*gain;focus103.pitch=clamp(focus103.pitch-dy*gain,-.78,focus103.seat?.55:.09)}else if(orbit){az+=dx*gain;elv(-dy*gain)}else{if(vehicle)driverAim+=dx*gain;pos.yaw+=dx*gain;pos.pitch=clamp(pos.pitch-dy*gain,tps&&!flying?-1.24:-1.55,tps&&!flying?(vehicle?.13:.34):1.36)}dirty=true};
  el.onlostpointercapture=el.onpointerup=el.onpointercancel=e=>{if(drag&&drag[2]===e.pointerId)drag=null};
- el.onwheel=e=>{e.preventDefault();if(focus103)return;if(orbit)zoom(Math.exp(e.deltaY*.0015));else if(flying)changeAltitude(-Math.sign(e.deltaY)*2.5);else if(!vehicle){stop();move(-sin(pos.yaw)*Math.sign(e.deltaY)*.85,cos(pos.yaw)*Math.sign(e.deltaY)*.85)}};
+ el.onwheel=e=>{e.preventDefault();if(photo9){movePhoto104(0,-Math.sign(e.deltaY)*.6,0);return}if(focus103)return;if(orbit)zoom(Math.exp(e.deltaY*.0015));else if(flying)changeAltitude(-Math.sign(e.deltaY)*2.5);else if(!vehicle){stop();move(-sin(pos.yaw)*Math.sign(e.deltaY)*.85,cos(pos.yaw)*Math.sign(e.deltaY)*.85)}};
 }
 function elv(d){el=clamp(el-d,.3,1.55)}
 let stick=$('#stick');function steer(e){if(joystick!==e.pointerId)return;let b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,l=Math.max(31,Math.hypot(x,y));joy=[x/l,y/l];$('#knob').style.transform='translate('+joy[0]*28+'px,'+joy[1]*28+'px)'}

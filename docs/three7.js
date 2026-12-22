@@ -47,6 +47,8 @@ void main(){
 }`;
 const rainShader9=`
 uniform float cloud9,rain9,wetness9;
+uniform vec3 sun104;
+uniform float depth104;
 vec3 weatherLight9(vec3 color,float depth){
  if(rain9<.01)return color;
  vec2 q=gl_FragCoord.xy/vec2(17.,89.);
@@ -63,12 +65,13 @@ uniform vec3 mist,tint;
 uniform float clock,night,sunset;
 ${rainShader9}
 void main(){
+ if(depth104>.5){gl_FragColor=vec4(0.,0.,0.,1.);return;}
  vec3 p=normalize(direction);
  float h=smoothstep(-.05,.19,p.y);
  float u=abs(fract(atan(p.x,-p.z)/6.283185+.645+clock*.00013)*2.-1.);
  vec3 sky=texture2D(cloudArt,vec2(u,clamp(1.02-p.y*1.62,0.,1.))).rgb;
  sky=mix(sky,vec3(.11,.5,.77),smoothstep(.44,.635,p.y));
- float sun=max(0.,dot(p,normalize(vec3(-.6,.46,.73))));
+ float sun=max(0.,dot(p,normalize(sun104)));
  sky+=vec3(.52,.32,.14)*pow(sun,16.)*(.42+sunset);
  sky=mix(sky*tint,sky*vec3(.057,.12,.24),night);
  sky=mix(sky,(vec3(.37,.45,.52)+sky*.24)*(1.-night*.86),cloud9);
@@ -87,6 +90,12 @@ void main(){
    world.x+=.047*sin(clock*1.62+world.z*.73+world.x*.43);
    world.z+=.022*sin(clock+world.y*1.8);
  }
+ if(abs(kind-14.)<.2)world.z+=.07*sin(world.x*3.+clock*2.6+world.y*5.);
+ if(abs(kind-15.)<.2)world.z+=.035*sin(world.x*.42+clock*1.3);
+ if(abs(kind-16.)<.2){
+  vec2 gust=world.xz-cameraPosition.xz;
+  world.x+=.035*sin(world.z*2.+clock*2.)+.15*(1.-smoothstep(.2,2.,length(gust)));
+ }
  gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
 }`;
 const fragment7=`
@@ -101,6 +110,10 @@ uniform vec3 beam,beamGrade;
 float rng(vec2 v){return texture2D(grain,v).r-.5;}
 vec3 art(vec2 uv,vec2 tile){return texture2D(atlas,tile*.5+.006+.488*fract(uv)).rgb;}
 void main(){
+ if(depth104>.5){
+  if(abs(kind-6.)<.2&&1./gl_FragCoord.w<clipLeaves9)discard;
+  gl_FragColor=vec4(gl_FragCoord.w,0.,0.,1.);return;
+ }
  vec3 v=world-cameraPosition;
  float d=1./gl_FragCoord.w;
  vec3 ray=normalize(v);
@@ -165,8 +178,13 @@ void main(){
  if(wetness9>.01&&(abs(kind-1.)<.2||abs(kind-4.)<.2||abs(kind-3.)<.2)){
   float gloss=smoothstep(-.29,.28,wash+.17*grit)*pow(1.-min(1.,abs(ray.y)),2.);
   paint=mix(paint,paint*.69+vec3(.29,.34,.38)*gloss,wetness9);
+  if(d<42. && wetness9>.28){
+   float pool=smoothstep(.21,.31,wash+.09*grit)*smoothstep(.28,.84,wetness9);
+   vec3 water=texture2D(cloudArt,vec2(.48+ray.x*.41,clamp(.92+ray.y*1.7+.021*grit,0.,1.))).rgb;
+   paint=mix(paint,water,.59*pool*detailFactor*(1.-abs(ray.y)));
+  }
  }
- float dazzle=max(0.,dot(ray,normalize(vec3(-.59,.47,.78))));
+ float dazzle=max(0.,dot(ray,normalize(sun104)));
  vec3 sun=vec3(1.15,1.10,1.02)+vec3(.13,.046,-.039)*sunset;
  vec3 cool=vec3(.64,.75,.82);
  vec3 c=paint*l*mix(sun,cool,shade)*tint;
@@ -184,7 +202,7 @@ void main(){
   light*=max(0.,1.-along/18.)*clamp(1.-width/(.95+max(0.,along)*.31),0.,1.)*clamp(1.56-abs(dy-.36),0.,1.);
   c+=night*vec3(.47,.317,.126)*(halo*.61+light+.21*max(0.,1.-d*.15));
   if(abs(kind-5.)<.2)c=vec3(1.,.87,.55);
-  if(abs(kind-9.)<.2)c=mix(c,vec3(1.,.64,.26),night*(.48+wash*.23));
+  if(abs(kind-9.)<.2)c=mix(c,vec3(1.,.64,.26),night*(.24+wash*.16+.4*step(.48,fract(dot(floor(world.xz*.24),vec2(.658,.412))))));
  }
  if(abs(kind-13.)<.2)c=col;
  float haze=smoothstep(7.,reach+cameraPosition.y*.64,d);
@@ -297,7 +315,7 @@ function initThree7(gl){
  const uniforms={};
  for(const [key,value] of Object.entries({
   sh:mono(shade,S,2*S),atlas:image(1),cloudArt:image(0),grain,
-  clipLeaves9:0,cloud9:0,rain9:0,wetness9:0,clock:0,sunset:0,night:0,mist:new T.Vector3(),tint:new T.Vector3(),reach:112,lamps:points,beam:new T.Vector3(),beamGrade:new T.Vector3()
+  depth104:0,sun104:new T.Vector3(),clipLeaves9:0,cloud9:0,rain9:0,wetness9:0,clock:0,sunset:0,night:0,mist:new T.Vector3(),tint:new T.Vector3(),reach:112,lamps:points,beam:new T.Vector3(),beamGrade:new T.Vector3()
  }))uniforms[key]={value};
  const material=new T.ShaderMaterial({uniforms,vertexShader:vertex7,fragmentShader:fragment7,side:T.DoubleSide});
  const skybox=new T.Mesh(new T.BoxGeometry(2,2,2),new T.ShaderMaterial({
@@ -337,6 +355,15 @@ function initThree7(gl){
  const sync8=bikeScene8(scene,uniforms),syncContact=contactMesh101(scene);
  const nearby=[];
  return {webgl2,renderer,scene,camera,resize(w,h){renderer.setSize(w,h,false)},
+ focus104(){
+  const w=Math.min(W,320),h=Math.round(w*H/W),buffer=new Uint8Array(w*h*4);
+  const target=new T.WebGLRenderTarget(w,h),old=renderer.getRenderTarget();
+  try{
+   uniforms.depth104.value=1;renderer.setRenderTarget(target);renderer.render(scene,camera);
+   renderer.readRenderTargetPixels(target,0,0,w,h,buffer)
+  }finally{uniforms.depth104.value=0;renderer.setRenderTarget(old);target.dispose()}
+  return (x,y)=>buffer[4*((h-1-Math.floor(y*h/H))*w+Math.floor(x*w/W))]/255
+ },
  render(c,a){
   const m=light6(),low=rearPass101||quality6==='low'||(quality6==='auto'&&budget6<470000),range=rearPass101?41:low?72:quality6==='ultra'?147:112;
   camera.position.set(c.x,c.y,c.z);camera.rotation.set(c.pitch,-c.yaw,0,'YXZ');
@@ -344,10 +371,12 @@ function initThree7(gl){
   camera.updateProjectionMatrix();skybox.position.copy(camera.position);
   select10(c,low,range);
   uniforms.clipLeaves9.value=rearPass101?.22:leafClip9();
-  uniforms.cloud9.value=sky9[weather9];uniforms.wetness9.value=wet9[weather9];
-  uniforms.rain9.value=(weather9===3||weather9===4)&&floor81(c.x,c.z)<c.y?(weather9===3?.23:.76):0;
+  uniforms.sun104.value.fromArray(solar104());uniforms.cloud9.value=cloud104;uniforms.wetness9.value=wet104;
+  const covered=floor81(c.x,c.z)>c.y;
+  uniforms.rain9.value=covered?0:rain104;
+  if(!rearPass101)shade104=mix(shade104,covered?1.065:1,.12);
   uniforms.clock.value=townTime;uniforms.night.value=m.night;uniforms.sunset.value=m.sun;
-  uniforms.reach.value=range;uniforms.tint.value.fromArray(m.rgb);uniforms.mist.value.fromArray(m.fog);
+  uniforms.reach.value=range;uniforms.tint.value.fromArray(m.rgb).multiplyScalar(shade104);uniforms.mist.value.fromArray(m.fog);
   if(m.night){
    nearby.length=0;
    for(const l of streetLights7){

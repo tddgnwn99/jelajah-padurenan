@@ -45,9 +45,9 @@ function rig101(id,active,npc=null){
 }
 function base101(v,active){
  const [,front,rear,,track]=spec101[v.type],a=sin(v.yaw),b=cos(v.yaw);
- const h=z=>surface5(v.x-a*z,v.z+b*z,v.deck)+height102(v.x-a*z,v.z+b*z);
+ const h=z=>contactHeight104(v.x-a*z,v.z+b*z,v.deck);
  const slope=(h(rear)-h(front))/(rear-front);
- const bank=track?0:v.sample?v.bank:active?(v===vehicle?lean:0):-.068;
+ const bank=track?(active&&v===vehicle?bank104:0):v.sample?v.bank:active?(v===vehicle?lean:0):-.068;
  return new THREE.Matrix4().makeTranslation(v.x,h(front)-front*slope+.046,v.z)
   .multiply(new THREE.Matrix4().makeRotationY(-v.yaw))
   .multiply(new THREE.Matrix4().makeRotationX(-Math.atan(slope)))
@@ -58,7 +58,8 @@ function draw101(v,active,d,traffic=false){
  if(first&&!bike){cockpit101(v);return}
  const low=rearPass101||quality6==='low'||quality6==='auto'&&gl&&budget6<450000;
  const levels=library101[id],b=levels[active?(!id&&gl&&!low?3:2):d<(low?5:11)?2:d<(low?17:29)?1:0];
- const matrix=base101(v,active||traffic),rig=rig101(id,active,traffic?v:null),lights=lamps8(active),color=id?models[id][2]:colors8[v.paint8||0];
+ const matrix=base101(v,active||traffic),rig=rig101(id,active,traffic?v:null),lights=lamps8(active),color=v.tint104??(id?models[id][2]:colors8[v.paint8||0]);
+ if(active&&!bike){wheels104(v,rig);axle104(v,rig);if(speed<-.04)reverse104(v)}
  if(traffic){
   const blink=Math.floor(townTime*2.6)%2===0;
   lights[0]=+(bike||time6>4||rain103());lights[1]=+!!v.brake;
@@ -166,7 +167,7 @@ function beam101(){
  const front=spec101[v.type][5]-.1,x=v.x+front*sin(v.yaw),z=v.z-front*cos(v.yaw);
  const y=surface5(x,z,v.deck),slope=clamp((surface5(x+s*5,z-c*5,v.deck)-y)/5,-.25,.25);
  let reach=18;
- if(!v.deck)for(let t=.42;t<18;t+=.62)if(occupied(x+s*t,z-c*t,.08)){reach=t+.39;break}
+ if(!v.deck)for(let t=.42;t<18;t+=.62)if(occupied(x+s*t,z-c*t,.08)||hit9(x+s*t,z-c*t,.09,y+.4)){reach=t+.39;break}
  return {x,y,z,yaw,s,c,reach,slope}
 }
 function lux101(b,x,y,z){
@@ -185,7 +186,7 @@ function contact101(v,d){
  function ellipse(X,Z,W,D,strength){
   const point=(u,k)=>{
    const x=v.x+u*c-k*s,z=v.z+u*s+k*c;
-   return [x,surface5(x,z,v.deck)+height102(x,z)+(v.deck?.079:.064),z]
+   return [x,contactHeight104(x,z,v.deck)+(v.deck?.079:.064),z]
   };
   const center=point(X,Z),n=d>19?8:12,alpha=Math.round(strength*fade*255);
   let last=point(X+W,Z);
@@ -240,7 +241,7 @@ function togglePassenger101(){
 let rearDue101=0,rearBuffer101,rearDepth101,rearImage101,rearPass101=false;
 function mirrorPass101(){
  const target=$('#rear101');
- const visible=vehicle&&mirror101&&(mirror101===2||cam8===1)&&!orbit&&survey9===null&&!photo9;
+ const visible=vehicle&&quality6!=='low'&&mirror101&&(mirror101===2||cam8===1)&&!orbit&&survey9===null&&!photo9;
  target.hidden=!visible;if(!visible||townTime<rearDue101)return;
  rearDue101=townTime+(quality6==='low'||!gl?.2:.125);
  const v=vehicle,a=v.yaw,r=spec101[v.type][6]+.18;

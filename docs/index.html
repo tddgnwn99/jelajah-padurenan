@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#154b3a">
-<title>Jelajah Padurenan • Tur 3D Bekasi V10.3</title>
+<title>Jelajah Padurenan • Tur 3D Bekasi V10.4</title>
 <style>
 :root{--g:#115644;--ink:#182e28;--paper:#fffefa;--sun:#ffc454;--gap:clamp(16px,2.5vw,34px);--top:max(env(safe-area-inset-top),var(--gap));--bot:max(env(safe-area-inset-bottom),var(--gap));--lt:max(env(safe-area-inset-left),var(--gap));--rt:max(env(safe-area-inset-right),var(--gap));--shadow:0 4px 20px #15281829,0 1px 4px #101c1421}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;overflow:hidden;height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);overscroll-behavior:none;background:#cdddc1;user-select:none;touch-action:none}body{position:fixed;inset:0}#view{width:100%;height:100%;display:block;cursor:grab}#view:active{cursor:grabbing}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -74,7 +74,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
 @media(pointer:coarse),(max-width:740px),(max-height:540px){#quick5{top:calc(var(--top) + 67px);min-height:37px;font-size:12px;padding:0 12px;gap:5px}}
 @media(max-width:400px),(max-height:540px){#quick5{top:calc(var(--top) + 55px)}}
 .focus #quick5{display:none}
-</style><link rel="stylesheet" href="six.css?v=103"><link rel="stylesheet" href="menu.css?v=103"><link rel="stylesheet" href="controls81.css?v=103"><link rel="stylesheet" href="extras9.css?v=103"><link rel="manifest" href="manifest.webmanifest"></head>
+</style><link rel="stylesheet" href="six.css?v=104"><link rel="stylesheet" href="menu.css?v=104"><link rel="stylesheet" href="controls81.css?v=104"><link rel="stylesheet" href="extras9.css?v=104"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="feel104.css?v=104"></head>
 <body class="atHome"><main id="home">
  <img id="painting" src="padurenan.webp" fetchpriority="high" alt="">
  <div class="sunflecks" aria-hidden="true"></div>
@@ -92,7 +92,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
   <button id="prefs" title="Pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><path d="M9.6 3.1 10 2h4l.7 2.5 2 .9L19 4.3l2.6 3.5L20 9.7v3.6l1.7 2-2.3 3.6-2.6-.7-2 1.2L14 22h-4l-.8-2.6-2-1.2-2.6.7-2.3-3.6 1.7-2V9.7L2.4 7.8 5 4.3l2.3 1.1 2-.9Z"/><circle cx="12" cy="12" r="3.6"/></svg></button>
   <button id="homeFull" title="Layar penuh" aria-label="Layar penuh"></button>
  </div>
- <small class="version">V10.3</small>
+ <small class="version">V10.4</small>
 </main>
 <button id="veil" hidden aria-label="Tutup panel" tabindex="-1"></button>
 <section class="panel v6panel" id="firstGuide" hidden>
@@ -101,7 +101,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
  <div class="lesson" data-symbol="ride"><div><b>Naik kendaraan</b><p>Pilih Naik atau tekan E di dekat Stylo. Belok di kiri, gas dan rem di kanan. Tekan rem lagi saat diam untuk mundur.</p></div></div>
  <div class="lesson" data-symbol="sign"><div><b>Ikuti rute</b><p>Pilih tujuan di panel kendaraan untuk melaju otomatis. Gerakkan kemudi untuk mengambil alih.</p></div></div>
  <div class="lesson" data-symbol="fly"><div><b>Lihat dari atas</b><p>Pilih Terbang dan tahan + atau −. Pilih Mendarat untuk turun tepat di bawahmu.</p></div></div>
- <div class="lesson" data-symbol="tree"><div><b>Sapa warga</b><p>Dekati warga yang sedang beraktivitas dan ketuk Sapa. Coba singgah di teras rumah hijau.</p></div></div><div class="lesson" data-symbol="house"><div><b>Istirahat sejenak</b><p>Ketuk ikon rumah untuk menjeda. Pilih Lanjutkan untuk kembali selama tab masih terbuka.</p></div></div>
+ <div class="lesson" data-symbol="pin"><div><b>Sekitar kamu</b><p>Ketuk tombol aktivitas di dekat teras, warung atau lapangan. Buka Lokasi → Mode foto untuk membekukan adegan. Geser layar untuk menoleh, gunakan panah untuk bergerak dan +/− untuk mengatur ketinggian.</p></div></div><div class="lesson" data-symbol="tree"><div><b>Sapa warga</b><p>Dekati warga yang sedang beraktivitas dan ketuk Sapa. Coba singgah di teras rumah hijau.</p></div></div><div class="lesson" data-symbol="house"><div><b>Istirahat sejenak</b><p>Ketuk ikon rumah untuk menjeda. Pilih Lanjutkan untuk kembali selama tab masih terbuka.</p></div></div>
  <button class="closeGuide">Mengerti</button>
 </section>
 
@@ -113,7 +113,23 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
 <div id="steps9" class="pad81 power81" hidden><button id="run9" aria-label="Tahan untuk lari"><svg viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="m4 12 4-5 6 1 3 5h4M14 8l-4 6 6 2v6M10 14l-3 5H2"/></svg>LARI</button><button id="jump9" aria-label="Lompat"><svg viewBox="0 0 24 24"><path d="M12 17V2m-7 7 7-7 7 7M5 21h14"/></svg>LOMPAT</button></div>
 <output id="stats9" hidden></output>
 <div id="survey9" hidden><button id="prev9" aria-label="Sudut sebelumnya">‹</button><div><select id="frame9" aria-label="Pilih sudut"></select><a id="street9" target="_blank" rel="noopener">Lihat Street View ↗</a></div><button id="next9" aria-label="Sudut berikutnya">›</button><button id="walk10">Ke sini</button><button id="leave9" aria-label="Keluar dari perbandingan">×</button></div>
-<div id="photo9" hidden><button id="close9">Selesai</button><label>Zoom <input id="lens9" type="range" min="75" max="250" value="100"></label><button id="save9">Jepret</button></div>
+<button id="near104" hidden></button>
+<section class="panel v6panel" id="actions104" hidden><header><h2>Sekitar kamu</h2><button class="close" aria-label="Tutup"></button></header>
+<div class="row9" id="choices104"></div><p id="tips104"></p></section>
+<div id="photo9" hidden>
+<div id="frame104" hidden></div>
+<div id="pan104"><button aria-label="Geser kiri" data-pan104="A">←</button><button aria-label="Maju" data-pan104="W">↑</button><button aria-label="Geser kanan" data-pan104="D">→</button><button aria-label="Turun kamera" data-pan104="Q">−</button><button aria-label="Mundur" data-pan104="S">↓</button><button aria-label="Naik kamera" data-pan104="E">+</button></div>
+<div id="bar104">
+<div id="controls104" hidden>
+<label>Rasio<select id="ratio104"><option value="0">Layar</option><option value="1.7777778">16:9</option><option value=".5625">9:16</option><option value=".8">4:5</option><option value="1">1:1</option></select></label>
+<label>Pose<select id="pose104"><option value="">Natural</option><option value="wave">Sapa</option><option value="phone">Lihat HP</option><option value="peace">Angkat tangan</option></select></label>
+<label>Jam<select id="hour104"></select></label>
+<label>Cuaca<select id="sky104"><option value="0">Cerah</option><option value="1">Berawan</option><option value="2">Mendung</option><option value="3">Gerimis</option><option value="4">Hujan</option><option value="5">Sehabis hujan</option></select></label>
+<label>Filter<select id="film104"><option value="none">Asli</option><option value="contrast(1.12) saturate(.78) sepia(.18)">Film</option><option value="sepia(.38) saturate(1.34)">Hangat</option><option value="grayscale(1) contrast(1.16)">Monokrom</option></select></label>
+<label><input type="checkbox" id="blur104"> Fokus tengah di JPG</label>
+</div>
+<div class="capture104"><button id="close9">Selesai</button><button id="more104" aria-expanded="false">Atur</button><label>Zoom <input id="lens9" type="range" min="55" max="275" value="100"></label><button id="save9">Jepret</button></div>
+</div></div>
 <section id="mapPane9" class="panel v6panel" hidden><header><h2>Peta Padurenan</h2><button class="close" aria-label="Tutup"></button></header>
 <canvas id="chart9" aria-label="Geser peta atau ketuk untuk menandai"></canvas><div class="row9"><button id="less9" aria-label="Perkecil">−</button><button id="more9" aria-label="Perbesar">+</button><button id="ring102">500 m</button><button id="center9">Posisiku</button><button id="clear9">Hapus pin</button></div><small id="reading9"></small></section>
 <div id="pedals81" hidden>
@@ -136,7 +152,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
 <canvas width="192" height="66" id="rear101" hidden aria-label="Spion belakang"></canvas><button id="rideAlong101" hidden aria-label="Boncengan" title="Boncengan (P)" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none"><circle cx="8" cy="7" r="3"/><path d="M2 20v-2a6 6 0 0 1 12 0v2M15 4a3 3 0 1 1 0 6m1 3q6 0 6 7"/></svg></button><div id="dash" hidden><strong id="area" style="grid-column:span 2;color:#d8ede3;font-size:12px"></strong><span><b id="speed">0</b> km/jam</span><b id="distance"></b><button id="assist">Ke Al-Muhtadin</button><button id="target5">⇄ Ke K Teknik</button><div id="signals8" hidden><button id="beam101" aria-label="Lampu utama" title="Lampu (L)" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5C25 4 25 20 11 19Q7 12 11 5ZM7 7 2 9M7 12 2 14M7 17 2 19"/></svg></button><button data-blink="-1" aria-label="Sein kiri" aria-pressed="false">←</button><button data-blink="2" aria-label="Hazard" aria-pressed="false">△</button><button data-blink="1" aria-label="Sein kanan" aria-pressed="false">→</button></div></div>
 <section class="panel" id="garagePane" hidden><header><h2>Garasi</h2><button class="close" aria-label="Tutup"></button></header><p>Pilih kendaraan untuk langsung naik di jalan atau lahan terbuka di dekatmu. Kendaraan panggilan sebelumnya akan diganti.</p><button id="inspectOpen6"><svg viewBox="0 0 24 24"><path d="m12 3 9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9"/></svg>Lihat model 360°</button></section>
 <nav><button id="garage"><svg viewBox="0 0 24 24"><path d="M2 12 5 5h14l3 7v6H2ZM2 12h20M5 15h2m10 0h2M5 18v2m14-2v2"/></svg>Garasi</button><button id="tour"></button><button id="fly"></button><button id="air"></button><button id="spots"></button></nav>
-<section class="panel" id="places" hidden><header><h2>Pilih lokasi</h2><button class="close" aria-label="Tutup"></button></header><div class="row9"><button id="resume9" hidden>Posisi terakhir</button><button id="life103">Kehidupan warga</button><button class="play9" id="compare9">Bandingkan</button><button class="play9" id="openMap9">Peta</button><button class="play9" id="take9">Mode foto</button></div><button id="return5"><b>▶</b><span>Rute pulang via Vida<small>Al-Muhtadin → K Teknik · 1,5 km · V</small></span></button></section>
+<section class="panel" id="places" hidden><header><h2>Pilih lokasi</h2><button class="close" aria-label="Tutup"></button></header><div class="row9"><button id="resume9" hidden>Posisi terakhir</button><button id="life103">Kehidupan warga</button><button class="play9" id="compare9">Bandingkan</button><button class="play9" id="openMap9">Peta</button><button id="take9">Mode foto</button><button class="play9" id="local104">Sekitar kamu</button></div><button id="return5"><b>▶</b><span>Rute pulang via Vida<small>Al-Muhtadin → K Teknik · 1,5 km · V</small></span></button></section>
 <section id="town103" class="panel v6panel" hidden>
 <header><button id="back103" aria-label="Kembali ke lokasi">‹</button><h2>Kehidupan warga</h2><button class="close" aria-label="Tutup"></button></header>
 <div class="sectionTag">Duduk santai</div><div class="row9" id="benches103"></div>
@@ -144,7 +160,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
 <p>Geser layar untuk memutar kamera. Setelah selesai, kamu kembali ke posisi semula.</p>
 <p id="empty103" hidden>Warga sudah beristirahat. Coba pilih waktu pagi atau sore.</p><div id="who103"></div>
 </section>
-<div id="watch103" hidden><div><strong id="watchName103"></strong><small id="action103"></small></div><button id="nextWatch103">Berikutnya</button><button id="stopWatch103">Selesai</button></div>
+<div id="watch103" hidden><div><strong id="watchName103"></strong><small id="action103"></small></div><button id="seatView104" hidden>TPS</button><button id="nextWatch103">Berikutnya</button><button id="stopWatch103">Selesai</button></div>
 <section class="panel" id="guide" hidden><header><h2>Panduan jelajah</h2><button class="close" aria-label="Tutup"></button></header>
 <p><b>Warga &amp; lalu lintas</b><br>Buka Lokasi → Kehidupan warga untuk mengikuti warga atau duduk. Gunakan menu Suasana untuk mengatur hari dan keramaian. Berjalanlah ke arah warga yang sedang beraktivitas. Pilih Sapa atau tekan T. Saat berkendara, tekan H untuk membunyikan klakson. Aktifkan suara untuk mendengar aktivitas di sekitarmu. Pilih waktu berbeda untuk melihat rutinitas warga.</p>
 <p><b>Suasana dan koreksi</b><br>Pilih ikon matahari atau bulan untuk mengganti waktu dan kualitas grafis. Pilih Tandai lokasi ini atau tekan M untuk mencatat perbedaan. Ekspor catatan dari menu yang sama.</p><p><a id="pano" target="_blank" rel="noopener noreferrer">Bandingkan titik ini di Street View ↗</a><br><small>Google Maps akan mencari panorama terdekat sesuai arah pandangmu. Posisi bisa bergeser.</small></p>
@@ -167,9 +183,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
  </div><button id="drive6">Naik</button></section>
 <section class="panel v6panel" id="panel6" hidden><header><h2 id="prefTitle">Suasana</h2><button class="close" aria-label="Tutup"></button></header>
 <div class="sectionTag">Waktu</div><div id="times6"></div>
+<label class="setting">Jam tambahan<select id="instant104"><option value="">Pilih jam…</option><option value="5">05.00</option><option value="6.5">06.30</option><option value="15.5">15.30</option><option value="17.5">17.30</option><option value="18.25">18.15</option><option value="20">20.00</option><option value="23">23.00</option></select></label>
+<label class="setting">Guncangan kamera<input type="range" min="0" max="100" value="60" id="shake104"></label>
 <label class="setting">Siklus hari<select id="cycle10"><option value="0">Waktu tetap</option><option value="7">7 menit</option><option value="21">21 menit</option></select></label>
 <label class="setting">Jaket TPS<select id="jacket10"><option value="0">Hijau</option><option value="1">Merah bata</option><option value="2">Biru</option><option value="3">Kuning</option></select></label><label class="setting">Kualitas grafis<select id="quality6"><option value="auto">Otomatis</option><option value="low">Hemat</option><option value="mid">Seimbang</option><option value="high">Tinggi</option><option value="ultra">Ultra</option></select></label>
-<label class="setting">Cuaca<select id="weather9"><option value="0">Cerah</option><option value="1">Berawan</option><option value="2">Mendung</option><option value="3">Gerimis</option><option value="4">Hujan</option><option value="5">Sehabis hujan</option></select></label>
+<label class="setting">Cuaca<select id="weather9"><option value="0">Cerah</option><option value="1">Berawan</option><option value="2">Mendung</option><option value="3">Gerimis</option><option value="4">Hujan</option><option value="5">Sehabis hujan</option><option value="6">Otomatis · 6 menit</option></select></label>
 <label class="setting">Spion belakang<select id="mirror101"><option value="0">Mati</option><option value="1">Saat di kokpit</option><option value="2">Selama berkendara</option></select></label>
 <label class="setting">Kontrol kendaraan<select id="controls81"><option value="split">Pedal terpisah</option><option value="stick">Joystick</option></select></label>
 <label class="setting">Respons setir<input id="steer9" type="range" min="65" max="140" value="100"></label>
@@ -192,5 +210,5 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
 <section class="panel v6panel" id="form6" hidden><header><h2>Koreksi lingkungan</h2><button class="close" aria-label="Tutup"></button></header><p id="coord6"></p><img id="image6" alt="Sudut pandang yang ditandai"><a id="compare6" target="_blank" rel="noopener">Bandingkan di Street View</a>
 <textarea rows="3" maxlength="800" aria-label="Catatan koreksi" id="text6" placeholder="Apa yang berbeda di lokasi ini?"></textarea><button id="save6">Simpan catatan</button></section>
 <div id="loading" hidden role="status"><div><span></span><b>Menyiapkan Padurenan…</b></div></div>
-<script src="vendor/three.min.js?v=160"></script><script src="render.js?v=103"></script><script src="terrain.js?v=103"></script><script src="world.js?v=103"></script><script src="details.js?v=103"></script><script src="west.js?v=103"></script><script src="streets.js?v=103"></script><script src="vida.js?v=103"></script><script src="district10.js?v=103"></script><script src="ring102.js?v=103"></script><script src="motors.js?v=103"></script><script src="drive.js?v=103"></script><script src="people.js?v=103"></script><script src="fly.js?v=103"></script><script src="six.js?v=103"></script><script src="vehicles6.js?v=103"></script><script src="blocks6.js?v=103"></script><script src="three7.js?v=103"></script><script src="kampung7.js?v=103"></script><script src="living7.js?v=103"></script><script src="sound7.js?v=103"></script><script src="stylo8.js?v=103"></script><script src="gempol9.js?v=103"></script><script src="motion9.js?v=103"></script><script src="extras9.js?v=103"></script><script src="fleet101.js?v=103"></script><script src="survey102.js?v=103"></script><script src="traffic103.js?v=103"></script><script src="life103.js?v=103"></script><script src="town103.js?v=103"></script><script src="app.js?v=103"></script><script src="menu.js?v=103"></script>
+<script src="vendor/three.min.js?v=160"></script><script src="render.js?v=104"></script><script src="terrain.js?v=104"></script><script src="world.js?v=104"></script><script src="details.js?v=104"></script><script src="west.js?v=104"></script><script src="streets.js?v=104"></script><script src="vida.js?v=104"></script><script src="district10.js?v=104"></script><script src="ring102.js?v=104"></script><script src="motors.js?v=104"></script><script src="drive.js?v=104"></script><script src="people.js?v=104"></script><script src="fly.js?v=104"></script><script src="six.js?v=104"></script><script src="vehicles6.js?v=104"></script><script src="blocks6.js?v=104"></script><script src="three7.js?v=104"></script><script src="kampung7.js?v=104"></script><script src="living7.js?v=104"></script><script src="sound7.js?v=104"></script><script src="stylo8.js?v=104"></script><script src="gempol9.js?v=104"></script><script src="motion9.js?v=104"></script><script src="extras9.js?v=104"></script><script src="fleet101.js?v=104"></script><script src="survey102.js?v=104"></script><script src="traffic103.js?v=104"></script><script src="life103.js?v=104"></script><script src="town103.js?v=104"></script><script src="feel104.js?v=104"></script><script src="photo104.js?v=104"></script><script src="neighborhood104.js?v=104"></script><script src="app.js?v=104"></script><script src="menu.js?v=104"></script>
 </body></html>

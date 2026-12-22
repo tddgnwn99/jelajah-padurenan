@@ -119,6 +119,7 @@ function pilotToggle(){
  dirty=true
 }
 function board(v){
+ bank104=kick104=speedFov104=0;
  leavePorch8=v===fleet[0]&&abs(v.z+13.42)<.1&&abs(v.x-1.28)<.1&&abs(v.yaw-4.63)<.02;
  mountSide8=(pos.x-v.x)*cos(v.yaw)+(pos.z-v.z)*sin(v.yaw)>0?1:-1;
  fetch101(v.type);head101=true;passenger101=false;rearDue101=0;mount8=0;dropping8=false;cam8=0;changeSignal8(0);velocity8=bump8=0;braking=false;starter8(v.type);
@@ -162,18 +163,27 @@ function park(findSide=true){
  if(!vehicle)return;
  const v=vehicle;
  if(findSide){
+
  let w=isBike9(v.type)?.89:1.43,found=false;
  for(let r of [mountSide8*PI/2,-mountSide8*PI/2,PI*.75,-PI*.75,PI,0]){
- let x=v.x+sin(v.yaw+r)*(abs(cos(r))>.5?w*1.73:w),z=v.z-cos(v.yaw+r)*(abs(cos(r))>.5?w*1.73:w);
- if(free81(x,z,.23)&&(!v.deck||distanceTo5(atas,x,z)<2.27)&&!fleet.some(other=>other!==v&&Math.hypot(other.x-x,other.z-z)<(isBike9(other.type)?.73:1.85))){pos.x=x;pos.z=z;found=true;break}
+ let x=v.x+sin(v.yaw+r)*(abs(cos(r))>.5?Math.max(w*1.73,spec101[v.type][6]+.34):w),z=v.z-cos(v.yaw+r)*(abs(cos(r))>.5?Math.max(w*1.73,spec101[v.type][6]+.34):w);
+ if(free81(x,z,.23)&&!parkedHit104(v,x,z,.2)&&(!v.deck||distanceTo5(atas,x,z)<2.27)&&!fleet.some(other=>other!==v&&Math.hypot(other.x-x,other.z-z)<(isBike9(other.type)?.73:1.85))){pos.x=x;pos.z=z;found=true;break}
  }
- if(!found){pos.x=v.x;pos.z=v.z}
+ if(!found){
+  for(let r=1.9;r<=4.3&&!found;r+=.55)for(let j=0;j<12;j++){
+   const x=v.x+sin(j*PI/6)*r,z=v.z+cos(j*PI/6)*r;
+   if(free81(x,z,.22)&&(!v.deck||distanceTo5(atas,x,z)<2.27)&&fleet.every(a=>Math.hypot(a.x-x,a.z-z)>(isBike9(a.type)?1.15:spec101[a.type][6]+.22))){pos.x=x;pos.z=z;found=true;break}
+  }
+  if(!found){mount8=1;notice('Pindah ke tempat yang lebih lapang untuk turun');return}
  }
+ }
+ if(findSide)stopSound104(v.type);
  resetInput();resetFeet81();vehicle=null;chaseYaw=null;speed=0;lean=steerValue=0;pilot=false;driverAim=0;stride=0;pos.pitch=tps?-.17:0;dirty=true
 }
 function useVehicle(){
- if(flying||orbit||auto)return;
+ if(flying||orbit||auto||dropping8)return;
  stop();
+ if(vehicle&&abs(speed)>.4){pilot=false;notice('Berhenti dulu untuk turun');return}
  if(vehicle&&tps&&!dropping8&&!pilot&&abs(speed)<.2){
   dropping8=true;dirty=true;return
  }
@@ -194,7 +204,7 @@ function drive(dt,f,s){
  if(abs(s)<.12)s=0;if(abs(f)<.12)f=0;
  if(f||s||held.Space)pilot=false;
  if(dropping8){f=s=0;speed=0}
- const v=vehicle,lastYaw=v.yaw,two=isBike9(v.type),top=models[v.type][3];
+ const v=vehicle,oldSpeed=speed,lastYaw=v.yaw,two=isBike9(v.type),top=models[v.type][3];
  const ratio=Math.min(1,abs(speed)/top);
  if(!pilot&&passenger101&&f>0)f*=.94;
  // A continuous press stops at zero. A second press at rest selects reverse.
@@ -210,7 +220,7 @@ function drive(dt,f,s){
  slow=target<speed?7:accel
  }
  // Wet tyres take slightly longer to settle. Keep scripted route timing deterministic.
- const wet=pilot?0:wet9[weather9];
+ const wet=pilot?0:wet104;
  if(stopNow||speed*target<0)slow*=1-.165*wet*ratio;
  const response=!s?17:steerValue*s<0?15:11.8-4.8*ratio;
  steerValue=mix(steerValue,clamp(s,-1,1),1-Math.exp(-dt*response));
@@ -251,10 +261,12 @@ function drive(dt,f,s){
   v.yaw+=steerValue*dt*angular*(1-.114*wet*ratio)*clamp(speed/(two?2.62:3.8),-1,1)
  }
  let n=Math.ceil(abs(travel)/.15);
+ const startClear=n&&clearance104(v,pos.x,pos.z,lastYaw);
+ if(startClear&&!clearance104(v,pos.x,pos.z,v.yaw))v.yaw=lastYaw;
+ const ok=(x,z)=>(startClear?clearance104(v,x,z,v.yaw):free81(x,z,two?.33:.81))&&
+  (!pos.deck||deckHeight(z)<.33||distanceTo5(atas,x,z)<(two?2.09:1.65));
  for(let i=0;i<n;i++){
  let u=sin(v.yaw)*travel/n,w=-cos(v.yaw)*travel/n,x=pos.x+u,z=pos.z+w;
- const ok=(x,z)=>free81(x,z,two?.33:.81)&&
-  (!pos.deck||deckHeight(z)<.33||distanceTo5(atas,x,z)<(two?2.09:1.65));
  if(ok(x,z)){pos.x=x;pos.z=z}
  else if(abs(w)>.002&&ok(pos.x,z)){pos.z=z;speed*=.91}
  else if(abs(u)>.002&&ok(x,pos.z)){pos.x=x;speed*=.91}
@@ -262,8 +274,7 @@ function drive(dt,f,s){
  }
  }
  if(abs(speed)>.01||s||abs(driverAim)>.001||pos.yaw!==v.yaw+driverAim||pos.x!==v.x||pos.z!==v.z)dirty=true;
- let load=clamp((target-speed)*.007,-.057,.044)*(two?1:v.type===5?.46:.7);
- pitchLoad+=(load-pitchLoad)*(1-Math.exp(-dt*5.5));
+ dynamics104(dt,v,oldSpeed,deltaAngle(v.yaw-lastYaw)/dt);
  if(pilot)leavePorch8=false;
  if(pilot)steerValue=clamp(deltaAngle(v.yaw-lastYaw)/dt*.46,-1,1);
  let bank=two?clamp(deltaAngle(v.yaw-lastYaw)/dt*speed*.038,-.29,.29):0;
@@ -325,7 +336,7 @@ function hud(){engine();
  let available=!orbit&&!flying&&!auto,near=vehicle||closestVehicle();
  $('#ride').hidden=!available||!near;
  if(typeof document.getElementById==='function'){
-  findNeighbour7();$('#horn7').hidden=!available||!vehicle
+  findNeighbour7();prompt104();$('#horn7').hidden=!available||!vehicle
  }
  if(near){
  const caption=vehicle?'Turun':'Naik '+(near.type===0&&near.paint8?'Stylo '+['krem','hijau','burgundi','biru','grafit'][near.paint8]:models[near.type][0]);

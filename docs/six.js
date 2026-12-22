@@ -21,12 +21,15 @@ function advance10(dt){
   phase10-=1;time6=(time6+1)%7;skyMix10=null;lightStep10=-1;
   refreshClock10?.()
  }
- const step=Math.floor(phase10*100);
+ blendClock104()
+}
+function blendClock104(){
+ const step=Math.floor(phase10*600);
  if(step===lightStep10)return;
  lightStep10=step;
- const a=lights6[time6],b=lights6[(time6+1)%7],q=step/100;
+ const a=lights6[time6],b=lights6[(time6+1)%7],q=time6===6?Math.max(0,(phase10-.81)/.19):phase10;
  const blend=(u,v)=>mix(u,v,q*q*(3-2*q));
- skyMix10={...a,rgb:a.rgb.map((v,i)=>blend(v,b.rgb[i])),fog:a.fog.map((v,i)=>blend(v,b.fog[i])),night:blend(a.night,b.night),sun:blend(a.sun,b.sun)};
+ skyMix10={...a,hr:clockLabel104(),rgb:a.rgb.map((v,i)=>blend(v,b.rgb[i])),fog:a.fog.map((v,i)=>blend(v,b.fog[i])),night:blend(a.night,b.night),sun:blend(a.sun,b.sun)};
  dirty=true
 }
 function pixelLimit6(moving){
@@ -34,7 +37,7 @@ function pixelLimit6(moving){
  const max=matchMedia('(pointer: coarse)').matches?735000:1540000;
  if(!budget6)budget6=max;
  const now=performance.now(),dt=now-prev6;prev6=now;
- if(moving&&dt<260){
+ if(moving&&dt<510){
  perf6=clamp(perf6+(dt>39?-3:dt<23?1:0),-39,162);
  if(perf6<=-39){budget6=Math.max(306000,Math.round(budget6*.76));perf6=0}
  if(perf6>=162){budget6=Math.min(max,Math.round(budget6*1.25));perf6=0}
@@ -46,7 +49,7 @@ function initSix(){showroom6();
  const d=$('#clock6'),pane=$('#panel6'),list=$('#notes6');
  try{
  let saved=JSON.parse(localStorage.getItem('padurenan-v6')||'{}');
- if(lights6[saved.t])time6=saved.t;
+ if(lights6[saved.t]){time6=saved.t;if(saved.phase>0&&saved.phase<1){phase10=saved.phase;blendClock104()}}
  if(['auto','low','mid','high','ultra'].includes(saved.q))quality6=saved.q;
  notes6=JSON.parse(localStorage.getItem('catatan-padurenan')||'[]')
  }catch{}
@@ -55,7 +58,7 @@ function initSix(){showroom6();
  d.innerHTML='<svg viewBox="0 0 24 24">'+(time6>4?'<path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m0-14-1.4 1.4M6.4 17.6 5 19"/>')+'</svg>';
  $('#quality6').value=quality6;
  [...$('#times6').children].forEach((e,i)=>e.setAttribute('aria-pressed',i===time6));
- try{localStorage.setItem('padurenan-v6',JSON.stringify({t:time6,q:quality6}))}catch{}
+ try{localStorage.setItem('padurenan-v6',JSON.stringify({t:time6,q:quality6,phase:phase10}))}catch{}
  dirty=true;
  }
  for(let [i,m] of lights6.entries()){

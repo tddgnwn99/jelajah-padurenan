@@ -69,7 +69,7 @@ let pixels;
 const tmp=new Float64Array(18);
 // Keep foliage between the chase camera and its subject out of the sight line.
 function leafClip9(){
- return tps&&!orbit&&!auto&&!flying&&survey9===null?Math.max(.25,armDistance-(vehicle?1.26:.37)):.24
+ return tps&&!orbit&&!auto&&!flying&&!photo9&&!focus103&&survey9===null?Math.max(.25,armDistance-(vehicle?1.26:.37)):.24
 }
 function drawCell(g){
  let a=g.data,m=tmp,xx=cam.x,yy=cam.y,zz=cam.z,clip9=leafClip9();
@@ -125,6 +125,10 @@ function finish(rect=[0,0,W,H]){
  let l=1+n*(h<2.7?.121:.043)*clamp(1-d/39,0,1),f=clamp((d-9-cam.y*.86)*(movingFog),0,1);
  let a=pixels[i],mat=a>>>24;
  if(mat&&d<57&&atlas7)a=paintCanvas7(a,mat,X-TX,h,Z-TZ,d);
+ if((mat===1||mat===3||mat===4)&&wet104>.05){
+  l*=1-.23*wet104;
+  if(d<40&&sin(X*1.3+Z*.51)+cos(Z*1.41-X*.9)+n>1.52)l+=.41*wet104
+ }
  let r=(a>>16&255)*l*(1.165-.526*q),g=(a>>8&255)*l*(1.106-.378*q),b=(a&255)*l*(1.036-.202*q);
  r+=lit.sun*24*(1-q);g+=lit.sun*11*(1-q);b+=6*q;
  let glow=lit.night*(Math.max(0,1-d*.116)*.47+(r>172&&g>158&&b<181?.24:0));
@@ -172,7 +176,7 @@ function draw(c,moving){
  mirrorPass101();
  if(gl){gpu.render(c,walkers(c));return}
  stream102(c);
- let key=[quality6,time6,lightStep10,weather9,head101,vehicle?.yaw,steerValue,leafClip9(),W,H,c.x,c.y,c.z,c.yaw,c.pitch,c.zoom].join('/');
+ let key=[quality6,time6,lightStep10,weather9,Math.round(wet104*16),head101,vehicle?.yaw,steerValue,leafClip9(),W,H,c.x,c.y,c.z,c.yaw,c.pitch,c.zoom].join('/');
  if(!gl&&!moving&&bgKey===key){
  let data=walkers(c),r=damage(data),a=lastRect;lastRect=r;
  if(a&&r)r=[Math.min(a[0],r[0]),Math.min(a[1],r[1]),Math.max(a[2],r[2]),Math.max(a[3],r[3])];else r=a||r;

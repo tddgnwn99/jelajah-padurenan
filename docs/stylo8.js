@@ -47,7 +47,7 @@ function rig8(active,stand=false){
  const body=active?new M().makeTranslation(0,bump8,0).multiply(new M().makeRotationX(pitchLoad)):I;
  const fork=pivot8(0,.995,-.35,new M().makeRotationAxis(new THREE.Vector3(0,.932,.362),turn));
  const spin=(z,r)=>pivot8(0,r,z,new M().makeRotationX(active?-roll*.256/r:0));
- const kick=stand?I:pivot8(-.14,.205,.104,new M().makeRotationX(-1.04));
+ const kick=stand?I:pivot8(-.14,.205,.104,new M().makeRotationX(-1.04*(active?clamp(mount8*2,0,1):1)));
  return [body,body.clone().multiply(fork),fork.clone().multiply(spin(-.6375,.2514)),spin(.6375,.2564),body.clone().multiply(kick)]
 }
 function lamps8(active,show=false){
@@ -84,8 +84,9 @@ ${rainShader9}
 uniform vec3 mist,tint;
 uniform sampler2D sh;
 void main(){
+ if(depth104>.5){gl_FragColor=vec4(gl_FragCoord.w,0.,0.,1.);return;}
  vec3 n=normalize(n8),v=normalize(cameraPosition-p8);
- vec3 s=normalize(vec3(-.53,1.,.32));
+ vec3 s=normalize(sun104);
  vec2 uv=(p8.xz+vec2(.53,-.32)*p8.y+vec2(67.,86.))*12./2048.;
  bool west=min(uv.x,uv.y)<.001||max(uv.x,uv.y)>.999;
  if(west)uv=(p8.xz+vec2(.53,-.32)*p8.y+vec2(748.,560.))*1.58/2048.;
@@ -206,12 +207,12 @@ function stepBike8(dt,v){
  const span=isBike9(v.type)?.64:v.type===5?1.96:1.21,x=sin(v.yaw)*span,z=-cos(v.yaw)*span;
  const dy=surface5(v.x+x,v.z+z,v.deck)+surface5(v.x-x,v.z-z,v.deck)-2*surface5(v.x,v.z,v.deck);
  const dirt=abs(v.x)<5&&v.z<39&&v.z> -65;
- const axle=z=>height102(v.x-sin(v.yaw)*z,v.z+cos(v.yaw)*z);
+ const axle=z=>height102(v.x-sin(v.yaw)*z,v.z+cos(v.yaw)*z)+dip104(v.x-sin(v.yaw)*z,v.z+cos(v.yaw)*z);
  const bumps=(axle(spec101[v.type][1])+axle(spec101[v.type][2]))*.5;
  const joints=abs(v.x-139)<11&&v.z>12&&v.z<125?.006*sin(v.z*2.095):0;
  const rough=abs(v.x)<2&&v.z>48&&v.z<104?.005:abs(v.z-121)<5&&v.x>0?.009:0;
  const road=joints+rough*sin(travel8*5.3)*clamp(abs(speed)*.36,0,1)+clamp(dy*.28,-.032,.032)-.45*bumps+(dirt?.014:.004)*sin(travel8*3.1)*Math.min(1,abs(speed)*.32);
- const k=v.type===5?84:isBike9(v.type)?141:106;
+ const k=[133,171,121,94,125,84,154,119,104][v.type];
  velocity8+=((road-bump8)*k-velocity8*1.47*Math.sqrt(k))*dt;
  bump8+=velocity8*dt;
  if(dropping8&&!mount8){park();updateUI()}

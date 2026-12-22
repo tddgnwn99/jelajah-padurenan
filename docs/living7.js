@@ -122,13 +122,13 @@ function findNeighbour7(){
 }
 function greet7(){
  if(!closest7)return;
- hello7=closest7;helloUntil7=townTime+3.4;
- const message=rain103()?'Hati-hati, jalannya licin.':hello7.action==='antar'?'Paketnya sudah sampai.':hello7.action==='siram'?'Biar tanamannya segar dulu.':hello7.line;
+ const again=closest7.met104;closest7.met104=true;gesturePlayer104("wave");hello7=closest7;helloUntil7=townTime+3.4;
+ const message=again?'Ketemu lagi! Mau ke mana sekarang?':rain103()?'Hati-hati, jalannya licin.':hello7.action==='antar'?'Paketnya sudah sampai.':hello7.action==='siram'?'Biar tanamannya segar dulu.':hello7.line;
  notice(hello7.name+' · “'+message+'”');dirty=true
 }
-function cat7(x,z,angle,sleep,col){
- at(x,z,angle);const h=sleep?.14:.24;
- spot(0,0,.18,.39,0x765c49,.052,8);
+function cat7(x,z,angle,sleep,col,offset=0){
+ at(x,z,angle);platform+=offset;const h=sleep?.14:.24;
+ if(!offset)spot(0,0,.18,.39,0x765c49,.052,8);
  oval(0,h,.01,.124,.117,.251,col,8);
  if(!sleep)for(let i of [-1,1])for(let k of [-1,1]){
   let f=sin(townTime*8+i*k*PI/2)*.074;
@@ -239,8 +239,7 @@ function life7(c){
   actors102++;seed=3012+v.id;walkersVisible=true;neighbor7(v,d)
  }
  if(Math.hypot(c.x-63,c.z+24)<30&&time6<5&&!rain103()){
-  const x=63+3.75*sin(t*1.95);
-  oval(x,.165+.45*abs(cos(t*1.95)),-24,.138,.138,.138,0xffd485,7);spot(x,-24,.17,.17,0x685437,.062,7)
+  drawBall104()
  }
  if(prefs103.animals&&Math.hypot(c.x,c.z+14)<24){
   walkersVisible=true;

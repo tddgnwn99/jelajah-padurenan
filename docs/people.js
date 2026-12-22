@@ -87,7 +87,7 @@ let walkersVisible=false;
 const batch9=[];
 function walkers(c){
  actors102=0;const data=batch9;contacts101.length=0;data.length=0;walkersVisible=false;queue8.length=0;if(c.y>57)return data;
- const prev=seed;crowd=data;traffic(c);
+ const prev=seed;crowd=data;traffic(c);at();seed=1247;localScene104(c);
  if(Math.hypot(c.x-5,c.z+12)<38){flutter7();walkersVisible=true}
  if(peopleOn&&survey9===null)life7(c);
 

@@ -2,7 +2,15 @@
 
 **[Mainkan Jelajah Padurenan](https://tddgnwn99.github.io/jelajah-padurenan/)**
 
-Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.3 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.4 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+
+## V10.4 • Suasana kampung
+
+- **Pilih Lokasi → Mode foto** menghentikan simulasi. Geser layar untuk menoleh. Panah menggeser kamera dan +/− mengubah ketinggian. Di komputer gunakan WASD dan E/Q. Pilih **Atur** untuk rasio, jam, cuaca, pose dan filter. **Jepret** mengunduh JPG tanpa HUD, mengikuti resolusi render dan bingkai yang dipilih. Fokus tengah mengambil sampel kedalaman saat ekspor. **Selesai** mengembalikan kamera, jam dan cuaca.
+- **Lokasi → Sekitar kamu** atau tombol di dekat tempat aktivitas membuka pilihan yang tersedia. Di K Teknik, dekati kendaraan lalu pilih warna, atau buka dan tutup pagar geser ruang servis. Di kios lapangan, coba membeli lalu minum es teh. Interaksi ini simulasi tanpa pembayaran. Dekati tengah lapangan saat hari terang dan kering untuk main bola. Ada pilihan duduk FPS dan TPS di teras, saung, kios, gerbang sekolah dan danau. Tombol I membuka aktivitas dan O membuka mode foto.
+- **Suasana & grafis** menambah jam pilihan, cuaca otomatis dengan siklus enam menit dan pengatur guncangan kamera. Permukaan mengering perlahan. Aktifkan suara untuk mendengar efek prosedural sesuai posisi, permukaan dan penghalang. Mode Hemat membatasi frekuensi gambar WebGL dan menonaktifkan spion untuk menghemat satu render tambahan.
+- Suspensi merespons kontur, bodi mobil miring saat membelok dan arah cahaya matahari berubah di WebGL. Kontak roda belakang mobil memakai satu poros bersama. Bayangan lingkungan memakai peta statis, pantulan air memakai tekstur langit. Perubahan visual lebih sederhana di Canvas. Kamera foto bebas dapat melewati dinding.
+- Radius pengembangan lingkungan tetap 500 m. Detail baru berpusat di sekitar rumah hijau, saung dan kios. Pagar, perabot, bekas tambalan, cekungan, aktivitas, audio dan cuaca adalah interpretasi visual. Tidak ada pengukuran elevasi atau survei panorama baru untuk versi ini. Pemeriksaan bodi saat mengemudi manual menggunakan beberapa titik terhadap rintangan dan kendaraan parkir. Simulasi tetap dapat memperlihatkan persinggungan di jalan sempit, terutama dengan kendaraan bergerak.
 
 ## V10.3 • Kehidupan warga
 

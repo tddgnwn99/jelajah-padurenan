@@ -8,6 +8,7 @@ function barrier9(x,z,w,d,h,r=0){
 }
 function hit9(x,z,r,y){
  if(x*x+z*z>11236)return false;
+ if(gateHit104(x,z,r,y))return true;
  for(let b of obstacles9){
   if(y>b.top-.12||abs(x-b.x)>b.w+b.d+r||abs(z-b.z)>b.w+b.d+r)continue;
   const u=Math.max(0,abs((x-b.x)*b.c-(z-b.z)*b.s)-b.w);
@@ -65,6 +66,9 @@ function room9(){
   rod(P(0,3.05,z),P(0,2.76,z),.018,.017,dark);
   rod(P(0,2.74,z),P(0,2.68,z),.22,.27,0xffecaf,10)
  }
+ // Stream non-structural fittings. Keep solids and their support surfaces resident.
+ near102(5,-1,()=>{
+ at(5.75,-1.2);
  // Calendar, clock and framed landscape on the reception wall.
  box(-1.22,1.35,.24,1.81,1.13,.067,wood);
  box(-1.22,1.44,.19,1.63,.94,.052,0x9bcaca);
@@ -86,6 +90,7 @@ function room9(){
   box(1.52+i*.47,.312,-3.92,.042,.014,1.74,0xf6ce78);
   box(1.52,.313,-3.92+i*.83,.95,.014,.042,0xf6ce78)
  }
+ });
  // Front room and AC repair bench.
  box(-2.96,.31,-3,1,.38,2.68,0x47615b);box(-3.32,.68,-3,.26,.46,2.67,0x487467);
  for(let j=-1;j<=1;j++)box(-2.83,.68,-3+j*.84,.74,.13,.81,0x718f83);
@@ -168,8 +173,8 @@ function laundry9(x,z,r){
  for(let j=0;j<9;j++){
   const X=-1.76+j*.44,h=1.87-.16*cos(X*.78),col=pick([0xd45747,0x405574,0xe4c872,0xe9dfd3,0x518187]);
   rod(P(X-.23,h,.06),P(X+.23,h,.06),.012,.012,timber,3);
-  box(X,h-.66,.065,.33,.65,.043,col);box(X,h-.24,.072,.44,.21,.048,col);
-  box(X+.1,h-.04,.059,.042,.099,.081,cream)
+  surfaceKind7=14;box(X,h-.66,.065,.33,.65,.043,col);box(X,h-.24,.072,.44,.21,.048,col);
+  surfaceKind7=0;box(X+.1,h-.04,.059,.042,.099,.081,cream)
  }
  at();detail=0
 }
@@ -189,10 +194,10 @@ function junction9(){
  }
  at();
  for(let i=0;i<3;i++){
-  let a=P(-15,4.21+i*.15,35.8);
+  surfaceKind7=15;let a=P(-15,4.21+i*.15,35.8);
   for(let j=1;j<=12;j++){let b=P(-15+2.5*j,4.21+i*.15-.62*sin(j*PI/12),35.8+.11*j);rod(a,b,.019,.019,0x424039,3);a=b}
  }
- laundry9(12,42.18,-.14);
+ surfaceKind7=0;laundry9(12,42.18,-.14);
  for(let j=0;j<8;j++)blob(-4.9-j, .56,41.22+sin(j)*.2,.89,.71,.84,0x609343,6);
  for(let s of [-1,1])box(-7.2,.08,45.9+s*1.32,1.92,.26,.73,0xbfbbaa);
  for(let x of [5.72,9.34,12.97]){

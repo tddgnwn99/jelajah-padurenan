@@ -103,6 +103,20 @@ function routine103(v,dt){
  if(rain103()&&v.name==='Bu Rini'){
   x=4.57;z=-9.2;r=-1.46;walk=false;action='ponsel'
  }else if(rain103()&&action==='sapu')action='diam';
+ // Move to the sheltered side of the veranda at walking speed, including after a shower.
+ if(v.name==='Bu Rini'||v.name==='Mbak Nia'){
+  if(rain103()){
+   if(v.name==='Mbak Nia'){x=3.49;z=-9.22;action='ngobrol';walk=false}
+   v.sheltering104=true
+  }
+  if(v.sheltering104&&a.last>=0){
+   const dx=x-a.x,dz=z-a.z,gap=Math.hypot(dx,dz);
+   if(gap>.12){
+    const stride=Math.min(1,dt*1.79/gap);
+    x=a.x+stride*dx;z=a.z+stride*dz;walk=true;action='jalan';r=Math.atan2(dx,dz)
+   }else if(!rain103())v.sheltering104=false
+  }
+ }
  if(v===hello7&&townTime<helloUntil7){x=a.x;z=a.z;walk=false}
  if(!walk&&(action==='ngobrol'||action==='layani'||action==='duduk')){
   let limit=2.64;

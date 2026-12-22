@@ -34,7 +34,7 @@ function beginWatch103(target,seat){
   if(target){peopleOn=true;$('#crowd').checked=true}
   focus103={target,seat,yaw:seat?seat[3]:PI-target.r-2.41,pitch:seat?-.058:-.16,distance:3.8,eye:null};
   document.body.classList.add('watch103');$('#watch103').hidden=false;
-  $('#nextWatch103').hidden=!!seat;$('#watchName103').textContent=seat?seat[0]:target.name;
+  seatButton104();$('#nextWatch103').hidden=!!seat;$('#watchName103').textContent=seat?seat[0]:target.name;
   $('#action103').textContent=seat?'Duduk santai':activity103[target.action];dirty=true
  };
  if(onHome)enterGame(run);else run()
@@ -45,6 +45,7 @@ function endWatch103(){
 }
 function watchEye103(dt){
  const q=focus103,v=q.target;
+ if(q.seat&&q.third)return q.eye=seatedEye104(q);
  if(q.seat){
   const [,x,z]=q.seat;return q.eye={x,z,y:level(z,x)+1.23,yaw:q.yaw,pitch:q.pitch,zoom:innerWidth<innerHeight?.72:1}
  }
@@ -107,7 +108,7 @@ function roadSound103(v,hz,to,len,gain,delay=0,kind='triangle'){
  const c=focus103?.eye||pos,x=v.x-c.x,z=v.z-c.z,d=Math.hypot(x,z);
  if(d>24)return;
  const pan=(x*cos(c.yaw)+z*sin(c.yaw))/Math.max(1,d);
- cue7(hz,to,len,gain*(1-d/24)**2,pan,delay,kind)
+ cue7(hz,to,len,gain*acoustics104(c,v)*(1-d/24)**2,pan,delay,kind)
 }
 let nextFoley103=0;
 function foley103(){

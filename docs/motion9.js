@@ -55,12 +55,13 @@ function animate9(dt,s,f){
  if(impact9>.001||air9>.01||abs(deltaAngle(aim-heading9))>.005)dirty=true
 }
 let euler9;
-function person9(x,z,y,r,boarding=0){
+function person9(x,z,y,r,boarding=0,sit=false){
  euler9??=new THREE.Euler();
  const {vertices:v,points:p,color,joints,indices,bones}=actor9;
- const phase=stride,walk=gait*(1-air9),run=run9*walk;
+ const act=sit||boarding?'':photo9?pose104:gesture104;
+ const phase=stride,walk=(sit||act&&photo9)?0:gait*(1-air9),run=run9*walk;
  const bob=walk*.023*cos(phase*2)+.006*sin(townTime*2.48);
- const hip=.91+bob-.04*run-impact9-.06*air9-.24*boarding;
+ const hip=(sit?.573:.91)+bob-.04*run-impact9-.06*air9-.24*boarding;
  const lean=.035+.154*run+.27*impact9+.19*boarding;
  const twist=.128*sin(phase)*walk;
  const sway=(1-walk)*(1-air9)*sin(townTime*1.38)*.034;
@@ -70,15 +71,16 @@ function person9(x,z,y,r,boarding=0){
  }
  pose(0,0,hip,0,0,-twist*.48);
  pose(1,0,hip+.07,0,lean,twist,.026*sin(phase)*walk+sway-bank);
- pose(2,0,hip+.566,.506*sin(lean),-.033,clamp(deltaAngle(pos.yaw-heading9),-.5,.5)+.105*sin(townTime*1.37)*(1-walk));
+ pose(2,0,hip+.566,.506*sin(lean),act==='phone'?.27:-.033,sit?0:clamp(deltaAngle((heading9??pos.yaw)-pos.yaw),-.5,.5)+.105*sin(townTime*1.37)*(1-walk));
  at(x,z,r);platform=y;
- if(!air9&&!boarding)spot(0,0,.26,.32,0x684d37,.055,8);
+ if(!air9&&!boarding&&!sit)spot(0,0,.26,.32,0x684d37,.055,8);
  for(let [s,b] of [[-1,3],[1,9]]){
   const a=phase+(s<0?PI:0),swing=sin(a)*walk,lift=Math.max(0,cos(a))*walk;
-  const f=swing*(.239+.09*run)-.135*air9*s+.35*boarding;
+  const kick=s===1&&act==='kick'?sin(PI*clamp((gestureUntil104-townTime)/.63,0,1)):0;
+  const f=sit?.44:.44*kick+swing*(.239+.09*run)-.135*air9*s+.35*boarding;
   const foot=P(s*.105,0,f);
   const ground=air9>.1?0:clamp(floor81(foot[0],foot[2],y+.27)-y,-.17,.18);
-  const ankle=.129+ground+lift*(.121+.163*run)+air9*(s===1?.13:.27)+.21*boarding;
+  const ankle=.129+.19*kick+ground+lift*(.121+.163*run)+air9*(s===1?.13:.27)+.21*boarding;
   // Solve the two leg segments against the current support point.
   const dy=hip-.01-ankle,d=Math.max(.08,Math.hypot(dy,f));
   const k=Math.sqrt(Math.max(.0004,.41*.41-d*d*.25));
@@ -86,10 +88,24 @@ function person9(x,z,y,r,boarding=0){
   pose(b,s*.105,hip-.01,0,-Math.atan2(kz,hip-.01-ky));
   pose(b+1,s*.105,ky,kz,-Math.atan2(f-kz,ky-ankle));
   pose(b+2,s*.105,ankle,f,.34*lift+.16*air9);
-  const upper=.18+s*sway+swing*(.58+.3*run)-air9*.42-.8*boarding,lower=upper-.31-run*.76-.52*boarding;
+  let upper=.18+s*sway+swing*(.58+.3*run)-air9*.42-.8*boarding,lower=upper-.31-run*.76-.52*boarding;
+  if(s===1||act==='peace'){
+   if(act==='wave'||act==='peace'){upper=-1.14;lower=-2.96+.33*sin(townTime*10)}
+   if(act==='phone'||act==='drink'){upper=-.82;lower=act==='phone'?-2.68:-2.91}
+  }
   const ax=s*.204+.38*(bank-sway),ay=hip+.443,az=.36*sin(lean)-s*.18*twist;
-  const ex=ax+s*(.046+air9*.17),ey=ay-.307*cos(upper),ez=az-.307*sin(upper);
-  pose(b+3,ax,ay,az,upper,0,s*(.145+air9*.56));
+  const raised=(act==='wave'&&s===1)||act==='peace';
+  const spread=s*(raised?1.26:.145+air9*.56);
+  const ex=ax+.307*sin(spread),ey=ay-.307*cos(upper)*cos(spread),ez=az-.307*sin(upper)*cos(spread);
+  pose(b+3,ax,ay,az,upper,0,spread);
+  if(s===1&&(act==='phone'||act==='drink')){
+   const Y=ey-.27*cos(lower),Z=ez-.27*sin(lower);
+   if(act==='phone'){
+    box(ex,Y,Z,.095,.181,.019,0x192526);box(ex,Y,Z-.012,.081,.151,.007,0x91d2f3)
+   }else{
+    rod(P(ex,Y-.025,Z),P(ex,Y+.14,Z),.04,.052,0xd78237,7);rod(P(ex,Y+.14,Z),P(.08,hip+.64,.19),.008,.008,cream,4)
+   }
+  }
   pose(b+4,ex,ey,ez,lower);
   pose(b+5,ex,ey-.27*cos(lower),ez-.27*sin(lower),lower)
  }

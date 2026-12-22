@@ -90,23 +90,23 @@ function setupChart9(){
   drag=null
  }
 }
-function setPhoto9(enabled){
+function showPhoto104(enabled){
  hide();resetInput();photo9=enabled;$('#lens9').value=100;$('#photo9').hidden=!enabled;
  document.body.classList.toggle('photo9',enabled);dirty=true
 }
 function after9(now,c){
  const target=gl?view:ctx.canvas;
  if(!gl){
-  target.style.filter=weather9?'saturate('+(1-sky9[weather9]*.48)+') brightness('+(1-sky9[weather9]*.26)+')':'';
+  target.style.filter=cloud104?'saturate('+(1-cloud104*.48)+') brightness('+(1-cloud104*.26)+')':'';
   if(drops9)drops9.hidden=true;
-  if((weather9===3||weather9===4)&&floor81(c.x,c.z)<c.y){
+  if(rain104>.01&&floor81(c.x,c.z)<c.y){
    if(!drops9){
     drops9=document.createElement('canvas');drops9.id='rain9';target.after(drops9);
     drops9.width=480;drops9.height=480
    }
    drops9.hidden=false;const rain=drops9.getContext('2d');rain.clearRect(0,0,480,480);
    rain.strokeStyle='#e7f9ff66';rain.beginPath();
-   for(let i=0;i<(weather9===4?124:46);i++){
+   for(let i=0;i<rain104*162;i++){
     let x=((i*.617+townTime*.23)%1)*480,y=((i*.353+townTime*1.5)%1)*480;
     rain.moveTo(x,y);rain.lineTo(x+1.8,y+9)
    }
@@ -116,12 +116,17 @@ function after9(now,c){
  if(shutter9){
   shutter9=false;const a=document.createElement('a');
   let shot=target;
-  if(!gl&&weather9){
+  if(!gl&&(cloud104||rain104)){
    shot=document.createElement('canvas');shot.width=W;shot.height=H;
    const g=shot.getContext('2d');g.filter=target.style.filter;g.drawImage(target,0,0);g.filter='none';
    if(drops9&&!drops9.hidden)g.drawImage(drops9,0,0,W,H)
   }
-  a.href=shot.toDataURL('image/jpeg',.94);a.download='Padurenan-'+Date.now()+'.jpg';a.click()
+  try{
+   a.href=export104(shot).toDataURL('image/jpeg',.94);a.download='Padurenan-'+Date.now()+'.jpg';a.click()
+  }catch(err){
+   console.warn('Ekspor foto',err);$('#blur104').checked=false;
+   $('#save9').textContent='Coba lagi';setTimeout(()=>$('#save9').textContent='Jepret',2200)
+  }
  }
  if(!stats9)return;
  frames9++;
@@ -244,7 +249,7 @@ function setup9(){
  $('#jump9').onclick=()=>jump81(performance.now());
  for(const [id,apply] of [
   ['cycle10',n=>{cycle10=n;resetCycle10()}],['jacket10',dress10],['mirror101',n=>mirror101=n],
-  ['weather9',n=>weather9=n],['steer9',n=>steering9=n/100],
+  ['weather9',n=>chooseWeather104(n,!loadedWorld)],['shake104',n=>shake104=n/100],['steer9',n=>steering9=n/100],
   ['scale9',n=>document.body.style.setProperty('--size9',n/100)],
   ['shift9',n=>document.body.style.setProperty('--dy9',-n+'px')]
  ]){

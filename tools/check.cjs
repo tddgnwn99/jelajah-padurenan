@@ -12,6 +12,10 @@ for(const file of resources) {
   assert(!file.startsWith('/') && !file.includes('..'), 'Gunakan path relatif untuk Pages: '+file);
   assert(read(file).length>0, file);
 }
+const ids104=new Set(Array.from(html.matchAll(/id="([\w-]+)"/g),m=>m[1]));
+for(const name of ['neighborhood104','photo104']){
+ for(const [,id] of read(name+'.js').matchAll(/\$\('#([\w-]+)'\)/g))assert(ids104.has(id),'Missing UI element '+id)
+}
 const files=resources.filter(s=>s.endsWith('.js'));
 assert(files.length>=1);
 const element={getContext:()=>({}),append(){},insertBefore(){},children:[],dataset:{},classList:{toggle(){}},style:{}};
@@ -414,6 +418,46 @@ put103(pedestrian103);plan103(off103);assert(off103.goal<.2);
 peopleOn=cars7=false;tickTraffic7(.05);assert(!activeFeet103.length&&!local103.length);
 peopleOn=cars7=true;weather9=0;time6=3;quality6='auto';gl=false;go(0);
 console.log('V10.3 camera independence, wet roads, observer, seating, pedestrian priority and crowd budgets passed');
+// V10.4 — check numeric states, supported photo crops and input release independently of a GPU.
+go(0);
+for(const h of [5,6.5,15.5,17.5,18.25,20,23]){
+ clock104(h);assert.equal(clockLabel104(),String(Math.floor(h)).padStart(2,'0')+'.'+String((h%1)*60).padStart(2,'0'));
+ assert(solar104().every(Number.isFinite));assert(light6().rgb.every(Number.isFinite))
+}
+time6=1;resetCycle10();chooseWeather104(6,true);
+const forecastTest104=new Set();
+for(let i=0;i<3600;i++){
+ climate104(.1);forecastTest104.add(weather9);
+ for(const x of [cloud104,rain104,wet104])assert(Number.isFinite(x)&&x>=0&&x<=1)
+}
+assert.equal(forecastTest104.size,6);
+chooseWeather104(4,true);chooseWeather104(0);climate104(.12);assert(wet104>.88&&wet104<.95);
+chooseWeather104(0,true);
+for(const [w,h] of [[390,844],[844,390],[490,1061],[1366,768]])for(const [u,v] of [[1,1],[4,5],[9,16],[16,9]]){
+ const [x,y,a,b]=crop104(w,h,u/v);assert.equal(a*v,b*u);assert(x>=0&&y>=0&&x+a<=w&&y+b<=h)
+}
+for(const pose of ['wave','drink','phone','kick','peace']){
+ gesturePlayer104(pose);crowd=[];person9(pos.x,pos.z,here5(),.4);assert(crowd.every(Number.isFinite));crowd=null
+}
+gesture104='';
+for(const seat of [...seats103,saung104]){
+ focus103={seat,yaw:seat[3]+1.23,pitch:-.22,third:true};
+ const eye=watchEye103(.02);assert(Number.isFinite(eye.x+eye.z+eye.y));
+ crowd=[];localScene104(eye);assert(crowd.length>0&&crowd.every(Number.isFinite),seat[0]);crowd=null
+}
+focus103=null;
+assert(dip104(-.66,8.7)<-.023);assert.equal(dip104(4,8),0);
+gateGoal104=0;for(let i=0;i<20;i++)tickLocal104(.05);
+assert(gateHit104(6.52,-8,.2,level(-8)));gate104=gateGoal104=1;
+assert(!gateHit104(6.52,-8,.2,level(-8)));
+assert(!clearance104({type:4},.58,-4,PI/2));
+fingers81.set(1,'gas');fingers81.set(2,'left');assert.deepEqual(readPads81(),[1,-1]);
+fingers81.set(3,'brake');assert.deepEqual(readPads81(),[-1,-1]);resetInput();assert.deepEqual(readPads81(),[0,0]);
+for(let id=0;id<9;id++){
+ const v={type:id,x:-.35,z:54,yaw:PI};const rig=rig101(id,true);
+ wheels104(v,rig);axle104(v,rig);assert(rig.every(m=>m.elements.every(Number.isFinite)))
+}
+console.log('V10.4 clock, weather, 16 photo crops, five poses, five seats, gate, body clearance, 9 suspension rigs and pedals passed');
 let stopped7=false;
 go(0);
 for(let frame=0;frame<2400;frame++){

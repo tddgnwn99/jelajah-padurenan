@@ -13,7 +13,7 @@ function buildMixer7(){
   if(source){o.type='triangle';o.frequency.value=hz}else{o.buffer=noise7;o.loop=true}
   f.type='lowpass';f.frequency.value=source?385:hz;g.gain.value=0;
   o.connect(f).connect(g);if(p)g.connect(p).connect(mix7);else g.connect(mix7);
-  o.start();return {o,g:g.gain,p:p?.pan}
+  o.start();return {o,g:g.gain,p:p?.pan,filter:f.frequency}
  }
  hum7=loop(87,true);waterAudio7=loop(860,false);road8=loop(1150,false);rainfall10=loop(4600,false)
 }
@@ -33,7 +33,7 @@ function cue7(hz,to,duration,level,pan=0,delay=0,timbre='sine'){
 }
 function horn7(){
  if(!vehicle)return;
- hornUntil9=townTime+1.65;
+ hornUntil9=townTime+1.65;reactHorn104();
  if(!singing){notice('Aktifkan suara untuk mendengar klakson');return}
  for(let hz of [[462,582],[425,534],[330,393],[312,367],[391,494],[244,312],[511,622],[462,551],[328,415]][vehicle.type])cue7(hz,hz*.986,.48,.089,0,0,'triangle')
 }
@@ -55,28 +55,32 @@ function environmentAudio7(){
   if(!v.active)continue;const dx=v.x-listener.x,dz=v.z-listener.z,d=Math.hypot(dx,dz);
   if(d<closest){closest=d;passer=v;side=(cos(heading)*dx+sin(heading)*dz)/Math.max(1,d)}
  }
- const surface8=pos.x>-8&&pos.x<8&&pos.z<38&&pos.z>-57;
+ const surface8=groundType104(pos.x,pos.z),blocked=passer?acoustics104(listener,passer):1;
+ hum7.filter.setTargetAtTime(135+315*blocked,t,.092);
+ road8.filter.setTargetAtTime([1430,610,1080,390][surface8]+790*wet104,t,.12);
  const drift8=vehicle&&!orbit?Math.min(1,abs(speed)/13):0;
- road8.g.setTargetAtTime(drift8*(surface8?.069:.031),t,.19);
- road8.o.playbackRate.setTargetAtTime((surface8?.34:.81)+drift8*.39,t,.13);
+ road8.g.setTargetAtTime(drift8*([.031,.069,.047,.078][surface8]+wet104*.032),t,.19);
+ road8.o.playbackRate.setTargetAtTime([.81,.34,.51,.21][surface8]+drift8*.39,t,.13);
  const factor=orbit?.14:flying?.32:1;
- hum7.g.setTargetAtTime(factor*.074*prefs103.engines/70*(1-closest/38)**2,t,.104);
+ hum7.g.setTargetAtTime(blocked*factor*.074*prefs103.engines/70*(1-closest/38)**2,t,.104);
  hum7.p?.setTargetAtTime(side,t,.08);
  if(passer){
   const radial=((listener.x-passer.x)*sin(passer.yaw)-(listener.z-passer.z)*cos(passer.yaw))*passer.v/Math.max(1,closest);
   hum7.o.frequency.setTargetAtTime((isBike9(passer.type)?82:44)+4.6*passer.v+radial*1.36,t,.095)
  }
  const lake=Math.min(distanceTo5(water5,listener.x,listener.z),distanceTo5(pond10,listener.x,listener.z));
- const rain=weather9===4?.097:weather9===3?.033:0;
- rainfall10.g.setTargetAtTime(rain*(rain&&floor81(pos.x,pos.z)>here5()+1.84?.28:1),t,.46);
+ const rain=rain104*.128,under=floor81(listener.x,listener.z)>(listener.y??here5()+1.84);
+ rainfall10.filter.setTargetAtTime(under?820:4600,t,.23);
+ rainfall10.g.setTargetAtTime(rain*(rain&&under?.28:1),t,.46);
  waterAudio7.g.setTargetAtTime(.066*factor*clamp(1-lake/32,0,1),t,.15);
  if(!vehicle&&!flying&&!orbit&&gait>.28&&townTime>=nextStep7){
   nextStep7=townTime+(held.ShiftLeft||boost9?.207:.328);
-  const dirt=pos.x>-8&&pos.x<8&&pos.z<38&&pos.z>-57;
-  if(wet9[weather9]>.2)cue7(3970,510,.133,.042*wet9[weather9],0,.04,'noise');
+  const dirt=surface8===1||surface8===3;
+  if(wet104>.2)cue7(3970,510,.133,.042*wet104,0,.04,'noise');
   cue7(dirt?2250:935,0,.133,.075,0,0,'noise');cue7(dirt?145:225,61,.127,.049)
  }
  if(townTime<nextSong7)return;
+ if(!orbit&&!flying)ambience104(listener);
  nextSong7=townTime+2.4+Math.random()*3.7;
  const corner=1-2*Math.random(),night=time6>4;
  if(!night&&!orbit){
@@ -98,11 +102,11 @@ function environmentAudio7(){
   if(time6<2&&Math.random()<.52)
    for(let i=0;i<4;i++)cue7([555,647,702,836][i],i===3?570:803,i===3?1.14:.251,.019,-corner,.96+i*.197,'triangle')
  }
- if(peopleOn&&Math.hypot(pos.x+2,pos.z-31)<17){
+ if(peopleOn&&Math.hypot(listener.x+2,listener.z-31)<17){
   cue7(1442,1423,.57,.04,-corner,.78);cue7(1281,1270,.58,.04,-corner,.94)
  }
- if(peopleOn&&Math.hypot(pos.x-63,pos.z+24)<20&&time6<5)cue7(163,68,.227,.077,corner,.31)
- if(peopleOn&&[[-3,112],[-238,270],[-296,-156]].some(([x,z])=>Math.hypot(pos.x-x,pos.z-z)<18)){
+ if(peopleOn&&Math.hypot(listener.x-63,listener.z+24)<20&&time6<5)cue7(163,68,.227,.077,corner,.31)
+ if(peopleOn&&[[-3,112],[-238,270],[-296,-156]].some(([x,z])=>Math.hypot(listener.x-x,listener.z-z)<18)){
   for(let j=0;j<4;j++)cue7(940+827*(j%2),912+767*(j%2),.22,.026,.31,j*.19,'triangle')
  }
 }
