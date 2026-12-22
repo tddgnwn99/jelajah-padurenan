@@ -107,12 +107,12 @@ function toggleTour(){park(false);hide();$('#hint').hidden=true;if(auto){auto=fa
 $('#tour').onclick=toggleTour;
 const map=$('#map').getContext('2d');
 function minimap(){
- let g=map;g.setTransform(1,0,0,1,0,0);g.fillStyle='#a2c4aa';g.fillRect(0,0,320,320);g.translate(160,160);g.rotate(.262);let sc=orbit||flying?1.45:vehicle?1.93:3.4;g.scale(sc,sc);g.translate(-pos.x,-pos.z);g.fillStyle='#9cbd83';g.fillRect(42,-61,42,64);
+ let g=map;g.setTransform(1,0,0,1,0,0);g.fillStyle='#a2c4aa';g.fillRect(0,0,320,320);g.translate(160,160);g.rotate(.262);let sc=orbit||flying?1.45:vehicle?1.93:3.4;g.scale(sc,sc);g.translate(-pos.x,-pos.z);map106(g,sc,g=>{g.fillStyle='#9cbd83';g.fillRect(42,-61,42,64);
  g.fillStyle='#559ea2';g.beginPath();for(let [x,z] of water5)g.lineTo(x,z);g.closePath();g.fill();
  g.beginPath();for(let p of pond10)g.lineTo(...p);g.closePath();g.fill();
  g.fillStyle='#d8cfaf';for(const [x,z,w,d,r] of lots){if(abs(x-pos.x)>185||abs(z-pos.z)>185)continue;g.save();g.translate(x,z);g.rotate(-r);g.fillRect(-w/2,-d/2,w,d);g.restore()}
  g.lineCap='round';g.lineJoin='round';for(let c of ['#b6bda9','#fffdef']){g.lineWidth=c==='#b6bda9'?4.8:3.45;g.strokeStyle=c;for(let p of paths){g.beginPath();p.forEach(([x,z])=>g.lineTo(x,z));g.stroke()}}
- g.fillStyle='#e39935';g.fillRect(1.97,-7.9,7.55,13.4);
+ g.fillStyle='#e39935';g.fillRect(1.97,-7.9,7.55,13.4)});
  drawGPS105(g,4.4);
  if(vehicle&&!mark9&&navPath.length>1){
  g.strokeStyle=pilot?'#138167':'#337ad6';g.lineWidth=4.6;g.beginPath();navPath.forEach(([x,z])=>g.lineTo(x,z));g.stroke()
@@ -195,15 +195,17 @@ function frame(now){
  let moving=!!fall81||!!climb81||pilot||abs(speed)>.02||auto||!!drag||!!s||!!f||!!turn||!!joystick||!!lift||!!held.KeyE||!!held.KeyQ;
  if(!document.hidden&&gl&&now-lastFrame>85)dirty=true;
  // Cap low-tier drawing only. Physics and input still run every animation tick.
+ idle106=moving||focus103||gait>.01||survey9!==null?0:idle106+dt;
  if(skip105(now)){
   loopId=requestAnimationFrame(frame);return
  }
  if(dirty||lastMove&&now-lastMove>160||!document.hidden&&now-lastFrame>(walkersVisible?(gl?15:55):190)){
  if(!gl&&moving&&now-lastFrame<13){loopId=requestAnimationFrame(frame);return}
+ const cameraDt=clamp((now-lastFrame)*.001,.001,.1);
  lastMove=moving?now:0;lastFrame=now;dirty=false;
  let c=orbit?{x:pos.x-sin(az)*cos(el)*radius,y:here5()+1.6+sin(el)*radius,z:pos.z+cos(az)*cos(el)*radius,yaw:az,pitch:-el,zoom:1.14}:{...pos,y:here5()+1.716,zoom:innerWidth<innerHeight?.715:innerWidth>innerHeight*1.84?.87:1};
- cameraRecovery=1-Math.exp(-dt*5.6);
- let eye9=focus103?watchEye103(dt):survey9===null?chase(c):observation9(survey9);draw(lens104(eye9,dt),moving);after9(now,eye9);if(vehicle&&!tps)syncSpeed8();if(now-lastMap>86||!moving&&!walkersVisible){hud();minimap();lastMap=now}marker();if(flying)$('#height').textContent=Math.round(here5()-level(pos.z,pos.x))+' m'
+ cameraRecovery=1-Math.exp(-cameraDt*5.6);
+ let eye9=focus103?watchEye103(cameraDt):survey9===null?chase(c):observation9(survey9);draw(lens104(eye9,cameraDt),moving);monitor106(now);after9(now,eye9);if(vehicle&&!tps)syncSpeed8();if(now-lastMap>(moving?90:248)){hud();minimap();lastMap=now}marker();if(flying)$('#height').textContent=Math.round(here5()-level(pos.z,pos.x))+' m'
  }
  loopId=requestAnimationFrame(frame)
 }

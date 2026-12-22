@@ -226,12 +226,19 @@ function drive(dt,f,s){
  // Wet tyres take slightly longer to settle. Keep scripted route timing deterministic.
  const wet=pilot?0:wet104;
  if(stopNow||speed*target<0)slow*=1-.165*wet*ratio;
- const response=!s?17:steerValue*s<0?15:11.8-4.8*ratio;
+ const smooth=1-Math.exp(-dt*14);
+ throttle106=mix(throttle106,clamp(f,0,1),smooth);
+ lever106=mix(lever106,stopNow||f*speed<0?1:0,smooth);
+ const response=!s?17:steerValue*s<0?15:(two?12.6:10.9)-4.5*ratio-wet*.7;
  steerValue=mix(steerValue,clamp(s,-1,1),1-Math.exp(-dt*response));
  if(!s&&abs(steerValue)<.001)steerValue=0;
  braking=!!stopNow||speed*target<0||pilot&&speed>target+.2;
  if(!pilot&&!stopNow&&speed*target>0&&abs(target-speed)>.15)
   slow=clamp(slow-Math.sign(speed)*Math.sin(gradeView81(v))*7.2,1.2,10);
+ if(!pilot&&!f&&!stopNow&&abs(speed)>.25){
+  const grade=Math.sin(gradeView81(v))*Math.sign(speed);
+  slow=clamp(slow+grade*7.8,.42,6)
+ }
  if(passenger101&&!pilot)slow*=.925;
  speed+=clamp(target-speed,-slow*dt,slow*dt);
  if(!drag&&cam8!==3){driverAim*=Math.exp(-dt*(abs(speed)>.5?4:0));if(abs(driverAim)<.001)driverAim=0}
@@ -355,7 +362,7 @@ function hud(){engine();
  if(vehicle&&available){
  if(!pilot){
   if(mark9){refresh105();navPath=route105}
-  else if(navPath[0]?.[0]!==pos.x||navPath[0]?.[1]!==pos.z||!navPath.length)navPath=directions()
+  else if(navPath[0]?.[0]!==pos.x||navPath[0]?.[1]!==pos.z||!navPath.length)navPath=routeHUD106()
  }
  let dist=navPath.reduce((a,p,i)=>i?a+apart(p,navPath[i-1]):0,0);
  if($('#area').textContent!==name)$('#area').textContent=name;

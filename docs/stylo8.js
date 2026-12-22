@@ -231,6 +231,7 @@ function stepBike8(dt,v){
  bump8+=velocity8*dt;
  if(dropping8&&!mount8){park();updateUI()}
 }
+let throttle106=0,lever106=0;
 function rider8(base,rig,first,npc=null){
  // Bind hand grips to the actual steering transform, including pitch.
  const out=crowd,prev=platform;
@@ -260,16 +261,16 @@ function rider8(base,rig,first,npc=null){
   ball(point(shift+gaze*.189,hip+.808,sport?-.31:-.15),.117,.013,.027,0x6c93a6)
  }
  for(let s of [-1,1]){
-  const grip=point(.289*s,1.012,-.27,hand),elbow=point(.296*s+shift*.38,hip+.307,-.039);
+  const grip=point(.289*s,1.012,-.27,hand),elbow=point(.296*s+shift*.38,hip+.307+(s>0&&!npc?.024*throttle106:0),-.039);
   if(!first)rod(point(shift+.157*s,hip+.469,sport?-.076:.056),elbow,.085,.064,coat);
   rod(elbow,grip,.065,.042,coat);
   ball(grip,.054,.05,.059,0x50362f);
   if(!npc&&first){
    // Fingers follow the lever under braking, rather than turning with the torso.
-   const curl=braking?.021:0;
+   const curl=.021*lever106;
    for(let j=0;j<4;j++){
     const a=(.255+j*.017)*s;
-    rod(point(a,1.04,-.278,hand),point(a,1.014,-.336+curl,hand),.012,.009,0x6b493c,5);
+    rod(point(a,1.04,-.278+(s>0?.015*throttle106:0),hand),point(a,1.014,-.336+curl,hand),.012,.009,0x6b493c,5);
     rod(point(a,1.014,-.336+curl,hand),point(a,.986,-.333+curl,hand),.009,.008,0x533732,5)
    }
    rod(point(s*.175,1.011,-.334,hand),point(s*.32,.993,-.34+curl,hand),.006,.006,0xe4dcc8,5)
@@ -279,11 +280,16 @@ function rider8(base,rig,first,npc=null){
     const t=j/9;
     rod(point(s*(.206-.032*t),.764,.46+t*.204),point(s*(.204-.032*t),.764,.473+t*.204),.0026,.0026,0xd8b889,3)
    }
+   for(let i=0;i<6;i++){
+    const y=.308+.017*i;
+    rod(point(.077*s,y,-.558-.006*i,hand),point(.077*s,y+.006,-.56-.006*i,hand),.03,.03,0x4e5052,6)
+   }
    rod(point(.077*s,.295,-.553,hand),point(.077*s,.352,-.573,hand),.025,.018,0x946e47,6)
   }
   if(first)continue;
   const step=s===side?0:sin(PI*u);
-  const down=(s<0?clamp(1-abs(npc?npc.v:speed)*.76,0,1):0)*u;
+  const rest=clamp(1-abs(npc?npc.v:speed)*.76,0,1);
+  const down=s<0?rest*rest*(3-2*rest)*u:0;
   const ax=mix(side*.43+s*.093,(sport?.208:.153)*s,u)-down*(sport?.096:.155);
   const foot=point(ax,.073+.242*u-.24*down+.47*step,mix(.107,sport?.204:-.144,u)+(sport?-.11:.203)*down-.22*step);
   const knee=point(.186*s+shift,.59+.108*step-.114*down,mix(.003,-.228,u)-.13*step);

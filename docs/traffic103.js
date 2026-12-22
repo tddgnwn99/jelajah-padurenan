@@ -251,7 +251,7 @@ function visibleCars103(c,far){
   if(v.dist103<far*far&&a*sx-b*cz> -4)drawCars103.push(v)
  }
  drawCars103.sort((a,b)=>a.dist103-b.dist103);
- drawCars103.length=Math.min(drawCars103.length,[5,9,15,24][tier103()]);
+ drawCars103.length=Math.min(drawCars103.length,fast105?2:[5,10,16,24][tier103()]);
  for(let i=0;i<drawCars103.length;i++)drawCars103[i].slot103=i+1;
  return drawCars103
 }

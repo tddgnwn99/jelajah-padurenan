@@ -242,9 +242,9 @@ function togglePassenger101(){
 let rearDue101=0,rearBuffer101,rearDepth101,rearImage101,rearPass101=false;
 function mirrorPass101(){
  const target=$('#rear101');
- const visible=vehicle&&quality6!=='low'&&mirror101&&(mirror101===2||cam8===1)&&!orbit&&survey9===null&&!photo9;
+ const visible=!bench105&&vehicle&&quality6!=='low'&&mirror101&&(mirror101===2||cam8===1)&&!orbit&&survey9===null&&!photo9;
  target.hidden=!visible;if(!visible||townTime<rearDue101)return;
- rearDue101=townTime+(quality6==='low'||!gl?.2:.125);
+ rearDue101=townTime+(!gl?.2:tier103()<2?.1:1/15);
  const v=vehicle,a=v.yaw,r=spec101[v.type][6]+.18;
  const eye={x:v.x-sin(a)*r,z:v.z+cos(a)*r,y:here5()+1.52,yaw:a+PI,pitch:-.088,zoom:1};
  const keep=[W,H,CX,CY,fx,cam,sx,cz,sp,cp,ctx,pixels,depth,buffer,movingFog];

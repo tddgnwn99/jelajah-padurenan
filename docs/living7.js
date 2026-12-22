@@ -52,7 +52,7 @@ function vehicleLights7(v){
 }
 function passing(c){
  if(survey9!==null||c.y>39)return;
- const far=quality6==='low'?42:gl?78:54;
+ const far=fast105?22:quality6==='low'?42:gl?78:54;
  for(const v of visibleCars103(c,far)){
   if(!v.active)continue;
   const dx=v.x-c.x,dz=v.z-c.z,d=Math.hypot(dx,dz),ahead=dx*sx-dz*cz;
@@ -157,7 +157,7 @@ function neighbor7(v,d){
  const sweep=role==='sapu',angle=a.yaw,pace=Math.min(1,a.pace);
  const skin=j%2?0xc38256:0xb8744b,shirt=v.col,legs=role==='sekolah'?0x9d3831:0x2a4355;
  at(v.px,v.pz,angle);
- const h=kid?.71:role==='sekolah'?.86:1,far=d>13,hip=(sit?.55:ride?.95:.94)*h+.009*sin(3*t+j)+pace*.021*cos(a.step*2);
+ const h=kid?.71:role==='sekolah'?.86:1,far=d>(fast105?4:13),hip=(sit?.55:ride?.95:.94)*h+.009*sin(3*t+j)+pace*.021*cos(a.step*2);
  const bone=(a,b,r,c)=>rod(a,b,r*h,r*.83*h,c,far?4:6);
  if(!sit)spot(.04,0,.34,.33,0x75543d,.055,8);
  if(sit){box(0,.023,0,.34,.42,.35,0x7a5037);box(0,.43,0,.48,.061,.43,0xb57950)}

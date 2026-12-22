@@ -37,15 +37,15 @@ function room9(){
  box(0,.06,-6.79,7.56,.18,.13,0x827766);
  // Vent lattice, repaired plaster and moss along the shaded west wall.
  detail=1;
- for(let z of [-4.55,0,4.55]){
-  box(-3.944,2.23,z,.043,.035,1.48,0xebc1a0);
-  for(let k of [-1,1])box(-3.86,2.33,z+k*.46,.1,.33,.05,0xe5af99)
+ for(let z of windowBays106){
+  box(-3.884,2.094,z,.043,.035,1.48,0xd0a987);
+  for(let k of [-1,1])box(-3.86,2.08,z+k*.72,.1,.33,.05,0xd7aa84)
  }
  for(let i=0;i<89;i++){
   const z=rn(-6.5,6.43),h=rn(.09,.57);
   tri(P(-3.803,.1,z),P(-3.803,h,z+.08),P(-3.803,.1,z+.26),pick([0x69785d,0x7c8968,0x758774]))
  }
- for(let z of [-2,2.67]){
+ for(let z of [1.14,4.44]){
   let prev=P(-3.79,3,z);
   for(let i=1;i<=9;i++){let p=P(-3.79,3-i*.31,z+rn(-.05,.05));rod(prev,p,.01,.014,0x68795b,3);prev=p}
  }

@@ -133,7 +133,19 @@ function vida(){
  }
  for(let t=21;t<118;t+=10)palm(lake5,t,-8.86,rn(7.35,10.63));
  avenue(lake5,16,117,8,10);avenue(lake5,3,122,-22,7.4);avenue(lake5,11,110,24,8.2);
- set(lake5,23,6.52);box(0,0,0,2.36,.98,1.76,stone);box(0,.91,0,2.19,1.62,1.71,0x6d9194);
+ // Face the glazed booth towards approaching traffic at the split.
+ set(lake5,43,7.15);
+ block(ox,oz,2.36,1.76,Math.atan2(si,co));
+ box(0,-.16,0,2.36,1.13,1.76,0x8b5042);
+ surfaceKind7=9;box(0,.97,0,2.19,1.55,1.71,0x526867);surfaceKind7=0;
+ for(let s of [-1,1]){
+  box(0,.93,s*.86,2.28,.07,.097,slate);
+  box(0,.95,s*.86,.068,1.61,.085,slate);
+  box(s*1.12,1,0,.081,1.58,.069,slate)
+ }
+ box(1.19,.18,0,.04,.69,1.14,0xede5d9);
+ rod(P(1.216,.52,0),P(1.229,.52,0),.284,.284,0xb43f30,10);
+ box(1.239,.464,0,.022,.115,.39,cream);
  for(let i of [-1,1])for(let j of [-1,1])box(i*1.11,.9,j*.86,.12,1.73,.11,slate);
  box(0,2.52,0,2.91,.18,2.29,slate);at();
  for(let t=10;t<286;t+=29)pole(lake5,t,t<122?6:-5.36,7.9);

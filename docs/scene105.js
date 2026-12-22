@@ -82,12 +82,12 @@ function environment105(){
  });
  near102(2,-1,()=>{
   at(5.75,-1.2);
-  for(const z of [-4.55,0,4.55]){
-   for(let i=-5;i<=5;i++)box(-3.94,2.28,z+i*.128,.036,.321,.027,0xbda37f);
-   box(-3.96,2.42,z,.027,.029,1.49,0xd0b48d);
+  for(const z of windowBays106){
+
+   box(-3.884,2.38,z,.027,.029,1.49,0xd0b48d);
    for(let i=0;i<9;i++)tri(P(-3.811,.42,z-.63+i*.16),P(-3.811,.63+.22*sin(i),z-.62+i*.16),P(-3.811,.4,z-.44+i*.16),0x778764)
   }
-  for(const z of [-2,2.67])for(let i=0;i<5;i++){
+  for(const z of [1.14,4.44])for(let i=0;i<5;i++){
    const x=-3.822-.001*i,w=.02+.02*(i%2);
    quad(P(x,.38+i*.49,z-w),P(x,.38+i*.49,z+w),P(x,.88+i*.49,z+w-.018),P(x,.88+i*.49,z-w-.016),0x576b59)
   }
@@ -101,7 +101,7 @@ function environment105(){
    const y=.055+rand()*.016;
    tri(P(x,y,z),P(x+.043,y+.01,z-.036),P(x+.125,y,z+.056),pick([0xb89153,0xa98056,0xe3bd78,0x746f3e]))
   }
-  for(let i=0;i<18;i++){
+  for(let i=0;i<8;i++){
    const x=-1.61+.9*cos(i*1.37),z=-10.9+sin(i)*2.66,h=3.74+sin(2.4*i)*.64;
    rod(P(x,h+.33,z),P(x+.03,h,z),.011,.008,0x584e28,3);
    for(let j=0;j<3;j++)blob(x+.1*cos(j*2),h-.085*j,z+.064*sin(j),.095,.118,.09,j%2?0xabb334:0xd2ad39,4)

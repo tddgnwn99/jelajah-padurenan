@@ -232,15 +232,21 @@ function stream102(c,scene,mat){
   }
  }
  if(!max)return;
+ // Only bias prefetch. The loaded circle remains centered at the camera.
+ const lead=vehicle&&!bench105&&survey9===null&&!orbit?clamp(speed*.73,-5,12):0;
+ const ax=c.x+lead*sin(vehicle?.yaw||0),az=c.z-lead*cos(vehicle?.yaw||0);
  const m=Math.floor(c.x/24),n=Math.floor(c.z/24),span=Math.ceil(max/24);
  for(let i=m-span;i<=m+span;i++)for(let j=n-span;j<=n+span;j++){
   const b=blocks102.get((i*24+12)*4096+j*24+12);if(!b||live102.has(b))continue;
   b.dist=(c.x-b.x)**2+(c.z-b.z)**2;
-  if(b.dist<max*max)pending102.push(b)
+  if(b.dist<max*max){
+   b.dist=.28*b.dist+.72*((ax-b.x)**2+(az-b.z)**2);pending102.push(b)
+  }
  }
  pending102.sort((a,b)=>a.dist-b.dist);
- const count=Math.min(pending102.length,low?1:2);
+ const count=Math.min(pending102.length,low?1:2,Math.max(0,20-live102.size)),start=performance.now();
  for(let i=0;i<count;i++){
+  if(i&&performance.now()-start>1.7){dirty=true;break}
   const b=pending102[i],data=bake102(b);
   if(scene){b.mesh=buildTiles7(mat,data);scene.add(b.mesh)}
   else b.data=data;
@@ -277,7 +283,7 @@ function landmarks102(){
  for(let x of [-2.2,-1.14,0,.93])box(x,.65,2.28,.067,1.09,.068,timber);
  for(let i=0;i<22;i++){
   let x=-2.86+.26*i;
-  quad(P(x,3,2.9),P(x+.26,3,2.9),P(x+.26,1.93,3.42),P(x,1.93,3.42),0x9b5846,i%2?.93:1.05)
+  quad(P(x,3,2.9),P(x+.26,3,2.9),P(x+.26,1.93,3.42),P(x,1.93,3.42),0x995f5d,i%2?.93:1.05)
  }
  box(1.86,.46,2.38,1.22,1.12,.06,0x5c3920);
  for(let i=0;i<3;i++)panelText(['NASI','UDUK','PAGI'][i],1.86,1.37-.33*i,2.43,.053,0xffcb61);
@@ -357,6 +363,12 @@ function landmarks102(){
  at(-359,-150,.28);
  for(let s of [-1,1])for(let k of [-1,1])box(s*2.44,-.14,k*2.73,.68,5.43,.71,white);
  box(0,4.43,0,10.5,1.23,8.8,white);
+ // Open, elevated sunshade over the driveway.
+ for(let k of [-1,1]){
+  box(k*2.44,5.65,0,.54,1.19,.54,white);
+  box(0,6.84,k*3.91,10.4,.38,.4,white)
+ }
+ for(let j=-2;j<=2;j++)box(2.01*j,6.82,0,.29,.32,7.77,white);
  for(let j=-4;j<5;j++)box(j*1.11,5.67,0,.23,.19,8.91,white);
  for(let s of [-1,1])box(0,5.63,s*4.31,10.5,.32,.24,white);
  at();
@@ -403,7 +415,7 @@ function oldStreets102(){
    box(1.57*k,2.81,-2.14,.025,.57,.024,0x4f412b);
    rod(P(k*1.95,.28,-1.4),P(k*1.95,.64,-1.4),.22,.175,0x345566,6)
   }
-  for(let i=0;i<12;i++)box(0,2.45+i*.057,-2.173,3.01,.052,.026,tone(0x966943,rn(.84,1.07)));
+
   at(10.23,-8,.44);
   for(let j=0;j<6;j++)rod(P(j*.051,.13,.09),P(j*.051-.48,1.12,.18),.043,.024,0xa88962,4);
   at();

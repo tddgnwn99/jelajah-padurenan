@@ -75,6 +75,15 @@ void main(){
  float sun=max(0.,dot(p,normalize(sun104)));
  sky+=vec3(.52,.32,.14)*pow(sun,16.)*(.42+sunset);
  sky=mix(sky*tint,sky*vec3(.057,.12,.24),night);
+ if(night>.1&&p.y>.04){
+  vec3 luna=normalize(vec3(-.59,.45,-.63));
+  float angle=length(p-luna);
+  vec2 st=p.xz/(p.y+.72)*118.;
+  float seed=fract(sin(dot(floor(st),vec2(22.71,43.18)))*3128.49);
+  float stars=smoothstep(.976,1.,seed)*(1.-smoothstep(.025,.104,length(fract(st)-.5)));
+  float moon=(1.-smoothstep(.025,.028,angle))+.16*exp(-angle*13.);
+  sky+=night*vec3(.84,.901,1.)*(moon+stars*.7)*smoothstep(.04,.31,p.y);
+ }
  sky=mix(sky,(vec3(.37,.45,.52)+sky*.24)*(1.-night*.86),cloud9);
  gl_FragColor=vec4(weatherLight9(mix(mist,sky,h),100.),1.);
 }`;
@@ -132,6 +141,12 @@ void main(){
  }
  vec2 p=world.xz+vec2(.63,.41)*world.y;
  float grit=rng(p*.187),wash=rng(p*.009);
+ // Keep the leaf shadows on the exterior floor. No extra light pass.
+ float canopy=clamp(1.-abs(world.x-1.)*.092,0.,1.)*(1.-smoothstep(17.,53.,abs(world.z)));
+ if(canopy>0.&&d<38.&&world.y<2.96&&(abs(kind-4.)<.2||abs(kind-1.)<.2)){
+  float leafShade=rng(world.xz*.027+vec2(clock*.00038,0.));
+  shade=max(shade,.67*canopy*smoothstep(-.24,.17,leafShade+grit*.26+wash*.24));
+ }
  vec3 paint=col;
  float l=1.+(.073*grit+.093*wash)*detailFactor;
  float passingShade=rng(world.xz*.00165+vec2(clock*.0006,clock*.00028));
@@ -153,11 +168,12 @@ void main(){
   float backlight=pow(max(0.,dot(ray,normalize(sun104))),4.);
   paint+=vec3(.117,.103,.022)*backlight*(1.-cloud9)*(1.-night);
   shade*=.65;
+  l+=.13*detailFactor*wash;
  }else if(roof){
   vec2 q=vec2(kind<8.?world.x:world.z,-world.y*1.5)*.33;
   float ridges=sin(q.x*89.6);
   float seam=smoothstep(.78,.98,fract(-world.y*5.4));
-  l+=detailFactor*(.074*ridges-.165*seam+.083*wash);
+  l+=detailFactor*(.11*ridges-.20*seam+.083*wash);
   paint=mix(col,art(q,vec2(1.,0.))*(.26+col.r*.82),.88*detailFactor);
  }else if(abs(kind-8.)<.2){
   l+=detailFactor*.092*sin(142.*world.y+grit*3.7+4.*wash);
@@ -167,7 +183,9 @@ void main(){
   paint=mix(col,reflection,.17+.17*max(0.,ray.y));
   paint+=vec3(.13,.12,.08)*detailFactor*smoothstep(.91,.995,cos((world.x+world.z+world.y*.36)*3.1));
  }else if(abs(kind-4.)<.2){
-  paint=mix(col,art(world.xz*.185,vec2(0.,1.))*.96,.43*detailFactor);
+  paint=mix(col,art(world.xz*.185,vec2(0.,1.))*.91,.36*detailFactor);
+  l+=detailFactor*(.17*dot(vec2(grit,wash),sun104.xz)+.13*wash-.083);
+  paint*=vec3(.98,.988,1.)-.065*wetness9;
  }else if(abs(kind-1.)<.2){
   vec2 j=world.xz+.07*wash;
   vec2 bump=vec2(grit,wash)*.13;
@@ -203,6 +221,10 @@ void main(){
  vec3 sun=vec3(1.15,1.10,1.02)+vec3(.13,.046,-.039)*sunset;
  vec3 cool=vec3(.64,.75,.82);
  vec3 c=paint*l*mix(sun,cool,shade)*tint;
+ if(d<19.&&abs(kind-11.)<.2&&canopy>.22){
+  float base=1.-smoothstep(2.18,2.73,world.y+.13*grit+.27*wash);
+  c*=mix(vec3(1.),vec3(.74,.66,.56),base*canopy);
+ }
  c+=vec3(.008,.029,.055)*shade+vec3(.081,.037,.008)*(1.-shade)*sunset;
  if(night>.05){
   float halo=0.;
@@ -231,8 +253,8 @@ void main(){
 // Reuse exact positions only when all four colour/material bytes match.
 // The scratch table contains source offsets. A miss leaves input arrays untouched.
 function index9(xyz,color,n){
- const mask=(1<<Math.ceil(Math.log2(n*1.5)))-1,table=new Uint16Array(mask+1);
- const indices=new Uint16Array(n),ink=new Uint32Array(color.buffer);
+ const mask=(1<<Math.ceil(Math.log2(n*1.5)))-1,table=n<65536?new Uint16Array(mask+1):new Uint32Array(mask+1);
+ const indices=n<65536?new Uint16Array(n):new Uint32Array(n),ink=new Uint32Array(color.buffer);
  let count=0;
  for(let i=0;i<n;i++){
   const a=xyz[3*i],b=xyz[3*i+1],c=xyz[3*i+2],d=ink[i];
@@ -246,13 +268,13 @@ function index9(xyz,color,n){
   if(!table[key]){table[key]=i+1;indices[i]=count++}
   else indices[i]=indices[table[key]-1]
  }
- if(count*10+n*2>=n*10)return null;
+ if(count>65535||count*10+n*2>=n*10)return null;
  const v=new Int16Array(count*3),rgba=new Uint32Array(count);
  for(let i=0;i<n;i++){
   const j=indices[i];rgba[j]=ink[i];
   v[3*j]=xyz[3*i];v[3*j+1]=xyz[3*i+1];v[3*j+2]=xyz[3*i+2]
  }
- return {xyz:v,color:new Uint8Array(rgba.buffer),indices}
+ return {xyz:v,color:new Uint8Array(rgba.buffer),indices:n<65536?indices:new Uint16Array(indices)}
 }
 function buildTiles7(material,source=cells){
  const group=new THREE.Group(),bins=new Map();
@@ -277,7 +299,7 @@ function buildTiles7(material,source=cells){
    }
   }
   const geom=new THREE.BufferGeometry();
-  const pack=compact&&t.count<65536&&t.count>48?index9(xyz,color,t.count):null;
+  const pack=compact&&t.count>48?index9(xyz,color,t.count):null;
   geom.setAttribute('position',new THREE.BufferAttribute(pack?pack.xyz:xyz,3));
   geom.setAttribute('pigment',new THREE.BufferAttribute(pack?pack.color:color,4,true));
   if(pack)geom.setIndex(new THREE.BufferAttribute(pack.indices,1));
@@ -302,15 +324,18 @@ function cluster10(tiles){
   b.group.add(t)
  }
  for(const b of bins.values())cache.push(b);
- return (c,low,range)=>{
+ return (c,low,range,tier=low?0:1)=>{
+  const near=rearPass101?7:close106[tier];active106=0;
   for(const b of cache){
-   const reach=b.tier===2?low?13:27:b.tier===1?low?28:49:range+c.y*.64;
+   const reach=b.tier===2?near:b.tier===1?near*2.1:range+c.y*.64;
    const active=(b.tier!==2||c.y<35)&&(c.x-b.x)**2+(c.z-b.z)**2<(reach+b.r)**2;
    if(!active){if(b.group.parent)tiles.remove(b.group);continue}
    if(!b.group.parent)tiles.add(b.group);
    for(const t of b.group.children){
     const dx=c.x-t.position.x,dz=c.z-t.position.z;
-    t.visible=dx*dx+dz*dz<(reach+t.userData.r)**2
+    const sq=dx*dx+dz*dz;
+    t.visible=sq<(reach+t.userData.r)**2;
+    if(t.visible){active106++;lod106(t,Math.max(0,Math.sqrt(sq)-8),near)}
    }
   }
  }
@@ -342,7 +367,7 @@ function initThree7(gl){
  renderer.debug.onShaderError=(gl,prog,v,f)=>{shaderError=new Error([gl.getShaderInfoLog(v),gl.getShaderInfoLog(f),gl.getProgramInfoLog(prog)].join(' '))};
  const trafficMesh=new T.Mesh(new T.BufferGeometry(),material);
  trafficMesh.frustumCulled=false;trafficMesh.name='Aktivitas';scene.add(trafficMesh);
- const tiles=buildTiles7(material),select10=cluster10(tiles);scene.add(tiles);
+ const tiles=buildTiles7(material);prep106(tiles);const select10=cluster10(tiles);scene.add(tiles);
  let max=0,xyz,color;
  function fill(a){
   const count=a.length/10*3;trafficMesh.visible=count>0;if(!count)return;
@@ -381,11 +406,11 @@ function initThree7(gl){
   return (x,y)=>buffer[4*((h-1-Math.floor(y*h/H))*w+Math.floor(x*w/W))]/255
  },
  render(c,a){
-  const m=light6(),low=rearPass101||quality6==='low'||(quality6==='auto'&&budget6<470000),range=rearPass101?41:low?72:quality6==='ultra'?147:112;
+  const m=light6(),tier=rearPass101?0:tier103(),range=rearPass101?41:ranges106[tier];
   camera.position.set(c.x,c.y,c.z);camera.rotation.set(c.pitch,-c.yaw,0,'YXZ');
   camera.aspect=W/H;camera.fov=Math.atan(CY/fx)*360/PI;
   camera.updateProjectionMatrix();skybox.position.copy(camera.position);
-  select10(c,low,range);
+  select10(c,tier===0,range,tier);
   uniforms.clipLeaves9.value=rearPass101?.22:leafClip9();
   uniforms.sun104.value.fromArray(solar104());uniforms.cloud9.value=cloud104;uniforms.wetness9.value=wet104;
   const covered=floor81(c.x,c.z)>c.y;

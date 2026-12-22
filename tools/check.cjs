@@ -151,7 +151,7 @@ for(const i of [0,14,19,21,22,26,29,31,33,34,36,46,50,54,60,97,104]){
   const active=new Set(root7.children.flatMap(b=>b.children.filter(t=>t.visible)));
   const expected=raw10.filter(t=>{
    const {r,tier}=t.userData;
-   const limit=r+(tier===2?low?13:27:tier===1?low?28:49:range+c.y*.64);
+   const limit=r+(tier===2?low?12:22:tier===1?(low?12:22)*2.1:range+c.y*.64);
    return (tier!==2||c.y<35)&&Math.hypot(c.x-t.position.x,c.z-t.position.z)<limit
   });
   assert.equal(expected.length,active.size);assert(expected.every(t=>active.has(t)));
@@ -491,6 +491,74 @@ go(0);
  assert(restore105(fresh));assert(restore105(snapshot));assert.equal(play105.day,6);assert.equal(play105.done.length,10);
  assert(restore105(fresh));notice=originalNotice;
  console.log('V10.5: 10 jobs, save round-trip, invalid imports, colour packing, pin path, bridge levels and fuel passed')
+}
+// V10.6. Compare the same static scene with the former distance pass and
+// the new Balanced pass, including horizontal bounds and camera frustum.
+{
+ const view106=new THREE.PerspectiveCamera(56,844/390,.08,420);
+ const frustum106=new THREE.Frustum(),viewProjection106=new THREE.Matrix4();
+ let sorted=0;
+ for(const t of raw10){
+  const g=t.geometry,idx=g.index;
+  if(!idx||idx.count<=300)continue;
+  const {out,counts}=sortFaces106(g.attributes.position.array,idx.array,t.scale.x);
+  assert.equal(counts[2],idx.count);
+  assert(counts[0]<=counts[1]&&counts[1]<=counts[2]);
+  assert(counts.every(n=>n%3===0));
+  if(sorted<10){
+   const tris=a=>{const b=[];for(let i=0;i<a.length;i+=3)b.push(a[i]*4294967296+a[i+1]*65536+a[i+2]);return b.sort((a,b)=>a-b)};
+   assert.deepEqual(tris(out),tris(idx.array))
+  }
+  applyLOD106(t,{out,counts});sorted++;
+  lod106(t,123,22);assert.equal(g.drawRange.count,counts[0]);
+  lod106(t,0,22);assert.equal(g.drawRange.count,idx.count)
+ }
+ assert(sorted>100);
+ const before=[],after=[];
+ for(let i=0;i<surveyViews9.length;i++){
+  const c=observation9(i);
+  view106.position.set(c.x,c.y,c.z);view106.rotation.set(c.pitch,-c.yaw,0,'YXZ');view106.updateMatrixWorld();
+  frustum106.setFromProjectionMatrix(viewProjection106.multiplyMatrices(view106.projectionMatrix,view106.matrixWorldInverse));
+  select10(c,false,100,1);root7.updateMatrixWorld();
+  let full=0,visible=0;
+  for(const t of raw10){
+   const {tier,r}=t.userData;
+   const reach=tier===2?27:tier===1?49:112+c.y*.64;
+   if(Math.hypot(c.x-t.position.x,c.z-t.position.z)>reach+r)continue;
+   t.updateMatrixWorld();if(!frustum106.intersectsObject(t))continue;
+   const g=t.geometry,n=g.index?.count??g.attributes.position.count;
+   full+=n/3;
+   if(t.parent.parent===root7&&t.visible)visible+=Math.min(n,g.drawRange.count)/3
+  }
+  assert(visible>0&&visible<=full);
+  before.push(full);after.push(visible)
+ }
+ const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
+ assert(avg(after)<avg(before)*.85);
+ console.log('V10.6 static geometry',{sorted,views:after.length,before:avg(before),after:avg(after),maxBefore:Math.max(...before),maxAfter:Math.max(...after)});
+ const baselineClock=[time6,phase10];
+ for(const h of [2,5.5,6.5,8,12,15,16.5,17.5,18.25,19.5,23]){
+  clock104(h);assert.equal(clockLabel104(),String(Math.floor(h)).padStart(2,'0')+'.'+String(Math.round(h%1*60)).padStart(2,'0'));
+  assert(light6().rgb.every(Number.isFinite))
+ }
+ [time6,phase10]=baselineClock;lightStep10=-1;blendClock104();
+ for(const g of cells.values()){
+  if(g.used<200)continue;
+  const near=simplify105(g,4),far=simplify105(g,35);
+  assert(far.data.length<=near.data.length&&near.data.length<=g.data.length);
+  assert.equal(far.data.length,far.mat.length*10)
+ }
+ assert(lite105.size<=224&&liteBytes106<=7e6);
+ const oldGL=gl,oldQ=quality6;
+ gl=true;
+ for(const [k,q] of ['low','mid','high','ultra'].entries()){
+  quality6=q;due105=idle106=0;let count=0;
+  for(let i=0;i<240;i++)if(!skip105(30000+i*1000/120))count++;
+  assert(Math.abs(count-rates106[k]*2)<=1);
+ }
+ gl=oldGL;quality6=oldQ;due105=0;
+ assert(survey106.has(surveyViews9.findIndex(([name])=>name==='Gang pepaya')));
+ console.log('V10.6 clocks, frame pacing, comparison points and fallback memory passed')
 }
 let stopped7=false;
 go(0);

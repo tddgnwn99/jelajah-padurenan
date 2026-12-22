@@ -2,7 +2,9 @@
 let bench105=null,lost105=false,result105='',cap105=0,due105=0;
 function beginBench105(){
  hide();resetInput();speed=0;pilot=false;
- bench105={start:0,last:0,frames:[],calls:0,tris:0,elapsed:0};
+ if(!gl)slowCPU105=0;
+ idle106=due105=0;bench105={start:0,last:0,frames:[],calls:0,tris:0,elapsed:0};
+ $('#benchmark105').textContent='Hentikan uji · 0 / 60 dtk';
  $('#benchmark105').hidden=false;$('#benchmark105').onclick=()=>stopBench105(false)
 }
 function stopBench105(report){
@@ -30,7 +32,11 @@ function benchFrame105(now,dt){
  if(t===1)stopBench105(true)
 }
 function skip105(now){
- const fps=quality6==='low'?30:cap105;
+ const tier=tier103();
+ // An automatic low tier must still be able to measure recovery above 30 Hz.
+ const probing=quality6==='auto'&&gl&&tier===0&&now%6500<580;
+ const limit=quality6==='low'?30:cap105||(probing?60:rates106[tier]);
+ const fps=!bench105&&!stats9&&idle106>4?Math.min(limit,20):limit;
  if(!fps||shutter9)return false;
  const period=1000/fps;
  if(now<due105-1)return true;
@@ -40,22 +46,34 @@ function skip105(now){
 // Keep full geometry when stopped, in photos and when a WebGL context is available.
 let fast105=false,slowCPU105=0;
 const lite105=new Map();
-function simplify105(g){
+function simplify105(g,distance){
+ // Two independent cache entries share the source. Limit temporary RAM by
+ // both cell count and bytes, even on long drives between dense streets.
  let compact=lite105.get(g);
- if(compact)return compact;
- const a=g.data,keep=[];
+ const far=distance>14;
+ if(!compact){compact=[];lite105.set(g,compact)}
+ const slot=far?1:0;
+ if(compact[slot])return compact[slot];
+ const a=g.data,keep=[],limit=far?.118:.0064;
  for(let i=0;i<a.length;i+=10){
   const x=a[i+3]-a[i],y=a[i+4]-a[i+1],z=a[i+5]-a[i+2],u=a[i+6]-a[i],v=a[i+7]-a[i+1],w=a[i+8]-a[i+2];
-  if((x*v-y*u)**2+(y*w-z*v)**2+(z*u-x*w)**2>.00032||g.mat[i/10]===15)keep.push(i)
+  const area=(x*v-y*u)**2+(y*w-z*v)**2+(z*u-x*w)**2;
+  if(area>limit||g.mat[i/10]===15||(!far&&area>.0007&&Math.max(x*x+y*y+z*z,u*u+v*v+w*w)>.96))keep.push(i)
  }
- compact={data:new Float32Array(keep.length*10),mat:new Uint8Array(keep.length)};
+ const mesh={data:new Float32Array(keep.length*10),mat:new Uint8Array(keep.length)};
  for(let j=0;j<keep.length;j++){
-  const i=keep[j];for(let k=0;k<10;k++)compact.data[j*10+k]=a[i+k];
-  compact.mat[j]=g.mat[i/10]
+  const i=keep[j];for(let k=0;k<10;k++)mesh.data[j*10+k]=a[i+k];
+  mesh.mat[j]=g.mat[i/10]
  }
- if(lite105.size>=175)lite105.delete(lite105.keys().next().value);
- lite105.set(g,compact);return compact
+ compact[slot]=mesh;liteBytes106+=mesh.data.byteLength+mesh.mat.byteLength;
+ while(lite105.size>224||liteBytes106>7e6&&lite105.size>1){
+  const k=lite105.keys().next().value;
+  for(const m of lite105.get(k))if(m)liteBytes106-=m.data.byteLength+m.mat.byteLength;
+  lite105.delete(k)
+ }
+ return mesh
 }
+let liteBytes106=0;
 function software105(){
  const dest=new Uint32Array(buffer.data.buffer),lit=light6(),red=lit.rgb[0],green=lit.rgb[1],blue=lit.rgb[2];
  const lamp=beam101(),s=cam.x+TX,t=cam.z+TZ;

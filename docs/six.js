@@ -37,8 +37,8 @@ function pixelLimit6(moving){
  const max=matchMedia('(pointer: coarse)').matches?735000:1540000;
  if(!budget6)budget6=max;
  const now=performance.now(),dt=now-prev6;prev6=now;
- if(moving&&dt<510){
- perf6=clamp(perf6+(dt>39?-3:dt<23?1:0),-39,162);
+ if(moving&&dt<250){
+ perf6=clamp(perf6+(dt>(budget6<450000?41:36)?-3:dt<23&&cap105!==30?(budget6<450000?7:1):0),-39,162);
  if(perf6<=-39){budget6=Math.max(306000,Math.round(budget6*.76));perf6=0}
  if(perf6>=162){budget6=Math.min(max,Math.round(budget6*1.25));perf6=0}
  }

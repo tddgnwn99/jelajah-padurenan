@@ -2,7 +2,16 @@
 
 **[Mainkan Jelajah Padurenan](https://tddgnwn99.github.io/jelajah-padurenan/)**
 
-Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.5 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.6 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+
+## V10.6 • Detail jalan dan performa
+
+- **Grafis** menyesuaikan jarak tampilan, resolusi, detail, warga dan kendaraan. Pilih Otomatis untuk memulai. Batas gambar di Ponsel tersimpan di browser. Mode paling ringan membatasi tampilan ke 30 fps. Setelah beberapa detik diam, gambar diperbarui lebih jarang untuk menghemat daya. Simulasi dan kontrol tetap berjalan.
+- **Lokasi** menyediakan 105 sudut perbandingan. Label Dicek menandai 27 sudut Street View yang ditinjau untuk versi ini. Arsip merujuk ke versi sebelumnya dan Estimasi menandai titik perbandingan perkiraan. Panorama di Google Maps dapat berubah. Detail halaman, interior, kendaraan parkir, pohon dan ketinggian tanah bersifat ilustratif. Foto Google tidak dimasukkan ke dalam game.
+- **Rumah hijau dan gang** mendapat perbaikan tirai bambu, kisi ventilasi, genteng, pepaya, jemuran dan tembok batako. Di Vida, pos median, tanaman pembatas dan kanopi tepi danau diperbarui. Ponsel → Cuaca → Jam & cuaca menyediakan pilihan waktu hingga dini hari.
+- **Pengukuran** tersedia melalui Ponsel → Pengaturan → Uji performa 60 detik. Coba setelah semua aset termuat. Bandingkan perangkat, ukuran layar, grafis dan cuaca yang sama. Statistik memori mengukur buffer geometri statis, di luar tekstur, objek bergerak dan alokasi lain browser.
+
+Untuk pengembang, `node tools/check.cjs` memeriksa urutan dan jumlah segitiga, batas cache Canvas, penjadwalan frame, jam, dan rute. Simulasi 105 kamera pada rasio 844 × 390 memakai geometri versi yang sama dengan dua aturan pemilihan detail. Rata-rata segitiga statis turun dari 48.018 menjadi 34.504 dengan preset seimbang. Hasil ini tidak mengukur FPS, biaya shader, warga atau kendaraan dinamis.
 
 ## V10.5 • Perjalanan di Padurenan
 

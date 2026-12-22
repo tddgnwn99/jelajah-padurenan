@@ -2,6 +2,7 @@
 const apps105=['Peta','Kamera','Galeri','Garasi','Pesan','Pekerjaan','Dompet','Karakter','Cuaca','Pengaturan','Simpanan','Panduan'];
 const appIcons105=['pin','camera105','gallery105','ride','chat105','case105','wallet105','walk','sun105','settings105','save105','help'];
 function setup105(){
+ try{const fps=Number(localStorage.getItem('jp106-fps'));if([30,45,60].includes(fps))cap105=fps}catch{}
  Object.assign(icons,{
   phone105:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
   camera105:'<path d="M3 7h5l2-3h4l2 3h5v13H3Z"/><circle cx="12" cy="13" r="4"/>',
@@ -109,7 +110,12 @@ function phone105(app=-1){
   line('Pilih gerimis, hujan, atau cuaca otomatis untuk melihat perubahan intensitas.');break;
  case 9:
   button('Grafis & kontrol',open('#clock6'));button('Lalu lintas & warga',open('#life103'));
-  button('Batas gambar · '+(cap105||'Otomatis'),()=>{cap105=({0:30,30:45,45:60,60:0})[cap105];again()});
+  button('Batas gambar · '+(quality6==='low'?'30 fps':cap105?cap105+' fps':'Otomatis'),()=>{
+   if(quality6==='low')return notice('Mode ringan dibatasi 30 fps');
+   cap105=({0:30,30:45,45:60,60:0})[cap105];due105=0;
+   try{localStorage.setItem('jp106-fps',String(cap105))}catch{}
+   again()
+  });
   button('Uji performa 60 detik',beginBench105);
   line(result105||'Kamera menyusuri gang yang sama selama satu menit. Posisi pemain tetap.');
   break;

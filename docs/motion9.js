@@ -64,14 +64,14 @@ function person9(x,z,y,r,boarding=0,sit=false){
  const hip=(sit?.573:.91)+bob-.04*run-impact9-.06*air9-.24*boarding;
  const lean=.035+.154*run+.27*impact9+.19*boarding;
  const twist=.128*sin(phase)*walk;
- const sway=(1-walk)*(1-air9)*sin(townTime*1.38)*.034;
+ const sway=(sit?0:1-walk)*(1-air9)*sin(townTime*1.38)*.034;
  const bank=clamp(deltaAngle(pos.yaw-r),-.45,.45)*walk*.16;
  function pose(i,x,y,z,pitch=0,yaw=0,roll=0){
   bones[i].makeRotationFromEuler(euler9.set(pitch,yaw,roll,'YXZ')).setPosition(x,y,z)
  }
  pose(0,0,hip,0,0,-twist*.48);
  pose(1,0,hip+.07,0,lean,twist,.026*sin(phase)*walk+sway-bank);
- pose(2,0,hip+.566,.506*sin(lean),act==='phone'?.27:-.033,sit?0:clamp(deltaAngle((heading9??pos.yaw)-pos.yaw),-.5,.5)+.105*sin(townTime*1.37)*(1-walk));
+ pose(2,0,hip+.566,.506*sin(lean),act==='phone'?.27:-.033+air9*.13+impact9*.52,sit?0:clamp(deltaAngle(pos.yaw-(heading9??pos.yaw)),-.5,.5)+.105*sin(townTime*1.37)*(1-walk));
  at(x,z,r);platform=y;
  if(!air9&&!boarding&&!sit)spot(0,0,.26,.32,0x684d37,.055,8);
  for(let [s,b] of [[-1,3],[1,9]]){
@@ -87,8 +87,8 @@ function person9(x,z,y,r,boarding=0,sit=false){
   const kz=f*.5+k*dy/d,ky=ankle+.5*dy+f*k/d;
   pose(b,s*.105,hip-.01,0,-Math.atan2(kz,hip-.01-ky));
   pose(b+1,s*.105,ky,kz,-Math.atan2(f-kz,ky-ankle));
-  pose(b+2,s*.105,ankle,f,.34*lift+.16*air9);
-  let upper=.18+s*sway+swing*(.58+.3*run)-air9*.42-.8*boarding,lower=upper-.31-run*.76-.52*boarding;
+  pose(b+2,s*.105,ankle,f,.34*lift+.16*air9+.135*swing*(1-lift));
+  let upper=.18+s*sway+.42*impact9+swing*(.58+.3*run)-air9*.42-.8*boarding,lower=upper-.31-run*.76-.52*boarding;
   if(s===1||act==='peace'){
    if(act==='wave'||act==='peace'){upper=-1.14;lower=-2.96+.33*sin(townTime*10)}
    if(act==='phone'||act==='drink'){upper=-.82;lower=act==='phone'?-2.68:-2.91}

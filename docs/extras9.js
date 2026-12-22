@@ -133,7 +133,7 @@ function after9(now,c){
  frames9++;
  if(now-start9>=800){
   const r=gpu?.renderer.info.render;
-  $('#stats9').textContent=Math.round(frames9*1000/(now-start9))+' fps · '+W+'×'+H+(r?' · '+Math.round(r.triangles/1000)+'k △ · '+r.calls+' calls':' · Canvas')+' · '+actors102+' warga · '+(cars7?drawCars103.length:0)+' kendaraan';
+  $('#stats9').textContent=Math.round(frames9*1000/(now-start9))+' fps · '+W+'×'+H+(r?' · '+Math.round(r.triangles/1000)+'k △ · '+r.calls+' calls':' · Canvas')+' · '+actors102+' warga · '+(cars7?drawCars103.length:0)+' kendaraan'+meter106();
   start9=now;frames9=0
  }
 }
@@ -213,7 +213,7 @@ function surveyMode9(index){
  const [name,lat,lon,heading]=surveyViews9[survey9];
  $('#frame9').value=survey9;
  const year=({0:'Jan 2019',4:'Jan 2019',8:'Feb 2022'})[survey9]||indexYear10(survey9);
- $('#street9').textContent='Street View ↗ · '+year;
+ $('#street9').textContent=(survey106.has(survey9)?'Dicek · ':year==='Perkiraan'?'Estimasi · ':'Arsip · ')+'Street View ↗ · '+year;
  $('#street9').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat+','+lon+'&heading='+heading+'&pitch=-5&fov=85'
 }
 function setup9(){
@@ -259,7 +259,7 @@ function setup9(){
   try{const value=localStorage.getItem(id);if(value!==null)input.value=value}catch{}
   apply(+input.value);input.oninput=()=>{apply(+input.value);dirty=true;try{localStorage.setItem(id,input.value)}catch{}}
  }
- $('#perf9').onchange=e=>{stats9=e.target.checked;$('#stats9').hidden=!stats9;frames9=0;start9=performance.now()};
+ $('#perf9').onchange=e=>{stats9=e.target.checked;history106.length=0;slowest106=lastSample106=0;zone106='';$('#stats9').hidden=!stats9;frames9=0;start9=performance.now()};
  addEventListener('pagehide',save9);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)save9()});
  try{$('#resume9').hidden=!localStorage.getItem('position9')}catch{}

@@ -156,6 +156,8 @@ function setup(){
  clusterCells();
  try{
   if(typeof THREE!=='undefined'){
+   if(typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches)
+    context7.antialias=quality6==='high'||quality6==='ultra';
    gl=view.getContext('webgl2',context7)||view.getContext('webgl',context7);
    if(gl){
     if(gl.getParameter(gl.MAX_TEXTURE_SIZE)<4096)throw Error('Ukuran tekstur terbatas');
@@ -170,14 +172,15 @@ function setup(){
 function draw(c,moving){
  const entry=performance.now();
  fast105=!gl&&moving&&!photo9&&(quality6==='low'||quality6==='auto'&&slowCPU105>=3);
- cam=c;movingFog=moving&&!gl?.013:.0095;let ratio=gl?Math.min(1.85,devicePixelRatio,Math.sqrt(pixelLimit6(moving||walkersVisible&&!!focus103)/(innerWidth*innerHeight))):Math.min(1.7,Math.sqrt((fast105?78000:moving?(quality6==="low"?112000:180000):quality6==="low"?520000:quality6==="mid"?840000:1270000)/(innerWidth*innerHeight)));
+ cam=c;movingFog=moving&&!gl?.013:.0095;const idlePixels106=!photo9&&!shutter9&&slowCPU105>5&&quality6==="auto"?426000:1270000;
+ let ratio=gl?Math.min(1.85,devicePixelRatio,Math.sqrt(pixelLimit6(moving||walkersVisible&&!!focus103)/(innerWidth*innerHeight))):Math.min(1.7,Math.sqrt((fast105?(slowCPU105>6?48700:78000):moving?(quality6==="low"?112000:180000):quality6==="low"?520000:quality6==="mid"?840000:idlePixels106)/(innerWidth*innerHeight)));
  let w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio);
  if(W!==w||H!==h){
  W=w;H=h;CX=W/2;CY=H/2;if(gl)gpu.resize(W,H);else{ctx.canvas.width=W;ctx.canvas.height=H;buffer=ctx.createImageData(W,H);pixels=new Uint32Array(W*H);depth=new Float32Array(W*H)}}
  sx=sin(c.yaw);cz=cos(c.yaw);sp=sin(c.pitch);cp=cos(c.pitch);fx=Math.max(H*.686,W*.454)*c.zoom;
  mirrorPass101();
  if(gl){gpu.render(c,walkers(c));return}
- stream102(c);
+ if(!fast105)stream102(c);
  let key=[quality6,time6,lightStep10,weather9,Math.round(wet104*16),head101,vehicle?.yaw,steerValue,leafClip9(),W,H,c.x,c.y,c.z,c.yaw,c.pitch,c.zoom].join('/');
  if(!gl&&!moving&&bgKey===key){
  let data=walkers(c),r=damage(data),a=lastRect;lastRect=r;
@@ -201,8 +204,11 @@ function draw(c,moving){
  if(dist>(g.d===2?(moving&&!gl||quality6==="low"?11:26):g.d===1?moving&&!gl||quality6==="low"?24:45:range+c.y*.6)||(g.d===2&&c.y>39))continue;
  let d=x*sx-z*cz,hh=g.h/2-c.y;
  if(d*cp+hh*sp+g.r+g.h/2<0||abs(x*cz+z*sx)>(d*cp+hh*sp)*CX/fx+g.r*1.8+g.h*.65)continue;
- if(fast105&&g.d&&dist>(g.d===2?3:9))continue;
- drawCell(fast105&&dist>1.5?simplify105(g):g)
+ if(fast105){
+  const distance=Math.hypot(x,z);
+  if(g.d===2||g.d===1&&distance>12)continue;
+  drawCell(simplify105(g,distance))
+ }else drawCell(g)
  }}
  if(!fast105)detailsCanvas102(c,moving);
  const data=walkers(c);
@@ -214,6 +220,6 @@ function draw(c,moving){
  if(fast105)software105();else finish();
  if(moving&&quality6==='auto'){
   const ms=performance.now()-entry;
-  if(ms>66)slowCPU105=Math.min(12,slowCPU105+1);else if(ms<19)slowCPU105=Math.max(0,slowCPU105-1)
+  if(ms>66)slowCPU105=Math.min(12,slowCPU105+(ms>160?4:1));else if(ms<19)slowCPU105=Math.max(0,slowCPU105-1)
  }
 }

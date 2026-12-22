@@ -41,6 +41,7 @@ function hush7(){
  if(!mix7)return;
  for(let node of [hum7,waterAudio7,road8,rainfall10])node.g.setTargetAtTime(0,audio.currentTime,.08)
 }
+let bell106='';
 function environmentAudio7(){
  if(!singing||onHome||!audio||townTime<nextAudio7)return;
  nextAudio7=townTime+.105;buildMixer7();
@@ -83,14 +84,19 @@ function environmentAudio7(){
  if(townTime<nextSong7)return;
  if(!orbit&&!flying)ambience104(listener);
  nextSong7=townTime+2.4+Math.random()*3.7;
- const corner=1-2*Math.random(),night=time6>4;
+ const corner=1-2*Math.random(),night=light6().night>.54;
+ const distance=Math.hypot(listener.x+4.3,listener.z-11);
+ if(!night&&distance<23&&wind105>.12){
+  const pan=((-4.3-listener.x)*cos(heading)+(11-listener.z)*sin(heading))/Math.max(1,distance);
+  cue7(1810,710,1.75,.025*wind105*(1-distance/23)*(under?.28:1),pan,0,'noise')
+ }
  if(!night&&!orbit){
   for(const [x,z,type] of [[7,3,0],[6,24,0],[-618,319,1],[244,-279,2],[426,-194,2],[-41,-288,0],[26,-448,3],[-179,-196,3],[-309,-151,3]]){
    const a=x-listener.x,b=z-listener.z,dist=Math.hypot(a,b);
    if(dist>28)continue;
    const pan=(a*cos(heading)+b*sin(heading))/Math.max(dist,1),v=.055*factor*(1-dist/28)**2;
    if(type===0)for(let j=0;j<3;j++){cue7(1340,511,.14,v,pan,j*.23,'noise');cue7(665,612,.18,v*.5,pan,j*.23)}
-   if(type===1&&time6<3)for(let j=0;j<3;j++)cue7([660,880,990][j],659,.46,v*.48,pan,j*.42);
+   if(type===1&&time6<3&&bell106!==clockLabel104()){bell106=clockLabel104();for(let j=0;j<3;j++)cue7([660,880,990][j],659,.46,v*.48,pan,j*.42)}
    if(type===2)for(let j=0;j<2;j++)cue7(1420+j*241,1120,.15,v*.68,pan,j*.126);
    if(type===3)cue7(1370,630,1.82,v*.29,pan,0,'noise')
   }
