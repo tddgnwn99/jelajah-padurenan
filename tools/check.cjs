@@ -215,6 +215,11 @@ for(let type=0;type<models.length;type++)for(let i of [0,29,33,-1]){
  }
 }
 console.log('36 spawn cases passed');
+go(29);spawn(8);
+let eye9=chase({...pos,y:here5()+1.716,zoom:1});
+assert(leafClip9()>1);
+survey9=0;assert(leafClip9()<.3);survey9=null;
+assert(eye9.y>here5()+1);
 go(0);pos.x=209;pos.z=540;assert(spawn(4));
 assert.equal(vehicle.x,209);assert.equal(vehicle.z,540);park();
 fleet.splice(fleet.indexOf(spawned),1);spawned=null;

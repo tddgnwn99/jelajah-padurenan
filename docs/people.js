@@ -68,9 +68,9 @@ function walkers(c){
  const data=batch9;data.length=0;walkersVisible=false;queue8.length=0;if(c.y>57)return data;
  const prev=seed;crowd=data;traffic(c);
  if(Math.hypot(c.x-5,c.z+12)<38){flutter7();walkersVisible=true}
- if(peopleOn)life7(c);
+ if(peopleOn&&survey9===null)life7(c);
 
- if(peopleOn)
+ if(peopleOn&&survey9===null)
  residents.forEach(([road,offset,speed,shirt,pants,style],i)=>{
  if(time6===6&&i%3||time6===5&&i%2)return;
  let s=townTime*(road===0?1.18:speed)+offset+(road===0?37:0);

@@ -92,7 +92,7 @@ const fragment7=`
 varying vec3 world,col;
 varying float kind;
 uniform vec3 mist,tint;
-uniform float clock,night,sunset,reach;
+uniform float clock,night,sunset,reach,clipLeaves9;
 ${rainShader9}
 uniform sampler2D sh,atlas,grain,cloudArt;
 uniform vec3 lamps[4];
@@ -121,6 +121,7 @@ void main(){
  float l=1.+(.073*grit+.093*wash)*detailFactor;
  bool leaf=abs(kind-6.)<.2, roof=abs(kind-7.)<.2||abs(kind-10.)<.2;
  if(leaf){
+  if(d<clipLeaves9)discard;
   vec2 q=vec2(world.x*.29+world.z*.17,-world.y*.32+world.z*.19-world.x*.08);
   vec3 leaves=art(q,vec2(0.));
   paint=mix(col,leaves*(.29+col.g*1.17),.45+.42*detailFactor);
@@ -255,7 +256,7 @@ function initThree7(gl){
  const uniforms={};
  for(const [key,value] of Object.entries({
   sh:mono(shade,S,2*S),atlas:image(1),cloudArt:image(0),grain,
-  cloud9:0,rain9:0,wetness9:0,clock:0,sunset:0,night:0,mist:new T.Vector3(),tint:new T.Vector3(),reach:112,lamps:points,beam:new T.Vector3()
+  clipLeaves9:0,cloud9:0,rain9:0,wetness9:0,clock:0,sunset:0,night:0,mist:new T.Vector3(),tint:new T.Vector3(),reach:112,lamps:points,beam:new T.Vector3()
  }))uniforms[key]={value};
  const material=new T.ShaderMaterial({uniforms,vertexShader:vertex7,fragmentShader:fragment7,side:T.DoubleSide});
  const skybox=new T.Mesh(new T.BoxGeometry(2,2,2),new T.ShaderMaterial({
@@ -305,6 +306,7 @@ function initThree7(gl){
    const lim=r+(tier===2?low?13:27:tier===1?low?28:49:range+c.y*.64);
    tile.visible=(tier!==2||c.y<35)&&dx*dx+dz*dz<lim*lim
   }
+  uniforms.clipLeaves9.value=leafClip9();
   uniforms.cloud9.value=sky9[weather9];uniforms.wetness9.value=wet9[weather9];
   uniforms.rain9.value=(weather9===3||weather9===4)&&floor81(c.x,c.z)<c.y?(weather9===3?.23:.76):0;
   uniforms.clock.value=townTime;uniforms.night.value=m.night;uniforms.sunset.value=m.sun;

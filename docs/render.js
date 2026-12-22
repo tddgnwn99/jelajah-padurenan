@@ -60,8 +60,12 @@ function raster(x0,y0,v0,x1,y1,v1,x2,y2,v2,col,w,h,buf,bake){
 }
 let pixels;
 const tmp=new Float64Array(18);
+// Keep foliage between the chase camera and its subject out of the sight line.
+function leafClip9(){
+ return tps&&!orbit&&!auto&&!flying&&survey9===null?Math.max(.25,armDistance-(vehicle?1.26:.37)):.24
+}
 function drawCell(g){
- let a=g.data,m=tmp,xx=cam.x,yy=cam.y,zz=cam.z;
+ let a=g.data,m=tmp,xx=cam.x,yy=cam.y,zz=cam.z,clip9=leafClip9();
  for(let i=0;i<a.length;i+=10){
  let front=0,mask=15;
  for(let j=0;j<9;j+=3){
@@ -71,6 +75,7 @@ function drawCell(g){
  mask&=(u*fx<-CX*w?1:0)|(u*fx>CX*w?2:0)|(v*fx<-CY*w?4:0)|(v*fx>CY*w?8:0)
  }
  if(!front||mask)continue;
+ if(g.mat&&g.mat[i/10]===6&&(m[2]+m[5]+m[8])<clip9*3)continue;
  if(front===3){
  let a0=1/m[2],a1=1/m[5],a2=1/m[8];
  raster(CX+m[0]*fx*a0,CY+m[1]*fx*a0,a0,CX+m[3]*fx*a1,CY+m[4]*fx*a1,a1,CX+m[6]*fx*a2,CY+m[7]*fx*a2,a2,(a[i+9]|((g.mat?g.mat[i/10]:0)<<24))>>>0,W,H,depth,false)
@@ -156,7 +161,7 @@ function draw(c,moving){
  W=w;H=h;CX=W/2;CY=H/2;if(gl)gpu.resize(W,H);else{ctx.canvas.width=W;ctx.canvas.height=H;buffer=ctx.createImageData(W,H);pixels=new Uint32Array(W*H);depth=new Float32Array(W*H)}}
  sx=sin(c.yaw);cz=cos(c.yaw);sp=sin(c.pitch);cp=cos(c.pitch);fx=Math.max(H*.686,W*.454)*c.zoom;
  if(gl){gpu.render(c,walkers(c));return}
- let key=[time6,W,H,c.x,c.y,c.z,c.yaw,c.pitch,c.zoom].join('/');
+ let key=[time6,leafClip9(),W,H,c.x,c.y,c.z,c.yaw,c.pitch,c.zoom].join('/');
  if(!gl&&!moving&&bgKey===key){
  let data=walkers(c),r=damage(data),a=lastRect;lastRect=r;
  if(a&&r)r=[Math.min(a[0],r[0]),Math.min(a[1],r[1]),Math.max(a[2],r[2]),Math.max(a[3],r[3])];else r=a||r;

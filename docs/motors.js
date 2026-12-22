@@ -64,6 +64,7 @@ function traffic(c){
  seed=401;if(actor9)person9(pos.x,pos.z,here5(),PI-(heading9??pos.yaw));else walker(4,pos.x,pos.z,PI-pos.yaw,stride,0x0c8478,0x213650,3,false)
  }
  for(let [i,v] of fleet.entries()){
+ if(survey9!==null&&(v===spawned||v===vehicle))continue;
  let active=vehicle===v,dx=v.x-c.x,dz=v.z-c.z,d=Math.hypot(dx,dz),front=dx*sx-dz*cz;
  if(d>85||front< -c.y-1||abs(dx*cz+dz*sx)>Math.max(front,0)*CX/fx+c.y+4)continue;
  seed=295+i;let two=isBike9(v.type),col=models[v.type][2];
