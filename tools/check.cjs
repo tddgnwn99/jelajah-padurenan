@@ -123,8 +123,8 @@ for(const mesh of root7.children){
 assert.equal(total7,N*3);assert(afterBytes9<before9);
 console.log({before9,afterBytes9});
 actor9=readActor9(actorFile9);
-assert.equal(surveyViews9.length,35);
-assert.equal(places.length,40);
+assert.equal(surveyViews9.length,105);
+assert.equal(places.length,52);
 for(const line of [sara10,campus10,east10,park10,south10,lane10]){
  const fn=survey(line),end=along10(line).at(-1);
  for(let t=0;t<end;t+=.5){
@@ -139,7 +139,7 @@ for(let j=0;j<2400;j++){
 }
 const raw10=root7.children.slice(),select10=cluster10(root7);
 let maximum10=0;
-for(const i of [0,14,19,21,22,26,29,31,33,34]){
+for(const i of [0,14,19,21,22,26,29,31,33,34,36,46,50,54,60,97,104]){
  const c=observation9(i);
  for(const low of [true,false]){
   const range=low?72:147;
@@ -157,6 +157,37 @@ for(const i of [0,14,19,21,22,26,29,31,33,34]){
 assert(maximum10<raw10.length/3);
 assert(afterBytes9<34e6);
 console.log({lowModeCandidates:maximum10,allTiles:raw10.length});
+const totalDistance102=routes102.reduce((n,[,,p])=>n+along10(p).at(-1),0);
+for(const [name,w,p] of routes102){
+ const fn=survey(p);
+ for(let u=0;u<along10(p).at(-1);u+=.5){
+  const [x,z]=fn(u);
+  assert(!occupied(x,z,.42),name+' '+x+' '+z);
+  assert(open81(x,z,.42))
+ }
+ const old=pos;pos={x:p.at(-1)[0],z:p.at(-1)[1],yaw:0,pitch:0};
+ const goal=directions().at(-1);
+ assert(apart(goal,[-632,318])<.01,name+' disconnected');pos=old
+}
+for(let id=startWalk102;id<walks.length;id++)for(let u=0;u<600;u+=8)assert(walkAt(id,u).every(Number.isFinite));
+const oldSeed102=seed,oldCells102=cells.size,oldLights102=streetLights7.length;
+let maxStream102=0;
+for(const b of blocks102.values()){
+ const items=bake102(b);for(const g of items.values())assert(g.data.every(Number.isFinite))
+}
+assert(seed===oldSeed102&&cells.size===oldCells102&&streetLights7.length===oldLights102);
+for(let web of [false,true]){
+ const scene=web?new THREE.Scene():null,mat=web?new THREE.ShaderMaterial():null;
+ for(let i=0;i<surveyViews9.length;i++){
+  const eye=observation9(i);
+  for(let frame=0;frame<12;frame++)stream102(eye,scene,mat);
+  assert(live102.size<=20);maxStream102=Math.max(maxStream102,live102.size);
+  if(web)assert.equal(live102.size,scene.children.length)
+ }
+ stream102({x:0,y:90,z:0},scene,mat);assert.equal(live102.size,0);
+ if(web)assert.equal(scene.children.length,0)
+}
+console.log({newMetres:Math.round(totalDistance102),detailCells:blocks102.size,maxStream102,shops:shops102.length,cameras:surveyViews9.length});
 const originalJacket=actor9.color.slice();
 for(let i=1;i<4;i++){dress10(i);assert(actor9.color.some((b,j)=>originalJacket[j]!==b))}
 dress10(0);assert.deepEqual(actor9.color,originalJacket);
@@ -184,7 +215,7 @@ for(let sign of [-1,1]){
 assert(occupied(4,-7.82,.17));
 for(let i=0;i<surveyViews9.length;i++){
  const c=observation9(i);
- assert(Math.hypot(c.x-5.75,c.z+1.2)<(i<12?100:i===17||i===25?266:250)&&Object.values(c).every(Number.isFinite));
+ assert(Math.hypot(c.x-5.75,c.z+1.2)<(i>=35?500:i<12?100:i===17||i===25?266:250)&&Object.values(c).every(Number.isFinite));
  const geo=geo9(c.x,c.z),origin=surveyViews9[i];
  assert(abs(-6.3252614+geo.north/110580-origin[1])<.000001);
  assert(abs(106.9882698+geo.east/110650-origin[2])<.000001);

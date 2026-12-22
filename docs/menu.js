@@ -35,10 +35,21 @@ function enterGame(action){
  if(preparing||!onHome)return;
  preparing=true;hide();resetInput();
  if(!loadedWorld)$('#loading').hidden=false;
- function run(){
+ async function run(){
   try{
    if(!loadedWorld){
-    loadActor9();generate();setup();controls();go(0)
+    loadActor9();
+    const stages=stages102(),label=$('#loading b');
+    let next=performance.now()+33;
+    for(const [i,stage] of stages.entries()){
+     stage();
+     if(performance.now()>next){
+      label.textContent=(i<9?'Menyusun jalan':'Menyiapkan lingkungan')+' · '+Math.round((i+1)*90/stages.length)+'%';
+      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+      next=performance.now()+33
+     }
+    }
+    setup();controls();go(0)
    }
    onHome=false;$('#home').hidden=true;
    document.body.classList.remove('atHome');

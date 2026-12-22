@@ -41,3 +41,8 @@ body.observing9>:not(#survey9,#view,#rain9),#survey9[hidden]{display:none!import
 @media(max-width:710px){#rideAlong101{top:calc(var(--hudRow) + 94px)}#rear101{top:calc(var(--hudRow) + 175px);width:130px}}
 @media(max-height:500px){#rideAlong101{top:calc(var(--hudRow) + 46px)}#rear101{top:var(--hudRow);width:122px;left:54%}body.driving #dash{padding:4px;gap:2px 5px}body.driving #dash strong{display:none}}
 @media(max-height:500px) and (max-width:710px){#rideAlong101{right:calc(var(--rt) + 49px)}#rear101{left:auto;right:var(--rt);transform:scaleX(-1);top:calc(var(--hudRow) + 93px);width:104px}}
+#ring102{background:#1b644d;color:#fff}
+#mapPane9 .row9{flex-wrap:nowrap;gap:4px}
+#mapPane9 .row9 button{padding:0 7px;font-size:12px}
+#reading9{min-height:16px}
+@media(max-width:374px){#mapPane9 .row9 button{padding:0 4px;font-size:11px}}

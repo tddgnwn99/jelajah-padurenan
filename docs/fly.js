@@ -51,7 +51,7 @@ function resetFeet81(){
  feet81=null;fall81=climb81=lift=0;lastJump81=-Infinity
 }
 function open81(x,z,r){
- return x>=-960+r&&x<=400-r&&z>=-400+r&&z<=760-r
+ return x>=-960+r&&x<=640-r&&z>=-640+r&&z<=760-r
 }
 function free81(x,z,r){
  if(!open81(x,z,r)||occupied(x,z,r)||hit9(x,z,r,vehicle?surface5(x,z,pos.deck):here5()))return false;

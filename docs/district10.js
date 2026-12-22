@@ -2,7 +2,7 @@
 // Local centre lines fitted to panorama positions. Between views the bends,
 // slopes, shop interiors and rear lots are approximations, not cadastral data.
 const sara10=[sunda[10],[55,-244],[61.9,-222.7],[64,-178],[65.5,-128.9],[68.8,-108.5],[78,-98],[98,-94],[126,-97],[145,-85],[154.2,-53.6]];
-const campus10=[sara10.at(-1),[164,-34],[192,-13],[221.8,35],[237,68],[232,94],[210,137]];
+const campus10=[sara10.at(-1),[164,-34],[192,-13],[221.8,35],[230.8,39.9],[237,68],[232,94],[210,137]];
 const east10=[[136,128],[161,131],[188,133],campus10.at(-1),[226.5,138.2],[268,145]];
 const park10=[tirta[9],[-158,-151],[-133,-100],[-115.3,-45],[-115,-19],[-126,-6],[-145,4],[-179,15],[-206,17]];
 const pond10=[[-140,28],[-154,17],[-206,26],[-237,63],[-226,73],[-185,63],[-154,49]];
@@ -264,7 +264,7 @@ function shops10(){
  for(let i=0;i<15;i++){
   const s=174+i*3.43;
   patch(road,s,s+.09,9.66,2.65,.056,0xf1ecda);
-  if(i%3)car10(...road(s+1.71,9.66),pick(cars),i%2===1)
+  if(i%3&&distanceTo5(routes102[18][2],...road(s+1.71,9.66).slice(0,2))>5.8)car10(...road(s+1.71,9.66),pick(cars),i%2===1)
  }
  for(let s=147;s<264;s+=11.19){
   const [x,z]=road(s,-7.72);tree(x,z,rn(5,8),rn(2.5,3.84))

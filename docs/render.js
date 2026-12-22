@@ -12,11 +12,11 @@ function tri(a,b,c,col,light=1){
 }
 function staticTri(a,b,c,col,light){
  let x=(a[0]+b[0]+c[0])/3,z=(a[2]+b[2]+c[2])/3,id=Math.floor(x/10)+1000*Math.floor(z/10)+detail*1e6;
- let batch=cells.get(id);
- if(!batch){batch={x:Math.floor(x/10)*10+5,z:Math.floor(z/10)*10+5,r:0,h:0,d:detail,data:new Float32Array(320),mat:new Uint8Array(32),used:0};cells.set(id,batch)}
+ const bucket=origin102||cells;let batch=bucket.get(id);
+ if(!batch){batch={x:Math.floor(x/10)*10+5,z:Math.floor(z/10)*10+5,r:0,h:0,d:detail,data:new Float32Array(320),mat:new Uint8Array(32),used:0};bucket.set(id,batch)}
  for(let q of [a,b,c]){batch.r=Math.max(batch.r,abs(q[0]-batch.x),abs(q[2]-batch.z));batch.h=Math.max(batch.h,q[1])}
  let mat=0;
- if(col===0xffecaf&&streetLights7.every(l=>Math.abs(l[0]-x)+Math.abs(l[2]-z)>1.45))streetLights7.push([x,(a[1]+b[1]+c[1])/3-1.45,z]);
+ if(!origin102&&col===0xffecaf&&streetLights7.every(l=>Math.abs(l[0]-x)+Math.abs(l[2]-z)>1.45))streetLights7.push([x,(a[1]+b[1]+c[1])/3-1.45,z]);
  if(col===0x599894)mat=2;
  else if(col===0x978c79)mat=3;
  else if(col===0xffecaf||col===0xfff1ac)mat=5;
@@ -36,7 +36,7 @@ function staticTri(a,b,c,col,light){
  g[ofs]=a[0];g[ofs+1]=a[1];g[ofs+2]=a[2];g[ofs+3]=b[0];g[ofs+4]=b[1];g[ofs+5]=b[2];g[ofs+6]=c[0];g[ofs+7]=c[1];g[ofs+8]=c[2];
  g[ofs+9]=tone(col,light);batch.mat[batch.used++]=mat;
  if(shadow&&Math.max(a[1],b[1],c[1])>.15){
- if(x< -51||z>71||z< -67||x>83)raster((a[0]+a[1]*.53+748)*2.22,(a[2]-.32*a[1]+360)*2.22,a[1]*12,(b[0]+b[1]*.53+748)*2.22,(b[2]-.32*b[1]+360)*2.22,b[1]*12,(c[0]+c[1]*.53+748)*2.22,(c[2]-.32*c[1]+360)*2.22,c[1]*12,0,S,S,westShade,true);
+ if(x< -51||z>71||z< -67||x>83)raster((a[0]+a[1]*.53+748)*1.58,(a[2]-.32*a[1]+560)*1.58,a[1]*12,(b[0]+b[1]*.53+748)*1.58,(b[2]-.32*b[1]+560)*1.58,b[1]*12,(c[0]+c[1]*.53+748)*1.58,(c[2]-.32*c[1]+560)*1.58,c[1]*12,0,S,S,westShade,true);
  if(x> -80&&z<98)raster((a[0]+a[1]*.53+TX)*K,(a[2]-.32*a[1]+TZ)*K,a[1]*12,(b[0]+b[1]*.53+TX)*K,(b[2]-.32*b[1]+TZ)*K,b[1]*12,(c[0]+c[1]*.53+TX)*K,(c[2]-.32*c[1]+TZ)*K,c[1]*12,0,S,S,shade,true)}
 }
 function quad(a,b,c,d,col,l){tri(a,b,c,col,l);tri(a,c,d,col,l)}
@@ -118,7 +118,7 @@ function finish(rect=[0,0,W,H]){
  if(depth[i]){
  let d=1/depth[i],h=cam.y+sy*d,X=ux+dx*d,Z=uz+dz*d,U=((X+.53*h)*K)|0,V=((Z-.32*h)*K)|0,j=U+V*S,th=h*12+1.95;
  if(U<2||U>=S-2||V<2||V>=S-2){
- U=((X+681+.53*h)*2.22)|0;V=((Z+274-.32*h)*2.22)|0;j=U+V*S+S*S;th+=(h>3?6:2.55)
+ U=((X+681+.53*h)*1.58)|0;V=((Z+474-.32*h)*1.58)|0;j=U+V*S+S*S;th+=(h>3?6:2.55)
  }
  let q=U<1||U>=S-1||V<1||V>=S-1?0:((shade[j]>th)+(shade[j+1]>th)+(shade[j+S]>th)+(shade[j+S+1]>th))*.25;
  let n=(((X*65|0)*1439^(Z*62|0)*3593^(h*97|0)*4327)&255)/255-.5;
@@ -171,7 +171,8 @@ function draw(c,moving){
  sx=sin(c.yaw);cz=cos(c.yaw);sp=sin(c.pitch);cp=cos(c.pitch);fx=Math.max(H*.686,W*.454)*c.zoom;
  mirrorPass101();
  if(gl){gpu.render(c,walkers(c));return}
- let key=[time6,lightStep10,weather9,head101,vehicle?.yaw,steerValue,leafClip9(),W,H,c.x,c.y,c.z,c.yaw,c.pitch,c.zoom].join('/');
+ stream102(c);
+ let key=[quality6,time6,lightStep10,weather9,head101,vehicle?.yaw,steerValue,leafClip9(),W,H,c.x,c.y,c.z,c.yaw,c.pitch,c.zoom].join('/');
  if(!gl&&!moving&&bgKey===key){
  let data=walkers(c),r=damage(data),a=lastRect;lastRect=r;
  if(a&&r)r=[Math.min(a[0],r[0]),Math.min(a[1],r[1]),Math.max(a[2],r[2]),Math.max(a[3],r[3])];else r=a||r;
@@ -196,6 +197,7 @@ function draw(c,moving){
  if(d*cp+hh*sp+g.r+g.h/2<0||abs(x*cz+z*sx)>(d*cp+hh*sp)*CX/fx+g.r*1.8+g.h*.65)continue;
  drawCell(g)
  }}
+ detailsCanvas102(c,moving);
  const data=walkers(c);
  if(!moving){
  if(!bgDepth||bgDepth.length!==depth.length){bgDepth=new Float32Array(depth.length);bgColor=new Uint32Array(pixels.length)}

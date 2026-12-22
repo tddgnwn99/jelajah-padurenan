@@ -108,7 +108,7 @@ void main(){
  vec2 uv=(world.xz+vec2(.53,-.32)*world.y+vec2(67.,86.))*12./2048.;
  bool west=min(uv.x,uv.y)<.001||max(uv.x,uv.y)>.999;
  float eps=1.85;
- if(west){uv=(world.xz+vec2(.53,-.32)*world.y+vec2(748.,360.))*2.22/2048.;eps=world.y>3.?7.95:4.5;}
+ if(west){uv=(world.xz+vec2(.53,-.32)*world.y+vec2(748.,560.))*1.58/2048.;eps=world.y>3.?7.95:4.5;}
  float shade=0.;
  if(min(uv.x,uv.y)>0.&&max(uv.x,uv.y)<1.){
   uv.y=(uv.y+(west?1.:0.))*.5;
@@ -120,10 +120,14 @@ void main(){
  float grit=rng(p*.187),wash=rng(p*.009);
  vec3 paint=col;
  float l=1.+(.073*grit+.093*wash)*detailFactor;
+ float passingShade=rng(world.xz*.00165+vec2(clock*.0006,clock*.00028));
+ l*=1.-.17*smoothstep(.025,.39,passingShade)*(.46+cloud9)*(1.-night);
  bool leaf=abs(kind-6.)<.2, roof=abs(kind-7.)<.2||abs(kind-10.)<.2;
  if(abs(kind-11.)<.2){
   vec2 wall=vec2(world.x+world.z,world.y);
   float patina=rng(wall*vec2(.058,.009));
+  float runoff=abs(rng(wall*vec2(.16,.007))+.31);
+  paint=mix(paint,paint*vec3(.62,.74,.61),.46*detailFactor*(1.-smoothstep(.01,.055,runoff)));
   l+=detailFactor*(.16*patina+.08*grit-.12*smoothstep(.26,.5,patina));
  }else if(leaf){
   if(d<clipLeaves9)discard;
@@ -143,6 +147,9 @@ void main(){
   paint=mix(col,art(world.xz*.185,vec2(0.,1.))*.96,.43*detailFactor);
  }else if(abs(kind-1.)<.2){
   vec2 j=world.xz+.07*wash;
+  float chip=abs(rng(j*.022)+.056*grit+.04);
+  float crack=(1.-smoothstep(.0015,.008,chip))*smoothstep(.02,.17,wash);
+  l-=detailFactor*(.23*crack+.12*smoothstep(.20,.32,wash));
   l+=(.26*grit+.14*wash-.14*step(.993,fract(j.y/3.9))*step(.55,col.r))*detailFactor;
  }else if(abs(kind-3.)<.2){
   vec2 j=world.xz*mat2(.924,.383,-.383,.924)*vec2(4.8,9.6);
@@ -179,6 +186,7 @@ void main(){
   if(abs(kind-5.)<.2)c=vec3(1.,.87,.55);
   if(abs(kind-9.)<.2)c=mix(c,vec3(1.,.64,.26),night*(.48+wash*.23));
  }
+ if(abs(kind-13.)<.2)c=col;
  float haze=smoothstep(7.,reach+cameraPosition.y*.64,d);
  c=mix(c,mist,haze);
  c+=vec3(.25,.142,.06)*pow(dazzle,7.)*(1.-night)*(.4+sunset)*smoothstep(1.,17.,d);
@@ -212,10 +220,10 @@ function index9(xyz,color,n){
  }
  return {xyz:v,color:new Uint8Array(rgba.buffer),indices}
 }
-function buildTiles7(material){
+function buildTiles7(material,source=cells){
  const group=new THREE.Group(),bins=new Map();
  group.name='Padurenan';
- for(const g of cells.values()){
+ for(const g of source.values()){
   const x=Math.floor(g.x/24)*24+12,z=Math.floor(g.z/24)*24+12,id=x+z*4096+g.d*1e8;
   if(!bins.has(id))bins.set(id,{x,z,d:g.d,parts:[],count:0,r:0});
   const t=bins.get(id);t.parts.push(g);t.count+=g.used*3;t.r=Math.max(t.r,Math.hypot(x-g.x,z-g.z)+g.r)
@@ -317,7 +325,7 @@ function initThree7(gl){
    const c=a[k+9];
    for(let i=k;i<k+9;i+=3){
     p[x++]=a[i];p[x++]=a[i+1];p[x++]=a[i+2];
-    b[y++]=c>>16;b[y++]=c>>8;b[y++]=c;b[y++]=c===0xffecaf?5:0
+    b[y++]=c>>16;b[y++]=c>>8;b[y++]=c;b[y++]=c>>>24===13?13:c===0xffecaf?5:0
    }
   }
   xyz.clearUpdateRanges();xyz.addUpdateRange(0,x);color.clearUpdateRanges();color.addUpdateRange(0,y);
@@ -351,6 +359,6 @@ function initThree7(gl){
    uniforms.beam.value.set(beam?.x??0,beam?.z??0,beam?.yaw??0);
    uniforms.beamGrade.value.set(beam?.y??0,beam?.slope??0,beam?.reach??0)
   }
-  sync8();syncContact();fill(a);renderer.render(scene,camera)
+  stream102(c,scene,material);sync8();syncContact();fill(a);renderer.render(scene,camera)
  }}
 }

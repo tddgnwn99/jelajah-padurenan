@@ -8,6 +8,7 @@ function box(x,y,z,w,h,d,c){
  quad(A,B,F,E,c,.87-.08*si-.08*co);quad(B,C,G,F,c,.87-.13*co-.08*si);quad(C,D,I,G,c,.87+.08*co+.08*si);quad(D,A,E,I,c,.87+.13*co+.08*si);quad(E,F,G,I,c,1.07);if(y>.18)quad(A,B,C,D,c,.55)
 }
 function rod(a,b,r,t,c,n=6){
+ if(!crowd&&n>3&&r<.05)n=3;
  let dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;let h=Math.hypot(dx,dz),u=h?[dz/h,0,-dx/h]:[1,0,0],v=[dy*u[2],dz*u[0]-dx*u[2],-dy*u[0]],A,B;
  for(let i=0;i<=n;i++){
  let angle=i*2*PI/n,cs=cos(angle),sn=sin(angle),dir=u.map((f,k)=>cs*f+sn*v[k]),D=a.map((f,k)=>f+r*dir[k]),E=b.map((f,k)=>f+t*dir[k]);
@@ -25,13 +26,13 @@ const paths=[
  [[-57,36],[-37,37],[.1,39],[25,38.6],[48,39.2],[55,41],[61,48],[65,62],[66,77],[64,93],[62,120]],
  [[-108,122],[-100,121.8],[-91,123],[-80,122],[-68,119],[-61,119],[-54,120],[-48,120.8],[-42,119.9],[-27,119],[-17,116],[-10,114],[1.6,111],[17,113],[33.9,115.3],[62,120],[81.4,125],[112,128],[131,129]],
  [[2.36,-60],[18,-68],[22,-77],[23,-95]],[[2.36,-60],[2.1,-75],[6.5,-88],[12,-92],[23,-95],[32,-107],[46,-120]],
- [[33.9,115.3],[40,85],[36,64]],[[40,-128],[46,-120],[57,-102],[69,-83],[82.9,-63.5],[100,-42],[115.6,-25],[126,-9],[143,9],[144,28],[143.2,58],[141,86],[138.1,110.9],[136,128],[131,129],[130.4,191.4],[132,236],[141,297]]
+ [[33.9,115.3],[40,85],[36,64]],[[40,-128],[46,-120],[57,-102],[69,-83],[82.9,-63.5],[100,-42],[115.6,-25],[126,-9],[143,9],[144,28],[143.2,58],[141,86],[139,98],[138.1,110.9],[136,128],[131,129],[130.4,191.4],[136.5,220.9],[137.7,236],[141,297]]
 ];
 let segments=[];
 function line(a,b,w,y,c){let dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),u=w*dz/l,v=-w*dx/l;
  quad(P(a[0]-u,y,a[1]-v),P(a[0]+u,y,a[1]+v),P(b[0]+u,y,b[1]+v),P(b[0]-u,y,b[1]-v),c)}
 function ground(){groundPass=true;
- for(let x=-960;x<400;x+=40)for(let z=-400;z<760;z+=40)quad(P(x,0,z),P(x+40,0,z),P(x+40,0,z+40),P(x,0,z+40),0x929c58);
+ for(let x=-960;x<640;x+=40)for(let z=-640;z<760;z+=40)quad(P(x,0,z),P(x+40,0,z),P(x+40,0,z+40),P(x,0,z+40),0x929c58);
  for(let i=0;i<540;i++)spot(rn(-76,110),rn(-97,126),rn(2,10),rn(1,12),pick([0x8f9952,0x9ca459,0x919754,0xa6a05c]),.003+i*.00001,7);
  for(let [x,z,w,d] of [[0,7,20,44],[0,29,13,15],[-3,-14,14,22],[4,40,12,8],[-6,0,13,11],[12,-26,16,11]])spot(x,z,w,d,0xab7353,.013,18);
  for(let i=0;i<430;i++){let x=rn(-16,16),z=rn(-38,46);spot(x,z,rn(.22,2.8),rn(.2,1.1),pick([0xb99a6d,0xa88a61,0xbca074,0xb89668,0xa39458]),.014+i*.00001,6)}
@@ -154,11 +155,11 @@ function tree(x,z,H,R,fine=false){
  if(x*x+z*z<10000&&!platform)trunks9.push([x,z,H*.033]);
  if(fine){R*=.76;H*=1.05}let bark=pick([0x79573a,0x73533f,0x795b49,0x69513f]),leaves=pick([0x669336,0x568739,0x658635,0x458045,0x427943,0x70943b,0x557f34]),dx=rn(-.7,.7),dz=rn(-.53,.53);
  let base=P(x,.02,z),fork=P(x+dx,H*.42,z+dz);
- rod(base,fork,H*.039,H*.021,bark,7);
+ rod(base,fork,H*.039,H*.021,bark,fine?7:4);
  if(fine){for(let i=0;i<4;i++)rod(P(x+cos(i*1.57)*.74,0,z+sin(i*1.57)*.74),P(x,.81,z),.084,.21,bark,5)}
  for(let i=0;i<(fine?7:4);i++){
  let a=i*2.4+dx,l=i===0?0:rn(.39,.83)*R,xx=x+cos(a)*l,zz=z+sin(a)*l,y=H*(i?rn(.67,.92):.98),mid=P(mix(x,xx,.59),H*.56,z+(zz-z)*.48),end=P(xx,y,zz);
- rod(fork,mid,.14,.087,bark,4);rod(mid,end,.094,.058,bark,4);
+ if(fine){rod(fork,mid,.14,.087,bark,4);rod(mid,end,.094,.058,bark,4)}else rod(fork,end,.121,.049,bark,3);
  let c=tone(leaves,rn(.81,1.19));blob(xx,y,zz,R*.62,H*.176,R*.66,c,fine?8:5);
  if(fine){
  detail=1;
@@ -217,4 +218,5 @@ function field(){
  at(19,-145);for(let s of [-1,1])for(let t of [-1,1])for(let i=0;i<8;i++){let w=4-.44*i,v=w-.44;rod(P(w*s,i*4,w*t),P(v*s,i*4+4,v*t),.125,.12,0x6d7675,4);rod(P(w*s,i*4,w*t),P(-v*s,i*4+4,v*t),.062,.059,0x6d7675,4);rod(P(w*s,i*4,w*t),P(v*s,i*4+4,-v*t),.066,.066,0x6d7675,4)}
  for(let h of [20,25,30])box(0,h,0,15,.3,.4,0x6d7675);at()
 }
-function generate(){ground();buildings();field();greenery();landmarks();streets();neighbourhood();west();vida();streetDetails6();decorate7();mosque81();gempol9();district10();indexLots10();indexFloors81()}
+const stages102=()=>[ground,lanes102,buildings,field,greenery,landmarks,streets,neighbourhood,west,vida,streetDetails6,decorate7,mosque81,gempol9,district10,build102,indexLots10,indexFloors81];
+function generate(){for(const stage of stages102())stage()}

@@ -76,6 +76,17 @@ function environmentAudio7(){
  if(townTime<nextSong7)return;
  nextSong7=townTime+2.4+Math.random()*3.7;
  const corner=1-2*Math.random(),night=time6>4;
+ if(!night&&!orbit){
+  for(const [x,z,type] of [[7,3,0],[6,24,0],[-618,319,1],[244,-279,2],[426,-194,2],[-41,-288,0],[26,-448,3],[-179,-196,3],[-309,-151,3]]){
+   const a=x-pos.x,b=z-pos.z,dist=Math.hypot(a,b);
+   if(dist>28)continue;
+   const pan=(a*cos(heading)+b*sin(heading))/Math.max(dist,1),v=.055*factor*(1-dist/28)**2;
+   if(type===0)for(let j=0;j<3;j++){cue7(1340,511,.14,v,pan,j*.23,'noise');cue7(665,612,.18,v*.5,pan,j*.23)}
+   if(type===1&&time6<3)for(let j=0;j<3;j++)cue7([660,880,990][j],659,.46,v*.48,pan,j*.42);
+   if(type===2)for(let j=0;j<2;j++)cue7(1420+j*241,1120,.15,v*.68,pan,j*.126);
+   if(type===3)cue7(1370,630,1.82,v*.29,pan,0,'noise')
+  }
+ }
  if(night){
   for(let j=0;j<8;j++)cue7(4090,4270,.088,.016,corner,j*.125);
  }else{

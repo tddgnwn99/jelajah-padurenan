@@ -45,7 +45,7 @@ function rig101(id,active){
 }
 function base101(v,active){
  const [,front,rear,,track]=spec101[v.type],a=sin(v.yaw),b=cos(v.yaw);
- const h=z=>surface5(v.x-a*z,v.z+b*z,v.deck);
+ const h=z=>surface5(v.x-a*z,v.z+b*z,v.deck)+height102(v.x-a*z,v.z+b*z);
  const slope=(h(rear)-h(front))/(rear-front);
  const bank=track?0:active?(v===vehicle?lean:0):-.068;
  return new THREE.Matrix4().makeTranslation(v.x,h(front)-front*slope+.046,v.z)
@@ -62,7 +62,7 @@ function draw101(v,active,d,traffic=false){
  if(traffic){
   const blink=Math.floor(townTime*2.6)%2===0;
   lights[0]=+(bike||time6>4);lights[1]=+!!v.brake;
-  lights[2]=+(blink&&(v.wait>0||v.turn<-.06));lights[3]=+(blink&&(v.wait>0||v.turn>.06))
+  lights[2]=+(blink&&(v.wait>0||(v.signal102||v.turn)<-.06));lights[3]=+(blink&&(v.wait>0||(v.signal102||v.turn)>.06))
  }
  if(gl)queue8.push({b,active,matrix,rig,lights,color});
  else{
@@ -174,7 +174,7 @@ function contact101(v,d){
  function ellipse(X,Z,W,D,strength){
   const point=(u,k)=>{
    const x=v.x+u*c-k*s,z=v.z+u*s+k*c;
-   return [x,surface5(x,z,v.deck)+(v.deck?.079:.064),z]
+   return [x,surface5(x,z,v.deck)+height102(x,z)+(v.deck?.079:.064),z]
   };
   const center=point(X,Z),n=d>19?8:12,alpha=Math.round(strength*fade*255);
   let last=point(X+W,Z);

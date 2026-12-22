@@ -2,7 +2,15 @@
 
 **[Mainkan Jelajah Padurenan](https://tddgnwn99.github.io/jelajah-padurenan/)**
 
-Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.1 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.2 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+
+## V10.2 • Lingkungan dalam radius 500 m
+
+- Buka peta kecil lalu pilih **500 m** untuk memusatkan peta pada rumah hijau. Lingkaran menandai area pengembangan. Pemain tetap bisa melintasinya.
+- Buka **Pilih Lokasi** untuk mencoba 12 titik baru. Mulai dari Warung timur, Gang Al-Akbar, Turunan Vida atau Jambon Margi. Ada 20 ruas dan penghubung tambahan dengan total panjang sekitar 4,22 km di dalam simulasi.
+- Buka **Lokasi → Bandingkan** untuk berpindah di antara 105 sudut kamera. Ada 61 sudut dengan referensi panorama dan 44 arah tambahan yang ditandai *Perkiraan*. Ketuk **Street View** untuk membuka Google Maps atau **Ke sini** untuk berjalan dari posisi itu. Lihat [catatan dan tautan referensi](ENVIRONMENT.md).
+- Perhatikan bentuk pagar, kanopi, kios, pepohonan dan bahu jalan. Beberapa warung dan masjid bisa dimasuki. Warga, pengendara yang mengurangi kecepatan di tikungan, kupu-kupu dan bunyi sekitar menambah aktivitas di jalan.
+- Gunakan **Pengaturan → Kualitas grafis → Otomatis** atau **Hemat** di HP. Game memuat detail kecil per petak 24 m di dekat kamera dan melepasnya saat pemain menjauh. Pilihan lain tersedia untuk perangkat yang lebih kuat.
 
 ## V10.1 • Kendaraan, lampu dan bayangan
 

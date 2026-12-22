@@ -128,6 +128,8 @@ function board(v){
  selected=-1;navPath=directions();updateUI();dirty=true
 }
 function inside9(x,z){
+ if(mosqueSite81(x,z))return true;
+ if(shops102.some(([a,b])=>(x-a)**2+(z-b)**2<16))return true;
  return x>1.84&&x<9.68&&z> -8.15&&z<5.62||x>34.31&&x<37.9&&z> -28&&z< -24.68
 }
 function fitsVehicle9(type,x,z,a){
@@ -141,7 +143,7 @@ function fitsVehicle9(type,x,z,a){
 function spawn(type){
  let m=laneMatch(pos.x,pos.z);
  const indoor=inside9(pos.x,pos.z);
- if(indoor&&pos.x>30){m=laneMatch(0,pos.z)}
+ if(indoor&&pos.x>34.31&&pos.x<37.9&&pos.z> -28&&pos.z< -24.68){m=laneMatch(0,pos.z)}
  const offroad=!indoor&&Math.hypot(pos.x-m.x,pos.z-m.z)>m.width+1.5;
  if(offroad)m={x:pos.x,z:pos.z,yaw:pos.yaw};
  let angle=m.yaw;

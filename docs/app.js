@@ -91,7 +91,8 @@ function stop(){if(auto||paused){auto=paused=false;updateUI()}$('#hint').hidden=
 function go(i){heading9=null;impact9=air9=run9=0;park(false);resetInput();resetFeet81();armDistance=0;
  walking6=[0,0];flying=false;lift=0;let p=places[i];pos={x:p[2],z:p[3],deck:layer5(p[2],p[3],i===25),yaw:p[4],pitch:i===28?(tps?.222:.289):tps?-.17:i===29?-.207:i===31?-.119:i===33?-.078:i===30?-.054:i===0?(innerWidth>innerHeight*1.84?-.16:-.074):i===8?.113:i===18?-.074:.015};auto=paused=orbit=false;selected=i;bob=stride=gait=0;hide();dirty=true;updateUI()
 }
-[0,34,35,36,37,38,39,30,27,29,31,32,33,8,28,16,17,18,19,20,21,22,23,24,25,26,1,2,7,5,11,12,10,13,14,15,9,6,3,4].forEach(i=>{let p=places[i],b=document.createElement('button');b.className='spot';b.innerHTML=icon(p[5])+'<span>'+p[0]+'<small>'+p[1]+'</small></span>';b.onclick=()=>{go(i);$('#hint').hidden=true};$('#places').append(b);b.dataset.idx=i});
+places.push(...stops102);
+[0,40,41,42,43,44,45,46,47,48,49,50,51,34,35,36,37,38,39,30,27,29,31,32,33,8,28,16,17,18,19,20,21,22,23,24,25,26,1,2,7,5,11,12,10,13,14,15,9,6,3,4].forEach(i=>{let p=places[i],b=document.createElement('button');b.className='spot';b.innerHTML=icon(p[5])+'<span>'+p[0]+'<small>'+p[1]+'</small></span>';b.onclick=()=>{go(i);$('#hint').hidden=true};$('#places').append(b);b.dataset.idx=i});
 function aerial(){resetInput();speed=0;pilot=false;stop();land();orbit=!orbit;az=.25;el=.87;radius=innerWidth<innerHeight?98:78;dirty=true;updateUI()}
 $('#air').onclick=aerial;
 $('#compass').onclick=()=>{stop();if(orbit)az=-.262;else if(vehicle)driverAim=0;else{pos.yaw=-.262;pos.pitch=0}dirty=true};
@@ -129,7 +130,7 @@ function marker(){
  e.hidden=w<=0||X<.16||X>.84||Y<.2||Y>.81||(!orbit&&!flying&&(Math.hypot(x,z)>26||pos.z>7))||orbit&&Math.hypot(x,z)>radius*1.55;
  if(!e.hidden){e.style.left=X*100+'%';e.style.top=Y*100+'%'}
  let rects=e.hidden?[]:[[X*innerWidth,Y*innerHeight-16]];
- for(let i of [2,4,3,5,1,8,9,10,17,18,19,20,21,22,23,24,25,26]){
+ for(let i of [2,4,3,5,1,8,9,10,17,18,19,20,21,22,23,24,25,26,40,41,42,43,44,45,46,47,48,49,50,51]){
  let p=places[i],btn=waypoints[i];btn.hidden=true;if(!orbit)continue;
  let a=(i===4?63:p[2])-cam.x,b=(i===4?-29:p[3])-cam.z,u=a*sx-b*cz,v=u*cp+(level(p[3],p[2])-cam.y)*sp;
  if(v<1)continue;

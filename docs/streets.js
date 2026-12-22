@@ -248,7 +248,7 @@ function streets(){
  edging(village,91,109,1.65,1.39,0xa16a55,'rail');
  for(let u of [90,109,144,160,190,202,231,238])shade(village,u,2.98,rn(5.8,9),rn(3,4.6));
  for(let u=81;u<234;u+=8.43){
- let i=Math.floor(u/8.43);verandah(village,u,6.69,8.06,6.39,[blue,chalk,0xadc4a4,0xb78861,0xc8c0ae][i%5],i%3?'':'gable');
+ let i=Math.floor(u/8.43);verandah(village,u,u>119&&u<135?8.52:6.69,8.06,6.39,[blue,chalk,0xadc4a4,0xb78861,0xc8c0ae][i%5],i%3?'':'gable');
  if(u>=130&&u<225&&i%4!==0)edging(village,u-3.9,u+2.9,1.82,1.39,pick([0x959b8e,0x648c72,0x999499]),'rail');
  if(i%3===0)clothes(village,u,2.41)
  }

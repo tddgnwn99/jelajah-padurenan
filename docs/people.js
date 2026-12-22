@@ -15,6 +15,12 @@ for(let [path,amount] of [[sili,4],[tirta,7],[sunda,5],[surya,3],[baru,2],[sara1
  let j=walks.push(path)-1;
  for(let i=0;i<amount;i++)residents.push([j,i*44+7,1.21,[0x246e78,0xab6148,0x657990,0xb58535][i%4],0x35344a,i%3])
 }
+const pedestrians102=[];
+const startWalk102=walks.length;
+for(const [i,[,,path]] of routes102.entries()){
+ const j=walks.push(path)-1;
+ for(let k=0;k<2;k++)residents.push([j,k*59+i*6,1.13,[0x478988,0xbd853e,0xb4634c][i%3],0x3a4d60,(k+i)%3])
+}
 const trail=walks.map(p=>{
  let len=0,m=p.slice(1).map(([x,z],i)=>{let [a,b]=p[i],d=Math.hypot(x-a,z-b),start=len;len+=d;return {a,b,dx:(x-a)/d,dz:(z-b)/d,start,end:len}});
  return {m,len}
@@ -22,7 +28,7 @@ const trail=walks.map(p=>{
 function walkAt(route,t){
  const {m,len}=trail[route],s=((t%(len*2))+len*2)%(len*2),dir=s>len?-1:1,k=dir>0?s:len*2-s;
  let q=m.find(q=>q.end>=k)||m[m.length-1],u=k-q.start;
- let side=dir*(route>=16?[5.33,1.28,.81,1.11,4.22,.92][route-16]:route===11?4.48:route===12?4.05:route===13?5.07:route>=14?1.38:route===7?4.28:route===4?.54:route>=4?.86:.61)*clamp(Math.min(k,len-k)/1.45,0,1);
+ let side=dir*(route>=startWalk102?routes102[route-startWalk102][1]*.77:route>=16?[5.33,1.28,.81,1.11,4.22,.92][route-16]:route===11?4.48:route===12?4.05:route===13?5.07:route>=14?1.38:route===7?4.28:route===4?.54:route>=4?.86:.61)*clamp(Math.min(k,len-k)/1.45,0,1);
  return [q.a+u*q.dx-side*q.dz,q.b+u*q.dz+side*q.dx]
 }
 function walker(i,x,z,r,phase,shirt,pants,style,far){
@@ -65,14 +71,14 @@ function walker(i,x,z,r,phase,shirt,pants,style,far){
 let walkersVisible=false;
 const batch9=[];
 function walkers(c){
- const data=batch9;contacts101.length=0;data.length=0;walkersVisible=false;queue8.length=0;if(c.y>57)return data;
+ actors102=0;if(!rearPass101)pedestrians102.length=0;const data=batch9;contacts101.length=0;data.length=0;walkersVisible=false;queue8.length=0;if(c.y>57)return data;
  const prev=seed;crowd=data;traffic(c);
  if(Math.hypot(c.x-5,c.z+12)<38){flutter7();walkersVisible=true}
  if(peopleOn&&survey9===null)life7(c);
 
  if(peopleOn&&survey9===null)
  residents.forEach(([road,offset,speed,shirt,pants,style],i)=>{
- if(time6===6&&i%3||time6===5&&i%2)return;
+ if(actors102>=actorLimit102()||time6===6&&i%3||time6===5&&i%2)return;
  let s=townTime*(road===0?1.18:speed)+offset+(road===0?37:0);
  let [x,z]=walkAt(road,s),dx=x-c.x,dz=z-c.z,dist=Math.hypot(dx,dz),front=dx*sx-dz*cz;
  if(dist>(gl?52:35)||dist<.33&&c.y<6||front< -c.y||abs(dx*cz+dz*sx)>Math.max(front,0)*CX/fx+c.y+3)return;
@@ -88,7 +94,8 @@ function walkers(c){
  let gap=clamp((two?.61:1.18)-abs(side),0,1.18)*clamp(((two?1.9:2.95)-abs(long))/.9,0,1)*Math.sign(side||1);
  x+=gap*cos(v.yaw);z+=gap*sin(v.yaw)
  }
- if(occupied(x,z,.15)||hit9(x,z,.15,level(z,x)))return;
+ if(occupied(x,z,.15)||hit9(x,z,.15,level(z,x))||hidden102(c,x,z,dist))return;
+ actors102++;if(!rearPass101)pedestrians102.push([x,z]);
  walkersVisible=true;seed=i*3911+75;walker(i,x,z,r,s*PI/.704,shirt,pants,style,dist>(gl?16:10)||c.y>17)
  });
  if(!gl)for(const n of contacts101)data.push(n);

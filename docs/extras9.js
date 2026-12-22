@@ -26,7 +26,7 @@ function setupChart9(){
   g.fillStyle='#81bfca';g.beginPath();for(let a of water5)g.lineTo(...a);g.fill();
   g.beginPath();for(let a of pond10)g.lineTo(...a);g.fill();
   g.save();g.strokeStyle='#498c7d';g.lineWidth=1.4/k;g.setLineDash([5/k,5/k]);
-  g.beginPath();g.arc(5.75,-1.2,250,0,2*PI);g.stroke();g.restore();
+  g.beginPath();g.arc(5.75,-1.2,250,0,2*PI);g.stroke();g.strokeStyle="#c06c37";g.beginPath();g.arc(5.75,-1.2,500,0,2*PI);g.stroke();g.restore();
   g.fillStyle='#d6c5a8';
   for(const [a,b,u,v,r] of lots){g.save();g.translate(a,b);g.rotate(-r);g.fillRect(-u/2,-v/2,u,v);g.restore()}
   g.lineCap=g.lineJoin='round';
@@ -36,23 +36,33 @@ function setupChart9(){
   }
   g.fillStyle='#eead4b';g.fillRect(1.97,-7.9,7.55,13.4);
   const point=(a,b,r,c)=>{g.fillStyle=c;g.strokeStyle='white';g.lineWidth=2/k;g.beginPath();g.arc(a,b,r/k,0,7);g.fill();g.stroke()};
+  for(let i=0;i<surveyViews9.length;i++){
+   if(i>=61&&k<.74)continue;
+   const c=observation9(i);point(c.x,c.z,i<61?3.8:2.8,i<61?'#16806d':'#9e8051')
+  }
   if(k>.7)for(let v of fleet)point(v.x,v.z,4,'#cb8325');
   if(mark9){g.strokeStyle='#b63e2a';g.lineWidth=2/k;g.setLineDash([5/k,5/k]);g.beginPath();g.moveTo(pos.x,pos.z);g.lineTo(mark9.x,mark9.z);g.stroke();g.setLineDash([]);point(mark9.x,mark9.z,7,'#bf3e29')}
   point(pos.x,pos.z,7,'#1164ab');g.restore();
   g.font='bold 12px system-ui';g.lineWidth=3;g.strokeStyle='#fffdf3';g.fillStyle='#194334';
   const used=[];
-  for(let i of [0,8,34,35,37,38,36,39,18,4,5,2,19,23,3,15,10,26,31,33,17]){
+  for(let i of [0,8,40,41,42,43,44,45,46,47,48,49,50,51,34,35,37,38,36,39,18,4,5,2,19,23,3,15,10,26,31,33,17]){
    let [name,,a,b]=places[i],u=w/2+k*((a-x)*cos(.262)-(b-z)*sin(.262)),v=h/2+k*((a-x)*sin(.262)+(b-z)*cos(.262))-12;
-   u-=g.measureText(name).width/2;
-   if(u<0||u>w-50||v<10||v>h||used.some(([a,b])=>abs(a-u)<106&&abs(b-v)<25))continue;
-   used.push([u,v]);g.strokeText(name,u,v);g.fillText(name,u,v)
+   const tw=g.measureText(name).width;
+   if(u<0||u>w||v<13||v>h-5)continue;
+   u=clamp(u-tw/2,5,w-tw-5);
+   if(used.some(([a,b,l])=>u<a+l+10&&u+tw+10>a&&abs(b-v)<23))continue;
+   used.push([u,v,tw]);g.strokeText(name,u,v);g.fillText(name,u,v)
   }
   g.fillText('↑ U',12,22);
-  $('#reading9').textContent=mark9?'Jarak lurus ke pin · '+Math.round(Math.hypot(mark9.x-pos.x,mark9.z-pos.z))+' m':'Geser peta atau ketuk untuk menandai tujuan.';
+  const length=k>3?20:k>.85?50:100;
+  g.strokeStyle='#244e40';g.lineWidth=2;g.strokeRect(13,h-13,k*length,2);
+  g.fillText(length+' m',13,h-19);
+  $('#reading9').textContent=mark9?'Jarak lurus ke pin · '+Math.round(Math.hypot(mark9.x-pos.x,mark9.z-pos.z))+' m':'Titik hijau membuka perbandingan. Ketuk area lain untuk pin.';
   $('#clear9').disabled=!mark9;lastMap=-100;dirty=true
  }
  const center=()=>{x=pos.x;z=pos.z;render()};
  $('#openMap9').onclick=$('#mini').onclick=()=>{menu('#mapPane9');center()};
+ $('#ring102').onclick=()=>{x=5.75;z=-1.2;k=Math.min(chart.clientWidth,chart.clientHeight)/1100;render()};
  $('#less9').onclick=()=>{k=Math.max(.25,k/1.65);render()};
  $('#more9').onclick=()=>{k=Math.min(12,k*1.65);render()};
  $('#center9').onclick=center;$('#clear9').onclick=()=>{mark9=null;render()};
@@ -68,6 +78,12 @@ function setupChart9(){
   if(drag?.[4]!==e.pointerId)return;
   if(Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6){
    const [a,b]=local(e.offsetX-chart.clientWidth/2,e.offsetY-chart.clientHeight/2);
+   let chosen=-1,best=10;
+   for(let i=0;i<61;i++){
+    const c=observation9(i),d=k*Math.hypot(c.x-x-a,c.z-z-b);
+    if(d<best){chosen=i;best=d}
+   }
+   if(chosen>=0){drag=null;surveyMode9(chosen);return}
    if(open81(x+a,z+b,0))mark9={x:x+a,z:z+b};
    render()
   }
@@ -178,6 +194,7 @@ function observation9(index){
  return {x,z,y:level(z,x)+2.12,yaw:h*PI/180-a,pitch:-.0873,zoom:innerWidth<innerHeight?.71:1.095}
 }
 function indexYear10(i){
+ if(surveyViews9[i][4])return surveyViews9[i][4];
  if(i<12)return '2019–22';
  return [21,27,30].includes(i)?'2019':'2025'
 }
@@ -195,9 +212,14 @@ function surveyMode9(index){
 function setup9(){
  $('#beam101').onclick=toggleBeam101;$('#rideAlong101').onclick=togglePassenger101;
  const select=$('#frame9');
+ let group;
  surveyViews9.forEach(([name],i)=>{
+  if([0,35,61].includes(i)){
+   group=document.createElement('optgroup');
+   group.label=i===0?'Rumah hijau dan sekitar':i===35?'Referensi V10.2':'Arah tambahan · perkiraan';select.append(group)
+  }
   const o=document.createElement('option');
-  o.value=i;o.textContent=(i+1)+' · '+name;select.append(o)
+  o.value=i;o.textContent=(i+1)+' · '+name;group.append(o)
  });
  select.onchange=()=>surveyMode9(+select.value);
  $('#walk10').onclick=()=>{

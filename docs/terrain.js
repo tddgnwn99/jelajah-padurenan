@@ -1,8 +1,8 @@
 'use strict';
 // Relative visual profile, local vertical datum. No surveyed elevations are available.
-const grades=[[-470,.25],[-174,.25],[-155,.85],[-143,2.7],[-134,3.81],[-100,2.24],[-86,.74],[-78,.39],[-64,1.04],[-48,1.24],[-35,1.83],[-17,1.94],[6,2.03],[20,2.51],[31,2.48],[41,2.09],[56,2.02],[74,1.84],[89,1.65],[111,1.9],[145,2.32],[188,1.55],[221,1.74],[255,2.42],[290,2.21],[345,2.21],[386,1.9],[800,1.9]];
+const grades=[[-660,.84],[-440,.91],[-322,.48],[-174,.25],[-155,.85],[-143,2.7],[-134,3.81],[-100,2.24],[-86,.74],[-78,.39],[-64,1.04],[-48,1.24],[-35,1.83],[-17,1.94],[6,2.03],[20,2.51],[31,2.48],[41,2.09],[56,2.02],[74,1.84],[89,1.65],[111,1.9],[145,2.32],[188,1.55],[221,1.74],[255,2.42],[290,2.21],[345,2.39],[386,2.85],[453,3.69],[800,3.69]];
 // Cross slopes are approximate. Preserve flat water and flat school forecourt.
-const relief=[[-1000,.68],[-597,.68],[-518,.37],[-489,.45],[-479,.45],[-431,.32],[-412,.27],[-348,0],[-221,0],[-174,.28],[-118,.44],[-65,.12],[-36,0],[15,0],[44,.39],[84,.39],[141,.18],[500,.18]];
+const relief=[[-1000,.68],[-597,.68],[-518,.37],[-489,.45],[-479,.45],[-431,.32],[-412,.27],[-348,0],[-221,0],[-174,.28],[-118,.44],[-65,.12],[-36,0],[15,0],[44,.39],[84,.39],[141,.18],[283,.64],[350,.45],[425,1.3],[650,1.3]];
 function lateral(x){
  if(x>=-36&&x<=15)return 0;
  for(let i=1;i<relief.length;i++)if(x<=relief[i][0]){
@@ -54,6 +54,26 @@ function liftTriangle(a,b,c,color,f){
  }}
  for(let part of [left,right])for(let j=2;j<part.length;j++)liftTriangle(part[0],part[j-1],part[j],color,f);
  return
+ }
+ // The slope under the Vida ramp varies across the lane. Subdivide only
+ // affected ground and road triangles until their heights agree within 6 mm.
+ if(rightX> -489&&leftX< -174&&lo< -78&&hi> -174)return fitRamp102(a,b,c,color,f,0);
+ staticTri(a,b,c,color,f)
+}
+function fitRamp102(a,b,c,color,f,n){
+ if(n<10){
+  const p=[a,b,c];
+  let error=.006,edge=-1,mid;
+  for(let j=0;j<3;j++){
+   const u=p[j],v=p[(j+1)%3],x=(u[0]+v[0])*.5,z=(u[2]+v[2])*.5;
+   const delta=level(z,x)-(level(u[2],u[0])+level(v[2],v[0]))*.5;
+   if(abs(delta)>error){error=abs(delta);mid=[x,(u[1]+v[1])*.5+delta,z];edge=j}
+  }
+  if(edge>=0){
+   const q=p[(edge+2)%3];
+   fitRamp102(p[edge],mid,q,color,f,n+1);
+   fitRamp102(mid,p[(edge+1)%3],q,color,f,n+1);return
+  }
  }
  staticTri(a,b,c,color,f)
 }

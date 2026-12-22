@@ -29,6 +29,10 @@ streetPath7(sara10,1.95,4,[4,6,2,6],6.6);
 streetPath7(lane10,.61,4,[6],3.72);
 streetPath7(south10,.49,2,[6],3.26);
 streetPath7(park10,1.89,3,[6,4,6],6.15);
+for(const i of [0,2,3,6,8,9,11,14,15]){
+ const [,w,path]=routes102[i];
+ streetPath7(path,w>3?1.64:.55,2,w>3?[4,6,6]:[6,7],w>3?6.8:3.46)
+}
 const busStop7=[-631.6,317.7];
 function tickTraffic7(dt){
  if(!cars7)return;
@@ -40,6 +44,20 @@ function tickTraffic7(dt){
   const alley=v.width<1,dx=pos.x-v.x,dz=pos.z-v.z,near=dx*dx+dz*dz<289&&!pos.deck&&here5()-level(pos.z,pos.x)<2;
   const angkot=v.type===3&&v.dir===1;
   let wanted=v.cruise,offset=v.width;
+  if(abs(dx)<84&&abs(dz)<84){
+   const p=v.sample(clamp(v.s+v.dir*(3+v.v*.86),0,v.length));
+   const curve=deltaAngle(Math.atan2(p[0]-v.x,v.z-p[1])-v.yaw);
+   v.signal102=abs(curve)>.42?Math.sign(curve):0;
+   if(v.signal102)wanted*=.56;
+   if(peopleOn)for(const walker of pedestrians102){
+    const a=walker[0]-v.x,b=walker[1]-v.z;
+    const gap=a*sin(v.yaw)-b*cos(v.yaw),side=a*cos(v.yaw)+b*sin(v.yaw);
+    if(gap>0&&gap<9&&abs(side)<(alley?.67:1.39)){
+     wanted=Math.min(wanted,Math.max(0,(gap-(alley?1.35:2.77))*.78));
+     if(alley&&side>-.08)offset=.81
+    }
+   }
+  }
   if(angkot){
    const gap=busStop7[1]-v.z;
    if(gap>22)v.served=false;
@@ -132,6 +150,11 @@ const villagers7=[
  ['Pak Adi','ojek',75.1,-126,-1.55,0x477562,'Kalau mau ke lapangan, cari gang di balik tembok.'],
  ['Mbak Ria','sapu',86.4,122.88,3.05,0xe0a540,'Hati-hati, ada selokan di depan warung.'],
  ['Mas Gilang','paket',140.3,101,0,0xb55236,'Ikuti gang ke selatan sampai simpang Saba.'],
+ ['Bu Tati','belanja',245.1,-279.74,1.28,0xeab453,'Warung di belokan ini buka dari pagi.'],
+ ['Pak Budi','ojek',26.4,-317.43,1.7,0x307647,'Ke selatan lewat bundaran, ya.'],
+ ['Bu Lilis','sapu',141.7,398.51,-1.56,0x4a938c,'Hati-hati, di sini banyak motor.'],
+ ['Mas Rio','paket',422.8,-84.6,0,0xb64632,'Masih ada satu paket untuk diantar.'],
+ ['Mbak Ina','belanja',210.87,-432.78,2.75,0x9d5c99,'Senamnya di rumah dengan spanduk biru.'],
  // place, activity, position, heading, shirt, spoken response
  ['Bu Rini','sapu',4.79,-10.43,-1.75,0xe87745,'Sore-sore enaknya keliling kampung, ya!'],
  ['Pak Udin','duduk',14.83,-14.24,-1.19,0x27777c,'Mari mampir, istirahat dulu.'],
@@ -265,7 +288,7 @@ function flutter7(){
  at()
 }
 function life7(c){
- const prev=seed;seed=312;const t=townTime;wildlife9(c);
+ const prev=seed;seed=312;const t=townTime;wildlife9(c);gardenLife102(c);
  for(const v of villagers7){
   if(!active7(v))continue;
   let shift=v.role==='gerobak'?sin(t*.37)*2.7:v.role==='paket'?sin(t*.37)*1.65:0;
@@ -273,7 +296,8 @@ function life7(c){
   if(v.role==='sepeda'){v.px=62+9*cos(.29*t);v.pz=-31+9*sin(.29*t)}
   let dx=v.px-c.x,dz=v.pz-c.z,d=Math.hypot(dx,dz);
   if(d>31||d<.33||dx*sx-dz*cz< -2.5)continue;
-  seed=3012+v.id;walkersVisible=true;neighbor7(v,d)
+  if(actors102>=actorLimit102()||hidden102(c,v.px,v.pz,d))continue;
+  actors102++;seed=3012+v.id;walkersVisible=true;neighbor7(v,d)
  }
  if(Math.hypot(c.x-63,c.z+24)<30&&time6<5){
   const x=63+3.75*sin(t*1.95);
