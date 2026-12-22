@@ -25,6 +25,7 @@ function paintCanvas7(a,m,x,y,z,d){
  else if(m===7||m===10){u=(m===7?x:z)*.33;v=-y*.48}
  else if(m===4){u=x*.185;v=z*.185;q=.42}
  else if(m===8){u=(x+z)*.55;v=-y*.5;q=.52}
+ else if(m===11)return tone(a,1+.035*sin((x+z)*1.56+y*.24));
  else if(m===9&&time6>4)return 0xffcf86;
  else return a;
  const j=4*((m===7||m===10||m===8?512:0)+7+((u-Math.floor(u))*498|0)+1024*((m===4||m===8?512:0)+7+((v-Math.floor(v))*498|0)));
@@ -120,7 +121,11 @@ void main(){
  vec3 paint=col;
  float l=1.+(.073*grit+.093*wash)*detailFactor;
  bool leaf=abs(kind-6.)<.2, roof=abs(kind-7.)<.2||abs(kind-10.)<.2;
- if(leaf){
+ if(abs(kind-11.)<.2){
+  vec2 wall=vec2(world.x+world.z,world.y);
+  float patina=rng(wall*vec2(.058,.009));
+  l+=detailFactor*(.16*patina+.08*grit-.12*smoothstep(.26,.5,patina));
+ }else if(leaf){
   if(d<clipLeaves9)discard;
   vec2 q=vec2(world.x*.29+world.z*.17,-world.y*.32+world.z*.19-world.x*.08);
   vec3 leaves=art(q,vec2(0.));
@@ -150,7 +155,7 @@ void main(){
   paint=mix(vec3(.032,.342,.329),reflection,.18+fres*.61+rip*.29);
   paint+=smoothstep(.29,.46,rip)*fres*vec3(.58,.44,.19);
  }
- if(wetness9>.01&&(abs(kind-1.)<.2||abs(kind-4.)<.2)){
+ if(wetness9>.01&&(abs(kind-1.)<.2||abs(kind-4.)<.2||abs(kind-3.)<.2)){
   float gloss=smoothstep(-.29,.28,wash+.17*grit)*pow(1.-min(1.,abs(ray.y)),2.);
   paint=mix(paint,paint*.69+vec3(.29,.34,.38)*gloss,wetness9);
  }
@@ -240,6 +245,32 @@ function buildTiles7(material){
  }
  return group
 }
+// Attach only nearby groups to the scene. Geometry is retained for the
+// return trip. The broad pass includes each mesh's real horizontal extent.
+function cluster10(tiles){
+ const bins=new Map(),cache=[];
+ for(const t of tiles.children.slice()){
+  const x=Math.floor(t.position.x/96)*96+48,z=Math.floor(t.position.z/96)*96+48;
+  const id=x+4096*z+t.userData.tier*1e8;
+  if(!bins.has(id))bins.set(id,{x,z,r:0,tier:t.userData.tier,group:new THREE.Group()});
+  const b=bins.get(id);
+  b.r=Math.max(b.r,Math.hypot(t.position.x-x,t.position.z-z)+t.userData.r);
+  b.group.add(t)
+ }
+ for(const b of bins.values())cache.push(b);
+ return (c,low,range)=>{
+  for(const b of cache){
+   const reach=b.tier===2?low?13:27:b.tier===1?low?28:49:range+c.y*.64;
+   const active=(b.tier!==2||c.y<35)&&(c.x-b.x)**2+(c.z-b.z)**2<(reach+b.r)**2;
+   if(!active){if(b.group.parent)tiles.remove(b.group);continue}
+   if(!b.group.parent)tiles.add(b.group);
+   for(const t of b.group.children){
+    const dx=c.x-t.position.x,dz=c.z-t.position.z;
+    t.visible=dx*dx+dz*dz<(reach+t.userData.r)**2
+   }
+  }
+ }
+}
 function initThree7(gl){
  const T=THREE,renderer=new T.WebGLRenderer({...context7,canvas:view,context:gl});
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.072,420);
@@ -267,7 +298,7 @@ function initThree7(gl){
  renderer.debug.onShaderError=(gl,prog,v,f)=>{shaderError=new Error([gl.getShaderInfoLog(v),gl.getShaderInfoLog(f),gl.getProgramInfoLog(prog)].join(' '))};
  const trafficMesh=new T.Mesh(new T.BufferGeometry(),material);
  trafficMesh.frustumCulled=false;trafficMesh.name='Aktivitas';scene.add(trafficMesh);
- const tiles=buildTiles7(material);scene.add(tiles);
+ const tiles=buildTiles7(material),select10=cluster10(tiles);scene.add(tiles);
  let max=0,xyz,color;
  function fill(a){
   const count=a.length/10*3;trafficMesh.visible=count>0;if(!count)return;
@@ -301,11 +332,7 @@ function initThree7(gl){
   camera.position.set(c.x,c.y,c.z);camera.rotation.set(c.pitch,-c.yaw,0,'YXZ');
   camera.aspect=W/H;camera.fov=Math.atan(CY/fx)*360/PI;
   camera.updateProjectionMatrix();skybox.position.copy(camera.position);
-  for(const tile of tiles.children){
-   const {r,tier}=tile.userData,dx=c.x-tile.position.x,dz=c.z-tile.position.z;
-   const lim=r+(tier===2?low?13:27:tier===1?low?28:49:range+c.y*.64);
-   tile.visible=(tier!==2||c.y<35)&&dx*dx+dz*dz<lim*lim
-  }
+  select10(c,low,range);
   uniforms.clipLeaves9.value=leafClip9();
   uniforms.cloud9.value=sky9[weather9];uniforms.wetness9.value=wet9[weather9];
   uniforms.rain9.value=(weather9===3||weather9===4)&&floor81(c.x,c.z)<c.y?(weather9===3?.23:.76):0;

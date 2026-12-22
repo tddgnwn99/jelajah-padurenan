@@ -59,4 +59,21 @@ function liftTriangle(a,b,c,color,f){
 }
 const lots=[];
 function block(x,z,w,d,r){lots.push([x,z,w,d,r])}
-function occupied(x,z,e=0){return lots.some(([a,b,w,d,r])=>abs((x-a)*cos(r)-(z-b)*sin(r))<w/2+e&&abs((x-a)*sin(r)+(z-b)*cos(r))<d/2+e)}
+// A 2 m margin in local space covers ordinary footsteps and vehicle queries.
+let lotIndex10;
+function indexLots10(){
+ lotIndex10=new Map();
+ for(const b of lots){
+  const [x,z,w,d,r]=b,u=abs(cos(r)),v=abs(sin(r));
+  const a=(w/2+2)*u+(d/2+2)*v,h=(w/2+2)*v+(d/2+2)*u;
+  for(let i=Math.floor((x-a)/16);i<=Math.floor((x+a)/16);i++)
+   for(let j=Math.floor((z-h)/16);j<=Math.floor((z+h)/16);j++){
+    const key=i*4096+j;
+    if(!lotIndex10.has(key))lotIndex10.set(key,[]);
+    lotIndex10.get(key).push(b)
+   }
+ }
+}
+function occupied(x,z,e=0){
+ const list=lotIndex10&&e<=2?lotIndex10.get(Math.floor(x/16)*4096+Math.floor(z/16)):lots;
+ return !!list&&list.some(([a,b,w,d,r])=>abs((x-a)*cos(r)-(z-b)*sin(r))<w/2+e&&abs((x-a)*sin(r)+(z-b)*cos(r))<d/2+e)}

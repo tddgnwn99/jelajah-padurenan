@@ -17,7 +17,8 @@ const fleet=[
  [6,2.99,16.23,3.43],[7,8.32,-33.83,-1.8],[8,21.26,35.28,4.7],[5,-29.7,34.4,1.49],
  [4,20,112.8,4.72],[1,-210.58,211,3.34],[3,-638.9,399.9,.01],[0,-442,282.01,4.64],
  [2,-480.6,337.5,.01],[4,-602.3,265,.45],[3,-628.7,328.4,3.25],[3,-620.6,301.4,3.55],[1,-612,326,4.64],[0,-610,326.2,4.6],[4,42,287.55,4.78],
- [1,-494.6,-104,.09],[4,-448,-131.8,1.62],[0,-320,-157,1.18],[3,-137,-225,1.31],[1,15,-242,1.4],[0,49,-279.71,-1.58],[1,11,-156,2.21]
+ [1,-494.6,-104,.09],[4,-448,-131.8,1.62],[0,-320,-157,1.18],[3,-137,-225,1.31],[1,15,-242,1.4],[0,49,-279.71,-1.58],[1,11,-156,2.21],
+ [1,84,123.5,1.77],[2,141.1,41,.04],[3,70,-142,.02],[4,57.6,-202,3.14],[7,-119,-41,2.9]
 ].map(([type,x,z,yaw])=>({type,x,z,yaw}));
 let vehicle=null,spawned=null,speed=0,tps=false,stride=0,driverAim=0,pilot=false,navPath=[],braking=false;
 const rubber=0x252728,chrome=0xd7dbd4,seat=0x764128;
@@ -40,8 +41,8 @@ function oval(x,y,z,w,h,d,col,n=12){
 }
 function tire(x,z,r,w,near){wheel6(x,z,r,w,near,false)}
 let roll=0;
-function motorist(){
- const coat=0x0e776a,jeans=0x24314b,skin=0xc7865b;
+function motorist(coat=0x0e776a){
+ const jeans=0x24314b,skin=0xc7865b;
  rod(P(0,.85,.17),P(0,1.403,.032),.178,.218,coat,9);
  oval(0,1.418,.04,.24,.118,.17,coat);
  box(0,1.103,.24,.329,.35,.21,jeans);box(0,1.124,.346,.26,.144,.04,0x35435c);
@@ -112,7 +113,7 @@ function deliveryTruck(far){
  }
 }
 function vehicleMesh(type,active,near,far,npc=false){
- let key=type+'-'+ +npc+'-'+ +active+'-'+ +near+'-'+ +far+'-'+ +(active&&braking);
+ let key=type+'-'+ +npc+'-'+ +active+'-'+ +near+'-'+ +far+'-'+ +(active&&braking)+(active&&isBike9(type)?("-"+jacket10):"");
  if(models3D.has(key))return models3D.get(key);
  let old=crowd,m=[],col=models[type]?.[2],two=isBike9(type),spin=roll;
  roll=0;crowd=m;m.wheels=[];at(0,0,0);platform=level(0);
@@ -125,7 +126,7 @@ function vehicleMesh(type,active,near,far,npc=false){
    rod(P(.151*s,1.36,-.05),P(.247*s,.985,-.398),.08,.05,0x0e776a,4);
    rod(P(.13*s,.847,.13),P(.166*s,.319,-.09),.119,.067,0x24314b,4)
   }
- }else if(type===9){bike6(0xb53a33,true,near,false);motorist()}else if(type===5)deliveryTruck(far);else if(far){
+ }else if(type===9){bike6(0xb53a33,true,near,false);motorist(active?jackets10[jacket10]:undefined)}else if(type===5)deliveryTruck(far);else if(far){
  const base=type===3?1.126:1.19;
  for(let z of type===2?[-1.335,.972]:two?[-.632,.632]:[-base,base]){
   const w=two?.078:.9;
@@ -134,7 +135,7 @@ function vehicleMesh(type,active,near,far,npc=false){
  box(0,.26,0,two?.42:1.76,two?.43:.61,two?1.51:3.67,col);
  box(0,.77,type===2?-1:0,two?.33:1.56,two?.17:.71,two?1.2:type===2?1.46:2.92,glass)
  }else if(two){
- bike6(col,type===1,near,active,type);if(active||npc){m.rider=m.length;motorist()}
+ bike6(col,type===1,near,active,type);if(active||npc){m.rider=m.length;motorist(active?jackets10[jacket10]:undefined)}
  }else car6(col,type,near,active);
  let Y=level(0);
  for(let i=0;i<m.length;i+=10)for(let j=i;j<i+9;j+=3)m[j+1]-=Y;

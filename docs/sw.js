@@ -1,7 +1,7 @@
 'use strict';
 // Cache only this walkthrough and same-scope assets actually used by the player.
 // Online requests always see the latest Pages response.
-const root=self.registration.scope,key='jelajah-padurenan-v9-'+root;
+const root=self.registration.scope,key='jelajah-padurenan-v10-'+root;
 self.addEventListener('install',ev=>ev.waitUntil((async()=>{
  const cache=await caches.open(key),doc=await fetch(root,{cache:'reload'});
  if(!doc.ok)throw new Error('Halaman belum tersedia');
@@ -10,7 +10,10 @@ self.addEventListener('install',ev=>ev.waitUntil((async()=>{
  await cache.addAll([...new Set([...files,'icon9.svg','sky7.webp','atlas7.webp','stylo8.glb.gz?v=8','walker9.glb.gz?v=90'])]);
  await cache.put(root,doc);await self.skipWaiting()
 })()));
-self.addEventListener('activate',ev=>ev.waitUntil(self.clients.claim()));
+self.addEventListener('activate',ev=>ev.waitUntil((async()=>{
+ for(const k of await caches.keys())if(k==='jelajah-padurenan-v9-'+root)await caches.delete(k);
+ await self.clients.claim()
+})()));
 self.addEventListener('fetch',ev=>{
  const req=ev.request;
  if(req.method!=='GET'||!req.url.startsWith(root))return;

@@ -28,3 +28,8 @@ body.observing9>:not(#survey9,#view,#rain9),#survey9[hidden]{display:none!import
 #survey9 button:hover{background:#ffffff3b}
 #survey9 a{display:block;font-size:12px;color:#ffce63;padding:5px 0}
 #survey9 #leave9{background:#e6f2e7;color:#1a3c31}
+#survey9{width:min(96vw,490px);gap:4px}
+#survey9>div{min-width:0;flex:1}
+#frame9{display:block;width:100%;border:none;border-radius:8px;padding:5px;font:600 13px system-ui;background:#245349;color:white;text-overflow:ellipsis}
+#survey9 #walk10{background:#ffcd68;color:#173d34;font-size:12px;font-weight:700;width:54px;padding:0}
+@media(max-width:370px){#survey9 button{width:35px}#frame9{font-size:11px}}

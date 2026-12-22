@@ -79,6 +79,50 @@ for(const mesh of root7.children){
 assert.equal(total7,N*3);assert(afterBytes9<before9);
 console.log({before9,afterBytes9});
 actor9=readActor9(actorFile9);
+assert.equal(surveyViews9.length,35);
+assert.equal(places.length,40);
+for(const line of [sara10,campus10,east10,park10,south10,lane10]){
+ const fn=survey(line),end=along10(line).at(-1);
+ for(let t=0;t<end;t+=.5){
+  const [x,z]=fn(t);
+  assert(!occupied(x,z,.4),'centre line at '+x+' '+z)
+ }
+}
+for(let j=0;j<2400;j++){
+ const x=245*sin(j*5.89),z=259*cos(j*17.23),e=(j%11)/5;
+ const full=lots.some(([a,b,w,d,r])=>abs((x-a)*cos(r)-(z-b)*sin(r))<w/2+e&&abs((x-a)*sin(r)+(z-b)*cos(r))<d/2+e);
+ assert.equal(occupied(x,z,e),full)
+}
+const raw10=root7.children.slice(),select10=cluster10(root7);
+let maximum10=0;
+for(const i of [0,14,19,21,22,26,29,31,33,34]){
+ const c=observation9(i);
+ for(const low of [true,false]){
+  const range=low?72:147;
+  select10(c,low,range);
+  const active=new Set(root7.children.flatMap(b=>b.children.filter(t=>t.visible)));
+  const expected=raw10.filter(t=>{
+   const {r,tier}=t.userData;
+   const limit=r+(tier===2?low?13:27:tier===1?low?28:49:range+c.y*.64);
+   return (tier!==2||c.y<35)&&Math.hypot(c.x-t.position.x,c.z-t.position.z)<limit
+  });
+  assert.equal(expected.length,active.size);assert(expected.every(t=>active.has(t)));
+  if(low)maximum10=Math.max(maximum10,active.size)
+ }
+}
+assert(maximum10<raw10.length/3);
+assert(afterBytes9<34e6);
+console.log({lowModeCandidates:maximum10,allTiles:raw10.length});
+const originalJacket=actor9.color.slice();
+for(let i=1;i<4;i++){dress10(i);assert(actor9.color.some((b,j)=>originalJacket[j]!==b))}
+dress10(0);assert.deepEqual(actor9.color,originalJacket);
+const clockStart10=time6;cycle10=7;
+for(let i=0;i<7;i++){
+ advance10(30);const sky=light6();assert(sky.rgb.every(Number.isFinite));assert(sky.night>=0&&sky.night<=1);
+ advance10(30)
+}
+assert.equal(clockStart10,time6);cycle10=0;resetCycle10();
+console.log('V10 road clearance, spatial indexing, tile visibility, day cycle and clothing passed');
 assert.equal(actor9.bones.length,15);assert(actor9.indices.length/3<4000);
 assert(actor9.indices.every(i=>i*3<actor9.vertices.length));
 go(29);gait=1;
@@ -96,7 +140,7 @@ for(let sign of [-1,1]){
 assert(occupied(4,-7.82,.17));
 for(let i=0;i<surveyViews9.length;i++){
  const c=observation9(i);
- assert(Math.hypot(c.x,c.z)<100&&Object.values(c).every(Number.isFinite));
+ assert(Math.hypot(c.x-5.75,c.z+1.2)<(i<12?100:i===17||i===25?266:250)&&Object.values(c).every(Number.isFinite));
  const geo=geo9(c.x,c.z),origin=surveyViews9[i];
  assert(abs(-6.3252614+geo.north/110580-origin[1])<.000001);
  assert(abs(106.9882698+geo.east/110650-origin[2])<.000001);

@@ -290,5 +290,21 @@ function trim9(type,col,front,rear,H){
   box(0,1.59,1.89,1.41,.081,.326,col);box(0,1.582,2.06,.472,.041,.021,0xb02f26);
   for(let i=0;i<5;i++)box(0,.293+i*.077,front-.063,.82+i*.047,.028,.03,i===4?chrome:ink)
  }
+ // Small fittings stay off the distant model.
+ if(type===4){
+  for(let s of [-1,1]){
+   rod(P(.53*s,.91,1.839),P(.72*s,1.236,1.524),.05,.042,0xaf2b23,5);
+   box(.48*s,.243,1.946,.214,.038,.018,0xbe352d);
+   rod(P(.8*s,.378,-.73),P(.8*s,.374,.77),.017,.017,ink,4)
+  }
+  rod(P(0,H,.8),P(0,H+.18,1.01),.021,.007,ink,4);
+  box(0,.258,rear+.062,.54,.038,.023,chrome)
+ }
+ if(type===2||van||mpv){
+  for(let s of [-1,1]){
+   box(s*.33,.259,front-.026,.218,.06,.032,0x3a3e41);
+   rod(P(.34*s,.873,front+(mpv?.66:.109)),P(.34*s+.24,.921,front+(mpv?.75:.15)),.015,.014,ink,4)
+  }
+ }
  if(van){box(-.443,.971,1.879,.32,.24,.032,ink);panelText('92',-.44,1.09,1.9,.037,cream)}
 }

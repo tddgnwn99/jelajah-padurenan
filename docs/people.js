@@ -11,7 +11,7 @@ const residents=[
 const walks=[paths[0].slice(1).reverse(),paths[1].slice(0,5),paths[2].slice(9,15),[[49,-42],[49,-12],[59,-6],[73,-13],[73,-43]]];
 walks.push(saba,kampung,simpang,raya,selatan,timur,[[-616,320],[-586,320]]);
 for(let j=4;j<walks.length;j++)for(let i=0;i<[4,5,3,6,4,6,2][j-4];i++)residents.push([j,i*51+7,1.17,[0x39977b,0xbc6356,0x3b6590,0xe9984f][i%4],0x324057,i%3]);
-for(let [path,amount] of [[sili,4],[tirta,7],[sunda,5],[surya,3],[baru,2]]){
+for(let [path,amount] of [[sili,4],[tirta,7],[sunda,5],[surya,3],[baru,2],[sara10,6],[campus10,4],[south10,3],[lane10,6],[park10,3],[east10,2]]){
  let j=walks.push(path)-1;
  for(let i=0;i<amount;i++)residents.push([j,i*44+7,1.21,[0x246e78,0xab6148,0x657990,0xb58535][i%4],0x35344a,i%3])
 }
@@ -22,7 +22,7 @@ const trail=walks.map(p=>{
 function walkAt(route,t){
  const {m,len}=trail[route],s=((t%(len*2))+len*2)%(len*2),dir=s>len?-1:1,k=dir>0?s:len*2-s;
  let q=m.find(q=>q.end>=k)||m[m.length-1],u=k-q.start;
- let side=dir*(route===11?4.48:route===12?4.05:route===13?5.07:route>=14?1.38:route===7?4.28:route===4?.54:route>=4?.86:.61)*clamp(Math.min(k,len-k)/1.45,0,1);
+ let side=dir*(route>=16?[5.33,1.28,.81,1.11,4.22,.92][route-16]:route===11?4.48:route===12?4.05:route===13?5.07:route>=14?1.38:route===7?4.28:route===4?.54:route>=4?.86:.61)*clamp(Math.min(k,len-k)/1.45,0,1);
  return [q.a+u*q.dx-side*q.dz,q.b+u*q.dz+side*q.dx]
 }
 function walker(i,x,z,r,phase,shirt,pants,style,far){

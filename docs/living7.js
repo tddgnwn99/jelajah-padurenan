@@ -25,6 +25,10 @@ streetPath7([...paths[0]].reverse(),.6,3,[6],3.5);
 streetPath7([...paths[2].slice(0,13)].reverse().concat(saba.slice(1)),.51,4,[6],3.65);
 streetPath7(kampung.concat(simpang.slice(1)),.64,5,[6],3.9);
 streetPath7(baru,.79,2,[6],4.2);
+streetPath7(sara10,1.95,4,[4,6,2,6],6.6);
+streetPath7(lane10,.61,4,[6],3.72);
+streetPath7(south10,.49,2,[6],3.26);
+streetPath7(park10,1.89,3,[6,4,6],6.15);
 const busStop7=[-631.6,317.7];
 function tickTraffic7(dt){
  if(!cars7)return;
@@ -116,6 +120,9 @@ function passing(c){
  }
 }
 const villagers7=[
+ ['Pak Adi','ojek',75.1,-126,-1.55,0x477562,'Kalau mau ke lapangan, cari gang di balik tembok.'],
+ ['Mbak Ria','sapu',86.4,122.88,3.05,0xe0a540,'Hati-hati, ada selokan di depan warung.'],
+ ['Mas Gilang','paket',140.3,101,0,0xb55236,'Ikuti gang ke selatan sampai simpang Saba.'],
  // place, activity, position, heading, shirt, spoken response
  ['Bu Rini','sapu',4.79,-10.43,-1.75,0xe87745,'Sore-sore enaknya keliling kampung, ya!'],
  ['Pak Udin','duduk',14.83,-14.24,-1.19,0x27777c,'Mari mampir, istirahat dulu.'],

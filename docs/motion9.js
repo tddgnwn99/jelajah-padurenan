@@ -19,6 +19,20 @@ function readActor9(data){
  }
  return {vertices,joints,points:new Float32Array(vertices.length),color:get(a.COLOR_0,Uint8Array,4),indices:get(mesh.indices,Uint16Array,1),bones:model.skins[0].joints.map(()=>new THREE.Matrix4())}
 }
+const jackets10=[0x138473,0xbc5037,0x385b9f,0xe4a336];
+let jacket10=0;
+function dress10(index){
+ jacket10=index;
+ if(!actor9)return;
+ const base=actor9.baseColor??=actor9.color.slice(),c=jackets10[index];
+ actor9.color.set(base);
+ if(!index)return;
+ for(let i=0;i<base.length;i+=4){
+  const q=base[i+1]/132;
+  if(abs(base[i]-19*q)>1.2||abs(base[i+2]-115*q)>1.2||q<.3)continue;
+  for(let k=0;k<3;k++)actor9.color[i+k]=Math.min(255,Math.round((c>>(16-8*k)&255)*q))
+ }
+}
 async function loadActor9(){
  if(!globalThis.DecompressionStream||typeof THREE==='undefined')return;
  try{
@@ -26,7 +40,7 @@ async function loadActor9(){
   if(!response.ok)throw Error(response.status);
   let data=await response.arrayBuffer();
   if(new Uint8Array(data)[0]===31)data=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  actor9=readActor9(data);dirty=true
+  actor9=readActor9(data);dress10(jacket10);dirty=true
  }catch(err){console.warn('Karakter ringan aktif',err)}
 }
 function animate9(dt,s,f){
@@ -49,11 +63,13 @@ function person9(x,z,y,r,boarding=0){
  const hip=.91+bob-.04*run-impact9-.06*air9-.24*boarding;
  const lean=.035+.154*run+.27*impact9+.19*boarding;
  const twist=.128*sin(phase)*walk;
+ const sway=(1-walk)*(1-air9)*sin(townTime*1.38)*.034;
+ const bank=clamp(deltaAngle(pos.yaw-r),-.45,.45)*walk*.16;
  function pose(i,x,y,z,pitch=0,yaw=0,roll=0){
   bones[i].makeRotationFromEuler(euler9.set(pitch,yaw,roll,'YXZ')).setPosition(x,y,z)
  }
  pose(0,0,hip,0,0,-twist*.48);
- pose(1,0,hip+.07,0,lean,twist,.026*sin(phase)*walk);
+ pose(1,0,hip+.07,0,lean,twist,.026*sin(phase)*walk+sway-bank);
  pose(2,0,hip+.566,.506*sin(lean),-.033,clamp(deltaAngle(pos.yaw-heading9),-.5,.5)+.105*sin(townTime*1.37)*(1-walk));
  at(x,z,r);platform=y;
  if(!air9&&!boarding)spot(0,0,.26,.32,0x684d37,.055,8);
@@ -70,8 +86,8 @@ function person9(x,z,y,r,boarding=0){
   pose(b,s*.105,hip-.01,0,-Math.atan2(kz,hip-.01-ky));
   pose(b+1,s*.105,ky,kz,-Math.atan2(f-kz,ky-ankle));
   pose(b+2,s*.105,ankle,f,.34*lift+.16*air9);
-  const upper=.18+swing*(.58+.3*run)-air9*.42-.8*boarding,lower=upper-.31-run*.76-.52*boarding;
-  const ax=s*.204,ay=hip+.443,az=.36*sin(lean)-s*.18*twist;
+  const upper=.18+s*sway+swing*(.58+.3*run)-air9*.42-.8*boarding,lower=upper-.31-run*.76-.52*boarding;
+  const ax=s*.204+.38*(bank-sway),ay=hip+.443,az=.36*sin(lean)-s*.18*twist;
   const ex=ax+s*(.046+air9*.17),ey=ay-.307*cos(upper),ez=az-.307*sin(upper);
   pose(b+3,ax,ay,az,upper,0,s*(.145+air9*.56));
   pose(b+4,ex,ey,ez,lower);

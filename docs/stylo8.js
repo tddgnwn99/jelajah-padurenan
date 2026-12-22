@@ -219,7 +219,8 @@ function stepBike8(dt,v){
  const dy=surface5(v.x+x,v.z+z,v.deck)+surface5(v.x-x,v.z-z,v.deck)-2*surface5(v.x,v.z,v.deck);
  const dirt=abs(v.x)<5&&v.z<39&&v.z> -65;
  const bumps=abs(v.x)<1.57?Math.max(0,1-Math.min(abs(v.z-55),abs(v.z-82),abs(v.z-99))/.57):0;
- const road=clamp(dy*.28,-.032,.032)+.068*bumps+(dirt?.014:.004)*sin(travel8*3.1)*Math.min(1,abs(speed)*.32);
+ const joints=abs(v.x-139)<11&&v.z>12&&v.z<125?.006*sin(v.z*2.095):0;
+ const road=joints+clamp(dy*.28,-.032,.032)+.068*bumps+(dirt?.014:.004)*sin(travel8*3.1)*Math.min(1,abs(speed)*.32);
  velocity8+=((road-bump8)*135-velocity8*17)*dt;
  bump8+=velocity8*dt;
  if(dropping8&&!mount8){park();updateUI()}
@@ -229,9 +230,9 @@ function rider8(base,rig,first){
  const out=crowd,prev=platform;
  at();platform=0;crowd=[];
  const seat=rig[0],hand=rig[1],u=mount8*mount8*(3-2*mount8),shift=mountSide8*(1-u)*.48;
- const coat=0x0b7369,jeans=0x273b50;
+ const coat=jackets10[jacket10],jeans=0x273b50;
  const point=(x,y,z,j=seat)=>new THREE.Vector3(x,y,z).applyMatrix4(j).toArray();
- const hip=.842+.094*(1-u)+.057*sin(u*PI);
+ const hip=.842+.094*(1-u)+.057*sin(u*PI)-.41*bump8;
  const head=[shift,hip+.755,.065];
  const ball=(p,w,h,d,col,n=8)=>oval(...p,w,h,d,col,n);
  if(!first){

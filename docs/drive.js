@@ -206,6 +206,9 @@ function drive(dt,f,s){
  target=Math.min(top,plan[0],Math.sqrt(plan[1]**2+9*apart(a,q)),returning&&pos.z< -115&&pos.x>-61?6.5:returning&&pos.x< -160?11:pos.x< -590?11.5:pos.x< -205?8:pos.z>86?6.4:8.6);
  slow=target<speed?7:accel
  }
+ // Wet tyres take slightly longer to settle. Keep scripted route timing deterministic.
+ const wet=pilot?0:wet9[weather9];
+ if(stopNow||speed*target<0)slow*=1-.165*wet*ratio;
  const response=!s?17:steerValue*s<0?15:11.8-4.8*ratio;
  steerValue=mix(steerValue,clamp(s,-1,1),1-Math.exp(-dt*response));
  if(!s&&abs(steerValue)<.001)steerValue=0;
@@ -241,7 +244,7 @@ function drive(dt,f,s){
  // The rider owns the heading off-road. Tight low-speed turns, calmer at speed.
  if(!leavePorch8){
   const angular=steering9*[1.83,1.74,1.27,1.24,1.42,1.03,2.03,1.66,1.31][v.type]/(1+ratio*ratio*1.16);
-  v.yaw+=steerValue*dt*angular*clamp(speed/(two?2.62:3.8),-1,1)
+  v.yaw+=steerValue*dt*angular*(1-.114*wet*ratio)*clamp(speed/(two?2.62:3.8),-1,1)
  }
  let n=Math.ceil(abs(travel)/.15);
  for(let i=0;i<n;i++){
@@ -255,7 +258,7 @@ function drive(dt,f,s){
  }
  }
  if(abs(speed)>.01||s||abs(driverAim)>.001||pos.yaw!==v.yaw+driverAim||pos.x!==v.x||pos.z!==v.z)dirty=true;
- let load=clamp((target-speed)*.007,-.057,.044);
+ let load=clamp((target-speed)*.007,-.057,.044)*(two?1:v.type===5?.46:.7);
  pitchLoad+=(load-pitchLoad)*(1-Math.exp(-dt*5.5));
  if(pilot)leavePorch8=false;
  if(pilot)steerValue=clamp(deltaAngle(v.yaw-lastYaw)/dt*.46,-1,1);

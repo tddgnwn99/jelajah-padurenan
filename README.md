@@ -2,7 +2,29 @@
 
 **[Mainkan Jelajah Padurenan](https://tddgnwn99.github.io/jelajah-padurenan/)**
 
-Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V9.0 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.0 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+
+## V10.0 • Dari rumah hijau sampai radius 250 m
+
+Pilih **Ruko Saraswati**, **Warung Saba**, **Padurenan Baru**, **Belokan Tirta**, **Jalan Gempol** atau **Simpang kampung** di halaman pembuka. Ketuk peta kecil untuk melihat lingkaran 250 m dari rumah hijau. Pemain tetap bisa menjelajah ke luar lingkaran.
+
+Setelah masuk, pilih **Lokasi → Bandingkan**. Pilih satu dari 35 sudut, lalu buka **Street View** untuk melihat panorama terdekat di Google Maps. **Ke sini** memindahkan pemain ke sudut tersebut dengan berjalan kaki. Tombol × mengembalikan pandangan semula.
+
+| Referensi | Patokan |
+| --- | --- |
+| [K Teknik](https://maps.app.goo.gl/UPwUv32LN9ryZMmx6) | Titik acuan gang depan rumah hijau |
+| [Saba](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.326345,106.9882868&heading=111) | Selokan, akses teras, karung di tepi tembok dan gerbang merah |
+| [Padurenan Baru](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.3249012,106.9891421&heading=337) | Jalur beton sempit, lapangan dan tembok panel |
+| [Saraswati](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.3242892,106.9891432&heading=14) | Ruko dua lantai dengan jendela lebar dan deretan parkir |
+| [Tirta](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.3245984,106.9873681&heading=183) | Jalan melengkung, ruang hijau dan pepohonan |
+| [Gempol](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.326086,106.9901238&heading=153) | Tembok kampus dan vegetasi tepi jalan |
+
+Sebanyak 33 sudut berada di dalam radius tersebut. Dua sudut tambahan di ujung kampung dan rumpun bambu berjarak sekitar 261–265 m. Sebagian sudut memakai titik yang sama dengan arah berbeda. Referensi mencakup 2019, 2022 dan 2025. Google dapat menampilkan tahun lain. Sambungan antar titik, elevasi, kontur danau, bangunan yang tertutup, warna serta posisi kendaraan merupakan perkiraan. Pemandangan disusun dengan geometri sendiri tanpa menyertakan foto panorama.
+
+- **Suasana** menyediakan siklus pencahayaan 7 atau 21 menit. Waktu tetap menjadi pilihan awal. Pilih warna jaket lalu gunakan TPS. Hujan menambah suara air dan sedikit memperpanjang jarak pengereman pada kecepatan tinggi.
+- Ada lima kendaraan tambahan yang bisa dinaiki di area baru. Mobil latar di parkiran hanya dekorasi. Gunakan titik kuning di peta untuk mencari kendaraan yang bisa dinaiki.
+- Renderer WebGL memilah kelompok objek berdasarkan jarak. Pemeriksaan tabrakan memakai indeks area 16 m. Untuk HP dengan grafis terbatas, pilih **Hemat** di pengaturan kualitas.
+- Uji lokal memeriksa 35 kamera, ruang bebas setiap 0,5 m di tengah enam ruas, dua perjalanan otomatis, pilihan warna, siklus hari dan hasil pemilahan objek. Pengukuran ini tidak mengukur FPS di HP fisik.
 
 ## V9.0 • Sekitar rumah hijau
 
@@ -75,7 +97,7 @@ GitHub Pages menerbitkan branch `main`. Jika sumbernya `/(root)`, halaman utama 
 - Sunting isi `docs/` di clone terbaru. Gunakan path relatif dan perbarui parameter versi file yang berubah.
 - Jalankan `node tools/check.cjs` untuk memeriksa referensi file, memvalidasi geometri Three.js, titik awal, simulasi lalu lintas dan dua rute. Gunakan Node.js 20 atau lebih baru.
 - Periksa tampilan desktop, portrait dan landscape.
-- Dari clone dengan Git yang sudah terautentikasi, `node tools/release.cjs "V9 - Perbarui kendaraan"` menjalankan uji lalu melakukan commit dan push untuk perubahan game di `docs/`. Perintah ini menolak tujuan lain, konflik versi dan file di luar pola rilis.
+- Dari clone dengan Git yang sudah terautentikasi, `node tools/release.cjs "V10 - Perbarui kendaraan"` menjalankan uji lalu melakukan commit dan push untuk perubahan game di `docs/`. Perintah ini menolak tujuan lain, konflik versi dan file di luar pola rilis.
 - Untuk perubahan selain file game, tinjau dan commit secara terpisah. Jangan simpan kredensial dalam repo.
 
 Pengaturan pemain dan catatan koreksi berada di penyimpanan lokal browser masing-masing. Data lokal tidak berpindah antar-domain.

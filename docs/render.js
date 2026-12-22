@@ -20,7 +20,7 @@ function staticTri(a,b,c,col,light){
  if(col===0x599894)mat=2;
  else if(col===0x978c79)mat=3;
  else if(col===0xffecaf||col===0xfff1ac)mat=5;
- else if(groundPass&&[0x84817c,0x616368,0xb9ad99,0xc1ab93,0xb5a695,0xcfb799].includes(col))mat=1;
+ else if(groundPass&&[0x757575,0xc2b7a3,0x84817c,0x616368,0xb9ad99,0xc1ab93,0xb5a695,0xcfb799].includes(col))mat=1;
  else if(groundPass&&[0xab7353,0xb67e57,0xb99a6d,0xa88a61,0xbca074,0xb89668,0xae845f,0xb88d69,0xb38866,0xb6936f].includes(col))mat=4;
  else if((col>>8&255)>(col>>16)*1.13&&(col>>8&255)>(col&255)*1.35&&a[1]>3)mat=6;
  if(surfaceKind7)mat=surfaceKind7;
@@ -161,7 +161,7 @@ function draw(c,moving){
  W=w;H=h;CX=W/2;CY=H/2;if(gl)gpu.resize(W,H);else{ctx.canvas.width=W;ctx.canvas.height=H;buffer=ctx.createImageData(W,H);pixels=new Uint32Array(W*H);depth=new Float32Array(W*H)}}
  sx=sin(c.yaw);cz=cos(c.yaw);sp=sin(c.pitch);cp=cos(c.pitch);fx=Math.max(H*.686,W*.454)*c.zoom;
  if(gl){gpu.render(c,walkers(c));return}
- let key=[time6,leafClip9(),W,H,c.x,c.y,c.z,c.yaw,c.pitch,c.zoom].join('/');
+ let key=[time6,lightStep10,weather9,leafClip9(),W,H,c.x,c.y,c.z,c.yaw,c.pitch,c.zoom].join('/');
  if(!gl&&!moving&&bgKey===key){
  let data=walkers(c),r=damage(data),a=lastRect;lastRect=r;
  if(a&&r)r=[Math.min(a[0],r[0]),Math.min(a[1],r[1]),Math.max(a[2],r[2]),Math.max(a[3],r[3])];else r=a||r;

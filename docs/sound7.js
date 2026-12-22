@@ -1,6 +1,6 @@
 'use strict';
 // Small, reusable procedural sounds. All audio is unlocked by the sound button.
-let road8=null,lastTick8=-1,brakingSound8=false;
+let rainfall10=null,road8=null,lastTick8=-1,brakingSound8=false;
 let mix7=null,noise7=null,hum7=null,waterAudio7=null,nextAudio7=0,nextStep7=0,nextSong7=0,volume7=.65;
 function buildMixer7(){
  if(mix7)return;
@@ -15,7 +15,7 @@ function buildMixer7(){
   o.connect(f).connect(g);if(p)g.connect(p).connect(mix7);else g.connect(mix7);
   o.start();return {o,g:g.gain,p:p?.pan}
  }
- hum7=loop(87,true);waterAudio7=loop(860,false);road8=loop(1150,false)
+ hum7=loop(87,true);waterAudio7=loop(860,false);road8=loop(1150,false);rainfall10=loop(4600,false)
 }
 function cue7(hz,to,duration,level,pan=0,delay=0,timbre='sine'){
  if(!singing||!mix7)return;
@@ -39,7 +39,7 @@ function horn7(){
 }
 function hush7(){
  if(!mix7)return;
- for(let node of [hum7,waterAudio7,road8])node.g.setTargetAtTime(0,audio.currentTime,.08)
+ for(let node of [hum7,waterAudio7,road8,rainfall10])node.g.setTargetAtTime(0,audio.currentTime,.08)
 }
 function environmentAudio7(){
  if(!singing||onHome||!audio||townTime<nextAudio7)return;
@@ -63,11 +63,14 @@ function environmentAudio7(){
  hum7.g.setTargetAtTime(factor*.074*(1-closest/38)**2,t,.104);
  hum7.p?.setTargetAtTime(side,t,.08);
  if(passer)hum7.o.frequency.setTargetAtTime((isBike9(passer.type)?82:44)+4.6*passer.v,t,.095);
- const lake=distanceTo5(water5,pos.x,pos.z);
+ const lake=Math.min(distanceTo5(water5,pos.x,pos.z),distanceTo5(pond10,pos.x,pos.z));
+ const rain=weather9===4?.097:weather9===3?.033:0;
+ rainfall10.g.setTargetAtTime(rain*(rain&&floor81(pos.x,pos.z)>here5()+1.84?.28:1),t,.46);
  waterAudio7.g.setTargetAtTime(.066*factor*clamp(1-lake/32,0,1),t,.15);
  if(!vehicle&&!flying&&!orbit&&gait>.28&&townTime>=nextStep7){
-  nextStep7=townTime+(held.ShiftLeft?.207:.328);
+  nextStep7=townTime+(held.ShiftLeft||boost9?.207:.328);
   const dirt=pos.x>-8&&pos.x<8&&pos.z<38&&pos.z>-57;
+  if(wet9[weather9]>.2)cue7(3970,510,.133,.042*wet9[weather9],0,.04,'noise');
   cue7(dirt?2250:935,0,.133,.075,0,0,'noise');cue7(dirt?145:225,61,.127,.049)
  }
  if(townTime<nextSong7)return;

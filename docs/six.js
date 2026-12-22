@@ -9,7 +9,26 @@ const lights6=[
  ['19.00','Petang','#253768','#826486',[.494,.518,.657],.08,.71],
  ['22.00','Malam','#0a1734','#253953',[.25,.33,.48],0,1]
 ].map(([hr,name,blue,low,rgb,sun,night])=>({hr,name,blue,low,rgb,sun,night,fog:low.slice(1).match(/../g).map(x=>parseInt(x,16)/255)}));
-const light6=()=>lights6[time6];
+let cycle10=0,phase10=0,lightStep10=-1,skyMix10=null,refreshClock10;
+const light6=()=>skyMix10||lights6[time6];
+function resetCycle10(){
+ phase10=0;lightStep10=-1;skyMix10=null
+}
+function advance10(dt){
+ if(!cycle10||photo9||survey9!==null)return;
+ phase10+=dt*7/(60*cycle10);
+ if(phase10>=1){
+  phase10-=1;time6=(time6+1)%7;skyMix10=null;lightStep10=-1;
+  refreshClock10?.()
+ }
+ const step=Math.floor(phase10*100);
+ if(step===lightStep10)return;
+ lightStep10=step;
+ const a=lights6[time6],b=lights6[(time6+1)%7],q=step/100;
+ const blend=(u,v)=>mix(u,v,q*q*(3-2*q));
+ skyMix10={...a,rgb:a.rgb.map((v,i)=>blend(v,b.rgb[i])),fog:a.fog.map((v,i)=>blend(v,b.fog[i])),night:blend(a.night,b.night),sun:blend(a.sun,b.sun)};
+ dirty=true
+}
 function pixelLimit6(moving){
  if(quality6!=='auto')return {low:328000,mid:780000,high:1620000,ultra:2580000}[quality6];
  const max=matchMedia('(pointer: coarse)').matches?735000:1540000;
@@ -42,11 +61,12 @@ function initSix(){showroom6();
  for(let [i,m] of lights6.entries()){
  let b=document.createElement('button');b.style.setProperty('--sky',m.blue);b.style.setProperty('--low',m.low);
  b.innerHTML='<i></i><strong>'+m.hr+'</strong><small>'+m.name+'</small>';
- b.onclick=()=>{time6=i;settings();if(!onHome){hide();notice(m.name+' · '+m.hr)}};
+ b.onclick=()=>{time6=i;resetCycle10();settings();if(!onHome){hide();notice(m.name+' · '+m.hr)}};
  $('#times6').append(b)
  }
  $('#quality6').onchange=e=>{quality6=e.target.value;budget6=perf6=0;settings();if(!onHome){hide();notice('Grafis · '+e.target.selectedOptions[0].text)}};
  settings();
+ refreshClock10=settings;
  d.onclick=()=>{menu('#panel6');pane.scrollTop=0;refresh()};
  function refresh(){
  $('#export6').hidden=!notes6.length;

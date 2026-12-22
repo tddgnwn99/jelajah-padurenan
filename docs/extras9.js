@@ -24,6 +24,9 @@ function setupChart9(){
   g.save();g.translate(w/2,h/2);g.scale(k,k);g.rotate(.262);g.translate(-x,-z);
   g.fillStyle='#99be86';g.fillRect(42,-61,42,64);
   g.fillStyle='#81bfca';g.beginPath();for(let a of water5)g.lineTo(...a);g.fill();
+  g.beginPath();for(let a of pond10)g.lineTo(...a);g.fill();
+  g.save();g.strokeStyle='#498c7d';g.lineWidth=1.4/k;g.setLineDash([5/k,5/k]);
+  g.beginPath();g.arc(5.75,-1.2,250,0,2*PI);g.stroke();g.restore();
   g.fillStyle='#d6c5a8';
   for(const [a,b,u,v,r] of lots){g.save();g.translate(a,b);g.rotate(-r);g.fillRect(-u/2,-v/2,u,v);g.restore()}
   g.lineCap=g.lineJoin='round';
@@ -38,7 +41,7 @@ function setupChart9(){
   point(pos.x,pos.z,7,'#1164ab');g.restore();
   g.font='bold 12px system-ui';g.lineWidth=3;g.strokeStyle='#fffdf3';g.fillStyle='#194334';
   const used=[];
-  for(let i of [0,8,18,4,5,2,19,23,3,15,10,26,31,33,17]){
+  for(let i of [0,8,34,35,37,38,36,39,18,4,5,2,19,23,3,15,10,26,31,33,17]){
    let [name,,a,b]=places[i],u=w/2+k*((a-x)*cos(.262)-(b-z)*sin(.262)),v=h/2+k*((a-x)*sin(.262)+(b-z)*cos(.262))-12;
    u-=g.measureText(name).width/2;
    if(u<0||u>w-50||v<10||v>h||used.some(([a,b])=>abs(a-u)<106&&abs(b-v)<25))continue;
@@ -134,7 +137,30 @@ const surveyViews9=[
  ['Simpang barat',-6.3256332,106.9881504,284],
  ['Saung',-6.3255931,106.9880919,105],
  ['Gang beton',-6.3258178,106.9880991,3],
- ['Pagar selatan',-6.3260818,106.9880242,15]
+ ['Pagar selatan',-6.3260818,106.9880242,15],
+ ["Saba teras", -6.3262497, 106.987848, 94],
+ ["Saba karung", -6.326345, 106.9882868, 111],
+ ["Saba warung", -6.3265439, 106.9886883, 110],
+ ["Simpang kampung", -6.3266951, 106.9891112, 15],
+ ["Gang seng", -6.3272384, 106.9889603, 20],
+ ["Teras jemuran", -6.326999, 106.9899236, 291],
+ ["Tikungan hijau", -6.3258427, 106.9894602, 0],
+ ["Tembok lapangan", -6.3249012, 106.9891421, 337],
+ ["Ruko Saraswati", -6.3242892, 106.9891432, 14],
+ ["Parkir timur", -6.3251541, 106.989741, 132],
+ ["Minimarket Saraswati", -6.3234611, 106.9893313, 195],
+ ["Jalan Gempol", -6.326086, 106.9901238, 153],
+ ["Kebun pisang", -6.3261183, 106.9870678, 277],
+ ["Rumpun bambu", -6.3265039, 106.9862756, 79],
+ ["Belokan Tirta", -6.3245984, 106.9873681, 183],
+ ["Gang sebelah", -6.3252614, 106.9882698, 157],
+ ["Lengkung utara", -6.3238899, 106.9887359, 164],
+ ["Menuju jembatan", -6.3234497, 106.9886585, 20],
+ ["Halaman karung", -6.3248051, 106.9883727, 177],
+ ["Gerbang kuning", -6.325314, 106.9893372, 153],
+ ["Teras bertingkat", -6.3261036, 106.9893838, 187],
+ ["Kios pintu biru", -6.3265536, 106.9892158, 296],
+ ["Belokan Saraswati", -6.3244743, 106.9891241, 179]
 ];
 let survey9=null;
 // The southern concrete stretch deviates from the 15° grid by about 2°.
@@ -151,16 +177,33 @@ function observation9(index){
  const a=PI/12,u=e*cos(a)-n*sin(a),z=-e*sin(a)-n*cos(a),x=u+offset9(u,z);
  return {x,z,y:level(z,x)+2.12,yaw:h*PI/180-a,pitch:-.0873,zoom:innerWidth<innerHeight?.71:1.095}
 }
+function indexYear10(i){
+ if(i<12)return '2019–22';
+ return [21,27,30].includes(i)?'2019':'2025'
+}
 function surveyMode9(index){
  survey9=index===null?null:(index+surveyViews9.length)%surveyViews9.length;
  hide();resetInput();dirty=true;$('#survey9').hidden=survey9===null;
  document.body.classList.toggle('observing9',survey9!==null);
  if(survey9===null)return;
  const [name,lat,lon,heading]=surveyViews9[survey9];
- $('#frame9').textContent=(survey9+1)+'/'+surveyViews9.length+' · '+name;
+ $('#frame9').value=survey9;
+ const year=indexYear10(survey9);
+ $('#street9').textContent='Street View ↗ · '+year;
  $('#street9').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat+','+lon+'&heading='+heading+'&pitch=-5&fov=85'
 }
 function setup9(){
+ const select=$('#frame9');
+ surveyViews9.forEach(([name],i)=>{
+  const o=document.createElement('option');
+  o.value=i;o.textContent=(i+1)+' · '+name;select.append(o)
+ });
+ select.onchange=()=>surveyMode9(+select.value);
+ $('#walk10').onclick=()=>{
+  const c=observation9(survey9);
+  surveyMode9(null);go(0);Object.assign(pos,{x:c.x,z:c.z,yaw:c.yaw,pitch:c.pitch,deck:layer5(c.x,c.z,false)});
+  selected=-1;resetFeet81();updateUI();dirty=true
+ };
  $('#compare9').onclick=()=>surveyMode9(0);
  $('#prev9').onclick=()=>surveyMode9(survey9-1);
  $('#next9').onclick=()=>surveyMode9(survey9+1);
@@ -177,6 +220,7 @@ function setup9(){
  btn.onlostpointercapture=btn.onpointercancel=btn.onpointerup=()=>{boost9=false;btn.classList.remove('pressed')};
  $('#jump9').onclick=()=>jump81(performance.now());
  for(const [id,apply] of [
+  ['cycle10',n=>{cycle10=n;resetCycle10()}],['jacket10',dress10],
   ['weather9',n=>weather9=n],['steer9',n=>steering9=n/100],
   ['scale9',n=>document.body.style.setProperty('--size9',n/100)],
   ['shift9',n=>document.body.style.setProperty('--dy9',-n+'px')]
