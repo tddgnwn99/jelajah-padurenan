@@ -168,7 +168,9 @@ function setup(){
  info.textContent=gl?'Three.js · '+(gpu.webgl2?'WebGL 2':'WebGL'):'Mode ringan · Canvas';
 }
 function draw(c,moving){
- cam=c;movingFog=moving&&!gl?.013:.0095;let ratio=gl?Math.min(1.85,devicePixelRatio,Math.sqrt(pixelLimit6(moving||walkersVisible&&!!focus103)/(innerWidth*innerHeight))):Math.min(1.7,Math.sqrt((moving?(quality6==="low"?112000:180000):quality6==="low"?520000:quality6==="mid"?840000:1270000)/(innerWidth*innerHeight)));
+ const entry=performance.now();
+ fast105=!gl&&moving&&!photo9&&(quality6==='low'||quality6==='auto'&&slowCPU105>=3);
+ cam=c;movingFog=moving&&!gl?.013:.0095;let ratio=gl?Math.min(1.85,devicePixelRatio,Math.sqrt(pixelLimit6(moving||walkersVisible&&!!focus103)/(innerWidth*innerHeight))):Math.min(1.7,Math.sqrt((fast105?78000:moving?(quality6==="low"?112000:180000):quality6==="low"?520000:quality6==="mid"?840000:1270000)/(innerWidth*innerHeight)));
  let w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio);
  if(W!==w||H!==h){
  W=w;H=h;CX=W/2;CY=H/2;if(gl)gpu.resize(W,H);else{ctx.canvas.width=W;ctx.canvas.height=H;buffer=ctx.createImageData(W,H);pixels=new Uint32Array(W*H);depth=new Float32Array(W*H)}}
@@ -191,7 +193,7 @@ function draw(c,moving){
  bgKey='';
  depth.fill(0);
  if(!clusters)clusterCells();
- let range=!moving?118:64;
+ let range=!moving?118:fast105?40:64;
  for(let area of clusters){
  if(abs(area.x-c.x)>range+area.r+c.y||abs(area.z-c.z)>range+area.r+c.y)continue;
  for(let g of area.items){
@@ -199,13 +201,19 @@ function draw(c,moving){
  if(dist>(g.d===2?(moving&&!gl||quality6==="low"?11:26):g.d===1?moving&&!gl||quality6==="low"?24:45:range+c.y*.6)||(g.d===2&&c.y>39))continue;
  let d=x*sx-z*cz,hh=g.h/2-c.y;
  if(d*cp+hh*sp+g.r+g.h/2<0||abs(x*cz+z*sx)>(d*cp+hh*sp)*CX/fx+g.r*1.8+g.h*.65)continue;
- drawCell(g)
+ if(fast105&&g.d&&dist>(g.d===2?3:9))continue;
+ drawCell(fast105&&dist>1.5?simplify105(g):g)
  }}
- detailsCanvas102(c,moving);
+ if(!fast105)detailsCanvas102(c,moving);
  const data=walkers(c);
  if(!moving){
  if(!bgDepth||bgDepth.length!==depth.length){bgDepth=new Float32Array(depth.length);bgColor=new Uint32Array(pixels.length)}
  bgDepth.set(depth);bgColor.set(pixels);lastRect=damage(data);bgKey=key
  }
- drawCell({data});finish()
+ drawCell({data});
+ if(fast105)software105();else finish();
+ if(moving&&quality6==='auto'){
+  const ms=performance.now()-entry;
+  if(ms>66)slowCPU105=Math.min(12,slowCPU105+1);else if(ms<19)slowCPU105=Math.max(0,slowCPU105-1)
+ }
 }

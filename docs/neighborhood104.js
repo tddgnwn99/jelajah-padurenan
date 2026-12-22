@@ -57,17 +57,17 @@ function actions104(){
   const v=vehicle||closestVehicle();
   if(v){
    const names=['Krem','Hijau','Burgundi','Biru','Grafit'];
-   names.forEach((name,i)=>add('Cat '+name.toLowerCase(),()=>{
-    if(!v.type)v.paint8=i;else v.tint104=colors8[i];
+   names.forEach((name,i)=>add('Cat '+name.toLowerCase()+(play105.free?'':' · Rp9.000'),()=>{
+    if(!pay105(9))return;if(!v.type)v.paint8=i;else v.tint104=colors8[i];
     notice('Warna '+name.toLowerCase()+' terpasang');cue7(2200,440,.41,.047,0,0,'noise')
    }))
   }
  }
  if(!vehicle){
   if(id===1){
-   add(drink104?'Minum es teh':'Beli es teh',()=>{
+   add(drink104?'Minum es teh':play105.free?'Beli es teh':'Beli es teh · Rp3.000',()=>{
     if(drink104){if(!tps)perspective();drink104=0;gesturePlayer104('drink',2.3);cue7(1300,442,.51,.03,0,0,'noise');notice('Segar!')}
-    else{drink104=1;notice('Es teh siap. Buka lagi untuk minum.');cue7(934,1280,.22,.034)}
+    else{if(!pay105(3))return;drink104=1;notice('Es teh siap. Buka lagi untuk minum.');cue7(934,1280,.22,.034)}
    });sit(seats103[3])
   }
   if(id===2)sit(saung104);
@@ -134,6 +134,7 @@ function drawBall104(){
 }
 function localScene104(c){
  if(rearPass101||c.y>28)return;
+ lakeside105(c);
  const q=focus103;
  if(prefs103.animals&&peopleOn&&time6>4&&!rain103()){
   const m=fleet[1];

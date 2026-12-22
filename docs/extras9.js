@@ -8,9 +8,9 @@ function pin9(g,sc){
  if(!mark9)return;
  const dx=mark9.x-pos.x,dz=mark9.z-pos.z,d=Math.hypot(dx,dz);
  const t=Math.min(1,125/sc/Math.max(.001,d));
- label.textContent=Math.round(d)+' m';
+ label.textContent=guidance105();
  g.save();g.strokeStyle='#ba392b';g.lineWidth=5/sc;g.setLineDash([8/sc,8/sc]);
- g.beginPath();g.moveTo(pos.x,pos.z);g.lineTo(pos.x+dx*t,pos.z+dz*t);g.stroke();
+ g.beginPath();if(!route105.length){g.moveTo(pos.x,pos.z);g.lineTo(pos.x+dx*t,pos.z+dz*t)}g.stroke();
  g.setLineDash([]);g.fillStyle='#ef503a';g.strokeStyle='white';g.beginPath();g.arc(pos.x+dx*t,pos.z+dz*t,14/sc,0,7);g.fill();g.stroke();g.restore()
 }
 function setupChart9(){
@@ -41,7 +41,8 @@ function setupChart9(){
    const c=observation9(i);point(c.x,c.z,i<61?3.8:2.8,i<61?'#16806d':'#9e8051')
   }
   if(k>.7)for(let v of fleet)point(v.x,v.z,4,'#cb8325');
-  if(mark9){g.strokeStyle='#b63e2a';g.lineWidth=2/k;g.setLineDash([5/k,5/k]);g.beginPath();g.moveTo(pos.x,pos.z);g.lineTo(mark9.x,mark9.z);g.stroke();g.setLineDash([]);point(mark9.x,mark9.z,7,'#bf3e29')}
+  drawGPS105(g,4/k);
+  if(mark9){g.strokeStyle='#b63e2a';g.lineWidth=2/k;g.setLineDash([5/k,5/k]);g.beginPath();g.moveTo(...(route105.at(-1)||[pos.x,pos.z]));g.lineTo(mark9.x,mark9.z);g.stroke();g.setLineDash([]);point(mark9.x,mark9.z,7,'#bf3e29')}
   point(pos.x,pos.z,7,'#1164ab');g.restore();
   g.font='bold 12px system-ui';g.lineWidth=3;g.strokeStyle='#fffdf3';g.fillStyle='#194334';
   const used=[];
@@ -58,14 +59,14 @@ function setupChart9(){
   g.strokeStyle='#244e40';g.lineWidth=2;g.strokeRect(13,h-13,k*length,2);
   g.fillText(length+' m',13,h-19);
   $('#reading9').textContent=mark9?'Jarak lurus ke pin · '+Math.round(Math.hypot(mark9.x-pos.x,mark9.z-pos.z))+' m':'Titik hijau membuka perbandingan. Ketuk area lain untuk pin.';
-  $('#clear9').disabled=!mark9;lastMap=-100;dirty=true
+  $('#favorite105').disabled=$('#gps105').disabled=$('#clear9').disabled=!mark9;lastMap=-100;dirty=true
  }
  const center=()=>{x=pos.x;z=pos.z;render()};
  $('#openMap9').onclick=$('#mini').onclick=()=>{menu('#mapPane9');center()};
  $('#ring102').onclick=()=>{x=5.75;z=-1.2;k=Math.min(chart.clientWidth,chart.clientHeight)/1100;render()};
  $('#less9').onclick=()=>{k=Math.max(.25,k/1.65);render()};
  $('#more9').onclick=()=>{k=Math.min(12,k*1.65);render()};
- $('#center9').onclick=center;$('#clear9').onclick=()=>{mark9=null;render()};
+ $('#center9').onclick=center;$('#clear9').onclick=()=>{setPin105(null);render()};
  addEventListener('resize',render);
  function local(u,v){return [(u*cos(.262)+v*sin(.262))/k,(v*cos(.262)-u*sin(.262))/k]}
  chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,z,e.pointerId]};
@@ -84,7 +85,7 @@ function setupChart9(){
     if(d<best){chosen=i;best=d}
    }
    if(chosen>=0){drag=null;surveyMode9(chosen);return}
-   if(open81(x+a,z+b,0))mark9={x:x+a,z:z+b};
+   if(open81(x+a,z+b,0))setPin105({x:x+a,z:z+b});
    render()
   }
   drag=null
@@ -107,8 +108,8 @@ function after9(now,c){
    drops9.hidden=false;const rain=drops9.getContext('2d');rain.clearRect(0,0,480,480);
    rain.strokeStyle='#e7f9ff66';rain.beginPath();
    for(let i=0;i<rain104*162;i++){
-    let x=((i*.617+townTime*.23)%1)*480,y=((i*.353+townTime*1.5)%1)*480;
-    rain.moveTo(x,y);rain.lineTo(x+1.8,y+9)
+    let x=((i*.617+townTime*.23*wind105)%1)*480,y=((i*.353+townTime*1.5)%1)*480;
+    rain.moveTo(x,y);rain.lineTo(x+1.8*wind105,y+9)
    }
    rain.stroke()
   }
@@ -122,7 +123,7 @@ function after9(now,c){
    if(drops9&&!drops9.hidden)g.drawImage(drops9,0,0,W,H)
   }
   try{
-   a.href=export104(shot).toDataURL('image/jpeg',.94);a.download='Padurenan-'+Date.now()+'.jpg';a.click()
+   const finalShot=export104(shot);gallery105(finalShot);a.href=finalShot.toDataURL('image/jpeg',.94);a.download='Padurenan-'+Date.now()+'.jpg';a.click()
   }catch(err){
    console.warn('Ekspor foto',err);$('#blur104').checked=false;
    $('#save9').textContent='Coba lagi';setTimeout(()=>$('#save9').textContent='Jepret',2200)
@@ -137,6 +138,7 @@ function after9(now,c){
  }
 }
 function save9(){
+ save105();
  if(onHome||!loadedWorld)return;
  try{
   const {x,z,yaw,pitch,deck}=pos;
@@ -210,7 +212,7 @@ function surveyMode9(index){
  if(survey9===null)return;
  const [name,lat,lon,heading]=surveyViews9[survey9];
  $('#frame9').value=survey9;
- const year=indexYear10(survey9);
+ const year=({0:'Jan 2019',4:'Jan 2019',8:'Feb 2022'})[survey9]||indexYear10(survey9);
  $('#street9').textContent='Street View ↗ · '+year;
  $('#street9').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat+','+lon+'&heading='+heading+'&pitch=-5&fov=85'
 }
@@ -224,7 +226,7 @@ function setup9(){
    group.label=i===0?'Rumah hijau dan sekitar':i===35?'Referensi V10.2':'Arah tambahan · perkiraan';select.append(group)
   }
   const o=document.createElement('option');
-  o.value=i;o.textContent=(i+1)+' · '+name;group.append(o)
+  o.value=i;o.textContent=(i+1)+' · '+name+' · '+([0,4,8].includes(i)||name==='Turunan Vida'?'Dicek ulang':i<61?'Referensi lama':'Perkiraan, belum dicek');group.append(o)
  });
  select.onchange=()=>surveyMode9(+select.value);
  $('#walk10').onclick=()=>{

@@ -57,7 +57,7 @@ function draw101(v,active,d,traffic=false){
  const id=v.type,bike=isBike9(id),first=active&&!tps&&!orbit;
  if(first&&!bike){cockpit101(v);return}
  const low=rearPass101||quality6==='low'||quality6==='auto'&&gl&&budget6<450000;
- const levels=library101[id],b=levels[active?(!id&&gl&&!low?3:2):d<(low?5:11)?2:d<(low?17:29)?1:0];
+ const levels=library101[id],b=levels[fast105?(active||d<4?1:0):active?(!id&&gl&&!low?3:2):d<(low?5:11)?2:d<(low?17:29)?1:0];
  const matrix=base101(v,active||traffic),rig=rig101(id,active,traffic?v:null),lights=lamps8(active),color=v.tint104??(id?models[id][2]:colors8[v.paint8||0]);
  if(active&&!bike){wheels104(v,rig);axle104(v,rig);if(speed<-.04)reverse104(v)}
  if(traffic){
@@ -84,7 +84,7 @@ function draw101(v,active,d,traffic=false){
  }
  if(traffic&&bike){
   if(v.job==="courier"&&mount103(v)===0)return;
-  if(d<(low?11:19)&&!rearPass101)rider8(matrix,rig,false,v);
+  if(d<(fast105?4:low?11:19)&&!rearPass101)rider8(matrix,rig,false,v);
   else{at(v.x,v.z,-v.yaw);platform=surface5(v.x,v.z,v.deck);motorist(v.job==='ojek'?0x148356:0x344b69)}
  }else if(active&&bike){
   rider8(matrix,rig,first);
@@ -130,8 +130,8 @@ function cockpit101(v){
  box(0,h-.551,-.521,.328,.13,.011,0x487275);
  box(.359,h-.409,-.768,.462,.254,.264,leather);
  box(.359,h-.316,-.625,.361,.151,.014,0x121c24);
- if(rain103()){
-  const swing=.32+(.62+.54*sin(townTime*(weather9===4?6.7:3.8)));
+ if(rain104>.035&&!startOff105){
+  const swing=.94+.54*sin(townTime*(weather9===4?6.7:3.8));
   for(const x of [-.44,.28]){
    const p=n=>P(x+n*cos(swing),h-.302+n*sin(swing),-1.235+n*sin(swing)*.73);
    rod(p(0),p(.44),.012,.012,0x191d27,4);rod(p(.19),p(.58),.019,.019,0x23262a,4)
@@ -155,6 +155,7 @@ function cockpit101(v){
   const seg=[[0,2],[1,1],[1,-1],[0,-2],[-1,-1],[-1,1],[0,0]];
   seg.forEach(([x,y],j)=>{if(code&(1<<j))box(.36+(i-.5)*.077+x*.024,h-.221+y*.017-(x?.015:.004),-.608,x?.008:.044,x?.030:.008,.004,0xb5fff1)})
  }
+ for(let j=0;j<6;j++)box(.493,h-.294+j*.016,-.61,.015,.011,.006,(vehicle.fuel105??100)>j*100/6?0x83eba8:0x435561);
  for(let i=0;i<12;i++)box(.231+i*.021,h-.287,-.608,.015,.009,.003,i<abs(speed)*.8?0x69ecd4:0x414b58);
  for(let i=litStart+9;i<crowd.length;i+=10)crowd[i]=0x0d000000|(crowd[i]&0xffffff);
  at()
@@ -162,7 +163,7 @@ function cockpit101(v){
 // Steering and free look are independent. Clip the beam on the first solid
 // frontage, and bound it vertically so it cannot illuminate a second deck.
 function beam101(){
- if(!vehicle||!head101||survey9!==null||light6().night<=.01)return null;
+ if(!vehicle||startOff105||!head101||survey9!==null||light6().night<=.01)return null;
  const v=vehicle,yaw=v.yaw+(isBike9(v.type)?steerValue*.22:0),s=sin(yaw),c=cos(yaw);
  const front=spec101[v.type][5]-.1,x=v.x+front*sin(v.yaw),z=v.z-front*cos(v.yaw);
  const y=surface5(x,z,v.deck),slope=clamp((surface5(x+s*5,z-c*5,v.deck)-y)/5,-.25,.25);

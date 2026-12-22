@@ -62,7 +62,7 @@ function body103(a,x,z,yaw,dt,pace,focus=false){
  const look=focus||dist<10||dist<77&&(townTime<hornUntil9||townTime-lastLand103<1.4);
  const response=focus?1:(.47+.47*hash103(a.id*9));
  const near=dist<150&&look&&(!vehicle||abs(speed)<11||townTime<hornUntil9);
- const target=near?clamp(deltaAngle(Math.atan2(dx,dz)-yaw),-1.22,1.22)*response:sin(townTime*.86+a.id)*.078;
+ const target=a.check105?sin(trafficClock7*6.8+a.id)*.96:near?clamp(deltaAngle(Math.atan2(dx,dz)-yaw),-1.22,1.22)*response:sin(townTime*.86+a.id)*.078;
  const e=1-Math.exp(-dt*7.6);
  a.glance=mix(a.glance,target,e);a.react=mix(a.react,near?1:0,e);
  const aim=yaw+.34*a.glance;
@@ -139,7 +139,18 @@ function passingFoot103(a,dt,near){
  }
  const [tx,tz]=walkAt(a.path,a.s+.5),[bx,bz]=walkAt(a.path,a.s-.5),r=Math.atan2(tx-bx,tz-bz);
  const rx=cos(r),rz=-sin(r);
+ a.check105=false;
  if(near){
+  if(wet104>.38)for(const [x,z,w,d] of scars104){
+   const dx=tx-x,dz=tz-z;
+   if(dx*dx+dz*dz<(w+d+.36)**2)offset=Math.sign(dx*rx+dz*rz||1)*(w+.31)
+  }
+  for(const v of local103){
+   const dx=v.x-tx,dz=v.z-tz,approach=dz*cos(v.yaw)-dx*sin(v.yaw);
+   if(v.v>.6&&approach>0&&approach<Math.min(7,v.v*1.4)&&abs(dx*cos(v.yaw)+dz*sin(v.yaw))<(v.bike?.61:1.17)&&abs(sin(r+v.yaw))>.58){
+    a.check105=true;walk=0;break
+   }
+  }
   const nx=a.x-pos.x,nz=a.z-pos.z,side=nx*rx+nz*rz;
   if(!pos.deck&&!flying&&nx*nx+nz*nz<(vehicle?(townTime<hornUntil9?46:19):3)){
    offset=Math.sign(side||1)*clamp((vehicle?isBike9(vehicle.type)?.82:1.47:.64)-abs(side),0,1.22);

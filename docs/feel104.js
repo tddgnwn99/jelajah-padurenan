@@ -16,7 +16,7 @@ function climate104(dt){
  }
  const blend=(a,b,period)=>abs(a-b)<.001?b:mix(a,b,1-Math.exp(-dt/period));
  cloud104=blend(cloud104,sky9[weather9],forecastAuto104?8:1.4);
- rain104=blend(rain104,rainRates104[weather9],forecastAuto104?5:1.1);
+ rain104=blend(rain104,rainRates104[weather9]*rainScale105,forecastAuto104?5:1.1);
  wet104=blend(wet104,wet9[weather9],wet104>wet9[weather9]?29:5);
 }
 function solar104(){

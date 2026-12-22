@@ -1,8 +1,20 @@
-# Catatan lingkungan V10.2
+# Catatan lingkungan Padurenan
 
 Area kerja berpusat pada rumah hijau dekat [K Teknik](https://maps.app.goo.gl/UPwUv32LN9ryZMmx6). [Rute lanjutan](https://maps.app.goo.gl/HdcQPkiEe3Q16nZ89) tetap menjadi acuan perjalanan. Peta satelit membantu mengenali percabangan, area terbuka dan deretan atap. Lapisan Medan tidak memberikan angka ketinggian rinci di area ini. Profil turunan Vida serta elevasi gang adalah perkiraan visual.
 
-## Pemeriksaan panorama
+## Tinjauan V10.5
+
+Kedua tautan diperiksa ulang. Maps menampilkan pilihan perjalanan motor lewat Saba sekitar 950 m dan Vida sekitar 1,5 km. Jalur dalam game tetap memakai koordinat lokal. Lebar, jarak mundur rumah, warna, aktivitas, vegetasi dan benda kecil merupakan estimasi visual. Foto dari tahun berbeda tidak menunjukkan keadaan serentak.
+
+| Panorama | Citra | Detail acuan |
+| --- | --- | --- |
+| [Rumah hijau](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.3250784,106.988293&heading=157&pitch=-5&fov=85) | Januari 2019 | Kusen merah muda, kolom biru, kerai, teras kuning, halaman tanah dan bambu |
+| [Samping K Teknik](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.3252614,106.9882698&heading=106.88&pitch=-5&fov=85) | Januari 2019 | Kisi jendela, dinding hijau berbekas tambalan, lumut dan genteng |
+| [Simpang barat](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.3256332,106.9881504&heading=284&pitch=-5&fov=85) | Februari 2022 | Angkot biru, tanaman gantung, rak kayu, batako dan kebun |
+| [Turunan Vida](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.3231501,106.9845256&heading=101&pitch=-5&fov=85) | Mei 2025 | Pagar rendah, semak, pos dan pohon tepi jalan |
+| [Narogong dekat Al-Muhtadin](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.3264568,106.9821148&heading=300&pitch=-5&fov=85) | Mei 2025 | Kabel melingkar di tiang dan tembok. Kendaraan menghalangi sebagian pandangan. Posisi rinci masjid belum bisa dipastikan dari sudut ini. |
+
+## Pemeriksaan panorama V10.2
 
 Tabel ini memuat 27 titik yang ditinjau untuk V10.2, termasuk pemeriksaan ulang rumah hijau. Nomor mengikuti menu **Lokasi → Bandingkan**. Setiap tautan membuka panorama terdekat dengan arah kamera yang diminta. Google Maps bisa menampilkan posisi atau tahun lain. Jarak dibulatkan dari koordinat simulasi.
 

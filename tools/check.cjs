@@ -13,7 +13,7 @@ for(const file of resources) {
   assert(read(file).length>0, file);
 }
 const ids104=new Set(Array.from(html.matchAll(/id="([\w-]+)"/g),m=>m[1]));
-for(const name of ['neighborhood104','photo104']){
+for(const name of ['neighborhood104','photo104','journey105','phone105','performance105']){
  for(const [,id] of read(name+'.js').matchAll(/\$\('#([\w-]+)'\)/g))assert(ids104.has(id),'Missing UI element '+id)
 }
 const files=resources.filter(s=>s.endsWith('.js'));
@@ -458,6 +458,40 @@ for(let id=0;id<9;id++){
  wheels104(v,rig);axle104(v,rig);assert(rig.every(m=>m.elements.every(Number.isFinite)))
 }
 console.log('V10.4 clock, weather, 16 photo crops, five poses, five seats, gate, body clearance, 9 suspension rigs and pedals passed');
+// V10.5. Validate the complete save before mutating the world, including malformed imports.
+go(0);
+{
+ const originalNotice=notice;
+ notice=()=>{};
+ const fresh=JSON.parse(JSON.stringify(capture105()));
+ assert(valid105(fresh));
+ for(const corrupt of [{cars:[]},{state:{}},{point:{x:null,z:0}},{time:[1,0,75]},{pin:{x:1e9,z:0}},{active:300}])assert(!valid105({...fresh,...corrupt}));
+ assert.equal(paintCanvas7(0x0b74b782,11,0,1,0,4),paintCanvas7(0x74b782,11,0,1,0,4));
+ const path=routeTo105(fleet[0],{x:-633,z:318},0);
+ const dist=path.slice(1).reduce((sum,p,i)=>sum+apart(path[i],p),0);
+ assert(dist>940&&dist<980);setPin105({x:-633,z:318});assert(safePilot105(curvedDrive(path),0));setPin105(null);
+ for(const [x,z,deck] of [[-24,-240,true],[-24,-242,false]]){
+  const p=routeTo105({x,z,deck},{x:-24,z:-240,deck:!deck},0);
+  assert(p.length>5,'Bridge shortcut')
+ }
+ assert.equal(jobs105.length,10);
+ for(let id=0;id<10;id++){
+  const cash=play105.cash;start105(id);
+  for(let j=2;j<jobs105[id].length;j++){
+   const [idx,,kind]=step105();go(idx);
+   if(kind==='ride'){assert(!vehicle);finish105();assert(play105.job);assert(spawn(0))}
+   assert(available105(),jobs105[id][0]);finish105(kind==='photo')
+  }
+  assert.equal(play105.job,null);assert.equal(play105.cash,cash+jobs105[id][1])
+ }
+ assert.equal(play105.done.length,10);
+ play105.free=false;day105(6);assert.equal(prefs103.weekend,1);
+ trip105(fleet[0],450);assert(fleet[0].fuel105<100&&fleet[0].km105>=.45);
+ const snapshot=JSON.parse(JSON.stringify(capture105()));assert(valid105(snapshot));
+ assert(restore105(fresh));assert(restore105(snapshot));assert.equal(play105.day,6);assert.equal(play105.done.length,10);
+ assert(restore105(fresh));notice=originalNotice;
+ console.log('V10.5: 10 jobs, save round-trip, invalid imports, colour packing, pin path, bridge levels and fuel passed')
+}
 let stopped7=false;
 go(0);
 for(let frame=0;frame<2400;frame++){

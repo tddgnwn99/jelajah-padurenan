@@ -230,7 +230,7 @@ function flutter7(){
  at()
 }
 function life7(c){
- const prev=seed;seed=312;const t=townTime;if(prefs103.animals){wildlife9(c);gardenLife102(c)}drawEvents103(c);
+ const prev=seed;seed=312;const t=townTime;if(prefs103.animals&&!fast105){wildlife9(c);gardenLife102(c)}drawEvents103(c);
  for(const v of villagers7){
   if(!active7(v))continue;
   let dx=v.px-c.x,dz=v.pz-c.z,d=Math.hypot(dx,dz);

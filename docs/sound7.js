@@ -70,7 +70,8 @@ function environmentAudio7(){
  }
  const lake=Math.min(distanceTo5(water5,listener.x,listener.z),distanceTo5(pond10,listener.x,listener.z));
  const rain=rain104*.128,under=floor81(listener.x,listener.z)>(listener.y??here5()+1.84);
- rainfall10.filter.setTargetAtTime(under?820:4600,t,.23);
+ rainfall10.filter.setTargetAtTime(under?1120:4600,t,.23);
+ if(under&&rain>.02&&Math.random()<rain*1.4)cue7(1800,510,.078,rain*.13,Math.random()-.5,0,'noise');
  rainfall10.g.setTargetAtTime(rain*(rain&&under?.28:1),t,.46);
  waterAudio7.g.setTargetAtTime(.066*factor*clamp(1-lake/32,0,1),t,.15);
  if(!vehicle&&!flying&&!orbit&&gait>.28&&townTime>=nextStep7){

@@ -55,7 +55,8 @@ function enterGame(action){
    document.body.classList.remove('atHome');
    document.querySelectorAll('#homeOptions .setting').forEach(el=>$('#guide').append(el));
    $('#record6').disabled=false;
-   if(action)action();
+   if(!loadedWorld&&autoLoad105){restore105(autoLoad105);autoLoad105=null}
+   ready105=true;if(action)action();
    updateUI();dirty=true;prev6=lastTime=performance.now();lastMap=-100;
    if(!loadedWorld&&!action){
     $('#hint').hidden=false;setTimeout(()=>$('#hint').hidden=true,6200)
@@ -80,7 +81,7 @@ function syncHome(){
  $('#homeFull').innerHTML=icon(document.fullscreenElement||document.webkitFullscreenElement?'small':'full')
 }
 function setupMenus(){
- initSix();settings7();attachFlight();initDrive();controls81();setup9();configure103();configure104();
+ initSix();settings7();attachFlight();initDrive();controls81();setup9();configure103();configure104();setup105();
  $('#brand').onclick=backHome;$('.homeMark').innerHTML=icon('house');
  document.querySelectorAll('.lesson').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.symbol)));
  document.querySelectorAll('.panel').forEach(panel=>{

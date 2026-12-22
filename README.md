@@ -2,7 +2,18 @@
 
 **[Mainkan Jelajah Padurenan](https://tddgnwn99.github.io/jelajah-padurenan/)**
 
-Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.4 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.5 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+
+## V10.5 • Perjalanan di Padurenan
+
+Tekan tombol kuning **Ponsel** di atas atau **P** pada keyboard. Panduan juga ada di dalam Ponsel.
+
+- **Pekerjaan** menyediakan 10 kegiatan. Ikuti pin, berhenti dan tekan tombol tugas. Ojek perlu motor. Untuk misi foto, gunakan tombol tugas di Danau Vida dan jepret. Pekerjaan bisa dibatalkan atau dilacak lagi.
+- **Peta** menampilkan GPS berbasis ruas jalan di dalam simulasi. Ketuk peta, simpan hingga delapan pin dan aktifkan panduan suara bila browser mendukungnya. Kemudi otomatis hanya mencoba akses jalan yang lolos pengecekan ruang. Jalan kaki untuk sisa jarak. Arah, jarak dan waktu bersifat perkiraan.
+- **Dompet** mengaktifkan ekonomi simulasi dengan mematikan Mode bebas. Bensin, cuci dan cat tersedia di Garasi. Gunakan Ponsel saat sudah berhenti. **Karakter** berisi jaket dan warna helm yang terbuka dari pekerjaan.
+- **Simpanan** menyimpan status tiap 25 detik waktu simulasi, saat pulang ke menu dan ketika halaman disembunyikan. Slot kosong menyalin progres. Ekspor JSON untuk backup. Simpanan dan delapan pratinjau Galeri hanya tersimpan di browser ini.
+- **Cuaca** mengatur hari, angin dan intensitas hujan. **Pengaturan** menyediakan batas 30, 45 atau 60 FPS dan uji perjalanan kamera 60 detik. Hasil bergantung pada perangkat, refresh rate dan mode grafis. Bandingkan pada ukuran layar yang sama. Mode Canvas menyederhanakan detail saat bergerak di perangkat lambat.
+- Buka **Lokasi → Bandingkan** untuk melihat status tiap sudut pandang. Lihat [catatan panorama](ENVIRONMENT.md) untuk tanggal dan batas rekonstruksi. Visual memakai aset lokal, tanpa permintaan ke Maps saat bermain.
 
 ## V10.4 • Suasana kampung
 

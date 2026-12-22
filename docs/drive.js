@@ -34,6 +34,7 @@ function laneMatch(x,z){
 const apart=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 let returning=false;
 function directions(){
+ if(mark9){refresh105();return route105.length?route105.map(p=>p.slice()):[[pos.x,pos.z]]}
  if(returning&&Math.hypot(pos.x,pos.z)<2.3)return [[pos.x,pos.z]];
  if(!returning){
  if(Math.hypot(pos.x+628,pos.z-318)<2.81)return [[pos.x,pos.z]];
@@ -105,7 +106,8 @@ function pilotToggle(){
  if(!vehicle||orbit)return;
  if(pilot){pilot=false;speed=0;notice('Kemudi manual')}
  else{
- navPath=directions();if(navPath.length<=1)return;
+ if(startOff105)return notice('Nyalakan mesin di Ponsel › Garasi');
+ routeAt105=-10;navPath=directions();if(navPath.length<=1)return;
  // Do not drive through a row of houses when joining a road from open land.
  const [origin,join]=navPath;
  const length=apart(origin,join);
@@ -114,15 +116,16 @@ function pilotToggle(){
    notice('Akses terhalang. Dekati jalan untuk kemudi otomatis.');return
   }
  }
- navPath=curvedDrive(navPath);if(navPath.length<2)return;pilot=true;speed=Math.max(speed,0);notice(returning?'K Teknik lewat Vida · Gerakkan kemudi untuk mengambil alih':'Menuju Al-Muhtadin · Gerakkan kemudi untuk mengambil alih')
+ navPath=curvedDrive(navPath);if(navPath.length<2)return;if(mark9&&!safePilot105(navPath,vehicle.type)){navPath=directions();notice('Akses sempit atau terhalang · lanjutkan manual');return}pilot=true;speed=Math.max(speed,0);notice(mark9?'Menuju akses terdekat ke pin':returning?'K Teknik lewat Vida · Gerakkan kemudi untuk mengambil alih':'Menuju Al-Muhtadin · Gerakkan kemudi untuk mengambil alih')
  }
  dirty=true
 }
 function board(v){
+ startOff105=!play105.free&&v.fuel105===0;
  bank104=kick104=speedFov104=0;
  leavePorch8=v===fleet[0]&&abs(v.z+13.42)<.1&&abs(v.x-1.28)<.1&&abs(v.yaw-4.63)<.02;
  mountSide8=(pos.x-v.x)*cos(v.yaw)+(pos.z-v.z)*sin(v.yaw)>0?1:-1;
- fetch101(v.type);head101=true;passenger101=false;rearDue101=0;mount8=0;dropping8=false;cam8=0;changeSignal8(0);velocity8=bump8=0;braking=false;starter8(v.type);
+ fetch101(v.type);head101=!startOff105;passenger101=false;rearDue101=0;mount8=0;dropping8=false;cam8=0;changeSignal8(0);velocity8=bump8=0;braking=false;if(!startOff105)starter8(v.type);
  stop();land();resetFeet81();resetInput();orbit=false;pitchLoad=0;armDistance=0;vehicle=v;chaseYaw=null;lean=steerValue=0;tps=true;speed=driverAim=roll=0;pilot=false;
  pos={x:v.x,z:v.z,yaw:v.yaw,pitch:-.21,deck:layer5(v.x,v.z,v.deck)};
  returning=v.z< -117||v.x< -480&&v.z<218||Math.hypot(v.x+632,v.z-318)<29;
@@ -203,6 +206,7 @@ function drive(dt,f,s){
  if(orbit||!vehicle)return;
  if(abs(s)<.12)s=0;if(abs(f)<.12)f=0;
  if(f||s||held.Space)pilot=false;
+ if(startOff105){pilot=false;f=0}
  if(dropping8){f=s=0;speed=0}
  const v=vehicle,oldSpeed=speed,lastYaw=v.yaw,two=isBike9(v.type),top=models[v.type][3];
  const ratio=Math.min(1,abs(speed)/top);
@@ -240,7 +244,7 @@ function drive(dt,f,s){
  }
  navPath[0]=[pos.x,pos.z];
  if(!returning&&!drag&&Math.hypot(pos.x+628,pos.z-318)<7)pos.pitch+=(-.065-pos.pitch)*(1-Math.exp(-dt*2.1));
- if(navPath.length===1){speed=0;pilot=false;dirty=true;notice(returning?'Tiba di K Teknik':'Tiba di gerbang Al-Muhtadin')}
+ if(navPath.length===1){speed=0;pilot=false;dirty=true;notice(mark9?'Tiba di akses terdekat':returning?'Tiba di K Teknik':'Tiba di gerbang Al-Muhtadin')}
  else{
  let q=lookDownPath(1.03+speed*.27),angle=Math.atan2(q[0]-pos.x,pos.z-q[1]);
  v.yaw+=clamp(deltaAngle(angle-v.yaw)*(1-Math.exp(-dt*9)),-2.09*dt,2.09*dt)
@@ -274,6 +278,7 @@ function drive(dt,f,s){
  }
  }
  if(abs(speed)>.01||s||abs(driverAim)>.001||pos.yaw!==v.yaw+driverAim||pos.x!==v.x||pos.z!==v.z)dirty=true;
+ if(pos.x!==v.x||pos.z!==v.z)trip105(v,Math.hypot(pos.x-v.x,pos.z-v.z));
  dynamics104(dt,v,oldSpeed,deltaAngle(v.yaw-lastYaw)/dt);
  if(pilot)leavePorch8=false;
  if(pilot)steerValue=clamp(deltaAngle(v.yaw-lastYaw)/dt*.46,-1,1);
@@ -348,14 +353,17 @@ function hud(){engine();
  }
  $('#dash').hidden=!available||!vehicle;
  if(vehicle&&available){
- if(!pilot&&(navPath[0]?.[0]!==pos.x||navPath[0]?.[1]!==pos.z||!navPath.length))navPath=directions();
+ if(!pilot){
+  if(mark9){refresh105();navPath=route105}
+  else if(navPath[0]?.[0]!==pos.x||navPath[0]?.[1]!==pos.z||!navPath.length)navPath=directions()
+ }
  let dist=navPath.reduce((a,p,i)=>i?a+apart(p,navPath[i-1]):0,0);
  if($('#area').textContent!==name)$('#area').textContent=name;
  syncSpeed8();
- $('#assist').textContent=pilot?'Stop otomatis':dist<3?'Sudah tiba':returning?'Ke K Teknik':'Ke Al-Muhtadin';
- $('#target5').textContent=returning?'⇄  Ke sekolah':'⇄  Ke K Teknik';
+ $('#assist').textContent=pilot?'Stop otomatis':dist<3?(mark9&&!route105.length?'Jalur terputus':'Sudah tiba'):mark9?'Ke pin':returning?'Ke K Teknik':'Ke Al-Muhtadin';
+ $('#target5').textContent=mark9?'Lepas pin':returning?'⇄  Ke sekolah':'⇄  Ke K Teknik';
  $('#assist').disabled=dist<3&&!pilot;$('#assist').classList.toggle('active',pilot);
- $('#distance').textContent=Math.round(dist)+' m'
+ $('#distance').textContent=startOff105?'Mesin mati':Math.round(dist)+' m'+(play105.free?'':' · '+Math.ceil(vehicle.fuel105??100)+'%')
  }
  $('#signals8').hidden=!vehicle||orbit||flying||auto;
  $('#beam101').setAttribute?.('aria-pressed',String(head101));
@@ -377,7 +385,7 @@ function engine(){
  motorAudio={osc,g,bass,mix,filter}
  }
  let t=audio.currentTime;
- motorAudio.g.gain.setTargetAtTime(vehicle?.033*prefs103.engines/70:0,t,.05);
+ motorAudio.g.gain.setTargetAtTime(vehicle&&!startOff105?.033*prefs103.engines/70:0,t,.05);
  let rev=vehicle?Math.min(1,abs(speed)/models[vehicle.type][3]):0;
  if(vehicle){
   const id=vehicle.type,cvt=[0,6,7].includes(id),diesel=id===5;
@@ -391,11 +399,11 @@ function engine(){
  }
 }
 function startVida(){
- go(16);if(!spawn(0))return;returning=true;pilotToggle();updateUI()
+ setPin105(null);go(16);if(!spawn(0))return;returning=true;pilotToggle();updateUI()
 }
 function initDrive(){
  $('#return5').onclick=startVida;
- $('#target5').onclick=()=>{pilot=false;speed=0;returning=!returning;navPath=directions();dirty=true;updateUI()};
+ $('#target5').onclick=()=>{pilot=false;speed=0;if(mark9)setPin105(null);else returning=!returning;navPath=directions();dirty=true;updateUI()};
  $('#ride').onclick=useVehicle;$('#camera').onclick=perspective;$('#assist').onclick=pilotToggle;
  $('#garage').onclick=()=>menu('#garagePane');
  models.forEach(([name,kind,col,top],i)=>{

@@ -492,7 +492,7 @@ function hidden102(c,x,z,d){
  return false
 }
 function actorLimit102(){
- return [6,12,20,32][tier103()]
+ return fast105?3:[6,12,20,32][tier103()]
 }
 let actors102=0;
 function gardenLife102(c){

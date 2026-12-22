@@ -32,14 +32,20 @@ function walkAt(route,t){
  return [q.a+u*q.dx-side*q.dz,q.b+u*q.dz+side*q.dx]
 }
 function walker(i,x,z,r,phase,shirt,pants,style,far,state=null){
- at(x,z,r);if(style===3)platform=here5();const skin=[0xb87950,0xd29569,0x9e6744,0xd19868][i%4],hair=0x352c26,shoe=0x322d29,h=.94+.05*(i%3);
+ at(x,z,r);if(style===3)platform=here5();const skin=[0xb87950,0xd29569,0x9e6744,0xd19868][i%4],hair=[0x352c26,0x231f20,0x3f322e,0x251e1b][i%4],shoe=[0x492e25,0x262934,0x322d29,0x282620][i%4],h=.94+.05*(i%3);
  let weight=style===3?gait:Math.min(1,state?.pace??1),breathe=.016*cos(2*phase)*weight+.006*sin(townTime*2.6+i)*(1-weight),hip=.91+breathe,coat=style===1,steps=far?4:7;
  const limb=(a,b,u,v,col)=>rod(a,b,u*h,v*h,col,steps),pt=(x,y,z)=>P(x*h,.048+y*h,z*h);
  // Contact shadow and a soft, offset body silhouette on the sloping road.
  const stand=platform;
  if(style!==3||!fall81){
   at();platform=stand;
-  for(let j=0;j<2;j++)spot(x+.12-j*.1,z-.07+j*.05,.39-j*.16,.31-j*.12,j?0x594537:0x84654c,.054+j*.004,8);
+  const sun=solar104(),fade=1-.43*cloud104;
+  for(let j=0;j<2;j++){
+   const u=x-(.23-.18*j)*sun[0],w=z-(.23-.18*j)*sun[2];
+   function tip(t,k){const X=u+(.41-j*.18)*cos(t)*k,Z=w+(.31-j*.12)*sin(t)*k;return [X,stand+.067+level(Z,X)-level(z,x),Z]}
+   const mid=tip(0,0);
+   for(let k=0;k<8;k++)contacts101.push(...mid,...tip(k*PI/4,1),...tip((k+1)*PI/4,1),0x0c000000|Math.round((j?74:42)*fade))
+  }
   at(x,z,r);platform=stand
  }
  limb(pt(0,hip-.04,0),pt(0,hip+.46,.014),.175,.211,shirt);
@@ -52,6 +58,8 @@ function walker(i,x,z,r,phase,shirt,pants,style,far,state=null){
  if(state){at(x,z,r+state.glance*.72);platform=stand}
  blob(0,.048+h*head,.035,.144*h,.179*h,.149*h,skin,steps);
  blob(0,.048+h*(head+.063),-.012,.165*h,.158*h,.161*h,coat?0xf2d1ae:hair,steps);
+ if(!far&&!coat&&style===0&&i%3===1)blob(0,.048+h*head,-.145,.093,.114,.118,hair,5);
+ if(!far&&style!==3&&i%3===0)limb(pt(-.14,hip+.46,.132),pt(.116,hip+.07,.157),.025,.022,0x583d2b);
  if(style===2||style===3){limb(pt(0,head+.1,0),pt(0,head+.193,0),.17,.121,pants);box(0,h*(head+.15),.145,.24,.025,.162,pants)}
  if(!far){
  for(let side of [-1,1])box(side*.052*h,.048+h*(head+.016),.164*h,.021,(townTime+i*.83)%4.36<.134?.005:.024,.024,0x352a21);
@@ -67,6 +75,7 @@ function walker(i,x,z,r,phase,shirt,pants,style,far,state=null){
  let ankle=pt(side*.111,foot,f),thigh=pt(side*.107,hip,0);
  limb(thigh,knee,.106,.092,pants);limb(knee,ankle,.092,.07,pants);
  limb(pt(side*.11,foot-.025,f-.065),pt(side*.11,foot-.025,f+.137),.074,.066,shoe);
+ if(!far)limb(pt(side*.11,foot-.072,f-.072),pt(side*.11,foot-.072,f+.146),.046,.047,0xcdbca3);
  let arm=pt(side*.189,hip+.427,0),elbow=pt(side*.248,hip+.16+.041*u*u,-.14*u),hand=pt(side*.229,hip-.085+.083*u*u,.045-.272*u);
  if(state&&side>0&&!far){
   const t=1-weight;

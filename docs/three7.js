@@ -25,7 +25,8 @@ function paintCanvas7(a,m,x,y,z,d){
  else if(m===7||m===10){u=(m===7?x:z)*.33;v=-y*.48}
  else if(m===4){u=x*.185;v=z*.185;q=.42}
  else if(m===8){u=(x+z)*.55;v=-y*.5;q=.52}
- else if(m===11)return tone(a,1+.035*sin((x+z)*1.56+y*.24));
+ else if(m===11)return tone(a&0xffffff,.97+.065*sin((x+z)*1.56+y*.24)-wet104*.096);
+ else if(m===1)return tone(a&0xffffff,1+.048*cos(x*4.4+z*2.42)-wet104*(.16+.04*sin(x*.41+z)));
  else if(m===9&&time6>4)return 0xffcf86;
  else return a;
  const j=4*((m===7||m===10||m===8?512:0)+7+((u-Math.floor(u))*498|0)+1024*((m===4||m===8?512:0)+7+((v-Math.floor(v))*498|0)));
@@ -46,14 +47,14 @@ void main(){
  gl_Position=p.xyww;
 }`;
 const rainShader9=`
-uniform float cloud9,rain9,wetness9;
+uniform float cloud9,rain9,wetness9,wind105;
 uniform vec3 sun104;
 uniform float depth104;
 vec3 weatherLight9(vec3 color,float depth){
  if(rain9<.01)return color;
  vec2 q=gl_FragCoord.xy/vec2(17.,89.);
- q+=clock*vec2(-.54,2.7);
- q.x+=q.y*.91;
+ q+=clock*vec2(-.54*wind105,2.7);
+ q.x+=q.y*.91*wind105;
  float seed=fract(dot(floor(q),vec2(.34117,.7381)));
  float streak=step(seed,mod(rain9+.001,1.1))*(1.-smoothstep(.012,.06,abs(fract(q.x)-.5)))*(1.-smoothstep(.012,.166,abs(fract(q.y)-.5)));
  return mix(color,vec3(.84,.91,1.),.35*streak*smoothstep(.4,4.,depth));
@@ -81,20 +82,20 @@ const vertex7=`
 attribute vec4 pigment;
 varying vec3 world,col;
 varying float kind;
-uniform float clock;
+uniform float clock,wind105;
 void main(){
  world=(modelMatrix*vec4(position,1.)).xyz;
  col=pigment.rgb;
  kind=pigment.a*255.;
  if(abs(kind-6.)<.2){
-   world.x+=.047*sin(clock*1.62+world.z*.73+world.x*.43);
-   world.z+=.022*sin(clock+world.y*1.8);
+   world.x+=wind105*.047*sin(clock*1.62+world.z*.73+world.x*.43);
+   world.z+=wind105*.022*sin(clock+world.y*1.8);
  }
- if(abs(kind-14.)<.2)world.z+=.07*sin(world.x*3.+clock*2.6+world.y*5.);
- if(abs(kind-15.)<.2)world.z+=.035*sin(world.x*.42+clock*1.3);
+ if(abs(kind-14.)<.2)world.z+=wind105*.07*sin(world.x*3.+clock*2.6+world.y*5.);
+ if(abs(kind-15.)<.2)world.z+=wind105*.035*sin(world.x*.42+clock*1.3);
  if(abs(kind-16.)<.2){
   vec2 gust=world.xz-cameraPosition.xz;
-  world.x+=.035*sin(world.z*2.+clock*2.)+.15*(1.-smoothstep(.2,2.,length(gust)));
+  world.x+=wind105*.035*sin(world.z*2.+clock*2.)+.15*(1.-smoothstep(.2,2.,length(gust)));
  }
  gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
 }`;
@@ -141,25 +142,36 @@ void main(){
   float patina=rng(wall*vec2(.058,.009));
   float runoff=abs(rng(wall*vec2(.16,.007))+.31);
   paint=mix(paint,paint*vec3(.62,.74,.61),.46*detailFactor*(1.-smoothstep(.01,.055,runoff)));
+  float stain=smoothstep(.06,.4,patina+.31*wash);
+  paint=mix(paint,paint*vec3(.51,.68,.45),stain*detailFactor*(.33+.58*wetness9));
   l+=detailFactor*(.16*patina+.08*grit-.12*smoothstep(.26,.5,patina));
  }else if(leaf){
   if(d<clipLeaves9)discard;
   vec2 q=vec2(world.x*.29+world.z*.17,-world.y*.32+world.z*.19-world.x*.08);
   vec3 leaves=art(q,vec2(0.));
   paint=mix(col,leaves*(.29+col.g*1.17),.45+.42*detailFactor);
+  float backlight=pow(max(0.,dot(ray,normalize(sun104))),4.);
+  paint+=vec3(.117,.103,.022)*backlight*(1.-cloud9)*(1.-night);
   shade*=.65;
  }else if(roof){
   vec2 q=vec2(kind<8.?world.x:world.z,-world.y*1.5)*.33;
+  float ridges=sin(q.x*89.6);
+  float seam=smoothstep(.78,.98,fract(-world.y*5.4));
+  l+=detailFactor*(.074*ridges-.165*seam+.083*wash);
   paint=mix(col,art(q,vec2(1.,0.))*(.26+col.r*.82),.88*detailFactor);
  }else if(abs(kind-8.)<.2){
+  l+=detailFactor*.092*sin(142.*world.y+grit*3.7+4.*wash);
   paint=mix(col,art(vec2((world.x+world.z)*.55,-world.y*.5),vec2(1.))*.87,.55*detailFactor);
  }else if(abs(kind-9.)<.2){
   vec3 reflection=texture2D(cloudArt,vec2(.46+ray.x*.39,clamp(.85+ray.y*1.5,0.,1.))).rgb;
-  paint=mix(col,reflection,.09+.24*max(0.,ray.y));
+  paint=mix(col,reflection,.17+.17*max(0.,ray.y));
+  paint+=vec3(.13,.12,.08)*detailFactor*smoothstep(.91,.995,cos((world.x+world.z+world.y*.36)*3.1));
  }else if(abs(kind-4.)<.2){
   paint=mix(col,art(world.xz*.185,vec2(0.,1.))*.96,.43*detailFactor);
  }else if(abs(kind-1.)<.2){
   vec2 j=world.xz+.07*wash;
+  vec2 bump=vec2(grit,wash)*.13;
+  l+=detailFactor*(dot(bump,sun104.xz)-.14*smoothstep(.21,.34,wash+grit*.07));
   float chip=abs(rng(j*.022)+.056*grit+.04);
   float crack=(1.-smoothstep(.0015,.008,chip))*smoothstep(.02,.17,wash);
   l-=detailFactor*(.23*crack+.12*smoothstep(.20,.32,wash));
@@ -170,6 +182,7 @@ void main(){
   l-=.19*detailFactor*step(.931,max(fract(j.x),fract(j.y)));
  }else if(abs(kind-2.)<.2){
   float rip=rng(world.xz*vec2(.012,.12)+clock*.01);
+  rip+=.16*sin(22.*world.z+world.x*4.+clock*3.8)*wind105*detailFactor;
   float fres=pow(max(0.,1.-abs(ray.y)),3.);
   vec3 reflection=texture2D(cloudArt,vec2(.48+.44*ray.x+rip*.07,clamp(.9+ray.y*1.4+rip*.08,0.,1.))).rgb;
   paint=mix(vec3(.032,.342,.329),reflection,.18+fres*.61+rip*.29);
@@ -181,6 +194,8 @@ void main(){
   if(d<42. && wetness9>.28){
    float pool=smoothstep(.21,.31,wash+.09*grit)*smoothstep(.28,.84,wetness9);
    vec3 water=texture2D(cloudArt,vec2(.48+ray.x*.41,clamp(.92+ray.y*1.7+.021*grit,0.,1.))).rgb;
+   float drops=fract(length(fract(world.xz*2.5)-.5)*2.-clock*2.);
+   water+=vec3(.19)*rain9*smoothstep(.83,.97,drops);
    paint=mix(paint,water,.59*pool*detailFactor*(1.-abs(ray.y)));
   }
  }
@@ -206,7 +221,8 @@ void main(){
  }
  if(abs(kind-13.)<.2)c=col;
  float haze=smoothstep(7.,reach+cameraPosition.y*.64,d);
- c=mix(c,mist,haze);
+ float air=.19*cloud9*smoothstep(14.,85.,d);
+ c=mix(c,mist,haze+(1.-haze)*air);
  c+=vec3(.25,.142,.06)*pow(dazzle,7.)*(1.-night)*(.4+sunset)*smoothstep(1.,17.,d);
  gl_FragColor=vec4(weatherLight9(c*mix(vec3(1.),vec3(.70,.77,.84),cloud9),d),1.);
 }`;
@@ -315,7 +331,7 @@ function initThree7(gl){
  const uniforms={};
  for(const [key,value] of Object.entries({
   sh:mono(shade,S,2*S),atlas:image(1),cloudArt:image(0),grain,
-  depth104:0,sun104:new T.Vector3(),clipLeaves9:0,cloud9:0,rain9:0,wetness9:0,clock:0,sunset:0,night:0,mist:new T.Vector3(),tint:new T.Vector3(),reach:112,lamps:points,beam:new T.Vector3(),beamGrade:new T.Vector3()
+  wind105:1,depth104:0,sun104:new T.Vector3(),clipLeaves9:0,cloud9:0,rain9:0,wetness9:0,clock:0,sunset:0,night:0,mist:new T.Vector3(),tint:new T.Vector3(),reach:112,lamps:points,beam:new T.Vector3(),beamGrade:new T.Vector3()
  }))uniforms[key]={value};
  const material=new T.ShaderMaterial({uniforms,vertexShader:vertex7,fragmentShader:fragment7,side:T.DoubleSide});
  const skybox=new T.Mesh(new T.BoxGeometry(2,2,2),new T.ShaderMaterial({
@@ -373,7 +389,7 @@ function initThree7(gl){
   uniforms.clipLeaves9.value=rearPass101?.22:leafClip9();
   uniforms.sun104.value.fromArray(solar104());uniforms.cloud9.value=cloud104;uniforms.wetness9.value=wet104;
   const covered=floor81(c.x,c.z)>c.y;
-  uniforms.rain9.value=covered?0:rain104;
+  uniforms.wind105.value=wind105;uniforms.rain9.value=covered?0:rain104;
   if(!rearPass101)shade104=mix(shade104,covered?1.065:1,.12);
   uniforms.clock.value=townTime;uniforms.night.value=m.night;uniforms.sunset.value=m.sun;
   uniforms.reach.value=range;uniforms.tint.value.fromArray(m.rgb).multiplyScalar(shade104);uniforms.mist.value.fromArray(m.fog);

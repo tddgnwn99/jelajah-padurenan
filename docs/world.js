@@ -75,6 +75,7 @@ function win(x,z,col,fine,w=1.34){
 function house(x,z,r,w,d,c,opt=''){
  block(x,z,w,d,r);at(x,z,r);box(0,-.32,0,w,.42,d,0x8e7b68);let f=d/2,fine=Math.abs(x)<18&&Math.abs(z)<76,pin=opt==='pin',high=pin?3.18:rn(3.1,3.75),col=pick([0xc5633d,0xb95c40,0xa65032,0xa36146,0x9a624c,0xb4613e]);
  if(pin){
+  surfaceKind7=11;
   // Three outside walls and a full-height entrance in the north gable.
   for(let side of [-1,1]){
    box(0,.035,side*(f-.08),w,high,.16,c);
@@ -85,6 +86,7 @@ function house(x,z,r,w,d,c,opt=''){
   box(-w/2+.08,.04,-2.61,.16,high,2.33,c);
   box(-w/2+.08,2.58,-.81,.16,.64,1.3,c);
   box(0,3.08,0,w,.12,d,0xd0bf9e);box(0,.09,0,w,.19,d,0xc4b59b)
+  surfaceKind7=0;
  }else{box(0,.035,0,w,high,d,c);box(0,.04,0,w+.035,.39,d+.035,tone(c,.71))}
  if(opt==='brick'){detail=1;for(let i=1;i<23;i++)box(0,.14*i,f+.01,w,.016,.04,0xc58d68);detail=0}
  roof(w+1.14,d+1.36,high+.01,Math.min(2.5,d*.32),pin?0x92523c:col,fine);
@@ -218,5 +220,5 @@ function field(){
  at(19,-145);for(let s of [-1,1])for(let t of [-1,1])for(let i=0;i<8;i++){let w=4-.44*i,v=w-.44;rod(P(w*s,i*4,w*t),P(v*s,i*4+4,v*t),.125,.12,0x6d7675,4);rod(P(w*s,i*4,w*t),P(-v*s,i*4+4,v*t),.062,.059,0x6d7675,4);rod(P(w*s,i*4,w*t),P(v*s,i*4+4,-v*t),.066,.066,0x6d7675,4)}
  for(let h of [20,25,30])box(0,h,0,15,.3,.4,0x6d7675);at()
 }
-const stages102=()=>[ground,lanes102,buildings,field,greenery,landmarks,streets,neighbourhood,west,vida,streetDetails6,decorate7,mosque81,gempol9,district10,build102,detail104,furniture104,benches103,indexLots10,indexFloors81];
+const stages102=()=>[ground,lanes102,buildings,field,greenery,landmarks,streets,neighbourhood,west,vida,streetDetails6,decorate7,mosque81,gempol9,district10,build102,detail104,furniture104,environment105,benches103,indexLots10,indexFloors81];
 function generate(){for(const stage of stages102())stage()}

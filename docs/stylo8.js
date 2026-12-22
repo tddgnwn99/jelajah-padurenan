@@ -53,7 +53,7 @@ function rig8(active,stand=false){
 function lamps8(active,show=false){
  let flash=active&&Math.floor(townTime*2.6)%2===0;
  const signal=signal8;
- return [(active&&head101)||show?1:0,active&&braking?1:0,flash&&(signal===-1||signal===2)?1:0,flash&&(signal===1||signal===2)?1:0]
+ return [(active&&!startOff105&&head101)||show?1:0,active&&braking?1:0,flash&&(signal===-1||signal===2)?1:0,flash&&(signal===1||signal===2)?1:0]
 }
 function color8(code){return [(code>>16)/255,(code>>8&255)/255,(code&255)/255]}
 // Shared indexed buffers for parked and moving scooters. Parked ones are instanced per LOD.
@@ -79,7 +79,7 @@ const bikeFS8=`
 varying vec3 n8,p8,b8,local103;
 varying float finish8;
 uniform vec4 flash8,cabin103;
-uniform float night,reach,clock;
+uniform float night,reach,clock,mud105;
 ${rainShader9}
 uniform vec3 mist,tint;
 uniform sampler2D sh;
@@ -93,7 +93,8 @@ void main(){
  uv.y=.5*(uv.y+(west?1.:0.));
  float shadow=step(p8.y*12.+(west?5.:2.),texture2D(sh,uv).r*255.);
  float f=finish8;
- float gloss=f>.5&&f<4.5?1.:.18;
+ float grime=mud105*(1.-smoothstep(.11,.61,local103.y+.054*sin(local103.x*114.+local103.z*83.)));
+ float gloss=(f>.5&&f<4.5?1.:.18)*(1.-.68*grime);
  float metal=step(1.5,f)*(1.-step(3.5,f));
  float rim=pow(1.-abs(clamp(dot(v,n),-1.,1.)),3.);
  float shine=pow(max(0.,dot(n,normalize(v+s))),32.);
@@ -102,7 +103,15 @@ void main(){
  sky+=.43*exp(-abs(ry-.26)*14.);
  vec3 c=b8*(.72+.18*n.y+.28*max(dot(n,s),0.));
  c=mix(c,sky,(.05+rim*.21+.33*metal)*gloss);
- c+=gloss*(shine*.48+rim*.09);
+ c+=gloss*(shine*(.48+wetness9*.2)+rim*.09);
+ if(f<3.5){
+  c=mix(c,vec3(.38,.26,.17),grime*.58);
+  if(1./gl_FragCoord.w<8.){
+   float seam=sin(local103.z*120.+local103.x*53.);
+   if(f<.5&&b8.g<.26)c*=1.+.046*seam;
+   c+=gloss*wetness9*vec3(.115)*smoothstep(.91,.99,seam)*smoothstep(.65,.97,cos(local103.y*252.));
+  }
+ }
  c*=tint*mix(vec3(1.05,1.,.97),vec3(.68,.78,.89),shadow);
  if(abs(f-4.)<.25)c=mix(c*.72,vec3(1.,.96,.83),flash8.x);
  if(abs(f-5.)<.25)c=mix(mix(c*.74,vec3(.77,.034,.027),flash8.x),vec3(1.,.245,.079),flash8.y);
@@ -130,7 +139,7 @@ void main(){
 }`;
 function bikeScene8(scene,shared){
  const T=THREE,list=new Map();
- function add(b,active){
+ function geometry(b){
   if(!b.geometry){
    const g=b.geometry=new T.BufferGeometry();
    g.setIndex(new T.BufferAttribute(b.index,1));
@@ -139,7 +148,11 @@ function bikeScene8(scene,shared){
    g.setAttribute('shade8',new T.BufferAttribute(b.rgb,4,true));
    g.setAttribute('style8',new T.BufferAttribute(b.tags,4))
   }
-  const uniforms={...shared,paint8:{value:new T.Vector3()},joint8:{value:rig8(active,!active)},flash8:{value:new T.Vector4()},cabin103:{value:new T.Vector4()}};
+  return b.geometry
+ }
+ function add(b,active){
+  geometry(b);
+  const uniforms={...shared,mud105:{value:0},paint8:{value:new T.Vector3()},joint8:{value:rig8(active,!active)},flash8:{value:new T.Vector4()},cabin103:{value:new T.Vector4()}};
   const mat=new T.ShaderMaterial({uniforms,vertexShader:bikeVS8,fragmentShader:bikeFS8,side:T.DoubleSide});
   const item=active?new T.Mesh(b.geometry,mat):new T.InstancedMesh(b.geometry,mat,32);
   if(!active)item.count=0;
@@ -150,13 +163,14 @@ function bikeScene8(scene,shared){
  return ()=>{
   for(const item of list.values()){item.visible=false;item.count=0}
   for(const {b,active,matrix,rig,lights,color,driver,slot} of queue8){
-   const id=[b.type,b.id,active?1:0,color,slot?'flow'+slot:active?'':lights.join('')].join('/');
+   const id=slot?'flow/'+slot:active?'player':[b.type,b.id,color,lights.join('')].join('/');
    if(!list.has(id))list.set(id,add(b,active));
    const item=list.get(id),u=item.material.uniforms;
+   item.geometry=geometry(b);u.mud105.value=active?vehicle?.mud105||0:0;
    item.visible=true;u.joint8.value=rig;u.flash8.value.fromArray(lights);
    u.paint8.value.fromArray(color8(color));
    u.cabin103.value.set(driver&&!isBike9(b.type)?[0,0,1.51,1.47,1.194,1.829,0,0,1.34][b.type]:0,
-    driver&&(b.type===3||driver.uid%3===0)?1:0,driver?.handle??(active?steerValue:0),rain103()?.87+.61*sin(townTime*5):0);
+    driver&&(b.type===3||driver.uid%3===0)?1:0,driver?.handle??(active?steerValue:0),rain104>.035?.87+.61*sin(townTime*5):0);
    if(active){item.matrix.copy(matrix);item.matrixWorldNeedsUpdate=true}
    else{item.setMatrixAt(item.count++,matrix);item.instanceMatrix.needsUpdate=true}
   }
@@ -240,7 +254,7 @@ function rider8(base,rig,first,npc=null){
   box(...point(shift,hip+.27,.332),.208,.014,.008,0xeeb356);
   rod(neck,point(shift,hip+.635,.068),.076,.075,0xbf764d);
   const helmet=point(...head);
-  ball(helmet,.184,.194,.191,npc?[0xdcd6c4,0x278066,0x38445b,0xa74539][npc.uid%4]:0xffb138,npc?7:12);
+  ball(helmet,.184,.194,.191,npc?[0xdcd6c4,0x278066,0x38445b,0xa74539][npc.uid%4]:[0xffb138,0xece5d1,0x416699,0xbf4235][play105.helmet],npc?7:12);
   ball(point(shift+gaze*.139,hip+.737,sport?-.163:-.003),.189,.106,.18,0x233849,12);
   ball(point(shift,hip+.679,sport?-.077:.083),.18,.035,.179,0x333136);
   ball(point(shift+gaze*.189,hip+.808,sport?-.31:-.15),.117,.013,.027,0x6c93a6)
@@ -250,6 +264,23 @@ function rider8(base,rig,first,npc=null){
   if(!first)rod(point(shift+.157*s,hip+.469,sport?-.076:.056),elbow,.085,.064,coat);
   rod(elbow,grip,.065,.042,coat);
   ball(grip,.054,.05,.059,0x50362f);
+  if(!npc&&first){
+   // Fingers follow the lever under braking, rather than turning with the torso.
+   const curl=braking?.021:0;
+   for(let j=0;j<4;j++){
+    const a=(.255+j*.017)*s;
+    rod(point(a,1.04,-.278,hand),point(a,1.014,-.336+curl,hand),.012,.009,0x6b493c,5);
+    rod(point(a,1.014,-.336+curl,hand),point(a,.986,-.333+curl,hand),.009,.008,0x533732,5)
+   }
+   rod(point(s*.175,1.011,-.334,hand),point(s*.32,.993,-.34+curl,hand),.006,.006,0xe4dcc8,5)
+  }
+  if(!npc&&!first&&!v.type&&!fast105){
+   for(let j=0;j<9;j++){
+    const t=j/9;
+    rod(point(s*(.206-.032*t),.764,.46+t*.204),point(s*(.204-.032*t),.764,.473+t*.204),.0026,.0026,0xd8b889,3)
+   }
+   rod(point(.077*s,.295,-.553,hand),point(.077*s,.352,-.573,hand),.025,.018,0x946e47,6)
+  }
   if(first)continue;
   const step=s===side?0:sin(PI*u);
   const down=(s<0?clamp(1-abs(npc?npc.v:speed)*.76,0,1):0)*u;
@@ -270,6 +301,19 @@ function rider8(base,rig,first,npc=null){
   const digit=[63,6,91,79,102,109,125,7,127,111],km=Math.min(99,Math.round(abs(speed)*3.6));
   const p=(x,y)=>point(x,1.117+y,-.235-y/.72,hand);
   const segments=[[-1,2,1,2],[1,2,1,0],[1,0,1,-2],[-1,-2,1,-2],[-1,0,-1,-2],[-1,2,-1,0],[-1,0,1,0]];
+  const fuel=vehicle.fuel105??100;
+  if(gl&&!startOff105){
+   const meter=Math.floor((vehicle.km105||0)*10)%10000;
+   for(let j=0;j<4;j++){
+    const code=digit[Math.floor(meter/10**(3-j))%10];
+    segments.forEach(([a,b,c,d],i)=>{
+     if(code&(1<<i))rod(p((j-1.5)*.012+a*.0038,.031+b*.0031),p((j-1.5)*.012+c*.0038,.031+d*.0031),.00093,.00093,0xbcd8ee,3)
+    })
+   }
+   rod(p(.010,.025),p(.011,.025),.001,.001,0xbcd8ee,3)
+  }
+  for(let i=0;i<6;i++)rod(p(-.043+i*.015,-.033),p(-.034+i*.015,-.033),.002,.002,fuel>i*100/6?(fuel<20?0xff6231:0x70e7b0):0x435861,3);
+  for(let side of [-1,1])if((signal8===side||signal8===2)&&Math.floor(townTime*2.6)%2===0)tri(p(side*.067,0),p(side*.051,.008),p(side*.051,-.008),0xffb32b);
   for(let j=0;j<2;j++){
    const mask=digit[j?km%10:Math.floor(km/10)];
    segments.forEach(([a,b,c,d],i)=>{

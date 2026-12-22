@@ -113,7 +113,8 @@ function minimap(){
  g.fillStyle='#d8cfaf';for(const [x,z,w,d,r] of lots){if(abs(x-pos.x)>185||abs(z-pos.z)>185)continue;g.save();g.translate(x,z);g.rotate(-r);g.fillRect(-w/2,-d/2,w,d);g.restore()}
  g.lineCap='round';g.lineJoin='round';for(let c of ['#b6bda9','#fffdef']){g.lineWidth=c==='#b6bda9'?4.8:3.45;g.strokeStyle=c;for(let p of paths){g.beginPath();p.forEach(([x,z])=>g.lineTo(x,z));g.stroke()}}
  g.fillStyle='#e39935';g.fillRect(1.97,-7.9,7.55,13.4);
- if(vehicle&&navPath.length>1){
+ drawGPS105(g,4.4);
+ if(vehicle&&!mark9&&navPath.length>1){
  g.strokeStyle=pilot?'#138167':'#337ad6';g.lineWidth=4.6;g.beginPath();navPath.forEach(([x,z])=>g.lineTo(x,z));g.stroke()
  }
  for(let v of fleet){if(v===vehicle)continue;g.fillStyle='#ffbc46';g.strokeStyle='#583623';g.lineWidth=2/sc;g.beginPath();g.arc(v.x,v.z,8/sc,0,7);g.fill();g.stroke()}
@@ -161,10 +162,11 @@ let loopId=0,lastMap=-100,gait=0,walking6=[0,0];
 function frame(now){
  if(onHome)return;
  let dt=clamp((now-lastTime)*.001,.0001,.1);lastTime=now;
- if(document.hidden){loopId=requestAnimationFrame(frame);return}
+ if(document.hidden||lost105){if(bench105)bench105.last=0;loopId=requestAnimationFrame(frame);return}
+ if(bench105){if(!skip105(now))benchFrame105(now,dt);loopId=requestAnimationFrame(frame);return}
  if(photo9){photoFrame104(now,dt);loopId=requestAnimationFrame(frame);return}
  {
-  townTime+=dt;advance10(dt);climate104(dt);tickLocal104(dt);
+  townTime+=dt;advance10(dt);climate104(dt);tickLocal104(dt);tick105(dt);
   if(focus103?.target&&!active103(focus103.target))endWatch103();
   tickTraffic7(dt);environmentAudio7()
  }
@@ -193,7 +195,7 @@ function frame(now){
  let moving=!!fall81||!!climb81||pilot||abs(speed)>.02||auto||!!drag||!!s||!!f||!!turn||!!joystick||!!lift||!!held.KeyE||!!held.KeyQ;
  if(!document.hidden&&gl&&now-lastFrame>85)dirty=true;
  // Cap low-tier drawing only. Physics and input still run every animation tick.
- if(gl&&quality6==='low'&&!shutter9&&now-lastFrame<30){
+ if(skip105(now)){
   loopId=requestAnimationFrame(frame);return
  }
  if(dirty||lastMove&&now-lastMove>160||!document.hidden&&now-lastFrame>(walkersVisible?(gl?15:55):190)){
@@ -206,7 +208,7 @@ function frame(now){
  loopId=requestAnimationFrame(frame)
 }
 addEventListener('keydown',e=>{
- if(focus103||survey9!==null||photo9||e.code==='Escape'||onHome||!$('#veil').hidden)return;
+ if(bench105||focus103||survey9!==null||photo9||e.code==='Escape'||onHome||!$('#veil').hidden)return;
 
  if(e.target.matches('input,textarea,select')||!$('#form6').hidden)return;
  if(!e.repeat){
