@@ -33,12 +33,12 @@ function fetch101(id){
   }finally{delete pending8[name]}
  })()
 }
-function rig101(id,active){
+function rig101(id,active,npc=null){
  if(!id)return rig8(active,!active);
  const [,front,rear,r,track]=spec101[id],M=THREE.Matrix4;
- const spin=active?-roll*[.256,.305,.297,.297,.297,.356,.276,.256,.297][id]/r:0;
- const turn=active?-steerValue*(track?.47:.445):0;
- const body=new M().makeTranslation(0,active?bump8:0,0).multiply(new M().makeRotationX(active?pitchLoad:0));
+ const spin=npc?-npc.odometer/r:active?-roll*[.256,.305,.297,.297,.297,.356,.276,.256,.297][id]/r:0;
+ const turn=npc?-npc.handle:active?-steerValue*(track?.47:.445):0;
+ const body=new M().makeTranslation(0,npc?.bounce|| (active?bump8:0),0).multiply(new M().makeRotationX(npc?.tilt|| (active?pitchLoad:0)));
  const fork=pivot8(0,.995,-.35,new M().makeRotationAxis(new THREE.Vector3(0,.932,.362),turn));
  const wheel=(x,z,angle)=>pivot8(x,r,z,new M().makeRotationY(angle).multiply(new M().makeRotationX(spin)));
  return [body,body.clone().multiply(fork),track?wheel(-track,front,turn):fork.clone().multiply(wheel(0,front,0)),wheel(0,rear,0),wheel(track,front,turn)]
@@ -47,7 +47,7 @@ function base101(v,active){
  const [,front,rear,,track]=spec101[v.type],a=sin(v.yaw),b=cos(v.yaw);
  const h=z=>surface5(v.x-a*z,v.z+b*z,v.deck)+height102(v.x-a*z,v.z+b*z);
  const slope=(h(rear)-h(front))/(rear-front);
- const bank=track?0:active?(v===vehicle?lean:0):-.068;
+ const bank=track?0:v.sample?v.bank:active?(v===vehicle?lean:0):-.068;
  return new THREE.Matrix4().makeTranslation(v.x,h(front)-front*slope+.046,v.z)
   .multiply(new THREE.Matrix4().makeRotationY(-v.yaw))
   .multiply(new THREE.Matrix4().makeRotationX(-Math.atan(slope)))
@@ -58,16 +58,16 @@ function draw101(v,active,d,traffic=false){
  if(first&&!bike){cockpit101(v);return}
  const low=rearPass101||quality6==='low'||quality6==='auto'&&gl&&budget6<450000;
  const levels=library101[id],b=levels[active?(!id&&gl&&!low?3:2):d<(low?5:11)?2:d<(low?17:29)?1:0];
- const matrix=base101(v,active||traffic),rig=rig101(id,active),lights=lamps8(active),color=id?models[id][2]:colors8[v.paint8||0];
+ const matrix=base101(v,active||traffic),rig=rig101(id,active,traffic?v:null),lights=lamps8(active),color=id?models[id][2]:colors8[v.paint8||0];
  if(traffic){
   const blink=Math.floor(townTime*2.6)%2===0;
-  lights[0]=+(bike||time6>4);lights[1]=+!!v.brake;
+  lights[0]=+(bike||time6>4||rain103());lights[1]=+!!v.brake;
   lights[2]=+(blink&&(v.wait>0||(v.signal102||v.turn)<-.06));lights[3]=+(blink&&(v.wait>0||(v.signal102||v.turn)>.06))
  }
- if(gl)queue8.push({b,active,matrix,rig,lights,color});
+ if(gl)queue8.push({b,active,matrix,rig,lights,color,driver:traffic?v:active?vehicle:null,slot:traffic?v.slot103:0});
  else{
   const key=color+'-'+lights.join('');
-  let data=active?null:b.cache.get(key);
+  let data=active||traffic?null:b.cache.get(key);
   if(!data){
    data=triangles8(b,rig,color,lights);
    if(!active&&!traffic){data=data.slice();b.cache.set(key,data)}
@@ -81,7 +81,11 @@ function draw101(v,active,d,traffic=false){
    crowd.push(data[i+9])
   }
  }
- if(active&&bike){
+ if(traffic&&bike){
+  if(v.job==="courier"&&mount103(v)===0)return;
+  if(d<(low?11:19)&&!rearPass101)rider8(matrix,rig,false,v);
+  else{at(v.x,v.z,-v.yaw);platform=surface5(v.x,v.z,v.deck);motorist(v.job==='ojek'?0x148356:0x344b69)}
+ }else if(active&&bike){
   rider8(matrix,rig,first);
   if(passenger101&&!first)passengerDraw101(matrix,rig[0])
  }else if(active&&mount8<1)door9(v)
@@ -125,6 +129,13 @@ function cockpit101(v){
  box(0,h-.551,-.521,.328,.13,.011,0x487275);
  box(.359,h-.409,-.768,.462,.254,.264,leather);
  box(.359,h-.316,-.625,.361,.151,.014,0x121c24);
+ if(rain103()){
+  const swing=.32+(.62+.54*sin(townTime*(weather9===4?6.7:3.8)));
+  for(const x of [-.44,.28]){
+   const p=n=>P(x+n*cos(swing),h-.302+n*sin(swing),-1.235+n*sin(swing)*.73);
+   rod(p(0),p(.44),.012,.012,0x191d27,4);rod(p(.19),p(.58),.019,.019,0x23262a,4)
+  }
+ }
  const steer=steerValue*1.86;
  function wheel(a,r=.185){return P(.36+r*cos(a-steer),h-.398+r*sin(a-steer)*.95,-.399-r*sin(a-steer)*.28)}
  for(let i=0;i<20;i++)rod(wheel(i*PI/10),wheel((i+1)*PI/10),.019,.019,0x13151a,5);

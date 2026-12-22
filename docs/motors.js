@@ -61,7 +61,7 @@ function motorist(coat=0x0e776a){
 }
 function traffic(c){
  queue8.length=0;
- if(survey9===null&&tps&&armDistance>.82&&!vehicle&&!orbit&&!flying&&!auto){
+ if(!focus103&&survey9===null&&tps&&armDistance>.82&&!vehicle&&!orbit&&!flying&&!auto){
  seed=401;if(actor9)person9(pos.x,pos.z,here5(),PI-(heading9??pos.yaw));else walker(4,pos.x,pos.z,PI-pos.yaw,stride,0x0c8478,0x213650,3,false)
  }
  for(let [i,v] of fleet.entries()){

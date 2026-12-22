@@ -15,7 +15,7 @@ for(let [path,amount] of [[sili,4],[tirta,7],[sunda,5],[surya,3],[baru,2],[sara1
  let j=walks.push(path)-1;
  for(let i=0;i<amount;i++)residents.push([j,i*44+7,1.21,[0x246e78,0xab6148,0x657990,0xb58535][i%4],0x35344a,i%3])
 }
-const pedestrians102=[];
+
 const startWalk102=walks.length;
 for(const [i,[,,path]] of routes102.entries()){
  const j=walks.push(path)-1;
@@ -31,9 +31,9 @@ function walkAt(route,t){
  let side=dir*(route>=startWalk102?routes102[route-startWalk102][1]*.77:route>=16?[5.33,1.28,.81,1.11,4.22,.92][route-16]:route===11?4.48:route===12?4.05:route===13?5.07:route>=14?1.38:route===7?4.28:route===4?.54:route>=4?.86:.61)*clamp(Math.min(k,len-k)/1.45,0,1);
  return [q.a+u*q.dx-side*q.dz,q.b+u*q.dz+side*q.dx]
 }
-function walker(i,x,z,r,phase,shirt,pants,style,far){
+function walker(i,x,z,r,phase,shirt,pants,style,far,state=null){
  at(x,z,r);if(style===3)platform=here5();const skin=[0xb87950,0xd29569,0x9e6744,0xd19868][i%4],hair=0x352c26,shoe=0x322d29,h=.94+.05*(i%3);
- let weight=style===3?gait:1,breathe=.016*cos(2*phase)*weight+.006*sin(townTime*2.6+i)*(1-weight),hip=.91+breathe,coat=style===1,steps=far?4:7;
+ let weight=style===3?gait:Math.min(1,state?.pace??1),breathe=.016*cos(2*phase)*weight+.006*sin(townTime*2.6+i)*(1-weight),hip=.91+breathe,coat=style===1,steps=far?4:7;
  const limb=(a,b,u,v,col)=>rod(a,b,u*h,v*h,col,steps),pt=(x,y,z)=>P(x*h,.048+y*h,z*h);
  // Contact shadow and a soft, offset body silhouette on the sloping road.
  const stand=platform;
@@ -48,56 +48,51 @@ function walker(i,x,z,r,phase,shirt,pants,style,far){
  if(coat)limb(pt(0,hip+.21,.01),pt(0,hip+.65,0),.223,.133,0xf0c9a6);
  if(!far)limb(pt(0,hip+.014,0),pt(0,hip+.061,0),.185,.183,tone(shirt,.8));
  const head=hip+.705;
+ const wet=state&&rain103()&&i%3!==0;
+ if(state){at(x,z,r+state.glance*.72);platform=stand}
  blob(0,.048+h*head,.035,.144*h,.179*h,.149*h,skin,steps);
  blob(0,.048+h*(head+.063),-.012,.165*h,.158*h,.161*h,coat?0xf2d1ae:hair,steps);
  if(style===2||style===3){limb(pt(0,head+.1,0),pt(0,head+.193,0),.17,.121,pants);box(0,h*(head+.15),.145,.24,.025,.162,pants)}
  if(!far){
- for(let side of [-1,1])box(side*.052*h,.048+h*(head+.016),.159*h,.021,.024,.024,0x352a21);
+ for(let side of [-1,1])box(side*.052*h,.048+h*(head+.016),.164*h,.021,(townTime+i*.83)%4.36<.134?.005:.024,.024,0x352a21);
  box(0,.048+h*(head-.063),h*.16,.058,.012,.016,0x844334)
  }
+ if(state){at(x,z,r);platform=stand}
+ if(wet&&!far)umbrella103(h*2.26,shirt);
  for(let side of [-1,1]){
  let a=phase+(side<0?PI:0),u=sin(a)*weight,v=weight*Math.max(0,cos(a)),f=u*.294,foot=.087+.138*v;
- const tx=x+f*sin(r),tz=z+f*cos(r);
- foot+=clamp(style===3&&!fall81?floor81(tx,tz,stand+.24)-stand:level(tz,tx)-level(z,x),-.11,.11);let L=hip-foot,D=Math.hypot(L,f),bend=Math.sqrt(Math.max(.001,.455**2-D*D*.25)),knee=pt(.107*side,(hip+foot)*.5+f*bend/D,f*.5+L*bend/D);
+ if(state){f=.635*foot103(a,0)*weight/h;foot=.076+.149*foot103(a,1)*weight}
+ const tx=x+f*h*sin(r)+side*.11*cos(r),tz=z+f*h*cos(r)-side*.11*sin(r);
+ foot+=clamp(style===3&&!fall81?floor81(tx,tz,stand+.24)-stand:(level(tz,tx)+height102(tx,tz)-level(z,x))/h,-.11,.11);let L=hip-foot,D=Math.hypot(L,f),bend=Math.sqrt(Math.max(.001,.455**2-D*D*.25)),knee=pt(.107*side,(hip+foot)*.5+f*bend/D,f*.5+L*bend/D);
  let ankle=pt(side*.111,foot,f),thigh=pt(side*.107,hip,0);
  limb(thigh,knee,.106,.092,pants);limb(knee,ankle,.092,.07,pants);
  limb(pt(side*.11,foot-.025,f-.065),pt(side*.11,foot-.025,f+.137),.074,.066,shoe);
  let arm=pt(side*.189,hip+.427,0),elbow=pt(side*.248,hip+.16+.041*u*u,-.14*u),hand=pt(side*.229,hip-.085+.083*u*u,.045-.272*u);
+ if(state&&side>0&&!far){
+  const t=1-weight;
+  if(wet)hand=P(.28,1.33*h,.21);
+  else if(t>.07){
+   const task=state.task;
+   const end=task===1?pt(.148,hip+.39,.31):task===2?pt(.158,hip+.81,.01):task===3?pt(.207,hip+.17,.071):hand;
+   hand=hand.map((q,j)=>mix(q,end[j],t));elbow=pt(.304,hip+.19+.15*t,.132);
+   if(task===1&&t>.6)box(.148*h,h*(hip+.38),.31*h,.094,.18,.024,0x223242)
+  }
+ }
  limb(arm,elbow,.091,.068,shirt);limb(elbow,hand,.066,.047,coat?shirt:skin);
- if(!far)blob(side*.229*h,.048+h*(hip-.098+.083*u*u),h*(.045-.272*u),.052,.078,.056,skin,5)
+ if(!far)rod(hand,[hand[0],hand[1]-.07,hand[2]],.054,.041,skin,5)
  }
  at()
 }
 let walkersVisible=false;
 const batch9=[];
 function walkers(c){
- actors102=0;if(!rearPass101)pedestrians102.length=0;const data=batch9;contacts101.length=0;data.length=0;walkersVisible=false;queue8.length=0;if(c.y>57)return data;
+ actors102=0;const data=batch9;contacts101.length=0;data.length=0;walkersVisible=false;queue8.length=0;if(c.y>57)return data;
  const prev=seed;crowd=data;traffic(c);
  if(Math.hypot(c.x-5,c.z+12)<38){flutter7();walkersVisible=true}
  if(peopleOn&&survey9===null)life7(c);
 
  if(peopleOn&&survey9===null)
- residents.forEach(([road,offset,speed,shirt,pants,style],i)=>{
- if(actors102>=actorLimit102()||time6===6&&i%3||time6===5&&i%2)return;
- let s=townTime*(road===0?1.18:speed)+offset+(road===0?37:0);
- let [x,z]=walkAt(road,s),dx=x-c.x,dz=z-c.z,dist=Math.hypot(dx,dz),front=dx*sx-dz*cz;
- if(dist>(gl?52:35)||dist<.33&&c.y<6||front< -c.y||abs(dx*cz+dz*sx)>Math.max(front,0)*CX/fx+c.y+3)return;
- let [a,b]=walkAt(road,s-.78),[u,v]=walkAt(road,s+.78),r=Math.atan2(u-a,v-b);
- if(c.y<5&&dist<2.1){let push=.32*clamp((2.1-dist)/1.2,0,1);x-=cos(r)*push;z+=sin(r)*push}
- if(vehicle&&Math.hypot(x-pos.x,z-pos.z)<(townTime<hornUntil9?7:4)){
- let gap=(isBike9(vehicle.type)?.69:1.23),u=(x-pos.x)*cos(vehicle.yaw)+(z-pos.z)*sin(vehicle.yaw);
- let push=Math.sign(u||1)*Math.max(0,gap-abs(u))*clamp(((townTime<hornUntil9?7:4)-Math.hypot(x-pos.x,z-pos.z))/1.7,0,1);
- x+=cos(vehicle.yaw)*push;z+=sin(vehicle.yaw)*push
- }
- for(let v of fleet)if(v!==vehicle&&abs(v.x-x)<2.88&&abs(v.z-z)<2.88){
- let side=(x-v.x)*cos(v.yaw)+(z-v.z)*sin(v.yaw),long=(x-v.x)*sin(v.yaw)-(z-v.z)*cos(v.yaw),two=isBike9(v.type);
- let gap=clamp((two?.61:1.18)-abs(side),0,1.18)*clamp(((two?1.9:2.95)-abs(long))/.9,0,1)*Math.sign(side||1);
- x+=gap*cos(v.yaw);z+=gap*sin(v.yaw)
- }
- if(occupied(x,z,.15)||hit9(x,z,.15,level(z,x))||hidden102(c,x,z,dist))return;
- actors102++;if(!rearPass101)pedestrians102.push([x,z]);
- walkersVisible=true;seed=i*3911+75;walker(i,x,z,r,s*PI/.704,shirt,pants,style,dist>(gl?16:10)||c.y>17)
- });
+ drawResidents103(c);
  if(!gl)for(const n of contacts101)data.push(n);
  seed=prev;crowd=null;at();return data
 }

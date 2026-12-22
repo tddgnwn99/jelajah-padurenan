@@ -161,7 +161,11 @@ let loopId=0,lastMap=-100,gait=0,walking6=[0,0];
 function frame(now){
  if(onHome)return;
  let dt=clamp((now-lastTime)*.001,.0001,.1);lastTime=now;
- if(!document.hidden){townTime+=dt;advance10(dt);tickTraffic7(dt);environmentAudio7()}
+ if(!document.hidden){
+  townTime+=dt;advance10(dt);
+  if(focus103?.target&&!active103(focus103.target))endWatch103();
+  tickTraffic7(dt);environmentAudio7()
+ }
 
  if(auto&&!document.hidden){seconds+=dt;follow()}
  let turn=(held.ArrowRight?1:0)-(held.ArrowLeft?1:0),f=(held.KeyW||held.ArrowUp?1:0)-(held.KeyS||held.ArrowDown?1:0)-joy[1],s=(held.KeyD?1:0)-(held.KeyA?1:0)+joy[0];
@@ -175,7 +179,7 @@ function frame(now){
  if(!orbit)[s,f]=walking6;else walking6=[0,0];
  if(s||f){if(orbit){az+=s*dt;zoom(Math.exp(-f*dt))}else{let d=dt*(flying?(held.ControlLeft?32:9.8):held.ShiftLeft||boost9?5.7:2.64)/Math.max(1,Math.hypot(s,f));move((s*cos(pos.yaw)+f*sin(pos.yaw))*d,(s*sin(pos.yaw)-f*cos(pos.yaw))*d)}}
  }
- tickFeet81(dt);
+ const landing103=fall81;tickFeet81(dt);if(landing103>3&&!fall81)lastLand103=townTime;
  if(!vehicle){
  let stepping=!orbit&&!flying&&!auto&&!fall81&&bob!==stride,old=gait;
  gait+=((stepping?1:0)-gait)*(1-Math.exp(-dt*(stepping?17:12)));
@@ -191,12 +195,12 @@ function frame(now){
  lastMove=moving?now:0;lastFrame=now;dirty=false;
  let c=orbit?{x:pos.x-sin(az)*cos(el)*radius,y:here5()+1.6+sin(el)*radius,z:pos.z+cos(az)*cos(el)*radius,yaw:az,pitch:-el,zoom:1.14}:{...pos,y:here5()+1.716+.013*gait*sin(bob),zoom:innerWidth<innerHeight?.715:innerWidth>innerHeight*1.84?.87:1};
  cameraRecovery=1-Math.exp(-dt*5.6);
- let eye9=survey9===null?chase(c):observation9(survey9);if(photo9)eye9.zoom*=Number($("#lens9").value)/100;draw(eye9,moving);after9(now,eye9);if(vehicle&&!tps)syncSpeed8();if(now-lastMap>86||!moving&&!walkersVisible){hud();minimap();lastMap=now}marker();if(flying)$('#height').textContent=Math.round(here5()-level(pos.z,pos.x))+' m'
+ let eye9=focus103?watchEye103(dt):survey9===null?chase(c):observation9(survey9);if(photo9)eye9.zoom*=Number($("#lens9").value)/100;draw(eye9,moving);after9(now,eye9);if(vehicle&&!tps)syncSpeed8();if(now-lastMap>86||!moving&&!walkersVisible){hud();minimap();lastMap=now}marker();if(flying)$('#height').textContent=Math.round(here5()-level(pos.z,pos.x))+' m'
  }
  loopId=requestAnimationFrame(frame)
 }
 addEventListener('keydown',e=>{
- if(survey9!==null||photo9||e.code==='Escape'||onHome||!$('#veil').hidden)return;
+ if(focus103||survey9!==null||photo9||e.code==='Escape'||onHome||!$('#veil').hidden)return;
 
  if(e.target.matches('input,textarea,select')||!$('#form6').hidden)return;
  if(!e.repeat){
@@ -221,9 +225,9 @@ addEventListener('keyup',e=>{held[e.code]=false;if(e.code==='KeyS'||e.code==='Ar
 function controls(){
  let el=$('#view');el.onpointerdown=e=>{if(drag)return;stop();el.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,e.pointerId]};
  el.onpointermove=e=>{if(!drag||drag[2]!==e.pointerId)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1],gain=3.18*Number($('#sensitivity').value)/100/Math.max(480,innerWidth);drag[0]=e.clientX;drag[1]=e.clientY;
- if(orbit){az+=dx*gain;elv(-dy*gain)}else{if(vehicle)driverAim+=dx*gain;pos.yaw+=dx*gain;pos.pitch=clamp(pos.pitch-dy*gain,tps&&!flying?-1.24:-1.55,tps&&!flying?(vehicle?.13:.34):1.36)}dirty=true};
+ if(focus103){focus103.yaw+=dx*gain;focus103.pitch=clamp(focus103.pitch-dy*gain,-.78,focus103.seat?.55:.09)}else if(orbit){az+=dx*gain;elv(-dy*gain)}else{if(vehicle)driverAim+=dx*gain;pos.yaw+=dx*gain;pos.pitch=clamp(pos.pitch-dy*gain,tps&&!flying?-1.24:-1.55,tps&&!flying?(vehicle?.13:.34):1.36)}dirty=true};
  el.onlostpointercapture=el.onpointerup=el.onpointercancel=e=>{if(drag&&drag[2]===e.pointerId)drag=null};
- el.onwheel=e=>{e.preventDefault();if(orbit)zoom(Math.exp(e.deltaY*.0015));else if(flying)changeAltitude(-Math.sign(e.deltaY)*2.5);else if(!vehicle){stop();move(-sin(pos.yaw)*Math.sign(e.deltaY)*.85,cos(pos.yaw)*Math.sign(e.deltaY)*.85)}};
+ el.onwheel=e=>{e.preventDefault();if(focus103)return;if(orbit)zoom(Math.exp(e.deltaY*.0015));else if(flying)changeAltitude(-Math.sign(e.deltaY)*2.5);else if(!vehicle){stop();move(-sin(pos.yaw)*Math.sign(e.deltaY)*.85,cos(pos.yaw)*Math.sign(e.deltaY)*.85)}};
 }
 function elv(d){el=clamp(el-d,.3,1.55)}
 let stick=$('#stick');function steer(e){if(joystick!==e.pointerId)return;let b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,l=Math.max(31,Math.hypot(x,y));joy=[x/l,y/l];$('#knob').style.transform='translate('+joy[0]*28+'px,'+joy[1]*28+'px)'}

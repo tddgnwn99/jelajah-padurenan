@@ -49,10 +49,10 @@ function environmentAudio7(){
  if(vehicle&&signal8&&Math.floor(townTime*2.6)!==lastTick8){
   lastTick8=Math.floor(townTime*2.6);cue7(lastTick8%2?1440:880,417,.043,.045)
  }
- const t=audio.currentTime,heading=orbit?az:pos.yaw;
+ const listener=focus103?.eye||pos,t=audio.currentTime,heading=orbit?az:listener.yaw;foley103();
  let closest=38,passer=null,side=0;
  if(cars7)for(const v of traffic7){
-  const dx=v.x-pos.x,dz=v.z-pos.z,d=Math.hypot(dx,dz);
+  if(!v.active)continue;const dx=v.x-listener.x,dz=v.z-listener.z,d=Math.hypot(dx,dz);
   if(d<closest){closest=d;passer=v;side=(cos(heading)*dx+sin(heading)*dz)/Math.max(1,d)}
  }
  const surface8=pos.x>-8&&pos.x<8&&pos.z<38&&pos.z>-57;
@@ -60,10 +60,13 @@ function environmentAudio7(){
  road8.g.setTargetAtTime(drift8*(surface8?.069:.031),t,.19);
  road8.o.playbackRate.setTargetAtTime((surface8?.34:.81)+drift8*.39,t,.13);
  const factor=orbit?.14:flying?.32:1;
- hum7.g.setTargetAtTime(factor*.074*(1-closest/38)**2,t,.104);
+ hum7.g.setTargetAtTime(factor*.074*prefs103.engines/70*(1-closest/38)**2,t,.104);
  hum7.p?.setTargetAtTime(side,t,.08);
- if(passer)hum7.o.frequency.setTargetAtTime((isBike9(passer.type)?82:44)+4.6*passer.v,t,.095);
- const lake=Math.min(distanceTo5(water5,pos.x,pos.z),distanceTo5(pond10,pos.x,pos.z));
+ if(passer){
+  const radial=((listener.x-passer.x)*sin(passer.yaw)-(listener.z-passer.z)*cos(passer.yaw))*passer.v/Math.max(1,closest);
+  hum7.o.frequency.setTargetAtTime((isBike9(passer.type)?82:44)+4.6*passer.v+radial*1.36,t,.095)
+ }
+ const lake=Math.min(distanceTo5(water5,listener.x,listener.z),distanceTo5(pond10,listener.x,listener.z));
  const rain=weather9===4?.097:weather9===3?.033:0;
  rainfall10.g.setTargetAtTime(rain*(rain&&floor81(pos.x,pos.z)>here5()+1.84?.28:1),t,.46);
  waterAudio7.g.setTargetAtTime(.066*factor*clamp(1-lake/32,0,1),t,.15);
@@ -78,7 +81,7 @@ function environmentAudio7(){
  const corner=1-2*Math.random(),night=time6>4;
  if(!night&&!orbit){
   for(const [x,z,type] of [[7,3,0],[6,24,0],[-618,319,1],[244,-279,2],[426,-194,2],[-41,-288,0],[26,-448,3],[-179,-196,3],[-309,-151,3]]){
-   const a=x-pos.x,b=z-pos.z,dist=Math.hypot(a,b);
+   const a=x-listener.x,b=z-listener.z,dist=Math.hypot(a,b);
    if(dist>28)continue;
    const pan=(a*cos(heading)+b*sin(heading))/Math.max(dist,1),v=.055*factor*(1-dist/28)**2;
    if(type===0)for(let j=0;j<3;j++){cue7(1340,511,.14,v,pan,j*.23,'noise');cue7(665,612,.18,v*.5,pan,j*.23)}

@@ -61,7 +61,7 @@ const bikeVS8=`
 attribute vec4 shade8,style8;
 uniform mat4 joint8[5];
 uniform vec3 paint8;
-varying vec3 n8,p8,b8;
+varying vec3 n8,p8,b8,local103;
 varying float finish8;
 void main(){
  mat4 m=modelMatrix;
@@ -69,16 +69,16 @@ void main(){
  m=m*instanceMatrix;
  #endif
  mat4 world=m*joint8[int(style8.y+.5)];
- p8=(world*vec4(position,1.)).xyz;
+ local103=position;p8=(world*vec4(position,1.)).xyz;
  n8=mat3(world)*normal;
  finish8=style8.x;
  b8=finish8==1.?paint8*(shade8.r/.953):shade8.rgb;
  gl_Position=projectionMatrix*viewMatrix*vec4(p8,1.);
 }`;
 const bikeFS8=`
-varying vec3 n8,p8,b8;
+varying vec3 n8,p8,b8,local103;
 varying float finish8;
-uniform vec4 flash8;
+uniform vec4 flash8,cabin103;
 uniform float night,reach,clock;
 ${rainShader9}
 uniform vec3 mist,tint;
@@ -107,6 +107,23 @@ void main(){
  if(abs(f-5.)<.25)c=mix(mix(c*.74,vec3(.77,.034,.027),flash8.x),vec3(1.,.245,.079),flash8.y);
  if(abs(f-6.)<.25)c+=vec3(.12,.16,.3)*flash8.x;
  if((abs(f-7.)<.25&&flash8.z>.5)||(abs(f-8.)<.25&&flash8.w>.5))c=vec3(1.,.52,.035);
+ // Tinted glass is opaque in the low-poly GLBs. Shade occupants in local
+ // windshield coordinates, with a steering-linked silhouette at the right.
+ if(cabin103.x>0. && local103.z<-.38 && abs(n.y)<.95 && length(b8-vec3(.153,.239,.306))<.014){
+  vec2 q=vec2(local103.x,local103.y-cabin103.x);
+  float x=abs(q.x)-.36;
+  if(q.x>0.||cabin103.y>.5){
+   float head=length(vec2(x-cabin103.z*.075,q.y*.89));
+   float torso=length(vec2(x*.8,(q.y+.315)*.73));
+   if(head<.129||torso<.177)c=mix(c,head<.118&&q.y<.04?vec3(.46,.334,.288):vec3(.08,.125,.146),.61);
+   if(q.x>0.&&abs(length(vec2(x,q.y+.357))-.178)<.018)c*=.49;
+  }
+  if(cabin103.w>0.){
+   vec2 b=vec2(mod(q.x+.77,.76)-.14,q.y+.32);
+   float u=cabin103.w;
+   if(abs(dot(b,vec2(-sin(u),cos(u))))<.012&&dot(b,vec2(cos(u),sin(u)))>0.&&length(b)<.52)c*=.36;
+  }
+ }
  c*=mix(vec3(1.),vec3(.70,.77,.84),cloud9);
  gl_FragColor=vec4(weatherLight9(mix(c,mist,smoothstep(7.,reach,1./gl_FragCoord.w)),1./gl_FragCoord.w),1.);
 }`;
@@ -121,9 +138,9 @@ function bikeScene8(scene,shared){
    g.setAttribute('shade8',new T.BufferAttribute(b.rgb,4,true));
    g.setAttribute('style8',new T.BufferAttribute(b.tags,4))
   }
-  const uniforms={...shared,paint8:{value:new T.Vector3()},joint8:{value:rig8(active,!active)},flash8:{value:new T.Vector4()}};
+  const uniforms={...shared,paint8:{value:new T.Vector3()},joint8:{value:rig8(active,!active)},flash8:{value:new T.Vector4()},cabin103:{value:new T.Vector4()}};
   const mat=new T.ShaderMaterial({uniforms,vertexShader:bikeVS8,fragmentShader:bikeFS8,side:T.DoubleSide});
-  const item=active?new T.Mesh(b.geometry,mat):new T.InstancedMesh(b.geometry,mat,16);
+  const item=active?new T.Mesh(b.geometry,mat):new T.InstancedMesh(b.geometry,mat,32);
   if(!active)item.count=0;
   item.frustumCulled=false;item.matrixAutoUpdate=false;
   item.name=spec101[b.type][0]+' '+b.id+(active?' • Player':' • Parked');
@@ -131,12 +148,14 @@ function bikeScene8(scene,shared){
  }
  return ()=>{
   for(const item of list.values()){item.visible=false;item.count=0}
-  for(const {b,active,matrix,rig,lights,color} of queue8){
-   const id=[b.type,b.id,active?1:0,color,active?'':lights.join('')].join('/');
+  for(const {b,active,matrix,rig,lights,color,driver,slot} of queue8){
+   const id=[b.type,b.id,active?1:0,color,slot?'flow'+slot:active?'':lights.join('')].join('/');
    if(!list.has(id))list.set(id,add(b,active));
    const item=list.get(id),u=item.material.uniforms;
    item.visible=true;u.joint8.value=rig;u.flash8.value.fromArray(lights);
    u.paint8.value.fromArray(color8(color));
+   u.cabin103.value.set(driver&&!isBike9(b.type)?[0,0,1.51,1.47,1.194,1.829,0,0,1.34][b.type]:0,
+    driver&&(b.type===3||driver.uid%3===0)?1:0,driver?.handle??(active?steerValue:0),rain103()?.87+.61*sin(townTime*5):0);
    if(active){item.matrix.copy(matrix);item.matrixWorldNeedsUpdate=true}
    else{item.setMatrixAt(item.count++,matrix);item.instanceMatrix.needsUpdate=true}
   }
@@ -197,16 +216,18 @@ function stepBike8(dt,v){
  bump8+=velocity8*dt;
  if(dropping8&&!mount8){park();updateUI()}
 }
-function rider8(base,rig,first){
+function rider8(base,rig,first,npc=null){
  // Bind hand grips to the actual steering transform, including pitch.
  const out=crowd,prev=platform;
  at();platform=0;crowd=[];
- const seat=rig[0],hand=rig[1],u=mount8*mount8*(3-2*mount8),shift=mountSide8*(1-u)*.48;
- const coat=jackets10[jacket10],jeans=0x273b50;
+ const v=npc||vehicle,mount=npc?mount103(npc):mount8,side=npc?-1:mountSide8;
+ const seat=rig[0],hand=rig[1],u=mount*mount*(3-2*mount),shift=side*(1-u)*.48;
+ const coat=rain103()?0xead05b:npc?(npc.job==='ojek'?0x15805b:[0x215983,0x983c37,0x444056,0xb4724c][npc.uid%4]):jackets10[jacket10],jeans=0x273b50;
  const point=(x,y,z,j=seat)=>new THREE.Vector3(x,y,z).applyMatrix4(j).toArray();
- const sport=vehicle.type===1;
- const hip=(sport?.882:vehicle.type===7?.859:.842)+.094*(1-u)+.057*sin(u*PI)-.41*bump8;
- const head=[shift,hip+.755,sport?-.095:.065];
+ const sport=v.type===1;
+ const hip=(sport?.882:v.type===7?.859:.842)+.094*(1-u)+.057*sin(u*PI)-.41*(npc?.bounce??bump8);
+ const gaze=npc?npc.handle:steerValue*.45;
+ const head=[shift+gaze*.079,hip+.755,sport?-.095:.065];
  const ball=(p,w,h,d,col,n=8)=>oval(...p,w,h,d,col,n);
  if(!first){
   const waist=point(shift,hip,.153),neck=point(shift,hip+.48,sport?-.085:.072);
@@ -218,10 +239,10 @@ function rider8(base,rig,first){
   box(...point(shift,hip+.27,.332),.208,.014,.008,0xeeb356);
   rod(neck,point(shift,hip+.635,.068),.076,.075,0xbf764d);
   const helmet=point(...head);
-  ball(helmet,.184,.194,.191,0xffb138,12);
-  ball(point(shift,hip+.737,sport?-.163:-.003),.189,.106,.18,0x233849,12);
+  ball(helmet,.184,.194,.191,npc?[0xdcd6c4,0x278066,0x38445b,0xa74539][npc.uid%4]:0xffb138,npc?7:12);
+  ball(point(shift+gaze*.139,hip+.737,sport?-.163:-.003),.189,.106,.18,0x233849,12);
   ball(point(shift,hip+.679,sport?-.077:.083),.18,.035,.179,0x333136);
-  ball(point(shift,hip+.808,sport?-.31:-.15),.117,.013,.027,0x6c93a6)
+  ball(point(shift+gaze*.189,hip+.808,sport?-.31:-.15),.117,.013,.027,0x6c93a6)
  }
  for(let s of [-1,1]){
   const grip=point(.289*s,1.012,-.27,hand),elbow=point(.296*s+shift*.38,hip+.307,-.039);
@@ -229,9 +250,9 @@ function rider8(base,rig,first){
   rod(elbow,grip,.065,.042,coat);
   ball(grip,.054,.05,.059,0x50362f);
   if(first)continue;
-  const step=s===mountSide8?0:sin(PI*u);
-  const down=(s<0?clamp(1-abs(speed)*.76,0,1):0)*u;
-  const ax=mix(mountSide8*.43+s*.093,(sport?.208:.153)*s,u)-down*(sport?.096:.155);
+  const step=s===side?0:sin(PI*u);
+  const down=(s<0?clamp(1-abs(npc?npc.v:speed)*.76,0,1):0)*u;
+  const ax=mix(side*.43+s*.093,(sport?.208:.153)*s,u)-down*(sport?.096:.155);
   const foot=point(ax,.073+.242*u-.24*down+.47*step,mix(.107,sport?.204:-.144,u)+(sport?-.11:.203)*down-.22*step);
   const knee=point(.186*s+shift,.59+.108*step-.114*down,mix(.003,-.228,u)-.13*step);
   rod(point(shift+.096*s,hip,.139),knee,.1,.081,jeans);
@@ -264,7 +285,7 @@ function rider8(base,rig,first){
   }
   out.push(crowd[i+9])
  }
- crowd=out;at(vehicle.x,vehicle.z,-vehicle.yaw);platform=prev
+ crowd=out;at(v.x,v.z,-v.yaw);platform=prev
 }
 function starter8(id=0,preview=false){
  if(!singing||!mix7)return;

@@ -345,6 +345,75 @@ fleet.splice(fleet.indexOf(spawned),1);spawned=null;
 fingers81.set(15,'left');fingers81.set(23,'gas');assert.deepEqual(readPads81(),[1,-1]);
 fingers81.delete(15);assert.deepEqual(readPads81(),[1,0]);resetInput();assert.deepEqual(readPads81(),[0,0]);
 go(0);console.log('V8.1 steering, braking, flight and TPS passed');
+time6=3;quality6='low';weather9=0;gl=true;go(0);
+const rini103=villagers7.find(v=>v.name==='Bu Rini'),seen103=new Set();
+let contacts103=0,maxStall103=0,visits103=0,back103=0;
+for(let i=0;i<2400;i++){
+ townTime+=.05;tickTraffic7(.05);seen103.add(rini103.action);
+ for(const a of activeFeet103)assert(Number.isFinite(a.x+a.z));
+ for(const v of local103){
+  assert(Number.isFinite(v.x+v.z+v.yaw+v.odometer+v.handle+v.tilt));
+  if(v.stop103>0)visits103++;if(v.turnBack>0)back103++;
+  maxStall103=Math.max(v.stall,maxStall103);
+  for(const w of local103)if(v.uid<w.uid&&Math.hypot(v.x-w.x,v.z-w.z)<.65)contacts103++
+ }
+ for(const v of villagers7)if(active103(v))assert(walkFree103(v.px,v.pz),v.name);
+}
+console.log('V10.3 K Teknik 120s',{contacts103,maxStall103,visits103,back103,seen103});
+assert(seen103.size>=4&&visits103&&back103);
+assert.equal(contacts103,0);assert(maxStall103<12);
+const cam103={x:pos.x,y:here5()+1.6,z:pos.z,yaw:pos.yaw,zoom:1};
+const world103=activeFeet103.slice();
+for(let i=0;i<4;i++){
+ sx=sin(i*PI*.5);cz=cos(i*PI*.5);fx=CX=430;
+ const data=walkers(cam103);
+ assert(data.every(Number.isFinite)&&data.length%10===0);
+ assert.deepEqual(activeFeet103,world103);
+ assert(actors102<=6);assert(drawCars103.length<=5)
+}
+for(const id of [0,1,4,8,13,18,19,34,40,43,47]){
+ go(id);
+ for(const hour of [0,1,3,5,6]){
+  time6=hour;weather9=hour===3?4:0;
+  for(let i=0;i<20;i++){townTime+=.05;tickTraffic7(.05)}
+  for(const v of villagers7.filter(active103)){
+   if(Math.hypot(pos.x-v.px,pos.z-v.pz)>55)continue;
+   focus103={target:v,yaw:PI-v.r-2.41,distance:3.81,pitch:-.16};
+   const c=watchEye103(.05);assert(Number.isFinite(c.x+c.z+c.y));sx=sin(c.yaw);cz=cos(c.yaw);
+   const batch=walkers(c);assert(batch.every(Number.isFinite));assert(actors102<=6);
+   focus103=null
+  }
+ }
+}
+for(const seat of seats103){focus103={seat,yaw:seat[3],pitch:-.05};const c=watchEye103(.05);assert(Number.isFinite(c.x+c.y+c.z))}
+focus103=null;time6=1;weather9=0;
+go(34);weather9=4;time6=1;
+shopCar103.clock=0;
+let travelBay103=0;
+for(let i=0;i<460;i++){
+ townTime+=.05;tickTraffic7(.05);
+ assert(Number.isFinite(shopCar103.x+shopCar103.z));travelBay103=Math.max(travelBay103,abs(shopCar103.odometer))
+}
+assert(travelBay103>3.95);
+for(const veh of [traffic7.find(v=>v.type===6),traffic7.find(v=>v.type===4),traffic7.find(v=>v.type===5)]){
+ const v={...veh,slot103:1,signal102:1,v:4.5,bank:.14,handle:.31,tilt:.06};
+ for(const web of [true,false]){
+  gl=web;crowd=[];queue8.length=0;draw101(v,false,4,true);
+  assert(crowd.every(Number.isFinite));
+  if(web){assert.equal(queue8.length,1);assert(queue8[0].rig.every(m=>m.elements.every(Number.isFinite)))}
+  at();crowd=null
+ }
+}
+const student103=villagers7.find(v=>v.role==='sekolah');
+prefs103.weekend=1;assert(!active103(student103));prefs103.weekend=0;assert(active103(student103));
+const off103=traffic7.find(v=>v.bike);off103.stop103=0;off103.v=3;off103.cool=99;
+grid103.clear();plan103(off103);
+const dry103=off103.goal;weather9=4;plan103(off103);assert(off103.goal<=dry103);
+const pedestrian103={foot:true,half:.29,x:off103.x+sin(off103.yaw)*1.49,z:off103.z-cos(off103.yaw)*1.49};
+put103(pedestrian103);plan103(off103);assert(off103.goal<.2);
+peopleOn=cars7=false;tickTraffic7(.05);assert(!activeFeet103.length&&!local103.length);
+peopleOn=cars7=true;weather9=0;time6=3;quality6='auto';gl=false;go(0);
+console.log('V10.3 camera independence, wet roads, observer, seating, pedestrian priority and crowd budgets passed');
 let stopped7=false;
 go(0);
 for(let frame=0;frame<2400;frame++){

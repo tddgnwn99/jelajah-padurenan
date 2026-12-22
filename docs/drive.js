@@ -366,7 +366,7 @@ function engine(){
  motorAudio={osc,g,bass,mix,filter}
  }
  let t=audio.currentTime;
- motorAudio.g.gain.setTargetAtTime(vehicle?.033:0,t,.05);
+ motorAudio.g.gain.setTargetAtTime(vehicle?.033*prefs103.engines/70:0,t,.05);
  let rev=vehicle?Math.min(1,abs(speed)/models[vehicle.type][3]):0;
  if(vehicle){
   const id=vehicle.type,cvt=[0,6,7].includes(id),diesel=id===5;

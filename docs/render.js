@@ -164,7 +164,7 @@ function setup(){
  info.textContent=gl?'Three.js · '+(gpu.webgl2?'WebGL 2':'WebGL'):'Mode ringan · Canvas';
 }
 function draw(c,moving){
- cam=c;movingFog=moving&&!gl?.013:.0095;let ratio=gl?Math.min(1.85,devicePixelRatio,Math.sqrt(pixelLimit6(moving)/(innerWidth*innerHeight))):Math.min(1.7,Math.sqrt((moving?(quality6==="low"?112000:180000):quality6==="low"?520000:quality6==="mid"?840000:1270000)/(innerWidth*innerHeight)));
+ cam=c;movingFog=moving&&!gl?.013:.0095;let ratio=gl?Math.min(1.85,devicePixelRatio,Math.sqrt(pixelLimit6(moving||walkersVisible&&!!focus103)/(innerWidth*innerHeight))):Math.min(1.7,Math.sqrt((moving?(quality6==="low"?112000:180000):quality6==="low"?520000:quality6==="mid"?840000:1270000)/(innerWidth*innerHeight)));
  let w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio);
  if(W!==w||H!==h){
  W=w;H=h;CX=W/2;CY=H/2;if(gl)gpu.resize(W,H);else{ctx.canvas.width=W;ctx.canvas.height=H;buffer=ctx.createImageData(W,H);pixels=new Uint32Array(W*H);depth=new Float32Array(W*H)}}

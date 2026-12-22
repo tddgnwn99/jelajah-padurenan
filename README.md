@@ -2,7 +2,19 @@
 
 **[Mainkan Jelajah Padurenan](https://tddgnwn99.github.io/jelajah-padurenan/)**
 
-Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.2 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.3 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+
+## V10.3 • Kehidupan warga
+
+Buka **Pilih Lokasi → Kehidupan warga** atau **Lokasi → Kehidupan warga** saat berjalan kaki. Pilih nama warga untuk mengikuti kegiatannya. Geser layar untuk memutar kamera, pilih **Berikutnya** untuk berganti warga dan **Selesai** untuk kembali. Ada empat pilihan tempat duduk dengan kamera orang pertama.
+
+- Coba **09.00** di teras rumah hijau. Ikuti Bu Rini, Mas Bayu atau Pak Asep. Bandingkan gerbang Al-Muhtadin pada hari kerja dan akhir pekan. Saat hujan, beberapa pejalan kaki membawa payung dan sebagian aktivitas luar ruangan berhenti.
+- Buka **Pengaturan** atau **Suasana & grafis** untuk menyesuaikan lalu lintas, pejalan kaki, kejadian sekitar, hari, hewan serta volume mesin. Gunakan **Hemat** atau **Otomatis** di HP.
+- Warga dan kendaraan tetap disimulasikan saat kamera berpaling. Perhitungan jarak memakai petak 14 m. Perilaku di luar area dekat disederhanakan. Mode Hemat membatasi tampilan utama hingga 6 warga dan 5 kendaraan bergerak di luar kendaraan pemain dan kendaraan parkir.
+- Ada 32 warga yang dapat diikuti sesuai jam dan cuaca. Sebanyak 14 memiliki beberapa tujuan terjadwal. Sisanya beraktivitas di sekitar tempat masing-masing. Nama, jadwal, dialog, kepadatan dan kegiatan di dalam game bersifat ilustratif.
+- Pengemudi mobil memakai siluet pada kaca di WebGL. NPC mengikuti rute dan aturan lokal sehingga antrean atau persinggungan masih mungkin terjadi. Mode duduk memindahkan kamera dan mengembalikan pandangan ke pemain saat selesai.
+
+Jalankan `node tools/check.cjs` dari direktori utama untuk menguji rute, kendaraan, simulasi gang selama dua menit, prioritas pejalan kaki, cuaca, kamera dan batas jumlah objek. Pengujian ini tidak mengukur FPS pada HP fisik.
 
 ## V10.2 • Lingkungan dalam radius 500 m
 

@@ -46,3 +46,24 @@ body.observing9>:not(#survey9,#view,#rain9),#survey9[hidden]{display:none!import
 #mapPane9 .row9 button{padding:0 7px;font-size:12px}
 #reading9{min-height:16px}
 @media(max-width:374px){#mapPane9 .row9 button{padding:0 4px;font-size:11px}}
+#places #life103,#benches103 button:hover{color:#fff;background:#17624d}
+#benches103{display:grid;grid-template-columns:1fr 1fr}
+#stats9{white-space:normal;width:max-content;max-width:88vw;text-align:center}
+#town103{width:min(94vw,510px);max-height:89dvh;left:50%;padding:0 18px 18px}
+#town103 header{top:0;gap:10px;padding:12px 0}
+#town103 h2{flex:1}
+#back103{font-size:26px;color:#15503e;background:#e1eee4;width:40px;height:40px;border-radius:14px}
+#town103 p{font-size:13px;line-height:1.45;color:#526c61;margin:5px 0 13px}
+#who103{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#who103 button{display:flex;align-items:center;gap:9px;padding:10px;text-align:left;border-radius:15px;background:#f3f1e5;color:#193f34;min-height:61px;font-size:14px}
+#who103 button:hover,#who103 button:focus-visible{background:#ffe4a2}
+#who103 span{width:33px;height:33px;border:3px solid #fff7e7;border-radius:50%;background:var(--coat);display:grid;place-items:center;color:#fff;text-shadow:0 1px 4px #0c302e;flex:none}
+#who103 small,#watch103 small{font-size:11px;display:block;opacity:.82;margin-top:2px;font-weight:500}
+body.watch103>:not(#watch103,#view,#rain9){display:none!important}
+#watch103{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);background:#082f2aea;color:#fff;padding:6px 7px 6px 15px;border-radius:19px;width:min(94vw,396px);display:flex;gap:5px;align-items:center;font-size:14px;border:1px solid #ffffff40;box-shadow:var(--shadow)}
+#watch103>div{flex:1}
+#watch103 small{color:#ffe59c}
+#watch103 button{padding:0 12px;min-height:42px;font-size:12px;background:#ffffff21;color:white;border-radius:14px}
+#watch103 #stopWatch103{background:#ffcf66;color:#13372d}
+#watch103[hidden],#watch103 button[hidden],#empty103[hidden]{display:none!important}
+@media(max-width:400px){#who103 button{padding:6px;gap:5px;font-size:13px}#who103 span{width:24px;height:24px;border-width:1px}#watch103 button{padding:0 7px}}

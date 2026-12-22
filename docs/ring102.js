@@ -492,7 +492,7 @@ function hidden102(c,x,z,d){
  return false
 }
 function actorLimit102(){
- return quality6==='auto'?(!gl||budget6<450000?6:12):({low:6,mid:12,high:20,ultra:32}[quality6]||12)
+ return [6,12,20,32][tier103()]
 }
 let actors102=0;
 function gardenLife102(c){

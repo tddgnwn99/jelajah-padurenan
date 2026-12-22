@@ -127,7 +127,7 @@ function after9(now,c){
  frames9++;
  if(now-start9>=800){
   const r=gpu?.renderer.info.render;
-  $('#stats9').textContent=Math.round(frames9*1000/(now-start9))+' fps · '+W+'×'+H+(r?' · '+Math.round(r.triangles/1000)+'k △ · '+r.calls+' calls':' · Canvas');
+  $('#stats9').textContent=Math.round(frames9*1000/(now-start9))+' fps · '+W+'×'+H+(r?' · '+Math.round(r.triangles/1000)+'k △ · '+r.calls+' calls':' · Canvas')+' · '+actors102+' warga · '+(cars7?drawCars103.length:0)+' kendaraan';
   start9=now;frames9=0
  }
 }

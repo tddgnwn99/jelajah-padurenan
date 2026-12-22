@@ -218,5 +218,5 @@ function field(){
  at(19,-145);for(let s of [-1,1])for(let t of [-1,1])for(let i=0;i<8;i++){let w=4-.44*i,v=w-.44;rod(P(w*s,i*4,w*t),P(v*s,i*4+4,v*t),.125,.12,0x6d7675,4);rod(P(w*s,i*4,w*t),P(-v*s,i*4+4,v*t),.062,.059,0x6d7675,4);rod(P(w*s,i*4,w*t),P(v*s,i*4+4,-v*t),.066,.066,0x6d7675,4)}
  for(let h of [20,25,30])box(0,h,0,15,.3,.4,0x6d7675);at()
 }
-const stages102=()=>[ground,lanes102,buildings,field,greenery,landmarks,streets,neighbourhood,west,vida,streetDetails6,decorate7,mosque81,gempol9,district10,build102,indexLots10,indexFloors81];
+const stages102=()=>[ground,lanes102,buildings,field,greenery,landmarks,streets,neighbourhood,west,vida,streetDetails6,decorate7,mosque81,gempol9,district10,build102,benches103,indexLots10,indexFloors81];
 function generate(){for(const stage of stages102())stage()}
