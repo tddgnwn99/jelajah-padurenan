@@ -243,9 +243,9 @@ def model(l):
                 tube((x,1.011,z),(x+s*.002,1.011,z),.019,trim,n=8)
     return mesh
 
-def export(name,levels):
+def export(name,levels,builder=model,title='Stylo'):
     binary=bytearray()
-    doc={'asset':{'version':'2.0','generator':'Padurenan V8'},'scene':0,'scenes':[{'nodes':[0]}],
+    doc={'asset':{'version':'2.0','generator':'Padurenan V10.1'},'scene':0,'scenes':[{'nodes':[0]}],
          'materials':[{'doubleSided':True,'pbrMetallicRoughness':{'metallicFactor':.12,'roughnessFactor':.43}}],
          'nodes':[],'meshes':[],'accessors':[],'bufferViews':[]}
     def put(arr,kind,fmt,normalized=False):
@@ -262,7 +262,7 @@ def export(name,levels):
         doc['accessors'].append(a)
         return i
     for i,level in enumerate(levels):
-        parts=model(level)
+        parts=builder(level)
         pos,n,color,attr=(np.concatenate([m[k] for m in parts]) for k in range(4))
         offset=0;faces=[]
         for xyz,_,_,_,f in parts:
@@ -273,8 +273,8 @@ def export(name,levels):
                'NORMAL':put(n.astype('<f4'),'VEC3',5126),
                'COLOR_0':put(np.column_stack((color,np.full(len(n),255,'u1'))),'VEC4',5121,True),
                '_STYLE':put(np.column_stack((attr,np.zeros_like(attr))).astype('u1'),'VEC4',5121)}
-        doc['nodes'].append({'name':'Stylo L'+str(level),'mesh':i})
-        doc['meshes'].append({'name':'Stylo L'+str(level),'extras':{'lod':level},
+        doc['nodes'].append({'name':title+' L'+str(level),'mesh':i})
+        doc['meshes'].append({'name':title+' L'+str(level),'extras':{'lod':level},
                               'primitives':[{'attributes':attrs,'indices':put(f.flatten(),'SCALAR',5123),'material':0}]})
         print(level,len(pos),len(f),'triangles',pos.min(axis=0),pos.max(axis=0))
     doc['buffers']=[{'byteLength':len(binary)}]

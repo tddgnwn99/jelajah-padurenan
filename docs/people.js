@@ -65,7 +65,7 @@ function walker(i,x,z,r,phase,shirt,pants,style,far){
 let walkersVisible=false;
 const batch9=[];
 function walkers(c){
- const data=batch9;data.length=0;walkersVisible=false;queue8.length=0;if(c.y>57)return data;
+ const data=batch9;contacts101.length=0;data.length=0;walkersVisible=false;queue8.length=0;if(c.y>57)return data;
  const prev=seed;crowd=data;traffic(c);
  if(Math.hypot(c.x-5,c.z+12)<38){flutter7();walkersVisible=true}
  if(peopleOn&&survey9===null)life7(c);
@@ -91,5 +91,6 @@ function walkers(c){
  if(occupied(x,z,.15)||hit9(x,z,.15,level(z,x)))return;
  walkersVisible=true;seed=i*3911+75;walker(i,x,z,r,s*PI/.704,shirt,pants,style,dist>(gl?16:10)||c.y>17)
  });
+ if(!gl)for(const n of contacts101)data.push(n);
  seed=prev;crowd=null;at();return data
 }

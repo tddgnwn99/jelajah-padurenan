@@ -3,7 +3,7 @@
 // No external URLs, decoders, network dependencies or executable asset content.
 const bikes8=[],pending8={},queue8=[],colors8=[0xf3e2c6,0x285952,0x842539,0x334462,0x39363a];
 let preview8=0,lights8=false,signal8=0,cam8=0,travel8=0,bump8=0,velocity8=0,mount8=0;
-function decode8(data){
+function decode8(data,out=bikes8,type=0){
  const dv=new DataView(data),u=i=>dv.getUint32(i,true);
  if(u(0)!==0x46546c67||u(4)!==2||u(8)!==data.byteLength||u(16)!==0x4e4f534a)throw Error('GLB');
  const j=JSON.parse(new TextDecoder().decode(new Uint8Array(data,20,u(12))));
@@ -19,7 +19,7 @@ function decode8(data){
     tags=read(a._STYLE,Uint8Array,4),index=read(p.indices,Uint16Array,1),color=read(a.COLOR_0,Uint8Array,4);
   const rgb=new Uint8Array(color.length);
   for(let i=0;i<color.length;i++)rgb[i]=Math.round(255*(color[i]/255)**(1/2.2));
-  bikes8[id]={id,xyz,normal,tags,index,rgb,cache:new Map()}
+  out[id]={id,type,xyz,normal,tags,index,rgb,cache:new Map()}
  }
 }
 function loadBike8(studio=false){
@@ -44,25 +44,16 @@ function pivot8(x,y,z,rotation){
 }
 function rig8(active,stand=false){
  const M=THREE.Matrix4,I=new M(),turn=active?-steerValue*.445:0;
- const body=active?new M().makeTranslation(0,bump8,0).multiply(new M().makeRotationX(-pitchLoad)):I;
+ const body=active?new M().makeTranslation(0,bump8,0).multiply(new M().makeRotationX(pitchLoad)):I;
  const fork=pivot8(0,.995,-.35,new M().makeRotationAxis(new THREE.Vector3(0,.932,.362),turn));
  const spin=(z,r)=>pivot8(0,r,z,new M().makeRotationX(active?-roll*.256/r:0));
  const kick=stand?I:pivot8(-.14,.205,.104,new M().makeRotationX(-1.04));
  return [body,body.clone().multiply(fork),fork.clone().multiply(spin(-.6375,.2514)),spin(.6375,.2564),body.clone().multiply(kick)]
 }
-function base8(v,active){
- const a=sin(v.yaw)*.6375,b=cos(v.yaw)*.6375;
- const f=surface5(v.x+a,v.z-b,v.deck),r=surface5(v.x-a,v.z+b,v.deck);
- const bank=active?lean:-.088;
- return new THREE.Matrix4().makeTranslation(v.x,(r+f)*.5+.043,v.z)
-  .multiply(new THREE.Matrix4().makeRotationY(-v.yaw))
-  .multiply(new THREE.Matrix4().makeRotationX(-Math.atan((r-f)/1.275)))
-  .multiply(new THREE.Matrix4().makeRotationZ(-bank))
-}
 function lamps8(active,show=false){
  let flash=active&&Math.floor(townTime*2.6)%2===0;
- const signal=signal8||(active&&abs(steerValue)>.45?Math.sign(steerValue):0);
- return [active||show?1:0,active&&braking?1:0,flash&&(signal===-1||signal===2)?1:0,flash&&(signal===1||signal===2)?1:0]
+ const signal=signal8;
+ return [(active&&head101)||show?1:0,active&&braking?1:0,flash&&(signal===-1||signal===2)?1:0,flash&&(signal===1||signal===2)?1:0]
 }
 function color8(code){return [(code>>16)/255,(code>>8&255)/255,(code&255)/255]}
 // Shared indexed buffers for parked and moving scooters. Parked ones are instanced per LOD.
@@ -112,8 +103,8 @@ void main(){
  c=mix(c,sky,(.05+rim*.21+.33*metal)*gloss);
  c+=gloss*(shine*.48+rim*.09);
  c*=tint*mix(vec3(1.05,1.,.97),vec3(.68,.78,.89),shadow);
- if(abs(f-4.)<.25)c+=flash8.x*vec3(.72,.71,.59);
- if(abs(f-5.)<.25)c+=vec3(.35,.019,.005)*(flash8.x*.6+flash8.y*2.);
+ if(abs(f-4.)<.25)c=mix(c*.72,vec3(1.,.96,.83),flash8.x);
+ if(abs(f-5.)<.25)c=mix(mix(c*.74,vec3(.77,.034,.027),flash8.x),vec3(1.,.245,.079),flash8.y);
  if(abs(f-6.)<.25)c+=vec3(.12,.16,.3)*flash8.x;
  if((abs(f-7.)<.25&&flash8.z>.5)||(abs(f-8.)<.25&&flash8.w>.5))c=vec3(1.,.52,.035);
  c*=mix(vec3(1.),vec3(.70,.77,.84),cloud9);
@@ -135,13 +126,13 @@ function bikeScene8(scene,shared){
   const item=active?new T.Mesh(b.geometry,mat):new T.InstancedMesh(b.geometry,mat,16);
   if(!active)item.count=0;
   item.frustumCulled=false;item.matrixAutoUpdate=false;
-  item.name='Stylo '+b.id+(active?' • Player':' • Parked');
+  item.name=spec101[b.type][0]+' '+b.id+(active?' • Player':' • Parked');
   scene.add(item);return item
  }
  return ()=>{
   for(const item of list.values()){item.visible=false;item.count=0}
   for(const {b,active,matrix,rig,lights,color} of queue8){
-   const id=active?b.id+10:b.id+color*20;
+   const id=[b.type,b.id,active?1:0,color,active?'':lights.join('')].join('/');
    if(!list.has(id))list.set(id,add(b,active));
    const item=list.get(id),u=item.material.uniforms;
    item.visible=true;u.joint8.value=rig;u.flash8.value.fromArray(lights);
@@ -171,8 +162,8 @@ function triangles8(b,rig,paint,lights,angle=0){
    if(f===1)l*=col[k]/243
   }
   let a=f===1?paint:col[k]<<16|col[k+1]<<8|col[k+2];
-  if(f===4&&lights[0])a=0xfff7da,l=1.2;
-  if(f===5&&lights[0])a=lights[1]?0xff5328:0xec2733;
+  if(f===4&&lights[0])a=0xfff7da,l=1.2;else if(f===4)l*=.65;
+  if(f===5&&(lights[0]||lights[1]))a=lights[1]?0xff5328:0xec2733;
   if((f===7&&lights[2])||(f===8&&lights[3]))a=0xff9811,l=1.2;
   colors[j]=rgb((a>>16)*l+ref,(a>>8&255)*l+ref,(a&255)*l+ref)
  }
@@ -180,32 +171,10 @@ function triangles8(b,rig,paint,lights,angle=0){
  for(let i=0,k=0;i<ix.length;i+=3){
   for(let j=0;j<3;j++){const a=ix[i+j]*3;data[k++]=points[a];data[k++]=points[a+1];data[k++]=points[a+2]}
   let a=colors[ix[i]],c=colors[ix[i+1]],d=colors[ix[i+2]];
-  data[k++]=rgb(((a>>16)+(c>>16)+(d>>16))/3,((a>>8&255)+(c>>8&255)+(d>>8&255))/3,((a&255)+(c&255)+(d&255))/3)
+  const f=tags[ix[i]*4],lit=f===4&&lights[0]||f===5&&(lights[0]||lights[1])||f===7&&lights[2]||f===8&&lights[3]||f===6&&lights[0];
+  data[k++]=(lit?0x0d000000:0)|rgb(((a>>16)+(c>>16)+(d>>16))/3,((a>>8&255)+(c>>8&255)+(d>>8&255))/3,((a&255)+(c&255)+(d&255))/3)
  }
  return data
-}
-function bikeDraw8(v,active,d){
- const low=quality6==='low'||(quality6==='auto'&&gl&&budget6<450000);
- const b=bikes8[active?(gl&&!low?3:2):d<(low?6:11)?2:d<(low?19:30)?1:0];
- const matrix=base8(v,active),rig=rig8(active,!active),lights=lamps8(active),color=colors8[v.paint8||0];
- if(gl)queue8.push({b,active,matrix,rig,lights,color});
- else{
-  const key=color+'-'+lights.join('');
-  let data=active?null:b.cache.get(key);
-  if(!data){
-   data=triangles8(b,rig,color,lights);
-   if(!active){data=data.slice();b.cache.set(key,data)}
-  }
-  const m=matrix.elements;
-  for(let i=0;i<data.length;i+=10){
-   for(let j=i;j<i+9;j+=3){
-    const x=data[j],y=data[j+1],z=data[j+2];
-    crowd.push(m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14])
-   }
-   crowd.push(data[i+9])
-  }
- }
- if(active)rider8(matrix,rig,!tps&&!orbit)
 }
 let dropping8=false,mountSide8=-1;
 function stepBike8(dt,v){
@@ -220,8 +189,10 @@ function stepBike8(dt,v){
  const dirt=abs(v.x)<5&&v.z<39&&v.z> -65;
  const bumps=abs(v.x)<1.57?Math.max(0,1-Math.min(abs(v.z-55),abs(v.z-82),abs(v.z-99))/.57):0;
  const joints=abs(v.x-139)<11&&v.z>12&&v.z<125?.006*sin(v.z*2.095):0;
- const road=joints+clamp(dy*.28,-.032,.032)+.068*bumps+(dirt?.014:.004)*sin(travel8*3.1)*Math.min(1,abs(speed)*.32);
- velocity8+=((road-bump8)*135-velocity8*17)*dt;
+ const rough=abs(v.x)<2&&v.z>48&&v.z<104?.005:abs(v.z-121)<5&&v.x>0?.009:0;
+ const road=joints+rough*sin(travel8*5.3)*clamp(abs(speed)*.36,0,1)+clamp(dy*.28,-.032,.032)+.068*bumps+(dirt?.014:.004)*sin(travel8*3.1)*Math.min(1,abs(speed)*.32);
+ const k=v.type===5?84:isBike9(v.type)?141:106;
+ velocity8+=((road-bump8)*k-velocity8*1.47*Math.sqrt(k))*dt;
  bump8+=velocity8*dt;
  if(dropping8&&!mount8){park();updateUI()}
 }
@@ -232,34 +203,35 @@ function rider8(base,rig,first){
  const seat=rig[0],hand=rig[1],u=mount8*mount8*(3-2*mount8),shift=mountSide8*(1-u)*.48;
  const coat=jackets10[jacket10],jeans=0x273b50;
  const point=(x,y,z,j=seat)=>new THREE.Vector3(x,y,z).applyMatrix4(j).toArray();
- const hip=.842+.094*(1-u)+.057*sin(u*PI)-.41*bump8;
- const head=[shift,hip+.755,.065];
+ const sport=vehicle.type===1;
+ const hip=(sport?.882:vehicle.type===7?.859:.842)+.094*(1-u)+.057*sin(u*PI)-.41*bump8;
+ const head=[shift,hip+.755,sport?-.095:.065];
  const ball=(p,w,h,d,col,n=8)=>oval(...p,w,h,d,col,n);
  if(!first){
-  const waist=point(shift,hip,.153),neck=point(shift,hip+.48,.072);
+  const waist=point(shift,hip,.153),neck=point(shift,hip+.48,sport?-.085:.072);
   rod(waist,neck,.158,.192,coat,10);ball(neck,.206,.088,.126,coat);
   ball(point(shift,hip,.17),.163,.104,.148,jeans);
   const pack=point(shift,hip+.174,.236);
   box(...pack,.284,.311,.136,0x273951);
-  box(...point(shift,hip+.19,.305),.224,.104,.045,0x365573);
+  box(...point(shift,hip+.19,sport?.248:.305),.224,.104,.045,0x365573);
   box(...point(shift,hip+.27,.332),.208,.014,.008,0xeeb356);
   rod(neck,point(shift,hip+.635,.068),.076,.075,0xbf764d);
   const helmet=point(...head);
   ball(helmet,.184,.194,.191,0xffb138,12);
-  ball(point(shift,hip+.737,-.003),.189,.106,.18,0x233849,12);
-  ball(point(shift,hip+.679,.083),.18,.035,.179,0x333136);
-  ball(point(shift,hip+.808,-.15),.117,.013,.027,0x6c93a6)
+  ball(point(shift,hip+.737,sport?-.163:-.003),.189,.106,.18,0x233849,12);
+  ball(point(shift,hip+.679,sport?-.077:.083),.18,.035,.179,0x333136);
+  ball(point(shift,hip+.808,sport?-.31:-.15),.117,.013,.027,0x6c93a6)
  }
  for(let s of [-1,1]){
   const grip=point(.289*s,1.012,-.27,hand),elbow=point(.296*s+shift*.38,hip+.307,-.039);
-  if(!first)rod(point(shift+.157*s,hip+.469,.056),elbow,.085,.064,coat);
+  if(!first)rod(point(shift+.157*s,hip+.469,sport?-.076:.056),elbow,.085,.064,coat);
   rod(elbow,grip,.065,.042,coat);
   ball(grip,.054,.05,.059,0x50362f);
   if(first)continue;
   const step=s===mountSide8?0:sin(PI*u);
   const down=(s<0?clamp(1-abs(speed)*.76,0,1):0)*u;
-  const ax=mix(mountSide8*.43+s*.093,.128*s,u)-down*.166;
-  const foot=point(ax,.073+.242*u-.24*down+.47*step,mix(.107,-.144,u)+.203*down-.22*step);
+  const ax=mix(mountSide8*.43+s*.093,(sport?.208:.153)*s,u)-down*(sport?.096:.155);
+  const foot=point(ax,.073+.242*u-.24*down+.47*step,mix(.107,sport?.204:-.144,u)+(sport?-.11:.203)*down-.22*step);
   const knee=point(.186*s+shift,.59+.108*step-.114*down,mix(.003,-.228,u)-.13*step);
   rod(point(shift+.096*s,hip,.139),knee,.1,.081,jeans);
   rod(knee,foot,.076,.052,jeans);ball(knee,.081,.085,.081,jeans);
@@ -267,8 +239,13 @@ function rider8(base,rig,first){
  }
  // Working seven-segment display on the sloping instrument panel.
  if(first){
+  if(vehicle.type!==0){
+   const screen=(x,y)=>point(x,1.114+y,-.239-y/.72,hand);
+   quad(screen(-.102,-.049),screen(.102,-.049),screen(.102,.049),screen(-.102,.049),0x162635);
+  }
+  const litStart=crowd.length;
   const digit=[63,6,91,79,102,109,125,7,127,111],km=Math.min(99,Math.round(abs(speed)*3.6));
-  const p=(x,y)=>point(x,1.114+y,-.239-y/.72,hand);
+  const p=(x,y)=>point(x,1.117+y,-.235-y/.72,hand);
   const segments=[[-1,2,1,2],[1,2,1,0],[1,0,1,-2],[-1,-2,1,-2],[-1,0,-1,-2],[-1,2,-1,0],[-1,0,1,0]];
   for(let j=0;j<2;j++){
    const mask=digit[j?km%10:Math.floor(km/10)];
@@ -276,6 +253,7 @@ function rider8(base,rig,first){
     if(mask&(1<<i))rod(p((j-.5)*.042+a*.014,b*.01),p((j-.5)*.042+c*.014,d*.01),.0027,.0027,0xf3ffff,4)
    })
   }
+  for(let i=litStart+9;i<crowd.length;i+=10)crowd[i]=0x0d000000|(crowd[i]&0xffffff);
  }
  const m=base.elements;
  for(let i=0;i<crowd.length;i+=10){

@@ -55,7 +55,14 @@ function raster(x0,y0,v0,x1,y1,v1,x2,y2,v2,col,w,h,buf,bake){
  let start=Math.max(0,Math.ceil(Math.min(a,b))),end=Math.min(w,Math.ceil(Math.max(a,b)));
  let v=v0+dv*(y-y0)+dd*(start-a),i=y*w+start;
  if(bake){for(let x=start;x<end;x++,i++,v+=dd)if(v>buf[i])buf[i]=Math.min(255,v+.5)}
- else for(let x=start;x<end;x++,i++,v+=dd)if(v>buf[i]){buf[i]=v;pixels[i]=col}
+ else if((col>>>24)===12){
+  const a=1-(col&255)/255;
+  for(let x=start;x<end;x++,i++,v+=dd){
+   if(buf[i]&&v>buf[i]&&v-buf[i]<v*buf[i]*1.25){
+    const c=pixels[i];pixels[i]=(c&0xff000000)|tone(c&0xffffff,a)
+   }
+  }
+ }else for(let x=start;x<end;x++,i++,v+=dd)if(v>buf[i]){buf[i]=v;pixels[i]=col}
  }
 }
 let pixels;
@@ -102,7 +109,7 @@ let movingFog=.0095;
 function finish(rect=[0,0,W,H]){
  let [x0,y0,x1,y1]=rect;
  if(x0>=x1||y0>=y1)return;
- const lit=light6(),cr=lit.rgb[0],cg=lit.rgb[1],cb=lit.rgb[2],fr=lit.fog[0]*255,fg=lit.fog[1]*255,fb=lit.fog[2]*255;let dest=new Uint32Array(buffer.data.buffer),ux=cam.x+TX,uz=cam.z+TZ;
+ const beam=beam101(),lit=light6(),cr=lit.rgb[0],cg=lit.rgb[1],cb=lit.rgb[2],fr=lit.fog[0]*255,fg=lit.fog[1]*255,fb=lit.fog[2]*255;let dest=new Uint32Array(buffer.data.buffer),ux=cam.x+TX,uz=cam.z+TZ;
  for(let y=y0;y<y1;y++){let i=y*W+x0;
  let v=(y-CY)/fx,sy=sp-cp*v,hz=cp+sp*v,skyT=clamp(sy*1.42,0,1),bg=rgb(214-111*skyT,234-49*skyT,230-3*skyT);
  let dx=(x0-CX)*cz/fx+hz*sx,dz=(x0-CX)*sx/fx-hz*cz;
@@ -121,7 +128,9 @@ function finish(rect=[0,0,W,H]){
  let r=(a>>16&255)*l*(1.165-.526*q),g=(a>>8&255)*l*(1.106-.378*q),b=(a&255)*l*(1.036-.202*q);
  r+=lit.sun*24*(1-q);g+=lit.sun*11*(1-q);b+=6*q;
  let glow=lit.night*(Math.max(0,1-d*.116)*.47+(r>172&&g>158&&b<181?.24:0));
- c=rgb(mix(r*(cr+glow),fr,f),mix(g*(cg+glow*.8),fg,f),mix(b*(cb+glow*.5),fb,f))
+ const beamLight=beam&&d<35?lit.night*lux101(beam,X-TX,h,Z-TZ):0;
+ if(mat===13)c=a&0xffffff;
+ else c=rgb(mix(r*(cr+glow)+beamLight*159,fr,f),mix(g*(cg+glow*.8)+beamLight*131,fg,f),mix(b*(cb+glow*.5)+beamLight*83,fb,f))
  }
  if(depth[i]===0&&clouds7)c=skyPixel7(dx,sy,dz,lit);else if(depth[i]===0&&time6!==2)c=rgb(mix(fr,112*cr,skyT),mix(fg,185*cg,skyT),mix(fb,227*cb,skyT));dest[i]=0xff000000|(c&255)<<16|(c&65280)|(c>>16)
  }}
@@ -160,8 +169,9 @@ function draw(c,moving){
  if(W!==w||H!==h){
  W=w;H=h;CX=W/2;CY=H/2;if(gl)gpu.resize(W,H);else{ctx.canvas.width=W;ctx.canvas.height=H;buffer=ctx.createImageData(W,H);pixels=new Uint32Array(W*H);depth=new Float32Array(W*H)}}
  sx=sin(c.yaw);cz=cos(c.yaw);sp=sin(c.pitch);cp=cos(c.pitch);fx=Math.max(H*.686,W*.454)*c.zoom;
+ mirrorPass101();
  if(gl){gpu.render(c,walkers(c));return}
- let key=[time6,lightStep10,weather9,leafClip9(),W,H,c.x,c.y,c.z,c.yaw,c.pitch,c.zoom].join('/');
+ let key=[time6,lightStep10,weather9,head101,vehicle?.yaw,steerValue,leafClip9(),W,H,c.x,c.y,c.z,c.yaw,c.pitch,c.zoom].join('/');
  if(!gl&&!moving&&bgKey===key){
  let data=walkers(c),r=damage(data),a=lastRect;lastRect=r;
  if(a&&r)r=[Math.min(a[0],r[0]),Math.min(a[1],r[1]),Math.max(a[2],r[2]),Math.max(a[3],r[3])];else r=a||r;

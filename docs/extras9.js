@@ -193,6 +193,7 @@ function surveyMode9(index){
  $('#street9').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat+','+lon+'&heading='+heading+'&pitch=-5&fov=85'
 }
 function setup9(){
+ $('#beam101').onclick=toggleBeam101;$('#rideAlong101').onclick=togglePassenger101;
  const select=$('#frame9');
  surveyViews9.forEach(([name],i)=>{
   const o=document.createElement('option');
@@ -220,7 +221,7 @@ function setup9(){
  btn.onlostpointercapture=btn.onpointercancel=btn.onpointerup=()=>{boost9=false;btn.classList.remove('pressed')};
  $('#jump9').onclick=()=>jump81(performance.now());
  for(const [id,apply] of [
-  ['cycle10',n=>{cycle10=n;resetCycle10()}],['jacket10',dress10],
+  ['cycle10',n=>{cycle10=n;resetCycle10()}],['jacket10',dress10],['mirror101',n=>mirror101=n],
   ['weather9',n=>weather9=n],['steer9',n=>steering9=n/100],
   ['scale9',n=>document.body.style.setProperty('--size9',n/100)],
   ['shift9',n=>document.body.style.setProperty('--dy9',-n+'px')]

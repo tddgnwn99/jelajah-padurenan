@@ -3,7 +3,7 @@ const isBike9=t=>t<2||t===6||t===7||t===9;
 const pitchHz9=[58,82,42,39,53,35,72,61,47];
 const models=[
  ['Stylo krem','Skuter retro 160',0xffebcd,13.9],
- ['Sport merah','Motor sport',0xd83c30,18],
+ ['Sport merah','Gaya CBR150R 2021',0xd83c30,18],
  ['Pikap Carry','Bak terbuka',0x383d47,13],
  ['Angkot biru','Minibus',0x268ada,12],
  ['Brio','Hatchback',0xf49933,16],
@@ -65,14 +65,16 @@ function traffic(c){
  seed=401;if(actor9)person9(pos.x,pos.z,here5(),PI-(heading9??pos.yaw));else walker(4,pos.x,pos.z,PI-pos.yaw,stride,0x0c8478,0x213650,3,false)
  }
  for(let [i,v] of fleet.entries()){
+ if(rearPass101&&v===vehicle)continue;
  if(survey9!==null&&(v===spawned||v===vehicle))continue;
  let active=vehicle===v,dx=v.x-c.x,dz=v.z-c.z,d=Math.hypot(dx,dz),front=dx*sx-dz*cz;
  if(d>85||front< -c.y-1||abs(dx*cz+dz*sx)>Math.max(front,0)*CX/fx+c.y+4)continue;
  seed=295+i;let two=isBike9(v.type),col=models[v.type][2];
  at(v.x,v.z,-v.yaw);platform=surface5(v.x,v.z,v.deck);
- if(v.type===0&&bikes8[0]&&typeof THREE!=='undefined'){
-  spot(0,0,.347,1.027,0x695747,.058,12);
-  bikeDraw8(v,active,d);at();continue
+ contact101(v,d);
+ if(active||d<32)fetch101(v.type);
+ if(library101[v.type][0]&&typeof THREE!=='undefined'){
+  draw101(v,active,d);at();continue
  }
  if(active&&!tps&&!orbit){
  if(two){bike6(col,v.type===1,true,true,v.type);for(let side of [-1,1]){rod(P(.244*side,1.12,.12),P(.294*side,1.058,-.316),.075,.053,0x0e776a);oval(.294*side,1.058,-.337,.057,.048,.079,0x563f37,7)}}
@@ -81,8 +83,8 @@ function traffic(c){
  box(.27,1.048,-.766,.21,.099,.081,rubber);box(.27,1.093,-.724,.074,.024,.01,chrome)}
  at();continue
  }
- spot(0,0,two?.427:1.09,two?1.17:2.23,0x806951,.058,12);
- instantiate(v,active,d,c.y>27);if(active&&!two&&mount8<1)door9(v);if(active)vehicleLights7({...v,turn:steerValue,brake:braking});
+
+ instantiate(v,active,d,c.y>27);if(active&&!two&&mount8<1)door9(v);if(active)vehicleLights7({...v,turn:signal8,wait:signal8===2?1:0,brake:braking,player:true});
  at()
  }
  if(cars7)passing(c)

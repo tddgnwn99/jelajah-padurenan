@@ -21,7 +21,11 @@ const files8=['stylo8','studio8'].map(name=>{
  return new Uint8Array(require('node:zlib').gunzipSync(data)).buffer
 });
 const actorFile9=new Uint8Array(require('node:zlib').gunzipSync(readFileSync(path.join(folder,'walker9.glb.gz')))).buffer;
-const scope={files8,actorFile9,
+const glbs101=['sport','carry','angkot','brio','canter','beat','nmax','avanza'].map(name=>{
+ const data=readFileSync(path.join(folder,name+'101.glb.gz'));
+ assert(data.length<125000);return new Uint8Array(require('node:zlib').gunzipSync(data)).buffer
+});
+const scope={files8,actorFile9,glbs101,
   console,assert,innerWidth:1363,innerHeight:936,devicePixelRatio:1,
   requestAnimationFrame(){},addEventListener(){},
   document:{querySelectorAll:()=>[],body:element,querySelector:()=>element,createElement:()=>element}
@@ -58,6 +62,46 @@ for(const b of bikes8){
  }
 }
 console.log('Stylo triangles',bikes8.map(b=>b.index.length/3));
+for(let i=1;i<=8;i++){
+ const list=library101[i];decode8(glbs101[i-1],list,i);
+ assert.equal(list.length,3);
+ for(const m of list){
+  assert(m.index.every(j=>3*j<m.xyz.length));
+  assert(m.xyz.every(Number.isFinite)&&m.normal.every(Number.isFinite));
+  assert(m.index.length/3<[1800,2800,7000][m.id]);
+  for(const kind of [4,5,7,8])assert(m.tags.some((tag,j)=>j%4===0&&tag===kind));
+  assert(triangles8(m,rig101(i,false),models[i][2],[1,1,1,1]).every(Number.isFinite))
+ }
+}
+const hour101=time6;time6=6;
+for(let id=0;id<9;id++){
+ const v={x:170,z:520,type:id,yaw:.74,deck:false};
+ fleet.push(v);board(v);mount8=1;pos.yaw=-1.43;
+ const b=beam101();assert.equal(b.yaw,v.yaw);
+ assert(lux101(b,b.x+b.s*4,b.y,b.z-b.c*4)>.5);
+ assert.equal(lux101(b,b.x-b.s,b.y,b.z+b.c),0);
+ assert.equal(lux101(b,b.x+b.s*4,b.y+4,b.z-b.c*4),0);
+ head101=false;assert.equal(beam101(),null);braking=true;
+ assert.deepEqual(lamps8(true),[0,1,0,0]);
+ signal8=2;assert.deepEqual(lamps8(true),[0,1,1,1]);head101=true;
+ contacts101.length=0;contact101(v,2);const prev=contacts101.slice();
+ contacts101.length=0;contact101(v,2);assert.deepEqual(prev,contacts101);
+ for(let k=0;k<prev.length;k+=10)for(let j=k;j<k+9;j+=3)
+  assert(abs(prev[j+1]-surface5(prev[j],prev[j+2],false)-.064)<.0001);
+ for(const m of [true,false]){
+  gl=m;for(let mode of [0,1,2,3]){
+   tps=mode!==1;cam8=mode;passenger101=isBike9(id);
+   crowd=[];queue8.length=0;at(v.x,v.z,-v.yaw);draw101(v,true,3);
+   assert(crowd.every(Number.isFinite));
+   assert(crowd.length||queue8.length);
+   for(const q of queue8)assert(q.rig.every(m=>m.elements.every(Number.isFinite)));
+   crowd=null;at()
+  }
+ }
+ gl=null;park(false);fleet.pop()
+}
+time6=hour101;tps=false;cam8=0;
+console.log('V10.1 GLB, LOD, camera, passenger, lamps, brake and shadow tests passed');
 
 for(const g of cells.values()){
  g.data=g.data.subarray(0,g.used*10);g.mat=g.mat.subarray(0,g.used);g.r*=1.42;

@@ -91,13 +91,13 @@ function vehicleLights7(v){
  const l=small?.86:v.type===5?2.87:v.type===2?2.11:1.94;
  const turn=v.wait>0||Math.abs(v.turn||0)>.052;
  const flash=turn&&Math.floor(townTime*2.8)%2===0;
- if(!(time6>4||flash||v.brake))return;
+ if(!((time6>4&&(!v.player||head101))||flash||v.brake))return;
  at(v.x,v.z,-v.yaw);
  platform=surface5(v.x,v.z,v.deck);
  for(const s of [-1,1]){
   const x=s*(small?.093:.644),y=small?.709:.622;
-  if(time6>4)box(x,small?.86:.53,-l,.154,.074,.074,0xffecaf);
-  if(v.brake||time6>4)box(x,y,l,.155,.104,.087,v.brake?0xff3616:0xa71c12);
+  if(time6>4&&(!v.player||head101))box(x,small?.86:.53,-l,.154,.074,.074,0xffecaf);
+  if(v.brake||time6>4&&(!v.player||head101))box(x,y,l,.155,.104,.087,v.brake?0xff3616:0xa71c12);
   if(flash&&(v.wait>0||Math.sign(v.turn)===s))box(x,y+.115,l,.114,.073,.071,0xffa51d)
  }
  at()
@@ -111,8 +111,17 @@ function passing(c){
   if(d>far||ahead< -5||abs(dx*cz+dz*sx)>Math.max(ahead,0)*CX/fx+c.y+4)continue;
   if(!pos.deck&&Math.hypot(v.x-pos.x,v.z-pos.z)<(isBike9(v.type)?.53:1.15))continue;
   walkersVisible=true;
-  at(v.x,v.z,-v.yaw);platform=surface5(v.x,v.z,v.deck);spot(0,0,isBike9(v.type)?.47:1.12,isBike9(v.type)?1.22:2.36,0x49423e,.062,9);
-  instantiate(v,false,d,d>(quality6==="low"?22:gl?38:27));vehicleLights7(v);at();
+  at(v.x,v.z,-v.yaw);platform=surface5(v.x,v.z,v.deck);contact101(v,d);
+  const id=v.type===9?1:v.type;
+  if(d<21)fetch101(id);
+  if(d<25&&library101[id][0]){
+   draw101({...v,type:id},false,d,true);
+   if(isBike9(id)){at(v.x,v.z,-v.yaw);platform=surface5(v.x,v.z,v.deck);motorist()}
+  }else{
+   instantiate(v,false,d,d>(quality6==="low"?22:gl?38:27));
+   if(d<25)vehicleLights7(v)
+  }
+  at();
   if(v.wait>0&&peopleOn){
    const t=5.5-v.wait;
    walker(12,v.x+1.46+.47*Math.min(t,2),v.z+.14+t*.41,-1.19,t*3.4,0xe8a032,0x334954,0,d>17)

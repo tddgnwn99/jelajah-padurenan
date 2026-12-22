@@ -115,12 +115,12 @@ function showroom6(){
  function paint(){
  scheduled=false;
  if(panel.hidden)return;
- const model=id===0&&typeof THREE!=='undefined'&&(bikes8[4]||bikes8[3]);
- let data=model?triangles8(model,rig8(false),colors8[preview8],lamps8(false,lights8),a):vehicleMesh(id,false,true,false),bike=isBike9(id);
+ const model=typeof THREE!=='undefined'&&(id?library101[id][2]:bikes8[4]||bikes8[3]);
+ let data=model?triangles8(model,rig101(id,false),id?models[id][2]:colors8[preview8],lamps8(false,lights8),a):vehicleMesh(id,false,true,false),bike=isBike9(id);
  let r=bike?4.1:id===5?13.5:id===8?9.8:8.7,dy=bike?.643:id===4?.781:id===5?1.45:1.01,fl=(bike?823:799)*w/600;
  const sa=sin(a),ca=cos(a),se=sin(e),ce=cos(e),pt=new Float64Array(9);
  const head=Math.abs(ca);
- if(model)fl*=1.08;
+ if(model)fl*=bike?1.05:id===5?.996:1.01;
  r+=Math.max(0,se-.15)*(bike?5.7:5.1)*(.35+head*.76)+(bike?.57:0)*head*head;
  rgb6.fill(0);depth6.fill(0);let old=pixels;pixels=rgb6;
  try{
@@ -146,15 +146,18 @@ function showroom6(){
  }
  shade(0,0,bike?.45:1.57,bike?1.17:2.68,.29);
  for(let t of [-1,1]){
-  if(bike)shade(0,t*.632,.137,.293,.61);
-  else for(let s of [-1,1])shade(.789*s,id===2?(t<0?-1.335:.972):t*(id===3?1.126:1.19),.316,.394,.63)
+  const spec=spec101[id],axle=t<0?spec[1]:spec[2];
+  if(bike)shade(0,axle,.137,.293,.61);
+  else for(let s of [-1,1])shade(spec[4]*s,axle,.316,.394,.63)
  }
  g.restore()
  }
  function pickModel(i){
  id=(i+models.length)%models.length;
  let [name,kind,,top]=models[id];
- $('#options8').hidden=id!==0||!bikes8[3];
+ $('#paint8').hidden=!!id||!bikes8[3];
+ $('#options8').hidden=false;
+ if(id&&!library101[id][2])fetch101(id)?.then(paint);
  $('#paint8').querySelectorAll('button').forEach((el,i)=>{
   el.setAttribute('aria-pressed',i===preview8);
   if(i===preview8)$('#tone8').textContent=el.getAttribute('aria-label')

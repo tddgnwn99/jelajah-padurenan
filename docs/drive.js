@@ -121,7 +121,7 @@ function pilotToggle(){
 function board(v){
  leavePorch8=v===fleet[0]&&abs(v.z+13.42)<.1&&abs(v.x-1.28)<.1&&abs(v.yaw-4.63)<.02;
  mountSide8=(pos.x-v.x)*cos(v.yaw)+(pos.z-v.z)*sin(v.yaw)>0?1:-1;
- mount8=0;dropping8=false;cam8=0;changeSignal8(0);velocity8=bump8=0;braking=false;starter8(v.type);
+ fetch101(v.type);head101=true;passenger101=false;rearDue101=0;mount8=0;dropping8=false;cam8=0;changeSignal8(0);velocity8=bump8=0;braking=false;starter8(v.type);
  stop();land();resetFeet81();resetInput();orbit=false;pitchLoad=0;armDistance=0;vehicle=v;chaseYaw=null;lean=steerValue=0;tps=true;speed=driverAim=roll=0;pilot=false;
  pos={x:v.x,z:v.z,yaw:v.yaw,pitch:-.21,deck:layer5(v.x,v.z,v.deck)};
  returning=v.z< -117||v.x< -480&&v.z<218||Math.hypot(v.x+632,v.z-318)<29;
@@ -156,7 +156,7 @@ function spawn(type){
  spawned={x,z,type,yaw:angle,deck:layer5(x,z,pos.deck)};fleet.push(spawned);board(spawned);return true
 }
 function park(findSide=true){
- dropping8=false;changeSignal8(0);
+ passenger101=false;dropping8=false;changeSignal8(0);
  if(!vehicle)return;
  const v=vehicle;
  if(findSide){
@@ -194,6 +194,7 @@ function drive(dt,f,s){
  if(dropping8){f=s=0;speed=0}
  const v=vehicle,lastYaw=v.yaw,two=isBike9(v.type),top=models[v.type][3];
  const ratio=Math.min(1,abs(speed)/top);
+ if(!pilot&&passenger101&&f>0)f*=.94;
  // A continuous press stops at zero. A second press at rest selects reverse.
  if(f>=0)brakeLatch81=false;
  else if(speed>0)brakeLatch81=true;
@@ -215,6 +216,7 @@ function drive(dt,f,s){
  braking=!!stopNow||speed*target<0||pilot&&speed>target+.2;
  if(!pilot&&!stopNow&&speed*target>0&&abs(target-speed)>.15)
   slow=clamp(slow-Math.sign(speed)*Math.sin(gradeView81(v))*7.2,1.2,10);
+ if(passenger101&&!pilot)slow*=.925;
  speed+=clamp(target-speed,-slow*dt,slow*dt);
  if(!drag&&cam8!==3){driverAim*=Math.exp(-dt*(abs(speed)>.5?4:0));if(abs(driverAim)<.001)driverAim=0}
  if(pilot){
@@ -284,7 +286,12 @@ function chase(c){
  c.pitch+=gradeView81(c);
  const bike=isBike9(vehicle.type);
  c.y=here5()+(bike?1.55:vehicle.type===4?1.31:1.48);
- if(vehicle.type===0&&bikes8[0]){c.y=here5()+1.48+bump8*.63;c.zoom=innerWidth<innerHeight?.535:innerWidth/innerHeight>1.9?.723:.78}
+ if(bike&&library101[vehicle.type][0]){c.y=here5()+1.48+bump8*.63;c.zoom=innerWidth<innerHeight?.535:innerWidth/innerHeight>1.9?.723:.78}
+ if(!bike){
+  c.x+=.36*cos(vehicle.yaw);c.z+=.36*sin(vehicle.yaw);
+  c.y=here5()+(vehicle.type===5?1.78:vehicle.type===4?1.265:1.398)+bump8*.64;
+  c.zoom=innerWidth<innerHeight?.61:.87
+ }
  if(bike){c.x-=sin(vehicle.yaw)*.164;c.z+=cos(vehicle.yaw)*.164}
  }
  return c
@@ -337,7 +344,10 @@ function hud(){engine();
  $('#assist').disabled=dist<3&&!pilot;$('#assist').classList.toggle('active',pilot);
  $('#distance').textContent=Math.round(dist)+' m'
  }
- $('#signals8').hidden=!vehicle||vehicle.type!==0||orbit||flying||auto;
+ $('#signals8').hidden=!vehicle||orbit||flying||auto;
+ $('#beam101').setAttribute?.('aria-pressed',String(head101));
+ $('#rideAlong101').hidden=!vehicle||!isBike9(vehicle.type)||!available;
+ $('#rideAlong101').setAttribute?.('aria-pressed',String(passenger101));
  $('#camera').textContent=vehicle?['FPS','TPS+','Film','TPS'][cam8]:tps?'FPS':'TPS';$('#camera').title=vehicle?'Kamera berikutnya (C)':tps?'Pakai kamera orang pertama (C)':'Pakai kamera orang ketiga (C)';
  $('#camera').hidden=orbit||flying||auto;
  document.body.classList.toggle('driving',!!vehicle&&!orbit);
@@ -349,12 +359,23 @@ function engine(){
  let osc=audio.createOscillator(),g=audio.createGain(),filter=audio.createBiquadFilter();
  osc.type='sawtooth';filter.frequency.value=245;g.gain.value=0;
  osc.connect(filter);filter.connect(g);g.connect(audio.destination);osc.start();
- motorAudio={osc,g}
+ const bass=audio.createOscillator(),mix=audio.createGain();
+ bass.type='triangle';bass.connect(mix);mix.connect(filter);bass.start();
+ motorAudio={osc,g,bass,mix,filter}
  }
  let t=audio.currentTime;
  motorAudio.g.gain.setTargetAtTime(vehicle?.033:0,t,.05);
  let rev=vehicle?Math.min(1,abs(speed)/models[vehicle.type][3]):0;
- motorAudio.osc.frequency.setTargetAtTime((vehicle?pitchHz9[vehicle.type]:35)+rev*(vehicle?.type===0?93:74)+(vehicle?.type===0?Math.sqrt(rev)*19:(rev*3%1)*37),t,.09)
+ if(vehicle){
+  const id=vehicle.type,cvt=[0,6,7].includes(id),diesel=id===5;
+  const gears=[1,6,5,4,5,5,1,1,5][id],load=cvt?Math.sqrt(rev):Math.min(.999,rev)*gears%1;
+  const hz=pitchHz9[id]+rev*[69,145,47,41,64,32,88,71,54][id]+load*(cvt?51:diesel?19:37);
+  motorAudio.osc.type=id===1||id===6?'sawtooth':diesel?'square':'triangle';
+  motorAudio.osc.frequency.setTargetAtTime(hz,t,.069);
+  motorAudio.bass.frequency.setTargetAtTime(hz*(diesel?.5:id===1?2.014:.996),t,.083);
+  motorAudio.mix.gain.setTargetAtTime(diesel?.69:.38,t,.085);
+  motorAudio.filter.frequency.setTargetAtTime((diesel?172:id===1?429:266)+rev*284,t,.084)
+ }
 }
 function startVida(){
  go(16);if(!spawn(0))return;returning=true;pilotToggle();updateUI()

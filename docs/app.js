@@ -202,7 +202,9 @@ addEventListener('keydown',e=>{
  if(e.code==='Space'&&!vehicle&&!orbit){e.preventDefault();jump81(e.timeStamp)}
  if(e.code==='KeyT')greet7();
  if(e.code==='KeyH')horn7();
- if(vehicle?.type===0&&['KeyZ','KeyX','KeyB'].includes(e.code))changeSignal8({KeyZ:-1,KeyX:1,KeyB:2}[e.code]);
+ if(vehicle&&e.code==='KeyL')toggleBeam101();
+ if(vehicle&&e.code==='KeyP')togglePassenger101();
+ if(vehicle&&['KeyZ','KeyX','KeyB'].includes(e.code))changeSignal8({KeyZ:-1,KeyX:1,KeyB:2}[e.code]);
  if(e.code==='KeyV')startVida();
  if(e.code==='KeyC')perspective();
  if(e.code==='KeyG')menu('#garagePane');

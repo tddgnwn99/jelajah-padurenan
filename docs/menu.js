@@ -21,7 +21,7 @@ function resetInput(){
 }
 function backHome(){
  if(onHome)return;
- save9();hide();hush7();resetInput();onHome=true;cancelAnimationFrame(loopId);
+ save9();hide();hush7();resetInput();onHome=true;$('#rear101').hidden=true;cancelAnimationFrame(loopId);
  document.body.classList.remove('focus');
  document.body.classList.add('atHome');
  $('#home').hidden=false;$('#toast').hidden=$('#hint').hidden=true;

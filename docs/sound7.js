@@ -46,7 +46,7 @@ function environmentAudio7(){
  nextAudio7=townTime+.105;buildMixer7();
  if(vehicle&&braking&&abs(speed)>4&&!brakingSound8)cue7(1140,360,.31,.043,0,0,'noise');
  brakingSound8=!!vehicle&&braking;
- if(vehicle?.type===0&&(signal8||abs(steerValue)>.45)&&Math.floor(townTime*2.6)!==lastTick8){
+ if(vehicle&&signal8&&Math.floor(townTime*2.6)!==lastTick8){
   lastTick8=Math.floor(townTime*2.6);cue7(lastTick8%2?1440:880,417,.043,.045)
  }
  const t=audio.currentTime,heading=orbit?az:pos.yaw;

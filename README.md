@@ -2,7 +2,14 @@
 
 **[Mainkan Jelajah Padurenan](https://tddgnwn99.github.io/jelajah-padurenan/)**
 
-Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.0 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.1 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+
+## V10.1 • Kendaraan, lampu dan bayangan
+
+- Buka **Garasi → Lihat model 360°** untuk memutar sembilan kendaraan, membandingkan sisi depan dan belakang, menyalakan lampu atau mendengar suara mesin. Lihat [referensi dan catatan model](VEHICLES.md).
+- Saat berkendara, ketuk tombol kamera untuk masuk ke kokpit. Di keyboard gunakan **C** untuk kamera, **L** untuk lampu utama, **Z / X** untuk sein, **B** untuk hazard dan **H** untuk klakson. Lampu rem tetap bekerja saat lampu utama mati.
+- Saat motor berhenti, gunakan **Boncengan** atau **P** untuk menambah atau menurunkan penumpang. Pilih **Suasana → Spion belakang** untuk mengaktifkan kamera belakang. Spion mati secara bawaan untuk menghemat daya.
+- Sorot mengikuti kendaraan saat menoleh. Bayangan mengikuti permukaan di bawah bodi dan ban. Model baru dimuat sesuai kebutuhan, jadi buka kendaraan yang ingin dipakai saat masih online agar dapat tersimpan di cache.
 
 ## V10.0 • Dari rumah hijau sampai radius 250 m
 
