@@ -6,7 +6,8 @@ function streetPath7(points,width,count,kinds,cruise){
  let length=0;for(let i=1;i<points.length;i++)length+=apart(points[i-1],points[i]);
  const sample=survey(points);
  for(let dir of [1,-1])for(let i=0;i<count;i++){
-  const type=kinds[(i+(dir<0?2:0))%kinds.length];
+  let type=kinds[(i+(dir<0?2:0))%kinds.length];
+  if(type===6)type=[9,6,7][i%3];
   const v={sample,length,width,dir,type,s:(i+(dir<0?.74:.27))*length/count,lane:width,v:cruise,cruise,wait:0,served:false,active:true,brake:false,id:i};
   traffic7.push(v);place7(v)
  }
@@ -46,11 +47,11 @@ function tickTraffic7(dt){
   }
   if(near){
    let ahead=dx*sin(v.yaw)-dz*cos(v.yaw),side=dx*cos(v.yaw)+dz*sin(v.yaw);
-   const extra=vehicle?(vehicle.type<2?.36:.95):.27,body=v.type===6?.36:1;
+   const extra=vehicle?(isBike9(vehicle.type)?.36:.95):.27,body=isBike9(v.type)?.36:1;
    if(ahead> -2&&ahead<13){
     if(alley){wanted=Math.min(wanted,2.32);offset=.83}
     if(abs(side)<body+extra+.26){
-     if(ahead>0)wanted=Math.min(wanted,Math.max(0,(ahead-(v.type===6?1.5:3.9))*.83));
+     if(ahead>0)wanted=Math.min(wanted,Math.max(0,(ahead-(isBike9(v.type)?1.5:3.9))*.83));
      if(side>=-.31)offset=Math.max(offset,Math.min(alley?1.02:3.31,offset+body+extra-side));
      else if(!alley)offset=1.16
     }
@@ -66,7 +67,7 @@ function tickTraffic7(dt){
    for(const parked of fleet){
     if(parked===vehicle||parked.deck)continue;
     const x=parked.x-v.x,z=parked.z-v.z,f=x*fx+z*fz,k=-fz*x+fx*z;
-    if(f> -2.6&&f<10&&abs(k)<(v.type===6?1.1:2.35)){
+    if(f> -2.6&&f<10&&abs(k)<(isBike9(v.type)?1.1:2.35)){
      if(k<.3)offset=alley?-.2:.9;
      else offset=alley?.85:3.24;
      wanted=Math.min(wanted,alley?2.1:5.6)
@@ -82,7 +83,7 @@ function tickTraffic7(dt){
  }
 }
 function vehicleLights7(v){
- const small=v.type===6||v.type<2;
+ const small=isBike9(v.type);
  const l=small?.86:v.type===5?2.87:v.type===2?2.11:1.94;
  const turn=v.wait>0||Math.abs(v.turn||0)>.052;
  const flash=turn&&Math.floor(townTime*2.8)%2===0;
@@ -98,16 +99,16 @@ function vehicleLights7(v){
  at()
 }
 function passing(c){
- if(c.y>39)return;
+ if(survey9!==null||c.y>39)return;
  const far=quality6==='low'?42:gl?78:54;
  for(const v of traffic7){
   if(!v.active)continue;
   const dx=v.x-c.x,dz=v.z-c.z,d=Math.hypot(dx,dz),ahead=dx*sx-dz*cz;
   if(d>far||ahead< -5||abs(dx*cz+dz*sx)>Math.max(ahead,0)*CX/fx+c.y+4)continue;
-  if(!pos.deck&&Math.hypot(v.x-pos.x,v.z-pos.z)<(v.type===6?.53:1.15))continue;
+  if(!pos.deck&&Math.hypot(v.x-pos.x,v.z-pos.z)<(isBike9(v.type)?.53:1.15))continue;
   walkersVisible=true;
-  at(v.x,v.z,-v.yaw);platform=surface5(v.x,v.z,v.deck);spot(0,0,v.type===6?.47:1.12,v.type===6?1.22:2.36,0x49423e,.062,9);
-  instantiate(v,false,d,d>(gl?39:27));vehicleLights7(v);at();
+  at(v.x,v.z,-v.yaw);platform=surface5(v.x,v.z,v.deck);spot(0,0,isBike9(v.type)?.47:1.12,isBike9(v.type)?1.22:2.36,0x49423e,.062,9);
+  instantiate(v,false,d,d>(quality6==="low"?22:gl?38:27));vehicleLights7(v);at();
   if(v.wait>0&&peopleOn){
    const t=5.5-v.wait;
    walker(12,v.x+1.46+.47*Math.min(t,2),v.z+.14+t*.41,-1.19,t*3.4,0xe8a032,0x334954,0,d>17)
@@ -183,7 +184,7 @@ function neighbor7(v,d){
  const t=townTime,j=v.id,role=v.role;
  const kid=role==='bola',ride=role==='sepeda',sit=role==='duduk',wave=v===hello7&&t<helloUntil7;
  const sweep=role==='sapu',moving=role==='gerobak'||role==='paket';
- const angle=wave?Math.atan2(pos.x-v.px,pos.z-v.pz):v.r+(ride?-t*.29:0)+(moving&&cos(t*.37)<0?PI:0);
+ const angle=wave||d<2.9||townTime<hornUntil9&&d<10?Math.atan2(pos.x-v.px,pos.z-v.pz):v.r+(ride?-t*.29:0)+(moving&&cos(t*.37)<0?PI:0);
  const skin=j%2?0xc38256:0xb8744b,shirt=v.col,legs=role==='sekolah'?0x9d3831:0x2a4355;
  at(v.px,v.pz,angle);
  const h=kid?.71:role==='sekolah'?.86:1,far=d>13,hip=(sit?.69:ride?.95:.94)*h+.012*sin(3*t+j);
@@ -248,7 +249,7 @@ function flutter7(){
  at()
 }
 function life7(c){
- const prev=seed;seed=312;const t=townTime;
+ const prev=seed;seed=312;const t=townTime;wildlife9(c);
  for(const v of villagers7){
   if(!active7(v))continue;
   let shift=v.role==='gerobak'?sin(t*.37)*2.7:v.role==='paket'?sin(t*.37)*1.65:0;

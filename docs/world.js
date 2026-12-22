@@ -73,9 +73,20 @@ function win(x,z,col,fine,w=1.34){
 }
 function house(x,z,r,w,d,c,opt=''){
  block(x,z,w,d,r);at(x,z,r);box(0,-.32,0,w,.42,d,0x8e7b68);let f=d/2,fine=Math.abs(x)<18&&Math.abs(z)<76,pin=opt==='pin',high=pin?3.18:rn(3.1,3.75),col=pick([0xc5633d,0xb95c40,0xa65032,0xa36146,0x9a624c,0xb4613e]);
- box(0,.035,0,w,high,d,c);box(0,.04,0,w+.035,.39,d+.035,tone(c,.71));
+ if(pin){
+  // Three outside walls and a full-height entrance in the north gable.
+  for(let side of [-1,1]){
+   box(0,.035,side*(f-.08),w,high,.16,c);
+   box(0,.04,side*f,w,.36,.043,0x819578)
+  }
+  box(w/2-.08,.04,0,.16,high,d,c);
+  box(-w/2+.08,.04,1.8,.16,high,3.95,c);
+  box(-w/2+.08,.04,-2.61,.16,high,2.33,c);
+  box(-w/2+.08,2.58,-.81,.16,.64,1.3,c);
+  box(0,3.08,0,w,.12,d,0xd0bf9e);box(0,.09,0,w,.19,d,0xc4b59b)
+ }else{box(0,.035,0,w,high,d,c);box(0,.04,0,w+.035,.39,d+.035,tone(c,.71))}
  if(opt==='brick'){detail=1;for(let i=1;i<23;i++)box(0,.14*i,f+.01,w,.016,.04,0xc58d68);detail=0}
- roof(w+1.14,d+1.36,high+.01,Math.min(2.5,d*.32),pin?0xa16a45:col,fine);
+ roof(w+1.14,d+1.36,high+.01,Math.min(2.5,d*.32),pin?0x92523c:col,fine);
  if(pin){
  for(let i of [-4.55,0,4.55])win(i,f,0xdeb98c,true,1.57);
  for(let x of [-2.2,1.91]){box(x,.085,f+.02,.075,3,.045,0x92a883);box(x,.04,f+.04,.1,1.48,.04,0x869478)}
@@ -109,12 +120,12 @@ function logs(x,z,rot,len,N,r){
  }at()
 }
 function buildings(){
- house(5.75,-1.2,-PI/2,13.4,7.55,0xaed098,'pin');
+ house(5.75,-1.2,-PI/2,13.4,7.55,0x9ec694,'pin');
  house(6,7.76,-PI/2,4.36,7.2,0xab6341,'brick');
  shed(6.2,14.21,7.9,8.3,-PI/2);logs(6,12.8,-PI/2,5.9,9,.18);
- house(8.7,21.85,-PI/2,7.12,9.6,0xe4b193);house(8.43,30.17,-PI/2,9.32,9.4,0x4198a6,'red');
+ house(8.7,21.85,-PI/2,7.12,9.6,0xd69e89);house(8.43,30.17,-PI/2,9.32,9.4,0x689d94,'red');
  house(-14,8.3,PI/2,9,8,0xedb453);shed(-9.2,14.7,5.8,7.2,PI/2);
- house(-9.9,28,PI/2,10,9.3,0xefdfc9);shed(4.25,36.04,2.9,1.64,.1,true);
+ house(-9.9,28,PI/2,10,9.3,0xd1c2b1);shed(4.25,36.04,2.9,1.64,.1,true);
  logs(-4.6,-.6,.19,5.9,8,.185);logs(-7.54,1.06,.18,4.5,6,.179);logs(-4.23,5.1,.7,3,6,.21);logs(4.6,34.98,-1.57,3.36,3,.149);
  shed(13,-27,11,8,.14);shed(8,-40,8,8.5,-PI/2);
  house(7.95,-51.6,-PI/2,11.8,10.3,0xbfa18c);
@@ -140,6 +151,7 @@ function buildings(){
  for(let i=0;i<5;i++)house(-32+i*10,-103,0,8,8,pick(colors));
 }
 function tree(x,z,H,R,fine=false){
+ if(x*x+z*z<10000&&!platform)trunks9.push([x,z,H*.033]);
  if(fine){R*=.76;H*=1.05}let bark=pick([0x79573a,0x73533f,0x795b49,0x69513f]),leaves=pick([0x669336,0x568739,0x658635,0x458045,0x427943,0x70943b,0x557f34]),dx=rn(-.7,.7),dz=rn(-.53,.53);
  let base=P(x,.02,z),fork=P(x+dx,H*.42,z+dz);
  rod(base,fork,H*.039,H*.021,bark,7);
@@ -168,7 +180,7 @@ function plant(x,z,h){
  }
 }
 function greenery(){
- for(let a of [[-3.58,-6.7,8,4.25],[-7,-9,9,4.25],[-7,2,9,4.2],[2.22,4.89,7.6,3.5],[11.64,-12,9.7,4.6],[-4.5,-16,8,4.8],[7.3,-21,8.8,4.4],[-5.7,-27,10,5.6],[-4.3,11,8,3.48],[3.1,19,7.7,3.6],[-2.66,24.5,5.6,3.33],[2.12,32,7.57,3.12],[-3.53,30.9,6.9,3.2],[-11,33.8,7,3.6],[5.4,42.3,6.6,2.5],[-5.2,-33,8,4.3]])tree(...a,true);
+ for(let a of [[-3.58,-6.7,8,4.25],[-7,-9,9,4.25],[-7,2,9,4.2],[2.22,4.89,7.6,3.5],[11.64,-12,9.7,4.6],[-5.4,-15.6,8,4.4],[7.3,-21,8.8,4.4],[-5.7,-27,10,5.6],[-4.3,11,8,3.48],[3.1,19,7.7,3.6],[-2.66,24.5,5.6,3.33],[2.12,32,7.57,3.12],[-3.53,30.9,6.9,3.2],[-11,33.8,7,3.6],[5.4,42.3,6.6,2.5],[-5.2,-33,8,4.3]])tree(...a,true);
  for(let i=0;i<370;i++){
  let x=rn(-75,112),z=rn(-103,135);if((x<12&&z>95)||occupied(x,z,1)||abs(x)<12&&z>-75&&z<45||x>32&&x<85&&z>-68&&z<11||abs(x)<13&&z>-5&&z<33||abs(x)<16&&z>48&&z<106||segments.some(([a,b,c,d,w])=>distLine(x,z,a,b,c,d)<w+1.15))continue;tree(x,z,rn(5,11),rn(2.5,5.3))
  }
@@ -181,7 +193,7 @@ function greenery(){
  blob(x,.49,z,rn(.37,1.36),rn(.29,.94),rn(.46,1.38),pick([0x749b3e,0x749136,0x597f36]),5)
  }
  detail=2;
- for(let i=0;i<100;i++){let z=rn(-34,42),x=pick([-1,1])*rn(1.94,2.49);if(abs(z-39)<2.3||x>0&&z>-35&&z<32||x<0&&z>-4&&z<14)continue;plant(x,z,rn(.42,1.1))}
+ for(let i=0;i<100;i++){let z=rn(-34,42),x=pick([-1,1])*rn(1.94,2.49);if(abs(z-39)<2.3||x>0&&z>-35&&z<32||x<0&&z>-4&&z<14)continue;plant(x<0&&z>14&&z<20?x-2:x,z,rn(.42,1.1))}
  for(let i=0;i<1400;i++){
  let z=rn(-50,63),x=pick([-1,1])*rn(1.78,4);
  if(abs(z-39)<2.3||x>0&&z>-35&&z<32||x<0&&z>-4&&z<14)continue;
@@ -205,4 +217,4 @@ function field(){
  at(19,-145);for(let s of [-1,1])for(let t of [-1,1])for(let i=0;i<8;i++){let w=4-.44*i,v=w-.44;rod(P(w*s,i*4,w*t),P(v*s,i*4+4,v*t),.125,.12,0x6d7675,4);rod(P(w*s,i*4,w*t),P(-v*s,i*4+4,v*t),.062,.059,0x6d7675,4);rod(P(w*s,i*4,w*t),P(v*s,i*4+4,-v*t),.066,.066,0x6d7675,4)}
  for(let h of [20,25,30])box(0,h,0,15,.3,.4,0x6d7675);at()
 }
-function generate(){ground();buildings();field();greenery();landmarks();streets();neighbourhood();west();vida();streetDetails6();decorate7();mosque81();indexFloors81()}
+function generate(){ground();buildings();field();greenery();landmarks();streets();neighbourhood();west();vida();streetDetails6();decorate7();mosque81();gempol9();indexFloors81()}

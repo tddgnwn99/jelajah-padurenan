@@ -33,8 +33,9 @@ function cue7(hz,to,duration,level,pan=0,delay=0,timbre='sine'){
 }
 function horn7(){
  if(!vehicle)return;
+ hornUntil9=townTime+1.65;
  if(!singing){notice('Aktifkan suara untuk mendengar klakson');return}
- for(let hz of [[462,582],[425,534],[330,393],[312,367],[391,494]][vehicle.type])cue7(hz,hz*.986,.48,.089,0,0,'triangle')
+ for(let hz of [[462,582],[425,534],[330,393],[312,367],[391,494],[244,312],[511,622],[462,551],[328,415]][vehicle.type])cue7(hz,hz*.986,.48,.089,0,0,'triangle')
 }
 function hush7(){
  if(!mix7)return;
@@ -61,7 +62,7 @@ function environmentAudio7(){
  const factor=orbit?.14:flying?.32:1;
  hum7.g.setTargetAtTime(factor*.074*(1-closest/38)**2,t,.104);
  hum7.p?.setTargetAtTime(side,t,.08);
- if(passer)hum7.o.frequency.setTargetAtTime((passer.type===6?82:44)+4.6*passer.v,t,.095);
+ if(passer)hum7.o.frequency.setTargetAtTime((isBike9(passer.type)?82:44)+4.6*passer.v,t,.095);
  const lake=distanceTo5(water5,pos.x,pos.z);
  waterAudio7.g.setTargetAtTime(.066*factor*clamp(1-lake/32,0,1),t,.15);
  if(!vehicle&&!flying&&!orbit&&gait>.28&&townTime>=nextStep7){

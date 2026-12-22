@@ -2,7 +2,28 @@
 
 **[Mainkan Jelajah Padurenan](https://tddgnwn99.github.io/jelajah-padurenan/)**
 
-Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V8 mencakup lima kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V9.0 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+
+## V9.0 • Sekitar rumah hijau
+
+Fokus pembaruan lingkungan berada dalam radius sekitar 100 m dari K Teknik. Di **Lokasi → Bandingkan**, gunakan panah untuk meninjau 12 arah kamera dari 10 titik, lalu ketuk **Lihat Street View**. Lokasi pemain dipertahankan. Google Maps bisa memilih panorama atau tahun berbeda.
+
+| Area | Yang diperbarui |
+| --- | --- |
+| [Rumah hijau](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.3250784,106.988293&heading=157&pitch=-5) | Teras, kisi jendela, dinding samping, dan akses pintu depan |
+| [Utara](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.3249888,106.9883174&heading=194&pitch=-5) | Tumpukan bambu, karung, dan percabangan gang |
+| [Area kayu](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.3254541,106.9882079&heading=6&pitch=-5) | Pikap gelap, kayu potong, peneduh, dan jalur pandang |
+| [Simpang](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.3256332,106.9881504&heading=359&pitch=-5) | Angkot biru, saung, jemuran, dan kabel |
+| [Gang beton](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.3258178,106.9880991&heading=3&pitch=-5) | Pagar, gerbang gelap, dan tepi jalan |
+
+Referensi area ini mencakup panorama 2019 dan 2022. Jarak, sudut, warna dan kontur adalah pendekatan. Interior ruang servis, kios, aktivitas warga dan kendaraan adalah ilustrasi. Sebagian besar bangunan lain masih berupa eksterior. Rekonstruksi memakai geometri buatan sendiri.
+
+- **Garasi** menambahkan BeAT, NMAX, Avanza dan truk boks Canter dengan model ringan. Detail model berbeda tiap kendaraan. Stylo tetap memiliki model dengan tingkat detail tertinggi.
+- **TPS** memakai karakter pemain 15 sendi saat berjalan. Tahan **Lari**, ketuk **Lompat** atau gunakan Shift dan Spasi. Double tap Lompat mengaktifkan mode terbang.
+- Ketuk **peta kecil** untuk menggeser peta, memperbesar dan memasang pin. Angka menunjukkan jarak lurus. Tombol **Orbit** tetap tersedia.
+- **Lokasi → Mode foto** menyembunyikan HUD dan menyediakan zoom serta unduhan JPEG. **Suasana** mengatur enam kondisi cuaca, respons setir, skala dan tinggi tombol, monitor performa serta pemulihan kendaraan.
+- **Posisi terakhir** memulihkan koordinat dan arah pandang di browser yang sama. Status armada, lalu lintas dan perjalanan otomatis tidak disimpan. Cache lokal di GitHub Pages mendukung buka ulang setelah aset tersedia. Mode luring bergantung pada dukungan browser dan ruang penyimpanan.
+- Model karakter dapat dibuat ulang dengan `python tools/walker9.py`. Renderer mengindeks ulang titik yang identik per kelompok geometri dan mempertahankan resolusi adaptif.
 
 ## V8.1 • Kontrol dan eksplorasi
 
@@ -41,7 +62,7 @@ Model Stylo dibuat khusus berdasarkan [foto produk Honda](https://www.astra-hond
 
 Pilih **Mulai Jelajah** untuk masuk di K Teknik atau **Pilih Lokasi** untuk berangkat dari titik lain. Tombol roda gigi mengatur waktu, kualitas grafis, sensitivitas dan warga yang berjalan. Ilustrasi Home terpisah dari tampilan 3D.
 
-Saat bermain, tekan **Esc** atau ketuk **ikon rumah** di kiri atas. Pilih **Lanjutkan** untuk kembali ke posisi sebelumnya. Jeda ini berlaku selama halaman tetap terbuka. Memuat ulang halaman akan mengulang sesi.
+Saat bermain, tekan **Esc** atau ketuk **ikon rumah** di kiri atas. Pilih **Lanjutkan** untuk kembali ke posisi sebelumnya. Jeda ini berlaku selama halaman tetap terbuka. Setelah memuat ulang, gunakan **Pilih Lokasi → Posisi terakhir** untuk kembali ke titik yang tersimpan.
 
 ## Menjalankan game
 
@@ -54,7 +75,7 @@ GitHub Pages menerbitkan branch `main`. Jika sumbernya `/(root)`, halaman utama 
 - Sunting isi `docs/` di clone terbaru. Gunakan path relatif dan perbarui parameter versi file yang berubah.
 - Jalankan `node tools/check.cjs` untuk memeriksa referensi file, memvalidasi geometri Three.js, titik awal, simulasi lalu lintas dan dua rute. Gunakan Node.js 20 atau lebih baru.
 - Periksa tampilan desktop, portrait dan landscape.
-- Dari clone dengan Git yang sudah terautentikasi, `node tools/release.cjs "V8 - Perbarui kendaraan"` menjalankan uji lalu melakukan commit dan push untuk perubahan game di `docs/`. Perintah ini menolak tujuan lain, konflik versi dan file di luar pola rilis.
+- Dari clone dengan Git yang sudah terautentikasi, `node tools/release.cjs "V9 - Perbarui kendaraan"` menjalankan uji lalu melakukan commit dan push untuk perubahan game di `docs/`. Perintah ini menolak tujuan lain, konflik versi dan file di luar pola rilis.
 - Untuk perubahan selain file game, tinjau dan commit secara terpisah. Jangan simpan kredensial dalam repo.
 
 Pengaturan pemain dan catatan koreksi berada di penyimpanan lokal browser masing-masing. Data lokal tidak berpindah antar-domain.

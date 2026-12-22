@@ -1,13 +1,20 @@
 'use strict';
+const isBike9=t=>t<2||t===6||t===7||t===9;
+const pitchHz9=[58,82,42,39,53,35,72,61,47];
 const models=[
  ['Stylo krem','Skuter retro 160',0xffebcd,13.9],
  ['Sport merah','Motor sport',0xd83c30,18],
- ['Pikap','Bak terbuka',0x424a50,13],
+ ['Pikap Carry','Bak terbuka',0x383d47,13],
  ['Angkot biru','Minibus',0x268ada,12],
- ['Hatchback','Mobil kota',0xf49933,16]
+ ['Brio','Hatchback',0xf49933,16],
+ ['Canter','Truk boks',0xf4bd46,10.8],
+ ['BeAT 2020','Skuter kompak',0xbf2734,14.4],
+ ['NMAX 155','Skuter maksi',0x263e68,16.8],
+ ['Avanza','MPV keluarga',0xc8cbc9,14.6]
 ];
 const fleet=[
- [0,1.28,-13.42,4.63],[1,2.04,25.8,3.68],[2,-2.45,17.3,2.92],[3,-8.5,36.82,1.48],[4,63.06,94,.1],
+ [0,1.28,-13.42,4.63],[1,2.04,25.8,3.68],[2,-2.45,17.3,3.04],[3,-8.5,36.82,4.68],[4,63.06,94,.1],
+ [6,2.99,16.23,3.43],[7,8.32,-33.83,-1.8],[8,21.26,35.28,4.7],[5,-29.7,34.4,1.49],
  [4,20,112.8,4.72],[1,-210.58,211,3.34],[3,-638.9,399.9,.01],[0,-442,282.01,4.64],
  [2,-480.6,337.5,.01],[4,-602.3,265,.45],[3,-628.7,328.4,3.25],[3,-620.6,301.4,3.55],[1,-612,326,4.64],[0,-610,326.2,4.6],[4,42,287.55,4.78],
  [1,-494.6,-104,.09],[4,-448,-131.8,1.62],[0,-320,-157,1.18],[3,-137,-225,1.31],[1,15,-242,1.4],[0,49,-279.71,-1.58],[1,11,-156,2.21]
@@ -53,27 +60,27 @@ function motorist(){
 }
 function traffic(c){
  queue8.length=0;
- if(tps&&armDistance>.82&&!vehicle&&!orbit&&!flying&&!auto){
- seed=401;walker(4,pos.x,pos.z,PI-pos.yaw,stride,0x0c8478,0x213650,3,false)
+ if(survey9===null&&tps&&armDistance>.82&&!vehicle&&!orbit&&!flying&&!auto){
+ seed=401;if(actor9)person9(pos.x,pos.z,here5(),PI-(heading9??pos.yaw));else walker(4,pos.x,pos.z,PI-pos.yaw,stride,0x0c8478,0x213650,3,false)
  }
  for(let [i,v] of fleet.entries()){
  let active=vehicle===v,dx=v.x-c.x,dz=v.z-c.z,d=Math.hypot(dx,dz),front=dx*sx-dz*cz;
  if(d>85||front< -c.y-1||abs(dx*cz+dz*sx)>Math.max(front,0)*CX/fx+c.y+4)continue;
- seed=295+i;let two=v.type<2,col=models[v.type][2];
+ seed=295+i;let two=isBike9(v.type),col=models[v.type][2];
  at(v.x,v.z,-v.yaw);platform=surface5(v.x,v.z,v.deck);
  if(v.type===0&&bikes8[0]&&typeof THREE!=='undefined'){
   spot(0,0,.347,1.027,0x695747,.058,12);
   bikeDraw8(v,active,d);at();continue
  }
  if(active&&!tps&&!orbit){
- if(two){bike6(col,v.type===1,true,true);for(let side of [-1,1]){rod(P(.244*side,1.12,.12),P(.294*side,1.058,-.316),.075,.053,0x0e776a);oval(.294*side,1.058,-.337,.057,.048,.079,0x563f37,7)}}
+ if(two){bike6(col,v.type===1,true,true,v.type);for(let side of [-1,1]){rod(P(.244*side,1.12,.12),P(.294*side,1.058,-.316),.075,.053,0x0e776a);oval(.294*side,1.058,-.337,.057,.048,.079,0x563f37,7)}}
  else{box(0,1.03,-1.57,1.75,.059,.64,col);box(0,1.05,-1.19,1.67,.078,.25,rubber);
  for(let k=0;k<16;k++){let a=t=>P(.27+.186*cos(t),1.104+.164*sin(t),-.75-.08*sin(t));rod(a(k*PI/8),a((k+1)*PI/8),.022,.022,rubber,5)}
  box(.27,1.048,-.766,.21,.099,.081,rubber);box(.27,1.093,-.724,.074,.024,.01,chrome)}
  at();continue
  }
  spot(0,0,two?.427:1.09,two?1.17:2.23,0x806951,.058,12);
- instantiate(v,active,d,c.y>27);if(active)vehicleLights7({...v,turn:steerValue,brake:braking});
+ instantiate(v,active,d,c.y>27);if(active&&!two&&mount8<1)door9(v);if(active)vehicleLights7({...v,turn:steerValue,brake:braking});
  at()
  }
  if(cars7)passing(c)
@@ -103,12 +110,12 @@ function deliveryTruck(far){
  box(s*.414,.89,2.82,.052,2.07,.058,metal)
  }
 }
-function vehicleMesh(type,active,near,far){
- let key=type+'-'+ +active+'-'+ +near+'-'+ +far+'-'+ +(active&&braking);
+function vehicleMesh(type,active,near,far,npc=false){
+ let key=type+'-'+ +npc+'-'+ +active+'-'+ +near+'-'+ +far+'-'+ +(active&&braking);
  if(models3D.has(key))return models3D.get(key);
- let old=crowd,m=[],col=models[type]?.[2],two=type<2,spin=roll;
+ let old=crowd,m=[],col=models[type]?.[2],two=isBike9(type),spin=roll;
  roll=0;crowd=m;m.wheels=[];at(0,0,0);platform=level(0);
- if(type===6&&far){
+ if((type===9||two&&npc)&&far){
   for(let z of [-.632,.632])rod(P(-.077,.316,z),P(.077,.316,z),.29,.29,rubber,9);
   box(0,.34,0,.34,.316,1.17,0xb53a33);box(0,.65,.22,.317,.154,.84,rubber);
   rod(P(0,.801,.16),P(0,1.41,-.05),.19,.215,0x0e776a,6);
@@ -117,24 +124,24 @@ function vehicleMesh(type,active,near,far){
    rod(P(.151*s,1.36,-.05),P(.247*s,.985,-.398),.08,.05,0x0e776a,4);
    rod(P(.13*s,.847,.13),P(.166*s,.319,-.09),.119,.067,0x24314b,4)
   }
- }else if(type===6){bike6(0xb53a33,true,near,false);motorist()}else if(type===5)deliveryTruck(far);else if(far){
+ }else if(type===9){bike6(0xb53a33,true,near,false);motorist()}else if(type===5)deliveryTruck(far);else if(far){
  const base=type===3?1.126:1.19;
- for(let z of type===2?[-1.335,.972]:[-base,base]){
+ for(let z of type===2?[-1.335,.972]:two?[-.632,.632]:[-base,base]){
   const w=two?.078:.9;
   rod(P(-w,.338,z),P(w,.338,z),.296,.296,rubber,8)
  }
  box(0,.26,0,two?.42:1.76,two?.43:.61,two?1.51:3.67,col);
  box(0,.77,type===2?-1:0,two?.33:1.56,two?.17:.71,two?1.2:type===2?1.46:2.92,glass)
  }else if(two){
- bike6(col,type===1,near,active);if(active){m.rider=m.length;motorist()}
+ bike6(col,type===1,near,active,type);if(active||npc){m.rider=m.length;motorist()}
  }else car6(col,type,near,active);
  let Y=level(0);
  for(let i=0;i<m.length;i+=10)for(let j=i;j<i+9;j+=3)m[j+1]-=Y;
  at();crowd=old;roll=spin;models3D.set(key,m);return m
 }
 function instantiate(v,active,d,high){
- let angle=v.yaw,cs=cos(angle),sn=sin(angle),y=surface5(v.x,v.z,v.deck),two=v.type<2;
- let t=two?(active?lean:d<13?-.083:0):0,s=sin(t),c=cos(t),c0=crowd,mesh=vehicleMesh(v.type,active,d<13,d>38||high),span=two?.632:1.19;
+ let angle=v.yaw,cs=cos(angle),sn=sin(angle),y=surface5(v.x,v.z,v.deck),two=isBike9(v.type);
+ let t=two?(active?lean:d<13?-.083:0):0,s=sin(t),c=cos(t),c0=crowd,mesh=vehicleMesh(v.type,active,d<13,d>38||high,!!v.sample),span=two?.632:v.type===5?1.95:1.19;
  const back=surface5(v.x-sn*span,v.z+cs*span,v.deck),nose=surface5(v.x+sn*span,v.z-cs*span,v.deck);
  y=(back+nose)*.5;
  const slope=(back-nose)/(span*2),rock=active?pitchLoad:0,cl=cos(roll),sl=sin(roll),turn=active?steerValue*(two?.39:.32):0;
@@ -146,6 +153,14 @@ function instantiate(v,active,d,high){
  if(onWheel&&i+10===wheel.end)axle++;
  for(let j=i;j<i+9;j+=3){
  let x=mesh[j],h=mesh[j+1],z=mesh[j+2];
+ if(active&&two&&i>=mesh.rider&&mount8<1){
+  const u=mount8*mount8*(3-2*mount8),lift=sin(PI*u);
+  const foot=clamp((.83-h)*2.54,0,1);
+  const side=x*mountSide8<0;
+  x+=mountSide8*(1-u)*.54;
+  h+=(1-u)*(.047-.362*foot)+lift*(side?.724*foot:.042);
+  z-=foot*.18*lift
+ }
  if(active&&two&&rest>0&&i>=mesh.rider&&h<.71&&x<-.05){
  let k=rest*clamp((.68-h)/.26,0,1);x-=k*.188;h-=k*.291;z+=k*.127
  }
@@ -154,7 +169,7 @@ function instantiate(v,active,d,high){
  z+=dz*(cl-1)+dy*sl;h+=dy*(cl-1)-dz*sl;
  if(wheel.z<0){let X=x-wheel.x,Z=z-wheel.z;x+=X*(ct-1)-Z*st;z+=X*st+Z*(ct-1)}
  }else if(active){
- h-=z*rock*(two?.75:.46);
+ h+=bump8-z*rock*(two?.75:.46);
  if(two&&h>.97&&z<-.28){let u=x,w=z+.41;x+=u*(ct-1)-w*st;z+=u*st+w*(ct-1)}
  }
  let X=x*c+h*s;c0.push(v.x+X*cs-z*sn,y+h*c-x*s+z*slope,v.z+X*sn+z*cs)

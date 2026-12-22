@@ -1,0 +1,204 @@
+'use strict';
+const parked9=fleet.map(v=>({...v}));
+let drops9;
+let weather9=0,photo9=false,shutter9=false,mark9=null,stats9=false,frames9=0,start9=0;
+const sky9=[0,.34,.68,.77,.94,.23],wet9=[0,0,0,.44,.95,.7];
+function pin9(g,sc){
+ const label=$('#dist9');label.hidden=!mark9;
+ if(!mark9)return;
+ const dx=mark9.x-pos.x,dz=mark9.z-pos.z,d=Math.hypot(dx,dz);
+ const t=Math.min(1,125/sc/Math.max(.001,d));
+ label.textContent=Math.round(d)+' m';
+ g.save();g.strokeStyle='#ba392b';g.lineWidth=5/sc;g.setLineDash([8/sc,8/sc]);
+ g.beginPath();g.moveTo(pos.x,pos.z);g.lineTo(pos.x+dx*t,pos.z+dz*t);g.stroke();
+ g.setLineDash([]);g.fillStyle='#ef503a';g.strokeStyle='white';g.beginPath();g.arc(pos.x+dx*t,pos.z+dz*t,14/sc,0,7);g.fill();g.stroke();g.restore()
+}
+function setupChart9(){
+ const chart=$('#chart9'),g=chart.getContext('2d'),pane=$('#mapPane9');
+ let x,z,k=3,drag=null;
+ function render(){
+  if(pane.hidden)return;
+  const w=chart.clientWidth,h=chart.clientHeight,d=Math.min(2,devicePixelRatio);
+  chart.width=w*d;chart.height=h*d;
+  g.scale(d,d);g.fillStyle='#c3dbbd';g.fillRect(0,0,w,h);
+  g.save();g.translate(w/2,h/2);g.scale(k,k);g.rotate(.262);g.translate(-x,-z);
+  g.fillStyle='#99be86';g.fillRect(42,-61,42,64);
+  g.fillStyle='#81bfca';g.beginPath();for(let a of water5)g.lineTo(...a);g.fill();
+  g.fillStyle='#d6c5a8';
+  for(const [a,b,u,v,r] of lots){g.save();g.translate(a,b);g.rotate(-r);g.fillRect(-u/2,-v/2,u,v);g.restore()}
+  g.lineCap=g.lineJoin='round';
+  for(let c of [0,1]){
+   g.lineWidth=Math.max(2/k,3.5)+(c?0:2/k);g.strokeStyle=c?'#fffdf3':'#a3b29e';
+   for(let path of paths){g.beginPath();for(let a of path)g.lineTo(...a);g.stroke()}
+  }
+  g.fillStyle='#eead4b';g.fillRect(1.97,-7.9,7.55,13.4);
+  const point=(a,b,r,c)=>{g.fillStyle=c;g.strokeStyle='white';g.lineWidth=2/k;g.beginPath();g.arc(a,b,r/k,0,7);g.fill();g.stroke()};
+  if(k>.7)for(let v of fleet)point(v.x,v.z,4,'#cb8325');
+  if(mark9){g.strokeStyle='#b63e2a';g.lineWidth=2/k;g.setLineDash([5/k,5/k]);g.beginPath();g.moveTo(pos.x,pos.z);g.lineTo(mark9.x,mark9.z);g.stroke();g.setLineDash([]);point(mark9.x,mark9.z,7,'#bf3e29')}
+  point(pos.x,pos.z,7,'#1164ab');g.restore();
+  g.font='bold 12px system-ui';g.lineWidth=3;g.strokeStyle='#fffdf3';g.fillStyle='#194334';
+  const used=[];
+  for(let i of [0,8,18,4,5,2,19,23,3,15,10,26,31,33,17]){
+   let [name,,a,b]=places[i],u=w/2+k*((a-x)*cos(.262)-(b-z)*sin(.262)),v=h/2+k*((a-x)*sin(.262)+(b-z)*cos(.262))-12;
+   u-=g.measureText(name).width/2;
+   if(u<0||u>w-50||v<10||v>h||used.some(([a,b])=>abs(a-u)<106&&abs(b-v)<25))continue;
+   used.push([u,v]);g.strokeText(name,u,v);g.fillText(name,u,v)
+  }
+  g.fillText('↑ U',12,22);
+  $('#reading9').textContent=mark9?'Jarak lurus ke pin · '+Math.round(Math.hypot(mark9.x-pos.x,mark9.z-pos.z))+' m':'Geser peta atau ketuk untuk menandai tujuan.';
+  $('#clear9').disabled=!mark9;lastMap=-100;dirty=true
+ }
+ const center=()=>{x=pos.x;z=pos.z;render()};
+ $('#openMap9').onclick=$('#mini').onclick=()=>{menu('#mapPane9');center()};
+ $('#less9').onclick=()=>{k=Math.max(.25,k/1.65);render()};
+ $('#more9').onclick=()=>{k=Math.min(12,k*1.65);render()};
+ $('#center9').onclick=center;$('#clear9').onclick=()=>{mark9=null;render()};
+ addEventListener('resize',render);
+ function local(u,v){return [(u*cos(.262)+v*sin(.262))/k,(v*cos(.262)-u*sin(.262))/k]}
+ chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,z,e.pointerId]};
+ chart.onpointermove=e=>{
+  if(drag?.[4]!==e.pointerId)return;
+  const [u,v]=local(e.clientX-drag[0],e.clientY-drag[1]);x=drag[2]-u;z=drag[3]-v;render()
+ };
+ chart.onpointercancel=()=>drag=null;
+ chart.onpointerup=e=>{
+  if(drag?.[4]!==e.pointerId)return;
+  if(Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6){
+   const [a,b]=local(e.offsetX-chart.clientWidth/2,e.offsetY-chart.clientHeight/2);
+   if(open81(x+a,z+b,0))mark9={x:x+a,z:z+b};
+   render()
+  }
+  drag=null
+ }
+}
+function setPhoto9(enabled){
+ hide();resetInput();photo9=enabled;$('#lens9').value=100;$('#photo9').hidden=!enabled;
+ document.body.classList.toggle('photo9',enabled);dirty=true
+}
+function after9(now,c){
+ const target=gl?view:ctx.canvas;
+ if(!gl){
+  target.style.filter=weather9?'saturate('+(1-sky9[weather9]*.48)+') brightness('+(1-sky9[weather9]*.26)+')':'';
+  if(drops9)drops9.hidden=true;
+  if((weather9===3||weather9===4)&&floor81(c.x,c.z)<c.y){
+   if(!drops9){
+    drops9=document.createElement('canvas');drops9.id='rain9';target.after(drops9);
+    drops9.width=480;drops9.height=480
+   }
+   drops9.hidden=false;const rain=drops9.getContext('2d');rain.clearRect(0,0,480,480);
+   rain.strokeStyle='#e7f9ff66';rain.beginPath();
+   for(let i=0;i<(weather9===4?124:46);i++){
+    let x=((i*.617+townTime*.23)%1)*480,y=((i*.353+townTime*1.5)%1)*480;
+    rain.moveTo(x,y);rain.lineTo(x+1.8,y+9)
+   }
+   rain.stroke()
+  }
+ }
+ if(shutter9){
+  shutter9=false;const a=document.createElement('a');
+  let shot=target;
+  if(!gl&&weather9){
+   shot=document.createElement('canvas');shot.width=W;shot.height=H;
+   const g=shot.getContext('2d');g.filter=target.style.filter;g.drawImage(target,0,0);g.filter='none';
+   if(drops9&&!drops9.hidden)g.drawImage(drops9,0,0,W,H)
+  }
+  a.href=shot.toDataURL('image/jpeg',.94);a.download='Padurenan-'+Date.now()+'.jpg';a.click()
+ }
+ if(!stats9)return;
+ frames9++;
+ if(now-start9>=800){
+  const r=gpu?.renderer.info.render;
+  $('#stats9').textContent=Math.round(frames9*1000/(now-start9))+' fps · '+W+'×'+H+(r?' · '+Math.round(r.triangles/1000)+'k △ · '+r.calls+' calls':' · Canvas');
+  start9=now;frames9=0
+ }
+}
+function save9(){
+ if(onHome||!loadedWorld)return;
+ try{
+  const {x,z,yaw,pitch,deck}=pos;
+  localStorage.setItem('position9',JSON.stringify({x,z,yaw,pitch,deck,y:here5(),flying}));
+  $('#resume9').hidden=false
+ }catch{}
+}
+// Static observation cameras. Keep the current player and vehicle in place.
+// Compass angles in Maps use north. The local +Z axis runs 15 degrees west of south.
+const surveyViews9=[
+ ['Rumah hijau',-6.3250784,106.988293,157],
+ ['Halaman bambu',-6.3250784,106.988293,33],
+ ['Tumpukan bambu',-6.3249888,106.9883174,194],
+ ['Percabangan utara',-6.3248051,106.9883727,22],
+ ['Samping K Teknik',-6.3252614,106.9882698,106.88],
+ ['Area kayu',-6.3253585,106.9882282,202],
+ ['Pikap dan gudang',-6.3254541,106.9882079,6],
+ ['Simpang',-6.3256332,106.9881504,359],
+ ['Simpang barat',-6.3256332,106.9881504,284],
+ ['Saung',-6.3255931,106.9880919,105],
+ ['Gang beton',-6.3258178,106.9880991,3],
+ ['Pagar selatan',-6.3260818,106.9880242,15]
+];
+let survey9=null;
+// The southern concrete stretch deviates from the 15° grid by about 2°.
+// Blend the lateral correction out beyond the last nearby panorama.
+function offset9(x,z){
+ return .036*clamp(z,0,95)*clamp((145-z)/50,0,1)*clamp((48-abs(x))/30,0,1)
+}
+function geo9(x,z){
+ x-=offset9(x,z);
+ return {north:-sin(PI/12)*x-cos(PI/12)*z,east:cos(PI/12)*x-sin(PI/12)*z}
+}
+function observation9(index){
+ const [,lat,lon,h]=surveyViews9[index],n=(lat+6.3252614)*110580,e=(lon-106.9882698)*110650;
+ const a=PI/12,u=e*cos(a)-n*sin(a),z=-e*sin(a)-n*cos(a),x=u+offset9(u,z);
+ return {x,z,y:level(z,x)+2.12,yaw:h*PI/180-a,pitch:-.0873,zoom:innerWidth<innerHeight?.71:1.095}
+}
+function surveyMode9(index){
+ survey9=index===null?null:(index+surveyViews9.length)%surveyViews9.length;
+ hide();resetInput();dirty=true;$('#survey9').hidden=survey9===null;
+ document.body.classList.toggle('observing9',survey9!==null);
+ if(survey9===null)return;
+ const [name,lat,lon,heading]=surveyViews9[survey9];
+ $('#frame9').textContent=(survey9+1)+'/'+surveyViews9.length+' · '+name;
+ $('#street9').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat+','+lon+'&heading='+heading+'&pitch=-5&fov=85'
+}
+function setup9(){
+ $('#compare9').onclick=()=>surveyMode9(0);
+ $('#prev9').onclick=()=>surveyMode9(survey9-1);
+ $('#next9').onclick=()=>surveyMode9(survey9+1);
+ $('#leave9').onclick=()=>surveyMode9(null);
+ setupChart9();
+ $('#take9').onclick=()=>setPhoto9(true);$('#close9').onclick=()=>setPhoto9(false);
+ $('#lens9').oninput=()=>dirty=true;$('#save9').onclick=()=>shutter9=dirty=true;
+ $('#fleet9').onclick=()=>{
+  park();spawned=null;fleet.splice(0,fleet.length,...parked9.map(v=>({...v})));
+  hide();dirty=true;updateUI();notice('Kendaraan sudah kembali ke tempat awal')
+ };
+ const btn=$('#run9');
+ btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);boost9=true;btn.classList.add('pressed')};
+ btn.onlostpointercapture=btn.onpointercancel=btn.onpointerup=()=>{boost9=false;btn.classList.remove('pressed')};
+ $('#jump9').onclick=()=>jump81(performance.now());
+ for(const [id,apply] of [
+  ['weather9',n=>weather9=n],['steer9',n=>steering9=n/100],
+  ['scale9',n=>document.body.style.setProperty('--size9',n/100)],
+  ['shift9',n=>document.body.style.setProperty('--dy9',-n+'px')]
+ ]){
+  const input=$('#'+id);
+  try{const value=localStorage.getItem(id);if(value!==null)input.value=value}catch{}
+  apply(+input.value);input.oninput=()=>{apply(+input.value);dirty=true;try{localStorage.setItem(id,input.value)}catch{}}
+ }
+ $('#perf9').onchange=e=>{stats9=e.target.checked;$('#stats9').hidden=!stats9;frames9=0;start9=performance.now()};
+ addEventListener('pagehide',save9);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)save9()});
+ try{$('#resume9').hidden=!localStorage.getItem('position9')}catch{}
+ $('#resume9').onclick=()=>{
+  const resume=()=>{
+   go(0);
+   try{
+    const {x,z,yaw,pitch,deck,y,flying:air}=JSON.parse(localStorage.getItem('position9'));
+    if(![x,z,yaw,pitch,y].every(Number.isFinite)||!open81(x,z,.19))return;
+    pos={x,z,yaw,pitch,deck:!!deck};feet81=y;flying=!!air;selected=-1;updateUI()
+   }catch{}
+  };
+  if(onHome)enterGame(resume);else resume()
+ };
+ if('serviceWorker' in navigator&&location.hostname==='tddgnwn99.github.io')navigator.serviceWorker.register('./sw.js').catch(()=>{})
+}

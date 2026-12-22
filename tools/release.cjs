@@ -17,7 +17,7 @@ if(upstream!==head)fail('HEAD berbeda dari GitHub. Periksa perbedaan sebelum mer
 const dirty=git('status','--porcelain','--untracked-files=all','--','docs');
 if(!dirty)fail('Tidak ada perubahan di docs.');
 for(const line of dirty.split('\n')){
- if(!/^[ MAD?]{1,2} docs\/[A-Za-z0-9_-]+\.(?:html|css|js|svg|webp|glb\.gz)$/.test(line) && !line.endsWith(' docs/.nojekyll'))fail('Tinjau aset ini secara manual: '+line);
+ if(!/^[ MAD?]{1,2} docs\/[A-Za-z0-9_-]+\.(?:html|css|js|svg|webmanifest|webp|glb\.gz)$/.test(line) && !line.endsWith(' docs/.nojekyll'))fail('Tinjau aset ini secara manual: '+line);
 }
 execFileSync(process.execPath,['tools/check.cjs'],{cwd:root,stdio:'inherit'});
 git('add','--all','--','docs');

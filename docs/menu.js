@@ -17,11 +17,11 @@ function dismiss(){
  lastTrigger=null
 }
 function resetInput(){
- clearPads81();climb81=0;held={};walking6=[0,0];lift=0;drag=null;endStick();
+ boost9=false;clearPads81();climb81=0;held={};walking6=[0,0];lift=0;drag=null;endStick();
 }
 function backHome(){
  if(onHome)return;
- hide();hush7();resetInput();onHome=true;cancelAnimationFrame(loopId);
+ save9();hide();hush7();resetInput();onHome=true;cancelAnimationFrame(loopId);
  document.body.classList.remove('focus');
  document.body.classList.add('atHome');
  $('#home').hidden=false;$('#toast').hidden=$('#hint').hidden=true;
@@ -38,7 +38,7 @@ function enterGame(action){
  function run(){
   try{
    if(!loadedWorld){
-    generate();setup();controls();go(0)
+    loadActor9();generate();setup();controls();go(0)
    }
    onHome=false;$('#home').hidden=true;
    document.body.classList.remove('atHome');
@@ -69,7 +69,7 @@ function syncHome(){
  $('#homeFull').innerHTML=icon(document.fullscreenElement||document.webkitFullscreenElement?'small':'full')
 }
 function setupMenus(){
- initSix();settings7();attachFlight();initDrive();controls81();
+ initSix();settings7();attachFlight();initDrive();controls81();setup9();
  $('#brand').onclick=backHome;$('.homeMark').innerHTML=icon('house');
  document.querySelectorAll('.lesson').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.symbol)));
  document.querySelectorAll('.panel').forEach(panel=>{
@@ -109,7 +109,7 @@ function setupMenus(){
    if(ev.repeat)return;
    if(preparing)return;
    ev.preventDefault();ev.stopImmediatePropagation();
-   if(panel)dismiss();
+   if(survey9!==null)surveyMode9(null);else if(photo9)setPhoto9(false);else if(panel)dismiss();
    else if(document.body.classList.contains('focus'))$('#full').click();
    else if(!onHome)backHome();
    else if(loadedWorld&&!ev.repeat)enterGame();

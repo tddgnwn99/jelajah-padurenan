@@ -31,7 +31,7 @@ function indexFloors81(){
     }
   }
  }
- faces81=buf.subarray(0,faceCount81*9);
+ faces81=buf.slice(0,faceCount81*9);
  for(const [k,b] of surfaces81)surfaces81.set(k,new Uint32Array(b))
 }
 function floor81(x,z,ceiling=Infinity){
@@ -54,7 +54,7 @@ function open81(x,z,r){
  return x>=-960+r&&x<=400-r&&z>=-400+r&&z<=760-r
 }
 function free81(x,z,r){
- if(!open81(x,z,r)||occupied(x,z,r))return false;
+ if(!open81(x,z,r)||occupied(x,z,r)||hit9(x,z,r,vehicle?surface5(x,z,pos.deck):here5()))return false;
  if(!pos.deck&&x> -30-r&&x< -18+r&&abs(z+239.35)<.48+r)return false;
  return true
 }

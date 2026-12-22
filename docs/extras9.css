@@ -1,0 +1,30 @@
+.row9,#photo9{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.row9{margin:7px 0 10px}
+.row9 button,#photo9 button{background:#e0ede5;color:#134636;border-radius:14px;min-height:42px;padding:0 12px;font-size:13px;flex:auto}
+.row9 button:hover,#photo9 #save9{background:#ffca63}
+.atHome .play9{display:none}
+#mapPane9{width:min(96vw,920px);left:50%;height:94dvh;max-height:94dvh;display:flex;flex-direction:column;overflow:hidden}
+#mapPane9 header{padding:8px 0;margin:0 0 8px;top:0}
+#chart9{width:100%;min-height:76px;flex:1 1 0;touch-action:none;border-radius:14px;cursor:crosshair}
+#mapPane9 small{font-size:12px;text-align:center}
+#dist9{position:absolute;bottom:4px;background:#a43526;color:#fff;border-radius:10px;padding:2px 6px;font-size:11px}
+#stats9{position:absolute;left:50%;top:calc(var(--hudRow) + 110px);transform:translateX(-50%);pointer-events:none;background:#04231cd6;color:#edffed;font:11px monospace;padding:6px 9px;border-radius:8px;white-space:nowrap}
+.pad81,body #stick{transform-origin:bottom left;transform:translateY(var(--dy9,0)) scale(var(--size9,1))}
+.power81{transform-origin:bottom right}
+#steps9 button{height:calc(var(--pad)*1.04);font-size:10px;user-select:none}
+#steps9 #jump9{background:#fbcb75;color:#173c2d}
+@media(pointer:fine) and (min-width:950px){#steps9{display:none}}
+body.photo9>:not(#photo9,#view,#rain9){display:none!important}
+#photo9{position:absolute;bottom:var(--bot);left:50%;transform:translateX(-50%);width:min(95vw,390px);padding:6px;background:#102c25e6;color:white;border-radius:19px}
+#photo9 label{flex:1;display:flex;align-items:center;gap:5px;font-size:12px}
+#photo9 input{width:0;flex:1}
+#photo9 button{flex:none}
+#stats9[hidden],#mapPane9[hidden],#photo9[hidden],#steps9[hidden],#dist9[hidden],#resume9[hidden]{display:none!important}
+#rain9{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+body.observing9>:not(#survey9,#view,#rain9),#survey9[hidden]{display:none!important}
+.observing9 #view{pointer-events:none}
+#survey9{display:flex;align-items:center;justify-content:space-between;gap:6px;position:absolute;bottom:var(--bot);left:50%;transform:translateX(-50%);padding:7px;border-radius:20px;background:#0c3029ef;color:white;width:min(95vw,430px);font-size:13px;text-align:center}
+#survey9 button{font-size:24px;width:42px;min-height:43px;border-radius:13px;background:#ffffff21}
+#survey9 button:hover{background:#ffffff3b}
+#survey9 a{display:block;font-size:12px;color:#ffce63;padding:5px 0}
+#survey9 #leave9{background:#e6f2e7;color:#1a3c31}

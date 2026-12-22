@@ -44,11 +44,23 @@ void main(){
  vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);
  gl_Position=p.xyww;
 }`;
+const rainShader9=`
+uniform float cloud9,rain9,wetness9;
+vec3 weatherLight9(vec3 color,float depth){
+ if(rain9<.01)return color;
+ vec2 q=gl_FragCoord.xy/vec2(17.,89.);
+ q+=clock*vec2(-.54,2.7);
+ q.x+=q.y*.91;
+ float seed=fract(dot(floor(q),vec2(.34117,.7381)));
+ float streak=step(seed,mod(rain9+.001,1.1))*(1.-smoothstep(.012,.06,abs(fract(q.x)-.5)))*(1.-smoothstep(.012,.166,abs(fract(q.y)-.5)));
+ return mix(color,vec3(.84,.91,1.),.35*streak*smoothstep(.4,4.,depth));
+}`;
 const skyFragment7=`
 varying vec3 direction;
 uniform sampler2D cloudArt;
 uniform vec3 mist,tint;
 uniform float clock,night,sunset;
+${rainShader9}
 void main(){
  vec3 p=normalize(direction);
  float h=smoothstep(-.05,.19,p.y);
@@ -58,7 +70,8 @@ void main(){
  float sun=max(0.,dot(p,normalize(vec3(-.6,.46,.73))));
  sky+=vec3(.52,.32,.14)*pow(sun,16.)*(.42+sunset);
  sky=mix(sky*tint,sky*vec3(.057,.12,.24),night);
- gl_FragColor=vec4(mix(mist,sky,h),1.);
+ sky=mix(sky,(vec3(.37,.45,.52)+sky*.24)*(1.-night*.86),cloud9);
+ gl_FragColor=vec4(weatherLight9(mix(mist,sky,h),100.),1.);
 }`;
 const vertex7=`
 attribute vec4 pigment;
@@ -80,6 +93,7 @@ varying vec3 world,col;
 varying float kind;
 uniform vec3 mist,tint;
 uniform float clock,night,sunset,reach;
+${rainShader9}
 uniform sampler2D sh,atlas,grain,cloudArt;
 uniform vec3 lamps[4];
 uniform vec3 beam;
@@ -135,6 +149,10 @@ void main(){
   paint=mix(vec3(.032,.342,.329),reflection,.18+fres*.61+rip*.29);
   paint+=smoothstep(.29,.46,rip)*fres*vec3(.58,.44,.19);
  }
+ if(wetness9>.01&&(abs(kind-1.)<.2||abs(kind-4.)<.2)){
+  float gloss=smoothstep(-.29,.28,wash+.17*grit)*pow(1.-min(1.,abs(ray.y)),2.);
+  paint=mix(paint,paint*.69+vec3(.29,.34,.38)*gloss,wetness9);
+ }
  float dazzle=max(0.,dot(ray,normalize(vec3(-.59,.47,.78))));
  vec3 sun=vec3(1.15,1.10,1.02)+vec3(.13,.046,-.039)*sunset;
  vec3 cool=vec3(.64,.75,.82);
@@ -156,10 +174,36 @@ void main(){
  float haze=smoothstep(7.,reach+cameraPosition.y*.64,d);
  c=mix(c,mist,haze);
  c+=vec3(.25,.142,.06)*pow(dazzle,7.)*(1.-night)*(.4+sunset)*smoothstep(1.,17.,d);
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(weatherLight9(c*mix(vec3(1.),vec3(.70,.77,.84),cloud9),d),1.);
 }`;
 // Each tile is one frustum-culled mesh per detail tier. Quantize locally
 // when all vertices fit, retaining full precision for the largest terrain faces.
+// Reuse exact positions only when all four colour/material bytes match.
+// The scratch table contains source offsets. A miss leaves input arrays untouched.
+function index9(xyz,color,n){
+ const mask=(1<<Math.ceil(Math.log2(n*1.5)))-1,table=new Uint16Array(mask+1);
+ const indices=new Uint16Array(n),ink=new Uint32Array(color.buffer);
+ let count=0;
+ for(let i=0;i<n;i++){
+  const a=xyz[3*i],b=xyz[3*i+1],c=xyz[3*i+2],d=ink[i];
+  let key=(Math.imul(a,73856093)^Math.imul(b,19349663)^Math.imul(c,83492791)^Math.imul(d,2654435761))>>>0;
+  key=(key^(key>>>16))&mask;
+  while(table[key]){
+   const j=table[key]-1;
+   if(ink[j]===d&&xyz[j*3]===a&&xyz[j*3+1]===b&&xyz[j*3+2]===c)break;
+   key=(key+1)&mask
+  }
+  if(!table[key]){table[key]=i+1;indices[i]=count++}
+  else indices[i]=indices[table[key]-1]
+ }
+ if(count*10+n*2>=n*10)return null;
+ const v=new Int16Array(count*3),rgba=new Uint32Array(count);
+ for(let i=0;i<n;i++){
+  const j=indices[i];rgba[j]=ink[i];
+  v[3*j]=xyz[3*i];v[3*j+1]=xyz[3*i+1];v[3*j+2]=xyz[3*i+2]
+ }
+ return {xyz:v,color:new Uint8Array(rgba.buffer),indices}
+}
 function buildTiles7(material){
  const group=new THREE.Group(),bins=new Map();
  group.name='Padurenan';
@@ -183,8 +227,10 @@ function buildTiles7(material){
    }
   }
   const geom=new THREE.BufferGeometry();
-  geom.setAttribute('position',new THREE.BufferAttribute(xyz,3));
-  geom.setAttribute('pigment',new THREE.BufferAttribute(color,4,true));
+  const pack=compact&&t.count<65536&&t.count>48?index9(xyz,color,t.count):null;
+  geom.setAttribute('position',new THREE.BufferAttribute(pack?pack.xyz:xyz,3));
+  geom.setAttribute('pigment',new THREE.BufferAttribute(pack?pack.color:color,4,true));
+  if(pack)geom.setIndex(new THREE.BufferAttribute(pack.indices,1));
   geom.computeBoundingSphere();
   const mesh=new THREE.Mesh(geom,material);
   mesh.position.set(t.x,0,t.z);mesh.scale.set(1/scale,1/ys,1/scale);
@@ -209,7 +255,7 @@ function initThree7(gl){
  const uniforms={};
  for(const [key,value] of Object.entries({
   sh:mono(shade,S,2*S),atlas:image(1),cloudArt:image(0),grain,
-  clock:0,sunset:0,night:0,mist:new T.Vector3(),tint:new T.Vector3(),reach:112,lamps:points,beam:new T.Vector3()
+  cloud9:0,rain9:0,wetness9:0,clock:0,sunset:0,night:0,mist:new T.Vector3(),tint:new T.Vector3(),reach:112,lamps:points,beam:new T.Vector3()
  }))uniforms[key]={value};
  const material=new T.ShaderMaterial({uniforms,vertexShader:vertex7,fragmentShader:fragment7,side:T.DoubleSide});
  const skybox=new T.Mesh(new T.BoxGeometry(2,2,2),new T.ShaderMaterial({
@@ -259,6 +305,8 @@ function initThree7(gl){
    const lim=r+(tier===2?low?13:27:tier===1?low?28:49:range+c.y*.64);
    tile.visible=(tier!==2||c.y<35)&&dx*dx+dz*dz<lim*lim
   }
+  uniforms.cloud9.value=sky9[weather9];uniforms.wetness9.value=wet9[weather9];
+  uniforms.rain9.value=(weather9===3||weather9===4)&&floor81(c.x,c.z)<c.y?(weather9===3?.23:.76):0;
   uniforms.clock.value=townTime;uniforms.night.value=m.night;uniforms.sunset.value=m.sun;
   uniforms.reach.value=range;uniforms.tint.value.fromArray(m.rgb);uniforms.mist.value.fromArray(m.fog);
   if(m.night){

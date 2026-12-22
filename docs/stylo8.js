@@ -88,7 +88,8 @@ const bikeFS8=`
 varying vec3 n8,p8,b8;
 varying float finish8;
 uniform vec4 flash8;
-uniform float night,reach;
+uniform float night,reach,clock;
+${rainShader9}
 uniform vec3 mist,tint;
 uniform sampler2D sh;
 void main(){
@@ -115,7 +116,8 @@ void main(){
  if(abs(f-5.)<.25)c+=vec3(.35,.019,.005)*(flash8.x*.6+flash8.y*2.);
  if(abs(f-6.)<.25)c+=vec3(.12,.16,.3)*flash8.x;
  if((abs(f-7.)<.25&&flash8.z>.5)||(abs(f-8.)<.25&&flash8.w>.5))c=vec3(1.,.52,.035);
- gl_FragColor=vec4(mix(c,mist,smoothstep(7.,reach,1./gl_FragCoord.w)),1.);
+ c*=mix(vec3(1.),vec3(.70,.77,.84),cloud9);
+ gl_FragColor=vec4(weatherLight9(mix(c,mist,smoothstep(7.,reach,1./gl_FragCoord.w)),1./gl_FragCoord.w),1.);
 }`;
 function bikeScene8(scene,shared){
  const T=THREE,list=new Map();
@@ -207,16 +209,17 @@ function bikeDraw8(v,active,d){
 }
 let dropping8=false,mountSide8=-1;
 function stepBike8(dt,v){
- if(v.type!==0)return;
  const before=mount8;
  if(dropping8&&(abs(speed)>.2||pilot))dropping8=false;
  mount8=clamp(mount8+(dropping8?-1:1)*dt*1.72,0,1);
  if(before!==mount8)dirty=true;
  const d=speed*dt; travel8+=d;
  // Damped fork motion, driven by a road sample at each axle.
- const x=sin(v.yaw)*.64,z=-cos(v.yaw)*.64;
+ const span=isBike9(v.type)?.64:v.type===5?1.96:1.21,x=sin(v.yaw)*span,z=-cos(v.yaw)*span;
  const dy=surface5(v.x+x,v.z+z,v.deck)+surface5(v.x-x,v.z-z,v.deck)-2*surface5(v.x,v.z,v.deck);
- const road=clamp(dy*.28,-.032,.032)+.005*sin(travel8*3.1)*Math.min(1,abs(speed)*.32);
+ const dirt=abs(v.x)<5&&v.z<39&&v.z> -65;
+ const bumps=abs(v.x)<1.57?Math.max(0,1-Math.min(abs(v.z-55),abs(v.z-82),abs(v.z-99))/.57):0;
+ const road=clamp(dy*.28,-.032,.032)+.068*bumps+(dirt?.014:.004)*sin(travel8*3.1)*Math.min(1,abs(speed)*.32);
  velocity8+=((road-bump8)*135-velocity8*17)*dt;
  bump8+=velocity8*dt;
  if(dropping8&&!mount8){park();updateUI()}
@@ -285,7 +288,7 @@ function rider8(base,rig,first){
 }
 function starter8(id=0,preview=false){
  if(!singing||!mix7)return;
- const hz=[58,82,42,39,53][id];
+ const hz=pitchHz9[id];
  for(let i=0;i<3;i++)cue7(153,74,.12,.062,0,.097*i,'triangle');
  cue7(hz*1.5,hz,.67,.105,0,.29,'sawtooth');
  if(preview){

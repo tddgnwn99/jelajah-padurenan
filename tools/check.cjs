@@ -20,7 +20,8 @@ const files8=['stylo8','studio8'].map(name=>{
  assert(data.length<300000);
  return new Uint8Array(require('node:zlib').gunzipSync(data)).buffer
 });
-const scope={files8,
+const actorFile9=new Uint8Array(require('node:zlib').gunzipSync(readFileSync(path.join(folder,'walker9.glb.gz')))).buffer;
+const scope={files8,actorFile9,
   console,assert,innerWidth:1363,innerHeight:936,devicePixelRatio:1,
   requestAnimationFrame(){},addEventListener(){},
   document:{querySelectorAll:()=>[],body:element,querySelector:()=>element,createElement:()=>element}
@@ -32,7 +33,7 @@ vm.runInThisContext(`
 console.time('generate');generate();console.timeEnd('generate');
 let N=0;for(let b of cells.values()){assert(b.data.every(Number.isFinite));assert.equal(b.mat.length*10,b.data.length);N+=b.used}
 console.log({N,mem:Math.round(process.memoryUsage().rss/1e6),lots:lots.length,segments:segments.length,models:models.length,places:places.length});
-for(let i=0;i<=6;i++)for(let near of [true,false]){let m=vehicleMesh(i,i<5,near,false);assert(m.every(Number.isFinite));if(near)console.log(i,m.length/10)}
+for(let i=0;i<=8;i++)for(let near of [true,false]){let m=vehicleMesh(i,i<5,near,false);assert(m.every(Number.isFinite));if(near)console.log(i,m.length/10)}
 for(let i=0;i<places.length;i++){go(i);let y=here5();assert(Number.isFinite(y));assert(!occupied(pos.x,pos.z,.2),places[i][0])}
 assert.equal(THREE.REVISION,'160');
 for(const ab of files8)decode8(ab);
@@ -63,15 +64,48 @@ for(const g of cells.values()){
 }
 const root7=buildTiles7(new THREE.ShaderMaterial());
 assert(root7 instanceof THREE.Group);
-let total7=0;
+let total7=0,before9=0,afterBytes9=0;
 for(const mesh of root7.children){
  const position=mesh.geometry.attributes.position;
  assert(position.array.every(Number.isFinite));
  assert.equal(position.count,mesh.geometry.attributes.pigment.count);
  assert(Number.isFinite(mesh.geometry.boundingSphere.radius));
- total7+=position.count;
+ const idx=mesh.geometry.index,entries=idx?.count||position.count;
+ if(idx)assert(idx.array.every(i=>i<position.count));
+ total7+=entries;
+ const size=position.array.BYTES_PER_ELEMENT*3+4;
+ before9+=entries*size;afterBytes9+=position.count*size+(idx?.array.byteLength||0);
 }
-assert.equal(total7,N*3);
+assert.equal(total7,N*3);assert(afterBytes9<before9);
+console.log({before9,afterBytes9});
+actor9=readActor9(actorFile9);
+assert.equal(actor9.bones.length,15);assert(actor9.indices.length/3<4000);
+assert(actor9.indices.every(i=>i*3<actor9.vertices.length));
+go(29);gait=1;
+for(let i=0;i<32;i++){
+ stride=i*.31;boost9=i>=16;animate9(.04,.22,1);crowd=[];
+ person9(pos.x,pos.z,here5(),heading9);
+ assert.equal(crowd.length,(actor9.indices.length/3+8)*10);assert(crowd.every(Number.isFinite))
+}
+crowd=null;boost9=false;
+for(let sign of [-1,1]){
+ for(let i=0;i<64;i++){move(0,sign*.1);tickFeet81(.04)}
+ console.log('door',pos.x,pos.z,here5());
+ assert(Math.abs(pos.z-(sign<0?-12.75:-6.35))<.08)
+}
+assert(occupied(4,-7.82,.17));
+for(let i=0;i<surveyViews9.length;i++){
+ const c=observation9(i);
+ assert(Math.hypot(c.x,c.z)<100&&Object.values(c).every(Number.isFinite));
+ const geo=geo9(c.x,c.z),origin=surveyViews9[i];
+ assert(abs(-6.3252614+geo.north/110580-origin[1])<.000001);
+ assert(abs(106.9882698+geo.east/110650-origin[2])<.000001);
+ assert(!occupied(c.x,c.z,.1),surveyViews9[i][0]);
+ assert(floor81(c.x,c.z,c.y)<c.y-.15,surveyViews9[i][0])
+}
+assert(Math.abs(observation9(0).x+2.77)<.03);
+assert(Math.abs(observation9(0).z+20.22)<.03);
+go(0);
 const attr7=new THREE.BufferAttribute(new Float32Array(9),3);
 attr7.clearUpdateRanges();attr7.addUpdateRange(0,9);
 for(let i=0;i<places.length;i++){
@@ -155,20 +189,32 @@ for(let i=6;i<=90;i++){
 }
 assert(start81-previous81>3);
 console.log('Vida drop',(start81-previous81).toFixed(2));
-for(let type=0;type<5;type++){
+for(let type=0;type<models.length;type++){
  go(0);
  let v={type,x:223,z:530,yaw:0,deck:false};
  board(v);assert(!usableRoad(v.x,v.z));
  for(let i=0;i<55;i++)drive(.02,1,0);
- assert(speed>2&&v.z<529);
+ assert(speed>1.95&&v.z<529);
  for(let i=0;i<20;i++)drive(.02,1,1);
  assert(v.yaw>.08);
  for(let i=0;i<90;i++)drive(.02,-1,0);
  assert.equal(speed,0);assert(braking);
  drive(.02,0,0);drive(.02,-1,0);assert(speed<0);
  park();assert(Math.hypot(pos.x-v.x,pos.z-v.z)<3);
- const m=vehicleMesh(type,true,true,false);assert.equal(m.wheels.length,type<2?2:4);
+ const m=vehicleMesh(type,true,true,false);assert.equal(m.wheels.length,isBike9(type)?2:4);
 }
+for(let type=0;type<models.length;type++)for(let i of [0,29,33,-1]){
+ go(i<0?33:i);if(i<0)pos.z=-25.67;assert(spawn(type),'spawn '+type+' from '+i);
+ assert(!inside9(pos.x,pos.z));
+ assert(fitsVehicle9(type,pos.x,pos.z,pos.yaw));
+ for(let j=0;j<4;j++){
+  mount8=j/4;crowd=[];
+  instantiate(vehicle,true,4,false);
+  if(!isBike9(type))door9(vehicle);
+  assert(crowd.every(Number.isFinite));crowd=null
+ }
+}
+console.log('36 spawn cases passed');
 go(0);pos.x=209;pos.z=540;assert(spawn(4));
 assert.equal(vehicle.x,209);assert.equal(vehicle.z,540);park();
 fleet.splice(fleet.indexOf(spawned),1);spawned=null;

@@ -63,8 +63,9 @@ function walker(i,x,z,r,phase,shirt,pants,style,far){
  at()
 }
 let walkersVisible=false;
+const batch9=[];
 function walkers(c){
- const data=[];walkersVisible=false;queue8.length=0;if(c.y>57)return data;
+ const data=batch9;data.length=0;walkersVisible=false;queue8.length=0;if(c.y>57)return data;
  const prev=seed;crowd=data;traffic(c);
  if(Math.hypot(c.x-5,c.z+12)<38){flutter7();walkersVisible=true}
  if(peopleOn)life7(c);
@@ -77,16 +78,17 @@ function walkers(c){
  if(dist>(gl?52:35)||dist<.33&&c.y<6||front< -c.y||abs(dx*cz+dz*sx)>Math.max(front,0)*CX/fx+c.y+3)return;
  let [a,b]=walkAt(road,s-.78),[u,v]=walkAt(road,s+.78),r=Math.atan2(u-a,v-b);
  if(c.y<5&&dist<2.1){let push=.32*clamp((2.1-dist)/1.2,0,1);x-=cos(r)*push;z+=sin(r)*push}
- if(vehicle&&Math.hypot(x-pos.x,z-pos.z)<4){
- let gap=(vehicle.type<2?.69:1.23),u=(x-pos.x)*cos(vehicle.yaw)+(z-pos.z)*sin(vehicle.yaw);
- let push=Math.sign(u||1)*Math.max(0,gap-abs(u))*clamp((4-Math.hypot(x-pos.x,z-pos.z))/1.7,0,1);
+ if(vehicle&&Math.hypot(x-pos.x,z-pos.z)<(townTime<hornUntil9?7:4)){
+ let gap=(isBike9(vehicle.type)?.69:1.23),u=(x-pos.x)*cos(vehicle.yaw)+(z-pos.z)*sin(vehicle.yaw);
+ let push=Math.sign(u||1)*Math.max(0,gap-abs(u))*clamp(((townTime<hornUntil9?7:4)-Math.hypot(x-pos.x,z-pos.z))/1.7,0,1);
  x+=cos(vehicle.yaw)*push;z+=sin(vehicle.yaw)*push
  }
  for(let v of fleet)if(v!==vehicle&&abs(v.x-x)<2.88&&abs(v.z-z)<2.88){
- let side=(x-v.x)*cos(v.yaw)+(z-v.z)*sin(v.yaw),long=(x-v.x)*sin(v.yaw)-(z-v.z)*cos(v.yaw),two=v.type<2;
+ let side=(x-v.x)*cos(v.yaw)+(z-v.z)*sin(v.yaw),long=(x-v.x)*sin(v.yaw)-(z-v.z)*cos(v.yaw),two=isBike9(v.type);
  let gap=clamp((two?.61:1.18)-abs(side),0,1.18)*clamp(((two?1.9:2.95)-abs(long))/.9,0,1)*Math.sign(side||1);
  x+=gap*cos(v.yaw);z+=gap*sin(v.yaw)
  }
+ if(occupied(x,z,.15)||hit9(x,z,.15,level(z,x)))return;
  walkersVisible=true;seed=i*3911+75;walker(i,x,z,r,s*PI/.704,shirt,pants,style,dist>(gl?16:10)||c.y>17)
  });
  seed=prev;crowd=null;at();return data

@@ -45,8 +45,8 @@ function tire81(x,z,r,w,near,bike){
  disk(a*1.24,a*1.26,r*.072,r*.07,chrome,6)
  }
 }
-function bike6(c,sport,near,active){
- let r=sport?.305:.257,dark=0x222329,steel=0x8c9294,gold=0xb99762,lamp=active&&braking?0xff3021:0xba1427;
+function bike6(c,sport,near,active,id=0){
+ let r=sport?.305:id===6?.276:id===7?.263:.257,dark=0x222329,steel=0x8c9294,gold=0xb99762,lamp=active&&braking?0xff3021:0xba1427;
  for(let s of [-1,1])wheel6(0,s*.632,r,sport?.079:.063,near,true);
  let shell=(a,col,p=.67)=>hull6(a,col,near?12:8,p);
  shell([[-.914,.043,.526,.54],[-.82,.096,.54,.601],[-.664,.114,.569,.627],[-.54,.099,.524,.593],[-.425,.069,.406,.47]].map(([z,w,b,h])=>[z,w,b+r-.257,h+r-.257]),c);
@@ -64,7 +64,8 @@ function bike6(c,sport,near,active){
  oval(.341*s,1.29,-.459,.07,.052,.023,0xc5d9df,8);
  if(near)rod(a(.214,1.054,-.451),a(.358,1.018,-.394),.01,.008,steel,5)
  }
- if(!sport){
+ if(id===6||id===7)scooter9(shell,id,c,near);
+ else if(!sport){
  // Low step, sculpted side covers, chocolate two-level saddle.
  shell([[-.507,.129,.22,.365],[-.348,.214,.198,.325],[.118,.212,.194,.324],[.367,.151,.286,.454]],dark);
  shell([[-.467,.17,.235,.312],[-.344,.226,.225,.31],[.115,.222,.216,.303],[.37,.148,.306,.414]],c);
@@ -123,15 +124,16 @@ function bike6(c,sport,near,active){
  }
 }
 function car6(c,type,near,active){
- const hatch=type===4,van=type===3,truck=type===2,black=0x20282c,glaze=0x354d5a,flare=active&&braking?0xff3925:0xb61e29;
- let front=hatch?-1.893:van?-1.866:-2.08,rear=hatch?1.9:van?1.88:2.09,end=truck?-.59:rear-.15,H=hatch?1.485:van?1.91:1.87;
+ const mpv=type===8,hatch=type===4,van=type===3,truck=type===2,black=0x20282c,glaze=0x354d5a,flare=active&&braking?0xff3925:0xb61e29;
+ let front=mpv?-2.09:hatch?-1.893:van?-1.866:-2.08,rear=mpv?2.12:hatch?1.9:van?1.88:2.09,end=truck?-.59:rear-.15,H=mpv?1.69:hatch?1.485:van?1.91:1.87;
  const body=(a,c,r=.31)=>hull6(a,c,near?16:8,r);
  body([[front,.647,.236,.701],[front+.139,.806,.184,.824],[-1.12,.849,.192,.897],[end-.22,.839,.19,.899],[end,.787,.194,.855]],c);
  if(hatch)body([[1.46,.84,.198,.983],[1.787,.822,.198,1.052],[1.9,.681,.268,.972]],c);
  // A raked windscreen and continuous dark glazing separated by pillars.
- let start=hatch?-1.201:front+.072,top=hatch?-.484:front+.441,back=truck?end-.014:hatch?1.772:1.83,peak=hatch?1.251:back-.108;
+ let start=mpv?-1.48:hatch?-1.201:front+.072,top=mpv?-.78:hatch?-.484:front+.441,back=mpv?2.012:truck?end-.014:hatch?1.772:1.83,peak=hatch?1.251:back-.108;
  body([[start,.788,.798,.848],[top,.719,.811,H-.073],[(top+peak)*.5,.764,.837,H-.022],[peak,.733,.867,H-.067],[back,.776,.837,hatch?1.023:H-.193]],glaze,.24);
  body([[top-.024,.688,H-.096,H-.053],[top+.135,.717,H-.072,H+.007],[peak-.178,.735,H-.067,H+.018],[peak+.084,.697,H-.09,H-.023]],hatch?black:c);
+ if(near)trim9(type,c,front,rear,H);
  if(van)body([[peak,.723,H-.123,H-.03],[back,.694,H-.22,H-.111]],c);
  if(truck){
  box(0,.31,.737,1.38,.286,2.591,black);box(0,.67,.768,1.78,.108,2.632,c);
@@ -159,7 +161,7 @@ function car6(c,type,near,active){
  }
  rod(q(.792,.823,start),q(.689,H-.063,top),.046,.044,c,5);
  rod(q(.79,hatch?.95:.824,back),q(.691,H-.058,peak),hatch?.109:.074,hatch?.116:.069,c,6);
- let num=truck?1:van?4:2;
+ let num=truck?1:van?4:mpv?3:2;
  for(let j=0;j<num;j++){
  let a=mix(top,peak,j/num),b=mix(top,peak,(j+1)/num);
  if(j)box(s*.755,.844,a,.079,H-.89,van?.078:.123,van?c:black);
@@ -225,4 +227,68 @@ function car6(c,type,near,active){
  box(0,.46,z,.427,.131,.034,van?0xf5b432:black);
  if(near)for(let i=0;i<7;i++)box(-.133+i*.044,.504,z+Math.sign(z)*.02,.021,.042,.005,van?black:0xbabec2)
  }
+}
+
+let steering9=1;
+function scooter9(shell,id,c,near){
+ const maxi=id===7,black=0x22262d,matte=0x343940;
+ // Narrow step-through and upswept tail versus a wider touring fairing.
+ shell([[-.55,.109,.234,.395],[-.35,.221,.179,.31],[.18,.236,.183,.333],[.52,.17,.318,.538]],matte);
+ if(maxi){
+  shell([[-.52,.19,.29,.683],[-.32,.133,.258,.47],[.21,.14,.302,.533],[.5,.17,.348,.695]],black);
+  shell([[-.86,.103,.68,.759],[-.741,.256,.582,1.004],[-.553,.306,.27,1.047],[-.362,.202,.261,.817],[-.289,.1,.267,.359]],c,.55);
+  shell([[-.785,.16,.916,1.013],[-.665,.204,.973,1.225],[-.576,.143,1.129,1.291]],0x293e4c,.51);
+  shell([[-.081,.136,.29,.512],[.07,.233,.268,.744],[.416,.285,.327,.793],[.754,.231,.611,.856],[.93,.114,.719,.826]],c);
+ }else{
+  shell([[-.724,.045,.68,.755],[-.636,.185,.545,.865],[-.556,.234,.42,.952],[-.423,.187,.23,.902],[-.304,.142,.211,.323]],c,.46);
+  shell([[-.078,.122,.285,.503],[.12,.226,.294,.713],[.496,.217,.456,.799],[.777,.158,.598,.833],[.889,.065,.699,.796]],c,.51);
+ }
+ shell([[-.038,.079,.669,.727],[.086,.158,.683,.811],[.298,.19,.706,.823],[.456,.21,.741,maxi?.913:.863],[.72,.183,.779,.91],[.826,.089,.817,.874]],black);
+ shell([[-.58,.122,.973,1.051],[-.435,.192,.932,1.125],[-.315,.121,.985,1.088]],matte);
+ for(let s of [-1,1]){
+  const p=(x,y,z)=>P(s*x,y,z),face=maxi?-.877:-.74,outer=maxi?.248:.169;
+  quad(p(.006,.692,face),p(outer,.739,face+.14),p(outer,.858,face+.165),p(.036,.786,face-.008),0xeafbfa);
+  tri(p(.008,.811,face),p(.136,.942,face+.078),p(.036,.904,face+.104),black);
+  const side=maxi?.29:.237;
+  quad(p(side,.595,.276),p(side-.04,.737,.703),p(side-.052,.692,.704),p(side-.016,.484,.067),maxi?0xa69564:0xece9d9);
+  rod(p(.154,.837,.594),p(.19,.906,.85),.022,.021,matte,5);
+  rod(p(.19,.906,.85),p(0,.89,.944),.02,.024,matte,6);
+  if(near){
+   for(let j=0;j<6;j++)box(s*.175,.302,-.255+j*.049,.082,.02,.015,0x545553);
+   box(s*.18,.448,.398,.073,.032,.218,chrome);
+   for(let j=0;j<12;j++){
+    const a=j*PI/6;
+    rod(p(.093,.317+.085*sin(a),-.632+.085*cos(a)),p(.101,.317+.085*sin(a),-.632+.085*cos(a)),.009,.009,black,4)
+   }
+   box(s*.099,.314,-.539,.047,.083,.058,0x95694b)
+  }
+ }
+}
+function trim9(type,col,front,rear,H){
+ const mpv=type===8,van=type===3,ink=0x21252d;
+ for(let s of [-1,1]){
+  const p=(x,y,z)=>P(s*x,y,z);
+  for(let j=0;j<3;j++)box(s*(.51+j*.06),.607,front-.039,.014,.104,.01,0xb7c1be);
+  rod(p(.658,.366,front-.021),p(.658,.366,front-.058),.048,.047,cream,8);
+  if(mpv){
+   box(s*.706,.835,rear-.071,.127,.66,.123,0xb72422);
+   box(s*.706,1.074,rear-.006,.122,.109,.014,0xe4e9dd);
+   box(s*.579,H-.075,.554,.054,.087,2.44,0x31373c);
+   rod(p(.816,.391,-1.28),p(.816,.391,1.31),.022,.025,chrome,5)
+  }
+  if(van){
+   box(s*.864,.56,0,.019,.071,3.61,0x71bce4);
+   box(s*.852,1,.91,.012,.13,1.13,0x51718a);
+   for(let j=0;j<8;j++)box(.854*s,.263,.13*j-.45,.022,.064,.069,0x354353)
+  }
+  if(type===2){
+   for(let j=0;j<7;j++)box(.899*s,.803,-.338+j*.34,.019,.285,.022,0x5b6064);
+   rod(p(.8,.759,-.532),p(.8,1.8,-.532),.035,.035,ink,5)
+  }
+ }
+ if(mpv){
+  box(0,1.59,1.89,1.41,.081,.326,col);box(0,1.582,2.06,.472,.041,.021,0xb02f26);
+  for(let i=0;i<5;i++)box(0,.293+i*.077,front-.063,.82+i*.047,.028,.03,i===4?chrome:ink)
+ }
+ if(van){box(-.443,.971,1.879,.32,.24,.032,ink);panelText('92',-.44,1.09,1.9,.037,cream)}
 }

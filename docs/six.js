@@ -70,8 +70,9 @@ function initSix(){showroom6();
  grad.addColorStop(0,light6().blue);grad.addColorStop(1,light6().low);g.fillStyle=grad;g.fillRect(0,0,shot.width,shot.height);
  draw(cam,false);g.drawImage(gl?view:ctx.canvas,0,0,shot.width,shot.height);
  let angle=Math.round((cam.yaw*180/PI+15)%360+360)%360;
- let lat=+(-6.3252614+(-.25882*cam.x-.96593*cam.z)/110580).toFixed(7),lon=+(106.9882698+(.96593*cam.x-.25882*cam.z)/110650).toFixed(7);
- pending6={versi:8.1,lokasi:loc[0],tanggal:new Date().toISOString(),pemain:[pos.x,pos.z],kamera:[cam.x,cam.y,cam.z],pitch:cam.pitch,yaw:cam.yaw,zoom:cam.zoom,arah:angle,lat,lon,diJembatan:!!pos.deck,waktu:light6().hr,gambar:shot.toDataURL('image/jpeg',.75)};
+ const {north,east}=geo9(cam.x,cam.z);
+ let lat=+(-6.3252614+north/110580).toFixed(7),lon=+(106.9882698+east/110650).toFixed(7);
+ pending6={versi:9,lokasi:loc[0],tanggal:new Date().toISOString(),pemain:[pos.x,pos.z],kamera:[cam.x,cam.y,cam.z],pitch:cam.pitch,yaw:cam.yaw,zoom:cam.zoom,arah:angle,lat,lon,diJembatan:!!pos.deck,waktu:light6().hr,gambar:shot.toDataURL('image/jpeg',.75)};
  $('#image6').src=pending6.gambar;$('#coord6').textContent=loc[0]+' · '+angle+'°';
  $('#compare6').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat+','+lon+'&heading='+angle+'&pitch='+Math.round(cam.pitch*180/PI);
  menu('#form6');$('#text6').value='';$('#form6').scrollTop=0
@@ -95,8 +96,8 @@ function showroom6(){
  scheduled=false;
  if(panel.hidden)return;
  const model=id===0&&typeof THREE!=='undefined'&&(bikes8[4]||bikes8[3]);
- let data=model?triangles8(model,rig8(false),colors8[preview8],lamps8(false,lights8),a):vehicleMesh(id,false,true,false),bike=id<2;
- let r=bike?4.1:8.7,dy=bike?.643:id===4?.781:1.01,fl=(bike?823:799)*w/600;
+ let data=model?triangles8(model,rig8(false),colors8[preview8],lamps8(false,lights8),a):vehicleMesh(id,false,true,false),bike=isBike9(id);
+ let r=bike?4.1:id===5?13.5:id===8?9.8:8.7,dy=bike?.643:id===4?.781:id===5?1.45:1.01,fl=(bike?823:799)*w/600;
  const sa=sin(a),ca=cos(a),se=sin(e),ce=cos(e),pt=new Float64Array(9);
  const head=Math.abs(ca);
  if(model)fl*=1.08;
