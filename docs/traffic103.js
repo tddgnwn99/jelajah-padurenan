@@ -4,7 +4,7 @@ const prefs103={traffic:1,people:1,events:1,weekend:0,animals:1,engines:70};
 const rain103=()=>weather9===3||weather9===4;
 function tier103(){
  if(!gl)return 0;
- return quality6==='auto'?(budget6<450000?0:budget6>900000?2:1):({low:0,mid:1,high:2,ultra:3}[quality6]??1)
+ return quality6==='auto'?(budget6<450000?0:budget6>900000?2:1):({eco:0,low:0,mid:1,high:2,ultra:3}[quality6]??1)
 }
 function hash103(n){let k=Math.imul(n^0x9e3779b9,0x27d4eb2d);k=Math.imul(k^(k>>>16),0x85ebca6b);return ((k^(k>>>13))>>>0)/4294967296}
 const roads103=[],bySample103=new Map(),nodes103=new Map();
@@ -218,13 +218,13 @@ function tickTraffic7(dt){
  for(const a of fleet)if(a!==vehicle&&!a.deck&&nearCar103(a,focus103?.eye?.x??pos.x,focus103?.eye?.z??pos.z)<96){
   const proxy=a.obstacle103??={park:true};proxy.x=a.x;proxy.z=a.z;proxy.half=spec101[a.type][5];proxy.bike=isBike9(a.type);put103(proxy)
  }
- const density=[.79,.92,.71,1,.95,.73,.29][time6]*prefs103.traffic;
+ const period=period107(),density=[.71,1.04,.87,.82,.94,1,.66,.26][period]*prefs103.traffic;
  for(const v of traffic7){
   const d=nearCar103(v,focus103?.eye?.x??pos.x,focus103?.eye?.z??pos.z);
-  if(v.enabled103===undefined||d>82||v.setting103!==prefs103.traffic||v.hour103!==time6||v.day103!==prefs103.weekend){
+  if(v.enabled103===undefined||d>82||v.setting103!==prefs103.traffic||v.hour103!==period||v.day103!==prefs103.weekend){
    const zone=v.road.id===1&&prefs103.weekend?1.25:v.road.id===0&&prefs103.weekend?.74:1;
    v.enabled103=v.priority<density*zone||v.type===3&&v.id===0||v.id===0&&prefs103.traffic>=1&&time6!==6;
-   v.setting103=prefs103.traffic;v.hour103=time6;v.day103=prefs103.weekend
+   v.setting103=prefs103.traffic;v.hour103=period;v.day103=prefs103.weekend
   }
   v.active=v.enabled103;if(!v.active)continue;
   if(d>92){
@@ -251,7 +251,7 @@ function visibleCars103(c,far){
   if(v.dist103<far*far&&a*sx-b*cz> -4)drawCars103.push(v)
  }
  drawCars103.sort((a,b)=>a.dist103-b.dist103);
- drawCars103.length=Math.min(drawCars103.length,fast105?2:[5,10,16,24][tier103()]);
+ drawCars103.length=Math.min(drawCars103.length,fast105?2:saving107()?3:[5,10,16,24][tier103()]);
  for(let i=0;i<drawCars103.length;i++)drawCars103[i].slot103=i+1;
  return drawCars103
 }

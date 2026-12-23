@@ -474,8 +474,8 @@ go(0);
   const p=routeTo105({x,z,deck},{x:-24,z:-240,deck:!deck},0);
   assert(p.length>5,'Bridge shortcut')
  }
- assert.equal(jobs105.length,10);
- for(let id=0;id<10;id++){
+ assert.equal(jobs105.length,14);
+ for(let id=0;id<jobs105.length;id++){
   const cash=play105.cash;start105(id);
   for(let j=2;j<jobs105[id].length;j++){
    const [idx,,kind]=step105();go(idx);
@@ -484,13 +484,13 @@ go(0);
   }
   assert.equal(play105.job,null);assert.equal(play105.cash,cash+jobs105[id][1])
  }
- assert.equal(play105.done.length,10);
+ assert.equal(play105.done.length,14);
  play105.free=false;day105(6);assert.equal(prefs103.weekend,1);
  trip105(fleet[0],450);assert(fleet[0].fuel105<100&&fleet[0].km105>=.45);
  const snapshot=JSON.parse(JSON.stringify(capture105()));assert(valid105(snapshot));
- assert(restore105(fresh));assert(restore105(snapshot));assert.equal(play105.day,6);assert.equal(play105.done.length,10);
+ assert(restore105(fresh));assert(restore105(snapshot));assert.equal(play105.day,6);assert.equal(play105.done.length,14);
  assert(restore105(fresh));notice=originalNotice;
- console.log('V10.5: 10 jobs, save round-trip, invalid imports, colour packing, pin path, bridge levels and fuel passed')
+ console.log('V10.5: 14 jobs, save round-trip, invalid imports, colour packing, pin path, bridge levels and fuel passed')
 }
 // V10.6. Compare the same static scene with the former distance pass and
 // the new Balanced pass, including horizontal bounds and camera frustum.
@@ -536,6 +536,29 @@ go(0);
  const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
  assert(avg(after)<avg(before)*.85);
  console.log('V10.6 static geometry',{sorted,views:after.length,before:avg(before),after:avg(after),maxBefore:Math.max(...before),maxAfter:Math.max(...after)});
+ const initialQuality=quality6,initialGL=gl;
+ gl=true;
+ const averages=[];
+ for(const quality of ['eco','low','mid','high','ultra']){
+  quality6=quality;
+  const tier=tier103(),range=saving107()?50:ranges106[tier],counts=[];
+  for(let i=0;i<surveyViews9.length;i++){
+   const c=observation9(i);
+   view106.position.set(c.x,c.y,c.z);view106.rotation.set(c.pitch,-c.yaw,0,'YXZ');view106.updateMatrixWorld();
+   frustum106.setFromProjectionMatrix(viewProjection106.multiplyMatrices(view106.projectionMatrix,view106.matrixWorldInverse));
+   select10(c,tier===0,range,tier);root7.updateMatrixWorld();
+   let count=0;
+   for(const b of root7.children)for(const m of b.children){
+    if(!m.visible||!frustum106.intersectsObject(m))continue;
+    const g=m.geometry;
+    count+=Math.min(g.index?.count??g.attributes.position.count,g.drawRange.count)/3
+   }
+   assert(count>0);counts.push(count)
+  }
+  averages.push(avg(counts))
+ }
+ assert(averages[0]<averages[2]&&averages[2]<averages[4]);console.log('V10.7 static triangles per preset',averages);
+ gl=initialGL;quality6=initialQuality;
  const baselineClock=[time6,phase10];
  for(const h of [2,5.5,6.5,8,12,15,16.5,17.5,18.25,19.5,23]){
   clock104(h);assert.equal(clockLabel104(),String(Math.floor(h)).padStart(2,'0')+'.'+String(Math.round(h%1*60)).padStart(2,'0'));
@@ -559,6 +582,38 @@ go(0);
  gl=oldGL;quality6=oldQ;due105=0;
  assert(survey106.has(surveyViews9.findIndex(([name])=>name==='Gang pepaya')));
  console.log('V10.6 clocks, frame pacing, comparison points and fallback memory passed')
+}
+{
+ const state=JSON.parse(JSON.stringify(capture105())),oldQuality=quality6,oldCap=cap105;
+ go(0);play105.door=0;tickHome107(1);
+ assert(doorHit107(6.51,-7.68,.18,level(-7.68,6.51)));
+ pos.x=6.51;pos.z=-7.68;tickHome107(1);
+ assert.equal(door107,1);assert.equal(play105.door,1);
+ play105.lamp=true;play105.favorite=[0,3,0];
+ const saved=JSON.parse(JSON.stringify(capture105()));
+ assert(valid105(saved));saved.state.favorite=[10,1,2];assert(!valid105(saved));
+ saved.state.favorite=[0,3,0];assert(restore105(saved));assert(play105.lamp);
+ for(const [,hour,w] of scenes107){scene107(hour,w);assert(Math.abs(hour107()-hour)<1e-5);assert.equal(weather9,w)}
+ for(const [p,h] of [6,8,10,13,16,18,21,23].entries()){clock104(h);assert.equal(period107(),p)}
+ quality6='eco';cap105=60;idle106=due105=0;let n=0;
+ for(let i=0;i<240;i++)if(!skip105(30000+i*1000/120))n++;
+ assert(Math.abs(n-60)<=1);assert.equal(pixelLimit6(true),209000);assert.equal(tier103(),0);
+ quality6=oldQuality;cap105=oldCap;due105=0;
+ assert(survey107.size===12);
+ clock104(2);assert(!active103(student103));clock104(7);assert(!active103(student103)||!prefs103.weekend);
+ pos.x=1.44;pos.z=55.88;pos.yaw=PI/2;resetFeet81();assert(vault107());jump81(4900);
+ assert(fall81< -7);
+ for(let i=0;i<55;i++){if(i>12&&i<31)move(.093,0);tickFeet81(.02)}
+ assert(pos.x>2.6&&!fall81);
+
+ for(const i of survey107){
+  const eye=observation9(i);stream102(eye,null,null);
+  for(const block of live102)if(block.data)for(const m of block.data.values())assert(m.data.every(Number.isFinite));
+ }
+ go(0);start105(11);go(8);assert(spawn(0));finish105();assert(passenger101);
+ const bike=vehicle;park(false);board(bike);assert(passenger101);cancel105();assert(!passenger101);
+ assert(restore105(state));
+ console.log('V10.7 door, save, 4 scenes, 8 periods, 12 survey views, eco cap and school passenger passed')
 }
 let stopped7=false;
 go(0);

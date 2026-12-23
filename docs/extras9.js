@@ -213,7 +213,7 @@ function surveyMode9(index){
  const [name,lat,lon,heading]=surveyViews9[survey9];
  $('#frame9').value=survey9;
  const year=({0:'Jan 2019',4:'Jan 2019',8:'Feb 2022'})[survey9]||indexYear10(survey9);
- $('#street9').textContent=(survey106.has(survey9)?'Dicek · ':year==='Perkiraan'?'Estimasi · ':'Arsip · ')+'Street View ↗ · '+year;
+ $('#street9').textContent=(survey107.has(survey9)?"Dicek V10.7 · ":survey106.has(survey9)?'Dicek · ':year==='Perkiraan'?'Estimasi · ':'Arsip · ')+'Street View ↗ · '+year;
  $('#street9').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat+','+lon+'&heading='+heading+'&pitch=-5&fov=85'
 }
 function setup9(){

@@ -2,6 +2,21 @@
 
 Area kerja berpusat pada rumah hijau dekat [K Teknik](https://maps.app.goo.gl/UPwUv32LN9ryZMmx6). [Rute lanjutan](https://maps.app.goo.gl/HdcQPkiEe3Q16nZ89) tetap menjadi acuan perjalanan. Peta satelit membantu mengenali percabangan, area terbuka dan deretan atap. Lapisan Medan tidak memberikan angka ketinggian rinci di area ini. Profil turunan Vida serta elevasi gang adalah perkiraan visual.
 
+## Tinjauan V10.7
+
+Maps memperlihatkan rute lewat Siliwangi dan Sundapura sekitar 1,5 km dan alternatif sekitar 950 m. Kedua jalur lama dipertahankan. Nomor berikut memakai indeks internal mulai dari nol.
+
+| Sudut | Detail yang terlihat |
+| --- | --- |
+| 0, 27, 30 | Rumah hijau dengan tiang biru, genteng, tirai, kursi, pekarangan tanah terbuka, dinding samping, sisa potongan kayu dan cabang rendah di gang utara |
+| 8, 24 | Tanaman gantung, jalur samping, angkot biru dan kebun pisang di tepi beton Saba |
+| 17 | Deretan rumah jingga, jemuran di muka teras, selokan dan dua drum biru |
+| 31, 32 | Pagar kuning berpanel, teras bertingkat berpagar gelap, mobil merah dan saluran terbuka |
+| 33, 34 | Sepasang pintu gulung pudar dan biru, seng dua warna, tikungan Saraswati dengan semak di sepanjang tembok |
+| 42, 50 | Kanopi putih bertiang, semak dan tepi jalan di Vida, pos jaga serta pagar pendek di sisi jalur turun |
+
+Panorama rumah yang tampil berasal dari Januari 2019. Warna, posisi properti dan jumlah kendaraan bisa berbeda saat ini. Di titik Narogong dekat Al-Muhtadin, kendaraan menutupi pandangan. Bentuk sekolah dan masjid tetap perkiraan. Detail interior, aktivitas warga, kabel, lampu, perabot dan tingkat keausan adalah interpretasi. Aset dibuat di dalam game tanpa menyalin foto panorama.
+
 ## Tinjauan V10.5
 
 Kedua tautan diperiksa ulang. Maps menampilkan pilihan perjalanan motor lewat Saba sekitar 950 m dan Vida sekitar 1,5 km. Jalur dalam game tetap memakai koordinat lokal. Lebar, jarak mundur rumah, warna, aktivitas, vegetasi dan benda kecil merupakan estimasi visual. Foto dari tahun berbeda tidak menunjukkan keadaan serentak.

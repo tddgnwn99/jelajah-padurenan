@@ -44,7 +44,7 @@ function hush7(){
 let bell106='';
 function environmentAudio7(){
  if(!singing||onHome||!audio||townTime<nextAudio7)return;
- nextAudio7=townTime+.105;buildMixer7();
+ nextAudio7=townTime+.105;buildMixer7();mosqueAudio107(focus103?.eye||pos);
  if(vehicle&&braking&&abs(speed)>4&&!brakingSound8)cue7(1140,360,.31,.043,0,0,'noise');
  brakingSound8=!!vehicle&&braking;
  if(vehicle&&signal8&&Math.floor(townTime*2.6)!==lastTick8){
@@ -56,11 +56,12 @@ function environmentAudio7(){
   if(!v.active)continue;const dx=v.x-listener.x,dz=v.z-listener.z,d=Math.hypot(dx,dz);
   if(d<closest){closest=d;passer=v;side=(cos(heading)*dx+sin(heading)*dz)/Math.max(1,d)}
  }
+ const cabin=vehicle&&!isBike9(vehicle.type)&&!tps&&!orbit;
  const surface8=groundType104(pos.x,pos.z),blocked=passer?acoustics104(listener,passer):1;
- hum7.filter.setTargetAtTime(135+315*blocked,t,.092);
+ hum7.filter.setTargetAtTime(135+(cabin?140:315)*blocked,t,.092);
  road8.filter.setTargetAtTime([1430,610,1080,390][surface8]+790*wet104,t,.12);
  const drift8=vehicle&&!orbit?Math.min(1,abs(speed)/13):0;
- road8.g.setTargetAtTime(drift8*([.031,.069,.047,.078][surface8]+wet104*.032),t,.19);
+ road8.g.setTargetAtTime((cabin?.54:1)*drift8*([.031,.069,.047,.078][surface8]+wet104*.032),t,.19);
  road8.o.playbackRate.setTargetAtTime([.81,.34,.51,.21][surface8]+drift8*.39,t,.13);
  const factor=orbit?.14:flying?.32:1;
  hum7.g.setTargetAtTime(blocked*factor*.074*prefs103.engines/70*(1-closest/38)**2,t,.104);
@@ -70,7 +71,7 @@ function environmentAudio7(){
   hum7.o.frequency.setTargetAtTime((isBike9(passer.type)?82:44)+4.6*passer.v+radial*1.36,t,.095)
  }
  const lake=Math.min(distanceTo5(water5,listener.x,listener.z),distanceTo5(pond10,listener.x,listener.z));
- const rain=rain104*.128,under=floor81(listener.x,listener.z)>(listener.y??here5()+1.84);
+ const rain=rain104*.128,under=cabin||floor81(listener.x,listener.z)>(listener.y??here5()+1.84);
  rainfall10.filter.setTargetAtTime(under?1120:4600,t,.23);
  if(under&&rain>.02&&Math.random()<rain*1.4)cue7(1800,510,.078,rain*.13,Math.random()-.5,0,'noise');
  rainfall10.g.setTargetAtTime(rain*(rain&&under?.28:1),t,.46);

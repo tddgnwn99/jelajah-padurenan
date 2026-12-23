@@ -143,6 +143,9 @@ function marker(){
 }
 $('#label').innerHTML=icon('pin')+'K Teknik';
 function move(dx,dz){
+ // Prevent crossing thin gates on a dropped frame.
+ const steps=Math.ceil(Math.hypot(dx,dz)/.16);
+ if(!flying&&steps>1){for(let i=0;i<steps;i++)move(dx/steps,dz/steps);return}
  let x=pos.x,z=pos.z;
  if(flying){
   let X=x+dx,Z=z+dz;
@@ -250,7 +253,7 @@ let audio,singing=false,birds;
 $('#sound').onclick=async()=>{
  try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();let buf=audio.createBuffer(1,2*audio.sampleRate,audio.sampleRate),ar=buf.getChannelData(0),n=0;for(let i=0;i<ar.length;i++){n=.983*n+.017*(Math.random()*2-1);ar[i]=n*.11}
  let wind=audio.createBufferSource();wind.buffer=buf;wind.loop=true;buildMixer7();wind.connect(mix7);wind.start()}
- if(singing){clearTimeout(birds);await audio.suspend();singing=false}else{await audio.resume();singing=true;engine();nextSong7=0}
+ if(singing){stopCall107();clearTimeout(birds);await audio.suspend();singing=false}else{await audio.resume();singing=true;engine();nextSong7=0}
  $('#sound').innerHTML=icon(singing?'sound':'mute');$('#sound').classList.toggle('active',singing);$('#sound').setAttribute('aria-pressed',singing)
  }catch{notice('Browser ini tidak dapat memutar suara.')}}
 addEventListener('resize',()=>{dirty=true;if(!onHome)updateUI()});

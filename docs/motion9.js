@@ -60,9 +60,10 @@ function person9(x,z,y,r,boarding=0,sit=false){
  const {vertices:v,points:p,color,joints,indices,bones}=actor9;
  const act=sit||boarding?'':photo9?pose104:gesture104;
  const phase=stride,walk=(sit||act&&photo9)?0:gait*(1-air9),run=run9*walk;
- const bob=walk*.023*cos(phase*2)+.006*sin(townTime*2.48);
+ const idle=(1-walk)*(1-air9)*(1-boarding);
+ const bob=walk*.023*cos(phase*2)+idle*(.007*sin(townTime*2.48)+.003*sin(townTime*1.15));
  const hip=(sit?.573:.91)+bob-.04*run-impact9-.06*air9-.24*boarding;
- const lean=.035+.154*run+.27*impact9+.19*boarding;
+ const lean=.035+.009*idle*sin(townTime*2.48)+.154*run+.27*impact9+.19*boarding;
  const twist=.128*sin(phase)*walk;
  const sway=(sit?0:1-walk)*(1-air9)*sin(townTime*1.38)*.034;
  const bank=clamp(deltaAngle(pos.yaw-r),-.45,.45)*walk*.16;
@@ -95,7 +96,7 @@ function person9(x,z,y,r,boarding=0,sit=false){
   }
   const ax=s*.204+.38*(bank-sway),ay=hip+.443,az=.36*sin(lean)-s*.18*twist;
   const raised=(act==='wave'&&s===1)||act==='peace';
-  const spread=s*(raised?1.26:.145+air9*.56);
+  const spread=s*(raised?1.26:.145+air9*(abs(fall81)>5?.86:.56));
   const ex=ax+.307*sin(spread),ey=ay-.307*cos(upper)*cos(spread),ez=az-.307*sin(upper)*cos(spread);
   pose(b+3,ax,ay,az,upper,0,spread);
   if(s===1&&(act==='phone'||act==='drink')){

@@ -10,7 +10,11 @@ const jobs105=[
  ['Sore di Vida',22,[19,'Jepret foto danau','photo']],
  ['Bola Hilang',11,[4,'Cari bola di lapangan'],[33,'Kembalikan bola']],
  ['Pulang Sebelum Hujan',21,[5,'Mulai perjalanan'],[27,'Pulang dalam 90 detik']],
- ['Keliling Padurenan',40,[2,'Singgah di simpang'],[28,'Kunjungi masjid'],[19,'Kunjungi danau'],[0,'Tiba di rumah']]
+ ['Keliling Padurenan',40,[2,'Singgah di simpang'],[28,'Kunjungi masjid'],[19,'Kunjungi danau'],[0,'Tiba di rumah']],
+ ['Antar makanan',17,[35,'Ambil pesanan'],[31,'Antarkan ke gudang']],
+ ['Jemput anak sekolah',26,[8,'Jemput di sekolah','ride'],[27,'Turun di teras','ride']],
+ ['Belanja warung',15,[27,'Ambil daftar'],[33,'Beli kebutuhan'],[27,'Serahkan belanja']],
+ ['Jualan keliling',32,[35,'Ambil dagangan'],[32,'Layani pembeli'],[4,'Jual di lapangan'],[20,'Antar ke teras kafe']]
 ];
 let play105={day:0,cash:50,done:[],job:null,free:true,pins:[],helmet:0},startOff105=false,wind105=1,rainScale105=1;
 let lastSave105=0,slot105=1,nextPrompt105=0,ready105=false,previousDay105=0,autoLoad105=null;
@@ -31,7 +35,7 @@ function available105(){
  return Math.hypot(x-pos.x,z-pos.z)<(vehicle?11:7)&&abs(here5()-level(z,x))<2.5
 }
 function start105(id){
- play105.job={id,step:0,left:90};track105();hide();notice(step105()[1]+' · '+places[step105()[0]][0])
+ play105.job={id,step:0,left:90};play105.read=false;track105();hide();notice(step105()[1]+' · '+places[step105()[0]][0])
 }
 function finish105(photo=false){
  if(!available105())return notice('Dekati tujuan lalu berhenti');
@@ -42,7 +46,7 @@ function finish105(photo=false){
   passenger101=j.step===0
  }
  if(!vehicle)gesturePlayer104('wave',1.35);
- cue7(555,880,.2,.04);j.step++;
+ cue7(555,880,.2,.04);j.step++;play105.read=false;
  if(step105()){track105();notice(step105()[1]+' · '+places[step105()[0]][0])}
  else{
   play105.cash+=job[1];if(!play105.done.includes(j.id))play105.done.push(j.id);
@@ -51,7 +55,7 @@ function finish105(photo=false){
  save105()
 }
 function cancel105(){
- if(play105.job?.id===5)passenger101=false;
+ if(riding107())passenger101=false;
  play105.job=null;setPin105(null)
 }
 function pay105(n){
@@ -67,6 +71,7 @@ function trip105(v,d){
  if(!v.fuel105&&!startOff105){startOff105=true;head101=false;pilot=false;notice('Bensin habis · Isi lewat Ponsel › Garasi')}
 }
 function tick105(dt){
+ tickHome107(dt);
  if(cycle10&&previousDay105===6&&time6===0)day105((play105.day+1)%7);
  previousDay105=time6;
  const j=play105.job;
@@ -91,8 +96,8 @@ function valid105(o){
  if(!o||o.version!==105||!ok(o.date,0,9e12)||!point(o.point)||!ok(o.point.y,-80,10000)||!ok(o.point.yaw,-1e7,1e7)||!ok(o.point.pitch,-1.6,1.6)||o.pin!=null&&!point(o.pin))return false;
  const s=o.state,j=s?.job,t=o.time;
  if(typeof o.off!=='boolean'||typeof o.beam!=='boolean'||typeof o.point.air!=='boolean')return false;
- return !!s&&int(s.day,6)&&int(s.cash,1e8)&&int(s.helmet,3)&&typeof s.free==='boolean'&&Array.isArray(s.done)&&s.done.length<=10&&s.done.every(v=>int(v,9))&&
-  Array.isArray(s.pins)&&s.pins.length<=8&&s.pins.every(point)&&(!j||int(j.id,9)&&int(j.step,jobs105[j.id].length-3)&&ok(j.left,0,90))&&
+ return !!s&&int(s.day,6)&&int(s.cash,1e8)&&int(s.helmet,3)&&typeof s.free==='boolean'&&Array.isArray(s.done)&&validHome107(s)&&s.done.length<=jobs105.length&&new Set(s.done).size===s.done.length&&s.done.every(v=>int(v,jobs105.length-1))&&
+  Array.isArray(s.pins)&&s.pins.length<=8&&s.pins.every(point)&&(!j||int(j.id,jobs105.length-1)&&int(j.step,jobs105[j.id].length-3)&&ok(j.left,0,90))&&
   Array.isArray(t)&&int(t[0],6)&&ok(t[1],0,1)&&int(t[2],5)&&int(t[3],1)&&[0,7,21].includes(t[4])&&ok(t[5],0,360)&&
   int(o.gate,1)&&int(o.outfit,3)&&int(o.tea,1)&&ok(o.wind,0,2)&&ok(o.rain,0,1.3)&&Array.isArray(o.met)&&o.met.every(v=>typeof v==='boolean')&&
   Array.isArray(o.cars)&&int(o.cars.length,parked9.length+1,parked9.length)&&int(o.active,o.cars.length-1,-1)&&
@@ -107,11 +112,11 @@ function restore105(o){
  const p=o.point;pos={x:p.x,z:p.z,yaw:p.yaw,pitch:p.pitch,deck:!!p.deck};feet81=p.y;flying=!!p.air;
  [time6,phase10,weather9,,cycle10,forecastClock104]=o.time;previousDay105=time6;forecastAuto104=!!o.time[3];
  cloud104=sky9[weather9];wet104=wet9[weather9];rain104=rainRates104[weather9];wind105=o.wind;rainScale105=o.rain;
- gate104=gateGoal104=o.gate;drink104=o.tea;dress10(o.outfit);
+ door107=play105.door??1;gate104=gateGoal104=o.gate;drink104=o.tea;dress10(o.outfit);
  $('#weather9').value=forecastAuto104?'6':String(weather9);$('#cycle10').value=String(cycle10);$('#jacket10').value=String(jacket10);
  villagers7.forEach((v,i)=>v.met104=!!o.met[i]);lightStep10=-1;blendClock104();refreshClock10?.();
  selected=-1;startOff105=false;
- if(o.active>=0){board(fleet[o.active]);startOff105=startOff105||o.off;head101=o.beam&&!startOff105;passenger101=play105.job?.id===5&&play105.job.step===1}
+ if(o.active>=0){board(fleet[o.active]);startOff105=startOff105||o.off;head101=o.beam&&!startOff105;passenger101=riding107()&&isBike9(vehicle.type)}
  setPin105(o.pin);updateUI();dirty=true;return true
 }
 function read105(id){

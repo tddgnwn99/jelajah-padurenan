@@ -1,5 +1,5 @@
 'use strict';
-const ranges106=[65,100,145,200],close106=[12,22,35,50],rates106=[30,45,60,60];
+const ranges106=[75,110,160,220],close106=[12,22,35,50],rates106=[30,45,60,60];
 let bytes106=0,ready106=0,active106=0;
 function applyLOD106(t,{out,counts}){
  const g=t.geometry;
@@ -29,7 +29,7 @@ function prep106(tiles){
   worker.postMessage([p,i,target.scale.x],[p.buffer,i.buffer])
  }
  try{
-  worker=new Worker('lod106.js?v=1061');
+  worker=new Worker('lod106.js?v=1071');
   worker.onerror=()=>{worker.terminate();if(target)queue.push(target);idle()};
   worker.onmessage=e=>{applyLOD106(target,e.data);next()};next()
  }catch{worker?.terminate();if(target)queue.push(target);idle()}

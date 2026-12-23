@@ -109,7 +109,7 @@ function changeAltitude(v){
 function jump81(now){
  if(now-lastJump81<320){fly();lastJump81=-Infinity;return}
  lastJump81=now;
- if(!flying&&!fall81)fall81=-4.7
+ if(!flying&&!fall81)fall81=vault107()?-8.03:-4.7
 }
 function attachFlight(){
  $('#fly').onclick=fly;

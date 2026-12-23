@@ -56,7 +56,7 @@ function base101(v,active){
 function draw101(v,active,d,traffic=false){
  const id=v.type,bike=isBike9(id),first=active&&!tps&&!orbit;
  if(first&&!bike){cockpit101(v);return}
- const low=rearPass101||quality6==='low'||quality6==='auto'&&gl&&budget6<450000;
+ const low=rearPass101||economy107()||quality6==='auto'&&gl&&budget6<450000;
  const levels=library101[id],b=levels[fast105?(active||d<4?1:0):active?(!id&&gl&&!low?3:2):d<(low?5:11)?2:d<(low?17:29)?1:0];
  const matrix=base101(v,active||traffic),rig=rig101(id,active,traffic?v:null),lights=lamps8(active),color=v.tint104??(id?models[id][2]:colors8[v.paint8||0]);
  if(active&&!bike){wheels104(v,rig);axle104(v,rig);if(speed<-.04)reverse104(v)}
@@ -71,7 +71,7 @@ function draw101(v,active,d,traffic=false){
   let data=active||traffic?null:b.cache.get(key);
   if(!data){
    data=triangles8(b,rig,color,lights);
-   if(!active&&!traffic){data=data.slice();b.cache.set(key,data)}
+   if(!active&&!traffic){data=data.slice();if(b.cache.size>=6)b.cache.delete(b.cache.keys().next().value);b.cache.set(key,data)}
   }
   const m=matrix.elements;
   for(let i=0;i<data.length;i+=10){
@@ -242,7 +242,7 @@ function togglePassenger101(){
 let rearDue101=0,rearBuffer101,rearDepth101,rearImage101,rearPass101=false;
 function mirrorPass101(){
  const target=$('#rear101');
- const visible=!bench105&&vehicle&&quality6!=='low'&&mirror101&&(mirror101===2||cam8===1)&&!orbit&&survey9===null&&!photo9;
+ const visible=!bench105&&vehicle&&!economy107()&&!saving107()&&mirror101&&(mirror101===2||cam8===1)&&!orbit&&survey9===null&&!photo9;
  target.hidden=!visible;if(!visible||townTime<rearDue101)return;
  rearDue101=townTime+(!gl?.2:tier103()<2?.1:1/15);
  const v=vehicle,a=v.yaw,r=spec101[v.type][6]+.18;

@@ -52,7 +52,7 @@ function vehicleLights7(v){
 }
 function passing(c){
  if(survey9!==null||c.y>39)return;
- const far=fast105?22:quality6==='low'?42:gl?78:54;
+ const far=fast105?22:economy107()?42:gl?78:54;
  for(const v of visibleCars103(c,far)){
   if(!v.active)continue;
   const dx=v.x-c.x,dz=v.z-c.z,d=Math.hypot(dx,dz),ahead=dx*sx-dz*cz;
@@ -66,7 +66,7 @@ function passing(c){
    draw101({...v,type:id},false,d,true);
 
   }else{
-   instantiate(v,false,d,d>(quality6==="low"?22:gl?38:27));
+   instantiate(v,false,d,d>(economy107()?22:gl?38:27));
    if(d<25)vehicleLights7(v)
   }
   at();

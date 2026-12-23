@@ -159,7 +159,7 @@ function environment105(){
 }
 // Small fish, expanding rings and swallows in the lake cell only.
 function lakeside105(c){
- if(Math.hypot(c.x+290,c.z+190)>59||quality6==='low')return;
+ if(Math.hypot(c.x+290,c.z+190)>59||economy107())return;
  at();walkersVisible=true;
  for(let j=0;j<5;j++){
   const t=townTime*.34+j*1.27,x=-291+j*4+1.82*sin(t),z=-189-j*1.36+1.38*cos(t);

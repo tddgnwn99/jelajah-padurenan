@@ -47,13 +47,19 @@ let focus103=null,lastLand103=-20;
 const easy103=t=>t*t*(3-2*t);
 function active103(v){
  if(v.name==='Pak Rahmat'||v.name==='Pak Dedi')return true;
- if(v.role==='sekolah')return !prefs103.weekend&&time6<=3;
+ const phase=period107();
+ if(phase===7)return false;
+ if(v.role==='sekolah')return !prefs103.weekend&&(phase===3||phase===4||hour107()<9.5);
+ if(v.role==='bengkel')return phase>=2&&phase<=4&&!prefs103.weekend;
+ if(v.role==='layani')return true;
+ if(v.role==='sapu')return phase<3||phase===4;
+ if(v.role==='siram')return !rain103()&&(phase===0||phase===4);
+ if(v.role==='gerobak')return phase>=1&&phase<=6;
  if(['bola','sepeda','lari'].includes(v.role))return !rain103()&&time6<5;
- if(v.role==='siram'||v.role==='cuci')return !rain103()&&time6<4;
- if(v.role==='bengkel')return time6>0&&time6<5&&!prefs103.weekend;
- if(v.role==='sapu')return time6<=4;
+ if(v.role==='cuci')return !rain103()&&time6<4;
+
  if(v.role==='duduk'||v.role==='jalan')return time6<6;
- if(v.role==='layani')return time6<6;
+
  return time6!==6&&(time6>0||v.role==='ojek'||v.role==='gerobak')
 }
 function walkFree103(x,z){return !occupied(x,z,.19)&&!hit9(x,z,.16,level(z,x))}
@@ -141,10 +147,6 @@ function passingFoot103(a,dt,near){
  const rx=cos(r),rz=-sin(r);
  a.check105=false;
  if(near){
-  if(wet104>.38)for(const [x,z,w,d] of scars104){
-   const dx=tx-x,dz=tz-z;
-   if(dx*dx+dz*dz<(w+d+.36)**2)offset=Math.sign(dx*rx+dz*rz||1)*(w+.31)
-  }
   for(const v of local103){
    const dx=v.x-tx,dz=v.z-tz,approach=dz*cos(v.yaw)-dx*sin(v.yaw);
    if(v.v>.6&&approach>0&&approach<Math.min(7,v.v*1.4)&&abs(dx*cos(v.yaw)+dz*sin(v.yaw))<(v.bike?.61:1.17)&&abs(sin(r+v.yaw))>.58){
@@ -170,6 +172,16 @@ function passingFoot103(a,dt,near){
    const side=(a.x-v.x)*rx+(a.z-v.z)*rz;
    const limit=isBike9(v.type)?.73:1.46;
    if(abs(side)<limit)offset=Math.sign(side||1)*(limit-abs(side)+abs(a.shift))
+  }
+ }
+ if(near&&wet104>.2&&!offset){
+  for(const [x,z,w,d] of scars104){
+   const dx=x-a.x,dz=z-a.z;
+   if(abs(dx)>2||abs(dz)>2)continue;
+   const side=dx*rx+dz*rz,along=dx*sin(r)+dz*cos(r);
+   if(abs(side)<Math.max(w,d)+.24&&along>-.44&&along<1.75){
+    offset=-Math.sign(side||1)*.81;break
+   }
   }
  }
  a.shift=mix(a.shift,clamp(offset,-1.25,1.25),1-Math.exp(-5*dt));

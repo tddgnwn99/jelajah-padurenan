@@ -49,8 +49,9 @@ void main(){
 const rainShader9=`
 uniform float cloud9,rain9,wetness9,wind105;
 uniform vec3 sun104;
-uniform float depth104;
+uniform float depth104,flash107,house107;
 vec3 weatherLight9(vec3 color,float depth){
+ color+=flash107*vec3(.68,.79,1.)*smoothstep(.5,32.,depth);
  if(rain9<.01)return color;
  vec2 q=gl_FragCoord.xy/vec2(17.,89.);
  q+=clock*vec2(-.54*wind105,2.7);
@@ -69,7 +70,7 @@ void main(){
  if(depth104>.5){gl_FragColor=vec4(0.,0.,0.,1.);return;}
  vec3 p=normalize(direction);
  float h=smoothstep(-.05,.19,p.y);
- float u=abs(fract(atan(p.x,-p.z)/6.283185+.645+clock*.00013)*2.-1.);
+ float u=abs(fract(atan(p.x,-p.z)/6.283185+.645+clock*.00013*wind105)*2.-1.);
  vec3 sky=texture2D(cloudArt,vec2(u,clamp(1.02-p.y*1.62,0.,1.))).rgb;
  sky=mix(sky,vec3(.11,.5,.77),smoothstep(.44,.635,p.y));
  float sun=max(0.,dot(p,normalize(sun104)));
@@ -173,8 +174,12 @@ void main(){
   vec2 q=vec2(kind<8.?world.x:world.z,-world.y*1.5)*.33;
   float ridges=sin(q.x*89.6);
   float seam=smoothstep(.78,.98,fract(-world.y*5.4));
-  l+=detailFactor*(.11*ridges-.20*seam+.083*wash);
+  float tile=rng(floor(q*vec2(14.26,10.8))*.017);
+  float moss=smoothstep(.16,.48,wash+.39*tile);
+  l+=detailFactor*(.11*ridges-.20*seam+.083*wash+.15*tile-.12*moss);
+  l+=max(0.,cos(q.x*89.6)*sun104.x)*.09*wetness9*detailFactor;
   paint=mix(col,art(q,vec2(1.,0.))*(.26+col.r*.82),.88*detailFactor);
+  paint=mix(paint,paint*vec3(.46,.7,.49),.59*moss*detailFactor);
  }else if(abs(kind-8.)<.2){
   l+=detailFactor*.092*sin(142.*world.y+grit*3.7+4.*wash);
   paint=mix(col,art(vec2((world.x+world.z)*.55,-world.y*.5),vec2(1.))*.87,.55*detailFactor);
@@ -227,7 +232,9 @@ void main(){
  }
  c+=vec3(.008,.029,.055)*shade+vec3(.081,.037,.008)*(1.-shade)*sunset;
  if(night>.05){
-  float halo=0.;
+  vec2 porch=world.xz-vec2(6.5,-8.7);
+  float halo=house107*max(0.,1.-dot(porch,porch)*.062)*step(world.y,5.72);
+  if(house107>.5&&world.x>1.94&&world.x<9.51&&world.z> -7.95&&world.z<5.51&&world.y<5.32)halo+=.81;
   for(int i=0;i<4;i++){
    vec3 a=world-lamps[i];halo+=max(0.,1.-dot(a,a)*.029);
   }
@@ -239,7 +246,7 @@ void main(){
   light*=max(0.,1.-along/18.)*clamp(1.-width/(.95+max(0.,along)*.31),0.,1.)*clamp(1.56-abs(dy-.36),0.,1.);
   c+=night*vec3(.47,.317,.126)*(halo*.61+light+.21*max(0.,1.-d*.15));
   if(abs(kind-5.)<.2)c=vec3(1.,.87,.55);
-  if(abs(kind-9.)<.2)c=mix(c,vec3(1.,.64,.26),night*(.24+wash*.16+.4*step(.48,fract(dot(floor(world.xz*.24),vec2(.658,.412))))));
+  if(abs(kind-9.)<.2)c=mix(c,vec3(1.,.64,.26),(abs(world.x-5.75)<3.99&&abs(world.z+1.2)<6.98?house107:1.)*night*(.24+wash*.16+.4*step(.48,fract(dot(floor(world.xz*.24),vec2(.658,.412))))));
  }
  if(abs(kind-13.)<.2)c=col;
  float haze=smoothstep(7.,reach+cameraPosition.y*.64,d);
@@ -325,7 +332,7 @@ function cluster10(tiles){
  }
  for(const b of bins.values())cache.push(b);
  return (c,low,range,tier=low?0:1)=>{
-  const near=rearPass101?7:close106[tier];active106=0;
+  const near=rearPass101?7:saving107()?9:close106[tier];active106=0;
   for(const b of cache){
    const reach=b.tier===2?near:b.tier===1?near*2.1:range+c.y*.64;
    const active=(b.tier!==2||c.y<35)&&(c.x-b.x)**2+(c.z-b.z)**2<(reach+b.r)**2;
@@ -334,7 +341,7 @@ function cluster10(tiles){
    for(const t of b.group.children){
     const dx=c.x-t.position.x,dz=c.z-t.position.z;
     const sq=dx*dx+dz*dz;
-    t.visible=sq<(reach+t.userData.r)**2;
+    t.visible=sq<(reach+t.userData.r)**2&&!behind107(c,t);
     if(t.visible){active106++;lod106(t,Math.max(0,Math.sqrt(sq)-8),near)}
    }
   }
@@ -356,7 +363,7 @@ function initThree7(gl){
  const uniforms={};
  for(const [key,value] of Object.entries({
   sh:mono(shade,S,2*S),atlas:image(1),cloudArt:image(0),grain,
-  wind105:1,depth104:0,sun104:new T.Vector3(),clipLeaves9:0,cloud9:0,rain9:0,wetness9:0,clock:0,sunset:0,night:0,mist:new T.Vector3(),tint:new T.Vector3(),reach:112,lamps:points,beam:new T.Vector3(),beamGrade:new T.Vector3()
+  flash107:0,house107:0,wind105:1,depth104:0,sun104:new T.Vector3(),clipLeaves9:0,cloud9:0,rain9:0,wetness9:0,clock:0,sunset:0,night:0,mist:new T.Vector3(),tint:new T.Vector3(),reach:112,lamps:points,beam:new T.Vector3(),beamGrade:new T.Vector3()
  }))uniforms[key]={value};
  const material=new T.ShaderMaterial({uniforms,vertexShader:vertex7,fragmentShader:fragment7,side:T.DoubleSide});
  const skybox=new T.Mesh(new T.BoxGeometry(2,2,2),new T.ShaderMaterial({
@@ -406,7 +413,7 @@ function initThree7(gl){
   return (x,y)=>buffer[4*((h-1-Math.floor(y*h/H))*w+Math.floor(x*w/W))]/255
  },
  render(c,a){
-  const m=light6(),tier=rearPass101?0:tier103(),range=rearPass101?41:ranges106[tier];
+  const m=light6(),tier=rearPass101?0:tier103(),range=rearPass101?41:saving107()?50:ranges106[tier];
   camera.position.set(c.x,c.y,c.z);camera.rotation.set(c.pitch,-c.yaw,0,'YXZ');
   camera.aspect=W/H;camera.fov=Math.atan(CY/fx)*360/PI;
   camera.updateProjectionMatrix();skybox.position.copy(camera.position);
@@ -416,6 +423,7 @@ function initThree7(gl){
   const covered=floor81(c.x,c.z)>c.y;
   uniforms.wind105.value=wind105;uniforms.rain9.value=covered?0:rain104;
   if(!rearPass101)shade104=mix(shade104,covered?1.065:1,.12);
+  uniforms.flash107.value=photo9?0:flash107;uniforms.house107.value=play105.lamp?1:0;
   uniforms.clock.value=townTime;uniforms.night.value=m.night;uniforms.sunset.value=m.sun;
   uniforms.reach.value=range;uniforms.tint.value.fromArray(m.rgb).multiplyScalar(shade104);uniforms.mist.value.fromArray(m.fog);
   if(m.night){

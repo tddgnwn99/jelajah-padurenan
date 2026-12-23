@@ -18,7 +18,7 @@ function prompt104(){
  if(!b.hidden&&b.textContent!==visits104[id][0])b.textContent=visits104[id][0]
 }
 function gateHit104(x,z,r,y){
- return gate104<.998&&abs(z+8.01)<.05+r&&abs(x-6.51+gate104*1.39)<.692+r&&y<level(z,x)+1.69
+ return doorHit107(x,z,r,y)||gate104<.998&&abs(z+8.01)<.05+r&&abs(x-6.51+gate104*1.39)<.692+r&&y<level(z,x)+1.69
 }
 function tickLocal104(dt){
  if(gateGoal104===0&&abs(pos.x-6.51)<.99&&abs(pos.z+8.01)<.47)gateGoal104=1;
@@ -48,6 +48,7 @@ function actions104(){
  const sit=seat=>add('Duduk di '+seat[0].toLowerCase(),()=>beginWatch103(null,seat));
  if(vehicle&&id>=0)add('Parkir & turun',()=>{speed=0;pilot=false;useVehicle()});
  if(id===0){
+  add('Rumah hijau',()=>phone105(12));
   if(!vehicle){
    add(gateGoal104?'Tutup pagar':'Buka pagar',()=>{
     if(abs(pos.z+8.01)<.5&&abs(pos.x-6.51)<1)return notice('Mundur satu langkah dulu');
@@ -134,7 +135,7 @@ function drawBall104(){
 }
 function localScene104(c){
  if(rearPass101||c.y>28)return;
- lakeside105(c);
+ lakeside105(c);falling107(c);
  const q=focus103;
  if(prefs103.animals&&peopleOn&&time6>4&&!rain103()){
   const m=fleet[1];
@@ -146,9 +147,10 @@ function localScene104(c){
   const [,x,z,yaw]=q.seat;
   if(Math.hypot(c.x-x,c.z-z)>.65)person9(x+.166*sin(yaw),z-.166*cos(yaw),level(z,x)+(q.seat===saung104?.23:0),PI-yaw,0,true)
  }
- const low=!gl||quality6==='low'||quality6==='auto'&&budget6<460000;
+ const low=!gl||economy107()||quality6==='auto'&&budget6<460000;
  const near=(x,z,r)=>abs(c.x-x)<r&&abs(c.z-z)<r;
  if(near(6,-9,32)){
+  drawDoor107();
   at(6.51-1.39*gate104,-8.01);
   for(let i=-5;i<=5;i++)box(i*.132,.27,0,.034,1.49,.041,0x325954);
   for(let h of [.32,.97,1.69])box(0,h,0,1.39,.072,.064,0x26443f);

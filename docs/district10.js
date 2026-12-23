@@ -88,7 +88,7 @@ function frontage10(fn,s,k,w,c,kind='home'){
  if(shutter){
   face10(0,.22,b+.04,w-.51,2.62,0x373f49);
   for(const t of [-1,1]){
-   face10(t*a*.46,.27,b+.05,a-.39,2.52,t===1?0x74818a:0x436e95);
+   face10(t*a*.46,.27,b+.05,a-.39,2.52,s===274?(t===1?0x396794:0xa69480):t===1?0x74818a:0x436e95);
    detail=1;
    for(let j=1;j<22;j++)face10(t*a*.46,.27+j*.11,b+.06,a-.39,.018,0x35465a);
    detail=0
@@ -148,7 +148,7 @@ function saba10(){
  const f=survey(south10),e=survey(east10),p=survey(lane10);
  for(const k of [-1,1]){
   gutter10(f,3,127,k*1.47);gutter10(p,168,286,k*1.86);
-  gutter10(p,298,365,k*1.86);gutter10(e,4,68,k*1.61)
+  gutter10(p,298,365,k*1.86);gutter10(e,4,115,k*1.61)
  }
  link10(f,6,128,1.88);link10(p,133,285,2.24);link10(e,7,119,-1.92);
  const pale=0xe1d8bd,mint=0x83c8a9,clay=0xe69366;
@@ -193,7 +193,7 @@ function saba10(){
  frontage10(p,264,8.23,7.3,pale,'shutter');
  frontage10(p,230,-9.12,7.72,0xc2c4ba,'balcony');
  edging(p,226,234,-2.49,1.36,0xeee8d3,'rail');
- car10(...p(222,-4.68),0xe97d39);
+ car10(...p(222,-4.68),0xb74525);
  at(...p(222,-4.68));
  for(const k of [-1,1])for(const j of [-1,1])box(k*1.59,0,j*2.14,.107,2.65,.107,0x4c4941);
  box(0,2.65,0,3.68,.13,4.96,0x7e7162);at();
@@ -211,7 +211,7 @@ function saba10(){
   if(s>282&&s<301||s>327&&k>0||s>212&&s<239&&k<0)continue;
   frontage10(p,s,k*rn(7.76,8.81),rn(5.8,7.01),pick([0xc7b798,0xd8d4c6,0xabc0a7,0xe2ab83]),s%27<6?'shutter':'home')
  }
- for(let t=7;t<120;t+=8.68)frontage10(e,t,7.78,7.3,t>77?clay:pick([pale,mint,clay]));
+ for(let t=7;t<120;t+=8.68)frontage10(e,t,7.78,7.3,t>77?0xc2603b:pick([pale,mint,clay]));
  for(let t=9;t<60;t+=8.5)frontage10(e,t,-8.38,7.15,pick([pale,mint,clay]));
  laundry9(...e(86,2.12));laundry9(...e(93,2.4));
  for(let t=83;t<100;t+=3.76)banana(...e(t,-4).slice(0,2),4.15);

@@ -35,7 +35,7 @@ function skip105(now){
  const tier=tier103();
  // An automatic low tier must still be able to measure recovery above 30 Hz.
  const probing=quality6==='auto'&&gl&&tier===0&&now%6500<580;
- const limit=quality6==='low'?30:cap105||(probing?60:rates106[tier]);
+ const limit=economy107()?30:cap105||(probing?60:rates106[tier]);
  const fps=!bench105&&!stats9&&idle106>4?Math.min(limit,20):limit;
  if(!fps||shutter9)return false;
  const period=1000/fps;
@@ -50,7 +50,7 @@ function simplify105(g,distance){
  // Two independent cache entries share the source. Limit temporary RAM by
  // both cell count and bytes, even on long drives between dense streets.
  let compact=lite105.get(g);
- const far=distance>14;
+ const far=distance>(quality6==="eco"?10:14);
  if(!compact){compact=[];lite105.set(g,compact)}
  const slot=far?1:0;
  if(compact[slot])return compact[slot];
@@ -65,10 +65,11 @@ function simplify105(g,distance){
   const i=keep[j];for(let k=0;k<10;k++)mesh.data[j*10+k]=a[i+k];
   mesh.mat[j]=g.mat[i/10]
  }
- compact[slot]=mesh;liteBytes106+=mesh.data.byteLength+mesh.mat.byteLength;
+ mesh.bounds=bounds107(mesh.data);
+ compact[slot]=mesh;liteBytes106+=mesh.data.byteLength+mesh.mat.byteLength+mesh.bounds.byteLength;
  while(lite105.size>224||liteBytes106>7e6&&lite105.size>1){
   const k=lite105.keys().next().value;
-  for(const m of lite105.get(k))if(m)liteBytes106-=m.data.byteLength+m.mat.byteLength;
+  for(const m of lite105.get(k))if(m)liteBytes106-=m.data.byteLength+m.mat.byteLength+m.bounds.byteLength;
   lite105.delete(k)
  }
  return mesh
@@ -88,11 +89,32 @@ function software105(){
     const d=1/depth[i],h=cam.y+dy*d,X=s+dx*d,Z=t+dz*d;
     const j=((X+.53*h)*K|0)+((Z-.32*h)*K|0)*S;
     const shadeHere=X>0&&X<168&&Z>0&&Z<168&&shade[j]>h*12+2.2;
-    const add=lamp&&d<27?lit.night*lux101(lamp,X-TX,h,Z-TZ):0;
+    const add=(lamp&&d<27?lit.night*lux101(lamp,X-TX,h,Z-TZ):0)+(lit.night&&play105.lamp&&h<5.72&&abs(X-TX-5.75)<3.91&&abs(Z-TZ+2.5)<8.12?.38*lit.night:0);
     a=rgb((a>>16&255)*(shadeHere?.72:1.12)*red+add*159,(a>>8&255)*(shadeHere?.78:1.08)*green+add*131,(a&255)*(shadeHere?.87:1.03)*blue+add*83)
    }
    dest[i]=0xff000000|(a&255)<<16|(a&65280)|(a>>16&255)
   }
  }
  ctx.putImageData(buffer,0,0)
+}
+// Small nearby triangles are submitted in modelling order. Reject contiguous
+// groups outside the camera pyramid before transforming individual vertices.
+function bounds107(data){
+ const boxes=new Float32Array(Math.ceil(data.length/160)*4);
+ for(let i=0,b=0;i<data.length;i+=160,b+=4){
+  let x=Infinity,y=x,z=x,X=-x,Y=-x,Z=-x;
+  for(let n=i;n<Math.min(i+160,data.length);n+=10)for(let q=n;q<n+9;q+=3){
+   const u=data[q],v=data[q+1],w=data[q+2];
+   if(u<x)x=u;if(u>X)X=u;if(v<y)y=v;if(v>Y)Y=v;if(w<z)z=w;if(w>Z)Z=w
+  }
+  boxes[b]=(X+x)*.5;boxes[b+1]=(Y+y)*.5;boxes[b+2]=(Z+z)*.5;
+  boxes[b+3]=.5*Math.sqrt((X-x)**2+(Y-y)**2+(Z-z)**2)+.001
+ }
+ return boxes
+}
+function outside107(b,i,x,y,z){
+ const a=b[i]-x,h=b[i+1]-y,v=b[i+2]-z,r=b[i+3];
+ const d=a*sx-v*cz,u=d*cp+h*sp;
+ return u+r<.08||abs(a*cz+v*sx)*fx>CX*u+r*Math.sqrt(CX*CX+fx*fx)||
+  abs(d*sp-h*cp)*fx>CY*u+r*Math.sqrt(CY*CY+fx*fx)
 }

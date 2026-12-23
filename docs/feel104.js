@@ -10,6 +10,7 @@ function chooseWeather104(n,instant=false){
  if(instant){cloud104=sky9[weather9];wet104=wet9[weather9];rain104=rainRates104[weather9]}
 }
 function climate104(dt){
+ storm107(dt);
  if(forecastAuto104){
   forecastClock104=(forecastClock104+dt)%360;
   weather9=forecast104[Math.floor(forecastClock104/45)]

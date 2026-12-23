@@ -33,13 +33,13 @@ function blendClock104(){
  dirty=true
 }
 function pixelLimit6(moving){
- if(quality6!=='auto')return {low:328000,mid:780000,high:1620000,ultra:2580000}[quality6];
+ if(quality6!=='auto')return {eco:209000,low:328000,mid:780000,high:1620000,ultra:2580000}[quality6];
  const max=matchMedia('(pointer: coarse)').matches?735000:1540000;
  if(!budget6)budget6=max;
  const now=performance.now(),dt=now-prev6;prev6=now;
- if(moving&&dt<250){
+ if(moving&&dt<500){
  perf6=clamp(perf6+(dt>(budget6<450000?41:36)?-3:dt<23&&cap105!==30?(budget6<450000?7:1):0),-39,162);
- if(perf6<=-39){budget6=Math.max(306000,Math.round(budget6*.76));perf6=0}
+ if(perf6<=-39){budget6=Math.max(225000,Math.round(budget6*.76));perf6=0}
  if(perf6>=162){budget6=Math.min(max,Math.round(budget6*1.25));perf6=0}
  }
  return budget6
@@ -50,7 +50,7 @@ function initSix(){showroom6();
  try{
  let saved=JSON.parse(localStorage.getItem('padurenan-v6')||'{}');
  if(lights6[saved.t]){time6=saved.t;if(saved.phase>0&&saved.phase<1){phase10=saved.phase;blendClock104()}}
- if(['auto','low','mid','high','ultra'].includes(saved.q))quality6=saved.q;
+ if(['auto','eco','low','mid','high','ultra'].includes(saved.q))quality6=saved.q;
  notes6=JSON.parse(localStorage.getItem('catatan-padurenan')||'[]')
  }catch{}
  function settings(){

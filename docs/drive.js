@@ -125,8 +125,8 @@ function board(v){
  bank104=kick104=speedFov104=0;
  leavePorch8=v===fleet[0]&&abs(v.z+13.42)<.1&&abs(v.x-1.28)<.1&&abs(v.yaw-4.63)<.02;
  mountSide8=(pos.x-v.x)*cos(v.yaw)+(pos.z-v.z)*sin(v.yaw)>0?1:-1;
- fetch101(v.type);head101=!startOff105;passenger101=false;rearDue101=0;mount8=0;dropping8=false;cam8=0;changeSignal8(0);velocity8=bump8=0;braking=false;if(!startOff105)starter8(v.type);
- stop();land();resetFeet81();resetInput();orbit=false;pitchLoad=0;armDistance=0;vehicle=v;chaseYaw=null;lean=steerValue=0;tps=true;speed=driverAim=roll=0;pilot=false;
+ fetch101(v.type);head101=!startOff105;passenger101=riding107()&&isBike9(v.type);rearDue101=0;mount8=0;dropping8=false;cam8=0;changeSignal8(0);velocity8=bump8=0;braking=false;if(!startOff105)starter8(v.type);
+ stop();land();resetFeet81();resetInput();orbit=false;throttle106=lever106=pitchLoad=0;armDistance=0;vehicle=v;chaseYaw=null;lean=steerValue=0;tps=true;speed=driverAim=roll=0;pilot=false;
  pos={x:v.x,z:v.z,yaw:v.yaw,pitch:-.21,deck:layer5(v.x,v.z,v.deck)};
  returning=v.z< -117||v.x< -480&&v.z<218||Math.hypot(v.x+632,v.z-318)<29;
  selected=-1;navPath=directions();updateUI();dirty=true
@@ -460,5 +460,5 @@ function controls81(){
    el.classList.toggle('pressed',down)
   }
  }
- document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInput()})
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopCall107();resetInput()}})
 }

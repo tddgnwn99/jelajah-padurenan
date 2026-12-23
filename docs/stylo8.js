@@ -44,7 +44,7 @@ function pivot8(x,y,z,rotation){
 }
 function rig8(active,stand=false){
  const M=THREE.Matrix4,I=new M(),turn=active?-steerValue*.445:0;
- const body=active?new M().makeTranslation(0,bump8,0).multiply(new M().makeRotationX(pitchLoad)):I;
+ const body=active?new M().makeTranslation(0,bump8-.012*lever106,0).multiply(new M().makeRotationX(pitchLoad)):I;
  const fork=pivot8(0,.995,-.35,new M().makeRotationAxis(new THREE.Vector3(0,.932,.362),turn));
  const spin=(z,r)=>pivot8(0,r,z,new M().makeRotationX(active?-roll*.256/r:0));
  const kick=stand?I:pivot8(-.14,.205,.104,new M().makeRotationX(-1.04*(active?clamp(mount8*2,0,1):1)));
@@ -108,6 +108,10 @@ void main(){
   c=mix(c,vec3(.38,.26,.17),grime*.58);
   if(1./gl_FragCoord.w<8.){
    float seam=sin(local103.z*120.+local103.x*53.);
+   if(f<.5&&b8.g<.22&&local103.y<.55){
+    float tread=sin(local103.z*131.+local103.y*69.+abs(local103.x)*85.);
+    c*=1.-.23*smoothstep(.49,.79,tread);
+   }
    if(f<.5&&b8.g<.26)c*=1.+.046*seam;
    c+=gloss*wetness9*vec3(.115)*smoothstep(.91,.99,seam)*smoothstep(.65,.97,cos(local103.y*252.));
   }
@@ -242,7 +246,21 @@ function rider8(base,rig,first,npc=null){
  const point=(x,y,z,j=seat)=>new THREE.Vector3(x,y,z).applyMatrix4(j).toArray();
  const sport=v.type===1;
  const hip=(sport?.882:v.type===7?.859:.842)+.094*(1-u)+.057*sin(u*PI)-.41*(npc?.bounce??bump8);
- const gaze=npc?npc.handle:steerValue*.45;
+ const gaze=npc?npc.handle:steerValue*.45+clamp(driverAim,-.85,.85)*.31;
+ if(!npc&&!v.type&&!first&&!fast105&&tier103()>0){
+  // CVT cover and ribs follow the sprung chassis. Brake hose follows the fork.
+  for(let i=0;i<5;i++){
+   const h=.24+i*.017;
+   rod(point(-.206,h,.33),point(-.198,h-.014,.54),.005,.004,0x77736c,4)
+  }
+  for(const z of [.32,.65])rod(point(-.196,.26,z),point(-.213,.26,z),.016,.015,0xc2bfb4,6);
+  const hose=[[.109,.93,-.391],[.17,.71,-.509],[.129,.51,-.578],[.125,.328,-.562]];
+  for(let i=1;i<hose.length;i++)rod(point(...hose[i-1],hand),point(...hose[i],hand),.007,.007,0x292624,4);
+  {
+   rod(point(.09,.321,-.566,hand),point(.118,.321,-.566,hand),.046,.041,0x9c7340,7);
+   for(const k of [-1,1])rod(point(k*.099,.421,-.56,hand),point(k*.108,.421,-.56,hand),.024,.024,0xf18b20,7)
+  }
+ }
  const head=[shift+gaze*.079,hip+.755,sport?-.095:.065];
  const ball=(p,w,h,d,col,n=8)=>oval(...p,w,h,d,col,n);
  if(!first){

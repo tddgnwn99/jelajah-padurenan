@@ -218,8 +218,8 @@ function bake102(b){
 }
 function stream102(c,scene,mat){
  if(rearPass101)return;
- const low=quality6==='low'||quality6==='auto'&&(!scene||budget6<440000);
- const max=c.y>42?0:low?34:quality6==='ultra'?58:47;
+ const low=economy107()||quality6==='auto'&&(!scene||budget6<440000);
+ const max=c.y>42?0:saving107()?23:low?34:quality6==='ultra'?58:47;
  pending102.length=0;
  for(const b of live102){
   const d=Math.hypot(c.x-b.x,c.z-b.z);
@@ -255,7 +255,7 @@ function stream102(c,scene,mat){
  if(pending102.length>count)dirty=true
 }
 function detailsCanvas102(c,moving){
- const range=moving||quality6==='low'?16:31;
+ const range=moving||economy107()?16:31;
  for(const b of live102)if(b.data)for(const g of b.data.values()){
   const x=g.x-c.x,z=g.z-c.z;
   if(x*sx-z*cz< -g.r-3||Math.hypot(x,z)>range+g.r)continue;
@@ -504,7 +504,7 @@ function hidden102(c,x,z,d){
  return false
 }
 function actorLimit102(){
- return fast105?3:[6,12,20,32][tier103()]
+ return fast105?3:saving107()?4:[6,12,20,32][tier103()]
 }
 let actors102=0;
 function gardenLife102(c){

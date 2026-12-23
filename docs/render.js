@@ -74,6 +74,7 @@ function leafClip9(){
 function drawCell(g){
  let a=g.data,m=tmp,xx=cam.x,yy=cam.y,zz=cam.z,clip9=leafClip9();
  for(let i=0;i<a.length;i+=10){
+ if(g.bounds&&i%160===0&&outside107(g.bounds,i/40,xx,yy,zz)){i+=150;continue}
  let front=0,mask=15;
  for(let j=0;j<9;j+=3){
  let x=a[i+j]-xx,y=a[i+j+1]-yy,z=a[i+j+2]-zz,u=x*cz+z*sx,d=x*sx-z*cz,v=d*sp-y*cp,w=d*cp+y*sp;
@@ -133,6 +134,7 @@ function finish(rect=[0,0,W,H]){
  r+=lit.sun*24*(1-q);g+=lit.sun*11*(1-q);b+=6*q;
  let glow=lit.night*(Math.max(0,1-d*.116)*.47+(r>172&&g>158&&b<181?.24:0));
  const beamLight=beam&&d<35?lit.night*lux101(beam,X-TX,h,Z-TZ):0;
+ if(play105.lamp&&lit.night&&h<5.72&&abs(X-TX-5.75)<3.91&&abs(Z-TZ+2.5)<8.12)glow+=lit.night*.57;
  if(mat===13)c=a&0xffffff;
  else c=rgb(mix(r*(cr+glow)+beamLight*159,fr,f),mix(g*(cg+glow*.8)+beamLight*131,fg,f),mix(b*(cb+glow*.5)+beamLight*83,fb,f))
  }
@@ -171,9 +173,9 @@ function setup(){
 }
 function draw(c,moving){
  const entry=performance.now();
- fast105=!gl&&moving&&!photo9&&(quality6==='low'||quality6==='auto'&&slowCPU105>=3);
+ fast105=!gl&&(moving||quality6==="eco")&&!photo9&&(economy107()||quality6==='auto'&&slowCPU105>=3);
  cam=c;movingFog=moving&&!gl?.013:.0095;const idlePixels106=!photo9&&!shutter9&&slowCPU105>5&&quality6==="auto"?426000:1270000;
- let ratio=gl?Math.min(1.85,devicePixelRatio,Math.sqrt(pixelLimit6(moving||walkersVisible&&!!focus103)/(innerWidth*innerHeight))):Math.min(1.7,Math.sqrt((fast105?(slowCPU105>6?48700:78000):moving?(quality6==="low"?112000:180000):quality6==="low"?520000:quality6==="mid"?840000:idlePixels106)/(innerWidth*innerHeight)));
+ let ratio=gl?Math.min(1.85,devicePixelRatio,Math.sqrt(pixelLimit6(moving||walkersVisible&&!!focus103)/(innerWidth*innerHeight))):Math.min(1.7,Math.sqrt((fast105?(quality6==="eco"?49000:slowCPU105>6?48700:78000):moving?(economy107()?112000:180000):economy107()?520000:quality6==="mid"?840000:idlePixels106)/(innerWidth*innerHeight)));
  let w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio);
  if(W!==w||H!==h){
  W=w;H=h;CX=W/2;CY=H/2;if(gl)gpu.resize(W,H);else{ctx.canvas.width=W;ctx.canvas.height=H;buffer=ctx.createImageData(W,H);pixels=new Uint32Array(W*H);depth=new Float32Array(W*H)}}
@@ -181,7 +183,7 @@ function draw(c,moving){
  mirrorPass101();
  if(gl){gpu.render(c,walkers(c));return}
  if(!fast105)stream102(c);
- let key=[quality6,time6,lightStep10,weather9,Math.round(wet104*16),head101,vehicle?.yaw,steerValue,leafClip9(),W,H,c.x,c.y,c.z,c.yaw,c.pitch,c.zoom].join('/');
+ let key=[quality6,time6,lightStep10,weather9,Math.round(wet104*16),+!!play105.lamp,head101,vehicle?.yaw,steerValue,leafClip9(),W,H,c.x,c.y,c.z,c.yaw,c.pitch,c.zoom].join('/');
  if(!gl&&!moving&&bgKey===key){
  let data=walkers(c),r=damage(data),a=lastRect;lastRect=r;
  if(a&&r)r=[Math.min(a[0],r[0]),Math.min(a[1],r[1]),Math.max(a[2],r[2]),Math.max(a[3],r[3])];else r=a||r;
@@ -189,19 +191,19 @@ function draw(c,moving){
  for(let y=r[1];y<r[3];y++){
  const first=y*W+r[0],end=y*W+r[2];depth.set(bgDepth.subarray(first,end),first);pixels.set(bgColor.subarray(first,end),first)
  }
- drawCell({data});finish(r)
+ drawCell({data});if(fast105)software105();else finish(r)
  }
  return
  }
  bgKey='';
  depth.fill(0);
  if(!clusters)clusterCells();
- let range=!moving?118:fast105?40:64;
+ let range=quality6==="eco"?(moving?30:50):!moving?118:fast105?40:64;
  for(let area of clusters){
  if(abs(area.x-c.x)>range+area.r+c.y||abs(area.z-c.z)>range+area.r+c.y)continue;
  for(let g of area.items){
  let x=g.x-c.x,z=g.z-c.z,dist=Math.sqrt(x*x+z*z)-g.r;
- if(dist>(g.d===2?(moving&&!gl||quality6==="low"?11:26):g.d===1?moving&&!gl||quality6==="low"?24:45:range+c.y*.6)||(g.d===2&&c.y>39))continue;
+ if(dist>(g.d===2?(moving&&!gl||economy107()?11:26):g.d===1?moving&&!gl||economy107()?24:45:range+c.y*.6)||(g.d===2&&c.y>39))continue;
  let d=x*sx-z*cz,hh=g.h/2-c.y;
  if(d*cp+hh*sp+g.r+g.h/2<0||abs(x*cz+z*sx)>(d*cp+hh*sp)*CX/fx+g.r*1.8+g.h*.65)continue;
  if(fast105){

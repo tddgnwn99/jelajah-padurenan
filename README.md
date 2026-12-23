@@ -2,7 +2,17 @@
 
 **[Mainkan Jelajah Padurenan](https://tddgnwn99.github.io/jelajah-padurenan/)**
 
-Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.6 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.7 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+
+## V10.7 • Rumah hijau dan aktivitas warga
+
+- **Ponsel → Rumah** mengarahkan pemain ke teras. Di rumah, buka pintu kayu dan pagar, nyalakan lampu, duduk, berganti jaket, atau tidur sampai pukul 06.00. Parkir di dekat teras dan simpan kendaraan favorit. Garasi bisa memanggil kendaraan dengan model dan warna yang sama.
+- **Ponsel → Swafoto** memosisikan kamera di depan karakter. Gunakan saat berjalan kaki di ruang terbuka. Kontak menyimpan warga yang disapa dan dapat memasang pin ke posisi terakhir. Kunci adalah layar jam dalam simulasi.
+- **Pekerjaan** kini menyediakan 14 kegiatan termasuk antar makanan, jemput anak sekolah, belanja warung, dan jualan keliling. Mode bebas tetap tersedia. Simpanan lama dapat dimuat. Tugas ojek dan jemput sekolah memerlukan motor.
+- **Cuaca** menyediakan empat suasana cepat. Aktivitas warga dan kepadatan kendaraan menyesuaikan delapan rentang waktu. Hujan deras bisa disertai kilat lembut dan guntur. Preferensi kurangi gerakan di perangkat menonaktifkan kilat.
+- **Audio opsional** dapat dipilih melalui Pengaturan saat suara game aktif. Audio azan dari perangkat hanya dipakai selama sesi berjalan di dekat masjid. Jam dalam game adalah simulasi dan tidak mewakili jadwal salat.
+- **Grafis** memiliki pilihan Super hemat, Hemat, Seimbang, Tinggi dan Ultra. Target WebGL masing-masing 30, 30, 45, 60 dan 60 FPS dengan jarak dasar 50, 75, 110, 160 dan 220 meter. Angka ini batas dan target. Kinerja bergantung perangkat, resolusi dan driver. Canvas menggunakan jarak lebih pendek dan geometri sederhana.
+- **Lokasi** menandai 12 sudut Street View yang ditinjau ulang. Lihat [catatan lingkungan](ENVIRONMENT.md) untuk cakupan dan keterbatasannya.
 
 ## V10.6 • Detail jalan dan performa
 
@@ -17,7 +27,7 @@ Untuk pengembang, `node tools/check.cjs` memeriksa urutan dan jumlah segitiga, b
 
 Tekan tombol kuning **Ponsel** di atas atau **P** pada keyboard. Panduan juga ada di dalam Ponsel.
 
-- **Pekerjaan** menyediakan 10 kegiatan. Ikuti pin, berhenti dan tekan tombol tugas. Ojek perlu motor. Untuk misi foto, gunakan tombol tugas di Danau Vida dan jepret. Pekerjaan bisa dibatalkan atau dilacak lagi.
+- **Pekerjaan** awalnya menyediakan 10 kegiatan. Ikuti pin, berhenti dan tekan tombol tugas. Ojek perlu motor. Untuk misi foto, gunakan tombol tugas di Danau Vida dan jepret. Pekerjaan bisa dibatalkan atau dilacak lagi.
 - **Peta** menampilkan GPS berbasis ruas jalan di dalam simulasi. Ketuk peta, simpan hingga delapan pin dan aktifkan panduan suara bila browser mendukungnya. Kemudi otomatis hanya mencoba akses jalan yang lolos pengecekan ruang. Jalan kaki untuk sisa jarak. Arah, jarak dan waktu bersifat perkiraan.
 - **Dompet** mengaktifkan ekonomi simulasi dengan mematikan Mode bebas. Bensin, cuci dan cat tersedia di Garasi. Gunakan Ponsel saat sudah berhenti. **Karakter** berisi jaket dan warna helm yang terbuka dari pekerjaan.
 - **Simpanan** menyimpan status tiap 25 detik waktu simulasi, saat pulang ke menu dan ketika halaman disembunyikan. Slot kosong menyalin progres. Ekspor JSON untuk backup. Simpanan dan delapan pratinjau Galeri hanya tersimpan di browser ini.
