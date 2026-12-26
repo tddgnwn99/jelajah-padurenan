@@ -79,6 +79,47 @@ function sourceOutside(raw,mask=true,conflict=null){
  return {raw:{...raw,buildings,trees},withheld};
 }
 const srgb=x=>clamp(Math.round(255*(x<=.0031308?12.92*x:1.055*Math.pow(Math.max(0,x),1/2.4)-.055)),0,255);
+// Render-only palettes in the original V10.7 display-RGB pigment space.
+// Keys follow environment108.js's mapped land-use colour classification;
+// these are illustrative surface colours, not measured imagery/ground cover.
+// Kind 0 retains the legacy ground grain, kind 4 the original atlas ground
+// texture for built-use areas, kind 2 the existing water shader.
+const terrainStyles=new Map([
+ [0x6c9ca9,[0x6c9ca9,2]], // water/riverbank
+ [0x849b83,[0x64836c,0]], // wetland
+ [0x9eaa91,[0x819477,0]], // cemetery
+ [0x78956d,[0x648553,0]], // forest/wood
+ [0x8ca27b,[0x76935f,0]], // scrub
+ [0xa4b38a,[0x809d5f,0]], // grass/grassland
+ [0xb2ba91,[0x869d65,0]], // meadow
+ [0xc0b690,[0x89995c,0]], // farmland
+ [0xa4b78d,[0x789963,0]], // recreation ground
+ [0xb8baa7,[0x83916f,0]], // residential (not inferred concrete)
+ [0xb4b0a1,[0x858a82,4]], // commercial/retail
+ [0xa4b0aa,[0x838e8b,4]]  // industrial
+]);
+const terrainStyle=source=>terrainStyles.get(source)||[0x82975e,0,true];
+function terrainNoiseHash(x,z){
+ let h=Math.imul(x,374761393)+Math.imul(z,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295*2-1;
+}
+function terrainNoise(x,z,scale){
+ const X=x*scale,Z=z*scale,i=Math.floor(X),j=Math.floor(Z),fx=X-i,fz=Z-j,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz);
+ const a=terrainNoiseHash(i,j),b=terrainNoiseHash(i+1,j),c=terrainNoiseHash(i,j+1),d=terrainNoiseHash(i+1,j+1);
+ return (a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v;
+}
+function terrainColor(style,x,z){
+ const [color,kind,unmapped]=style;if(kind===2)return color;
+ // Continuous world-space variation, sampled at shared vertices so tile
+ // boundaries do not create random colour jumps. Existing GLSL supplies
+ // close fine-grit/weather; no additional geometry or invented features.
+ const n=(terrainNoise(x,z,.012)*6+terrainNoise(x,z,.042)*8+terrainNoise(x,z,.105)*4)*(kind===4?.48:1);
+ // The unsurveyed base is only a mixed grass/soil visual placeholder.
+ // Small subdued earth patches add breakup without classifying these cells
+ // as farmland or pavement. Mapped classes retain their own palette.
+ const t=unmapped?clamp((terrainNoise(x+75,z-43,.026)-.18)/.72,0,1):0,soil=t*t*(3-2*t)*.32;
+ const mixSoil=(v,c)=>v+(c-v)*soil,ch=(v,delta)=>clamp(Math.round(v+delta),0,255);
+ return ch(mixSoil(color>>16&255,0xa0),n*.9)<<16|ch(mixSoil(color>>8&255,0x9b),n*1.15)<<8|ch(mixSoil(color&255,0x72),n*.6);
+}
 function createFusionRenderer108(T,scene,fusion){
  const outer=new T.Group();outer.name='fusion108-outer-world';scene.add(outer);
  const installed=new Map(),everywhere=fusion.sourceEverywhere===true,mask=!everywhere,legacy=fusion.legacyMaterial||null,groundMat=legacy||new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1,flatShading:true});
@@ -115,7 +156,7 @@ function createFusionRenderer108(T,scene,fusion){
  }
  function batch(){
   const P=[],C=[],K=[];
-  const vertex=(p,col,kind)=>{P.push(p[0],p[1],p[2]);C.push(col>>16&255,col>>8&255,col&255);K.push(kind)};
+  const vertex=(p,col,kind)=>{P.push(p[0],p[1],p[2]);const ink=typeof col==='function'?col(p):col;C.push(ink>>16&255,ink>>8&255,ink&255);K.push(kind)};
   return {P,C,K,poly(poly,col,kind){
    if(poly.length<3)return;
    for(let i=1;i<poly.length-1;i++){const a=poly[0],b=poly[i],c=poly[i+1];const cross=(b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0]);if(Math.abs(cross)<EPS)continue;
@@ -128,9 +169,9 @@ function createFusionRenderer108(T,scene,fusion){
   for(const r of rects)for(let x=r.x0;x<r.x1-EPS;x+=step)for(let z=r.z0;z<r.z1-EPS;z+=step){
    const X=Math.min(r.x1,x+step),Z=Math.min(r.z1,z+step),cx=(x+X)*.5,cz=(z+Z)*.5;
    if(Math.hypot(clamp(0,x,X),clamp(0,z,Z))>RADIUS)continue;
-   const color=env?.colorAt(cx,cz)??0xa8ae8a,kind=color===0x6c9ca9?2:0;
+   const style=terrainStyle(env?.colorAt(cx,cz)),kind=style[1];
    const shape=clipCircle([pt(x,z),pt(X,z),pt(X,Z),pt(x,Z)]);
-   if(shape.every(p=>Number.isFinite(p[1])))v.poly(shape,color,kind);
+   if(shape.every(p=>Number.isFinite(p[1])))v.poly(shape,p=>terrainColor(style,p[0],p[2]),kind);
   }
   return baseMesh(group,v.P,v.C,v.K,'fusion108-terrain')
  }
@@ -266,7 +307,7 @@ function createFusionRenderer108(T,scene,fusion){
  function dispose(){clearTiles();outer.visible=false;scene.remove(outer);if(!legacy){scene.fog=oldFog;groundMat.dispose()}if(env)env.dispose();if(infill)infill.dispose()}
  return {update,dispose,stats};
 }
-const api={createFusionRenderer108,clipRect108Fusion:clipRect,outsideRects108:outsideRects,outerPolys108:outerPolys,sourceOutside108:sourceOutside,parsedOutside108:parsedOutside,clipCircle108Fusion:clipCircle};
+const api={createFusionRenderer108,clipRect108Fusion:clipRect,outsideRects108:outsideRects,outerPolys108:outerPolys,sourceOutside108:sourceOutside,parsedOutside108:parsedOutside,clipCircle108Fusion:clipCircle,terrainStyle108Fusion:terrainStyle,terrainColor108Fusion:terrainColor};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 Object.assign(root,api);
 })(typeof globalThis!=='undefined'?globalThis:this);
