@@ -160,7 +160,12 @@ function spawn(type){
  let x,z;
  for(let u of [0,3,-3,5,-5,8,-8,11,-11]){
  let a=m.x+u*sin(angle),b=m.z-u*cos(angle);
- if(fitsVehicle9(type,a,b,angle)&&(offroad?free81(a,b,isBike9(type)?.43:1):usableRoad(a,b,.65))&&fleet.every(v=>v===spawned||Math.hypot(a-v.x,b-v.z)>(isBike9(v.type)&&isBike9(type)?1.13:2.91))){x=a;z=b;break}
+ if(fitsVehicle9(type,a,b,angle)&&(offroad?free81(a,b,isBike9(type)?.43:1):usableRoad(a,b,.65))&&fleet.every(v=>v===spawned||Math.hypot(a-v.x,b-v.z)>(isBike9(v.type)&&isBike9(type)?1.13:2.91))){
+  // V10.9 verifies the complete swept collision footprint at spawn too.
+  // Conservative existing parked vehicle avoidance is kept.
+  if(typeof Handling109!=='undefined'&&fusionActive108()&&!clearance104({type,deck:layer5(a,b,pos.deck)},a,b,angle))continue;
+  x=a;z=b;break
+ }
  }
  if(x===undefined){notice('Cari tempat terbuka untuk memanggil kendaraan');return}
  if(spawned)fleet.splice(fleet.indexOf(spawned),1);
@@ -209,13 +214,15 @@ function perspective(){
 }
 function drive(dt,f,s){
  if(orbit||!vehicle)return;
- if(abs(s)<.12)s=0;if(abs(f)<.12)f=0;
+ const sourceHandling109=typeof Handling109!=='undefined'&&fusionActive108();
+ if(abs(s)<(sourceHandling109?.085:.12))s=0;if(abs(f)<(sourceHandling109?.09:.12))f=0;
  if(f||s||held.Space)pilot=false;
  if(startOff105){pilot=false;f=0}
  if(dropping8){f=s=0;speed=0}
  const v=vehicle,oldSpeed=speed,lastYaw=v.yaw,two=isBike9(v.type),top=models[v.type][3];
+ const handling109=!pilot&&sourceHandling109;
  const ratio=Math.min(1,abs(speed)/top);
- if(!pilot&&passenger101&&f>0)f*=.94;
+ if(!handling109&&!pilot&&passenger101&&f>0)f*=.94;
  // A continuous press stops at zero. A second press at rest selects reverse.
  if(f>=0)brakeLatch81=false;
  else if(speed>0)brakeLatch81=true;
@@ -232,20 +239,21 @@ function drive(dt,f,s){
  const wet=pilot?0:wet104;
  if(stopNow||speed*target<0)slow*=1-.165*wet*ratio;
  const smooth=1-Math.exp(-dt*14);
- throttle106=mix(throttle106,clamp(f,0,1),smooth);
- lever106=mix(lever106,stopNow||f*speed<0?1:0,smooth);
+ if(!handling109){throttle106=mix(throttle106,clamp(f,0,1),smooth);lever106=mix(lever106,stopNow||f*speed<0?1:0,smooth)}
  const response=!s?17:steerValue*s<0?15:(two?12.6:10.9)-4.5*ratio-wet*.7;
- steerValue=mix(steerValue,clamp(s,-1,1),1-Math.exp(-dt*response));
- if(!s&&abs(steerValue)<.001)steerValue=0;
+ if(!handling109){steerValue=mix(steerValue,clamp(s,-1,1),1-Math.exp(-dt*response));if(!s&&abs(steerValue)<.001)steerValue=0;}
  braking=!!stopNow||speed*target<0||pilot&&speed>target+.2;
- if(!pilot&&!stopNow&&speed*target>0&&abs(target-speed)>.15)
+ if(!handling109&&!pilot&&!stopNow&&speed*target>0&&abs(target-speed)>.15)
   slow=clamp(slow-Math.sign(speed)*Math.sin(gradeView81(v))*7.2,1.2,10);
- if(!pilot&&!f&&!stopNow&&abs(speed)>.25){
+ if(!handling109&&!pilot&&!f&&!stopNow&&abs(speed)>.25){
   const grade=Math.sin(gradeView81(v))*Math.sign(speed);
   slow=clamp(slow+grade*7.8,.42,6)
  }
  if(passenger101&&!pilot)slow*=.925;
- speed+=clamp(target-speed,-slow*dt,slow*dt);
+ if(handling109){
+  const q=Handling109.longitudinal({speed,f,dt,type:v.type,top,wet,space:held.Space,latch:brakeLatch81,grade:Handling109.gradeAt(v,surface5),passenger:passenger101,engineOff:startOff105});
+  speed=q.speed;brakeLatch81=q.latch;braking=q.braking;throttle106=mix(throttle106,q.throttle,smooth);lever106=mix(lever106,q.lever,smooth);
+ }else speed+=clamp(target-speed,-slow*dt,slow*dt);
  if(!drag&&cam8!==3){driverAim*=Math.exp(-dt*(abs(speed)>.5?4:0));if(abs(driverAim)<.001)driverAim=0}
  if(pilot){
  let dist=speed*dt;
@@ -273,13 +281,16 @@ function drive(dt,f,s){
  }
  // The rider owns the heading off-road. Tight low-speed turns, calmer at speed.
  if(!leavePorch8){
-  const angular=steering9*[1.83,1.74,1.27,1.24,1.42,1.03,2.03,1.66,1.31][v.type]/(1+ratio*ratio*1.16);
-  v.yaw+=steerValue*dt*angular*(1-.114*wet*ratio)*clamp(speed/(two?2.62:3.8),-1,1)
+  if(handling109){const q=Handling109.steering({value:steerValue,command:s,speed,top,wet,dt,type:v.type,bike:two,scale:steering9});steerValue=q.value;v.yaw+=q.yawDelta}
+  else{const angular=steering9*[1.83,1.74,1.27,1.24,1.42,1.03,2.03,1.66,1.31][v.type]/(1+ratio*ratio*1.16);
+   v.yaw+=steerValue*dt*angular*(1-.114*wet*ratio)*clamp(speed/(two?2.62:3.8),-1,1)}
  }
  let n=Math.ceil(abs(travel)/.15);
  const startClear=n&&clearance104(v,pos.x,pos.z,lastYaw);
- if(startClear&&!clearance104(v,pos.x,pos.z,v.yaw))v.yaw=lastYaw;
- const ok=(x,z)=>(startClear?clearance104(v,x,z,v.yaw):free81(x,z,two?.33:.81))&&
+ if((startClear||handling109&&n)&&!clearance104(v,pos.x,pos.z,v.yaw))v.yaw=lastYaw;
+ // Source mode uses the full swept vehicle footprint even after an invalid
+ // start. Never permit a narrow center-circle fallback through a wall.
+ const ok=(x,z)=>(handling109||startClear?clearance104(v,x,z,v.yaw):free81(x,z,two?.33:.81))&&
   (!pos.deck||deckHeight(z)<.33||distanceTo5(atas,x,z)<(two?2.09:1.65));
  for(let i=0;i<n;i++){
  let u=sin(v.yaw)*travel/n,w=-cos(v.yaw)*travel/n,x=pos.x+u,z=pos.z+w;
@@ -328,6 +339,19 @@ function chase(c){
  }
  let car=vehicle&&!isBike9(vehicle.type),d=vehicle&&cam8===2?(car?4.55:2.47):vehicle&&cam8===3?(car?7.32:5.02):car?(vehicle.type===5?8.8:6.45):vehicle?4.32:3.27;
  let pitch=clamp(pos.pitch+gradeView81(c),-1.24,vehicle?.13:.34),a=sin(pos.yaw)*cos(pitch),b=-cos(pos.yaw)*cos(pitch);
+ if(vehicle&&typeof Handling109!=='undefined'&&fusionActive108()){
+  const baseY=here5()+(car?1.31:1.13),blocked=(x,z,y,r)=>{
+   if(!open81(x,z,r)||hit9(x,z,r,y))return true;
+   if(!occupied(x,z,r))return false;
+   return [[0,0],[r,0],[-r,0],[0,r],[0,-r]].some(([a,b])=>floor81(x+a,z+b)>y-r);
+  };
+  const q=Handling109.chase({x:pos.x,z:pos.z,baseY,yaw:pos.yaw,pitch,distance:d,previousDistance:armDistance,recovery:cameraRecovery,car,terrain:(x,z)=>level(z,x),blocked});
+  armDistance=q.distance;
+  if(q.clear)return {...c,x:q.x,z:q.z,y:q.y,pitch:q.pitch,zoom:innerWidth<innerHeight?.77:.94};
+  // Invalid shoulder anchor: use a safe camera point above the current
+  // floor rather than pushing the camera through a mapped footprint.
+  return {...c,x:pos.x,z:pos.z,y:Math.max(here5()+1.65,floor81(pos.x,pos.z)+.35),pitch:pos.pitch,zoom:innerWidth<innerHeight?.77:.94};
+ }
  for(let u=.5;u<=d;u+=.2)if(hit9(pos.x-u*a,pos.z-u*b,.22,here5()+1-u*sin(pitch))||occupied(pos.x-u*a,pos.z-u*b,.23)&&floor81(pos.x-u*a,pos.z-u*b)>here5()+.92-u*sin(pitch)){d=Math.max(.44,u-.24);break}
  // If the chase arm collapses against a wall, lift it over the roof.
  const tight=vehicle&&d<(car?3.2:1.35);

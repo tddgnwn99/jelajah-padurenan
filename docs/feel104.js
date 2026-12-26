@@ -82,7 +82,7 @@ function dynamics104(dt,v,oldSpeed,turn){
  const bike=isBike9(v.type),load=clamp((speed-oldSpeed)/dt,-12,8);
  const tilt=bike?0:clamp(-turn*speed*(v.type===5?.009:.006),-.069,.069);
  bank104=mix(bank104,tilt,1-Math.exp(-dt*5.3));
- pitchLoad=mix(pitchLoad,load*(bike?.0054:.0031),1-Math.exp(-dt*7.5));
+ pitchLoad=typeof Handling109!=='undefined'&&fusionActive108()?Handling109.pitchLoad({value:pitchLoad,acceleration:load,bike,dt}):mix(pitchLoad,load*(bike?.0054:.0031),1-Math.exp(-dt*7.5));
  kick104=mix(kick104,clamp(velocity8,-.34,.34),1-Math.exp(-dt*14))
 }
 function lens104(c,dt){
@@ -92,8 +92,12 @@ function lens104(c,dt){
  c.zoom*=1-.098*speedFov104;
  if(vehicle){
   const pulse=.0014*sin(townTime*27)*Math.max(0,1-fast*7);
-  c.pitch+=shake104*((tps?.17:.39)*pitchLoad+kick104*.019+pulse);
-  c.y+=shake104*((tps?.38:.32)*bump8+.056*kick104+pulse);
+  if(typeof Handling109!=='undefined'&&fusionActive108()){
+   c.pitch+=shake104*((tps?.08:.24)*pitchLoad+kick104*.008+pulse*.5);
+   // Third-person camera has already been swept against terrain/roof/walls;
+   // do not move it again after the clearance solver. FPS follows suspension.
+   if(!tps)c.y=Math.max(level(c.z,c.x)+.35,c.y+shake104*(.18*bump8+.025*kick104+pulse*.5));
+  }else{c.pitch+=shake104*((tps?.17:.39)*pitchLoad+kick104*.019+pulse);c.y+=shake104*((tps?.38:.32)*bump8+.056*kick104+pulse);}
  }else if(!tps){
   c.pitch+=shake104*(.006*gait*cos(2*bob)-impact9*.18);
   c.y+=shake104*(.024*gait*sin(bob*2)-.52*impact9)
