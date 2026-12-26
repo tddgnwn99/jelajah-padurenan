@@ -138,7 +138,7 @@ function clipLine(a,b,x0,z0,x1,z1){
 const walls={residential:0xb6b19c,house:0xb9aa91,apartments:0xb2bbb7,detached:0xb9aa91,terrace:0xb6b19c,commercial:0x9fabaa,retail:0xbda891,industrial:0x98a7a8,warehouse:0xa0aaa4,school:0xb2b598,mosque:0xd2d0bd,church:0xc7bfb0,yes:0xb6b19c};
 // Generic restrained plaster palette, seeded by source ID, not surveyed paint.
 // Preserve recognizable material variation instead of one continuous beige wall.
-const housePalette=[0xb5b6a2,0x9caaa2,0xbca18b,0xa4ad91,0xb7a3a0,0x9cabb3,0xc6b8a0,0xaaa592,0xa9b9ad,0xb3a38d];
+const housePalette=[0xaaa992,0x8ba6a0,0xb38f7b,0x98a37e,0xae9294,0x899da8,0xc5b79a,0xa89a87,0x97ad99,0xac9279,0x988e81,0xb3b5a0];
 function facadeHex(b){const k=kindKey(b.kind),h=hash(b.id^0x5bc1);return ['house','residential','yes','detached','terrace'].includes(k)?housePalette[Math.min(housePalette.length-1,Math.floor(h*housePalette.length))]:(walls[k]??0xaeb8aa)}
 function hash(id){let n=Math.imul(id>>>0,2654435761);n^=n>>>16;return (n>>>0)/4294967295}
 
@@ -160,9 +160,18 @@ function roofStyle108(b){
  }
  const first=lengths[0]>=lengths[1]?0:1,ring=Array.from({length:4},(_,i)=>p[(first+i)%4]),short=Math.min(lengths[first+1],lengths[(first+3)%4]),rise=Math.min(b.h*.20,short*.28,1.15);
  if(rise<.25)return null;
- return {variant:hash(b.id)>.56?'hip':'gable',ring,rise};
+ const seed=hash(b.id);
+ // A few illustrative flat terrace caps diversify rows of generic houses.
+ // Roof paint and morphology are not asserted as actual surveyed architecture.
+ return {variant:seed<.19?'terrace':seed<.57?'gable':'hip',ring,rise:seed<.19?0:rise};
 }
 
+function wallStyle108(b){
+ // Only eligible estimated residential rectangles get integrated material bands.
+ // Both variants stay exactly on their source wall plane.
+ if(!roofStyle108(b))return 'plain';
+ return hash(b.id^0x19a7)<.54?'plinth':'corner';
+}
 function createEnvironment108(T,raw,height){
  if(typeof height!=='function')throw Error('Fungsi elevasi belum tersedia untuk lingkungan');
  const env=raw?.tiles instanceof Map&&raw.stats&&typeof raw.colorAt==='function'?raw:parse(raw);
@@ -184,23 +193,26 @@ function createEnvironment108(T,raw,height){
   function fork(ex,ey,ez){
    for(let i=0;i<3;i++){const a=i*Math.PI*2/3,b=(i+1)*Math.PI*2/3;quad(pt(driftX+Math.cos(a)*.065,h*.45,driftZ+Math.sin(a)*.065),pt(ex+Math.cos(a)*.025,ey,ez+Math.sin(a)*.025),pt(ex+Math.cos(b)*.025,ey,ez+Math.sin(b)*.025),pt(driftX+Math.cos(b)*.065,h*.45,driftZ+Math.sin(b)*.065),bark)}
   }
-  // Rounded ellipsoid lobes: two intermediate rings and top/bottom caps;
-  // 8 sides x 4 triangles = 32 triangles / 96 vertices per lobe.
+  // Rounded multi-ring ellipsoid lobes: variable silhouette, intermediate
+  // equator and two narrower rings. Source-sized trees use 10 angles; small
+  // optional illustrative roadside trees use 8 to limit mobile geometry.
+  // Each lobe is n*6 triangles (18*n vertices), still batched in one mesh.
   function lobe(cx,cy,cz,rx,ry,rz,idx){
-   const n=8,rot=hash(id^Math.imul(idx+1,7919))*Math.PI*2,A=[],B=[];
-   for(let i=0;i<n;i++){const a=rot+i*Math.PI*2/n,wig=.91+hash(id^Math.imul(i+1,43)^Math.imul(idx+1,719))*.18;
-    A.push(pt(cx+Math.cos(a)*rx*.84*wig,cy-ry*.48,cz+Math.sin(a)*rz*.84*wig));
-    B.push(pt(cx+Math.cos(a)*rx*.92*wig,cy+ry*.38,cz+Math.sin(a)*rz*.92*wig));
+   const n=small?8:10,rot=hash(id^Math.imul(idx+1,7919))*Math.PI*2,A=[],B=[],C=[];
+   for(let i=0;i<n;i++){const a=rot+i*Math.PI*2/n,wig=.91+hash(id^Math.imul(i+1,43)^Math.imul(idx+1,719))*.18,wig2=.93+hash(id^Math.imul(i+1,97)^Math.imul(idx+1,331))*.14;
+    A.push(pt(cx+Math.cos(a)*rx*.76*wig,cy-ry*.61,cz+Math.sin(a)*rz*.76*wig));
+    B.push(pt(cx+Math.cos(a+.06)*rx*wig2,cy+ry*.02,cz+Math.sin(a+.06)*rz*wig2));
+    C.push(pt(cx+Math.cos(a+.1)*rx*.75*wig,cy+ry*.65,cz+Math.sin(a+.1)*rz*.75*wig));
    }
-   const bottom=pt(cx,cy-ry,cz),top=pt(cx,cy+ry,cz),lo=color(leafBase,.72+hash(id^Math.imul(idx+1,313))*.14),mid=color(leafBase,.89+hash(id^Math.imul(idx+1,271))*.15),hi=color(leafBase,1.02+hash(id^Math.imul(idx+1,191))*.14);
-   for(let i=0;i<n;i++){const j=(i+1)%n;tri(bottom,A[i],A[j],lo);quad(A[i],B[i],B[j],A[j],mid);tri(B[j],B[i],top,hi)}
+   const bottom=pt(cx,cy-ry,cz),top=pt(cx,cy+ry,cz),lo=color(leafBase,.71+hash(id^Math.imul(idx+1,313))*.15),mid=color(leafBase,.90+hash(id^Math.imul(idx+1,271))*.15),hi=color(leafBase,1.03+hash(id^Math.imul(idx+1,191))*.12);
+   for(let i=0;i<n;i++){const j=(i+1)%n;tri(bottom,A[i],A[j],lo);quad(A[i],B[i],B[j],A[j],mid);quad(B[i],C[i],C[j],B[j],mid);tri(C[j],C[i],top,hi)}
   }
   // 3 rounded side lobes + crown, all within visual clearance radius.
   for(let j=0;j<3;j++){const a=seed*Math.PI*2+j*Math.PI*2/3,dx=Math.cos(a)*radius*.43,dz=Math.sin(a)*radius*.43;
    const cy=h*(.70+hash(id^Math.imul(j+1,113))*.08);fork(dx,cy-.25,dz);lobe(dx,cy,dz,radius*.66,h*.20,radius*.66,j)}
   lobe(driftX,h*.86,driftZ,radius*.60,h*.20,radius*.58,3);
  }
- const TREE_VERTICES=30+3*18+4*96;
+ const TREE_VERTICES=30+3*18+4*180,SMALL_TREE_VERTICES=30+3*18+4*144;
  // Optional reusable pole symbol for explicit inferred-only roadside layer.
  // Tapered six-sided concrete shaft and short unconnected arm; no fake wires.
  const POLE_VERTICES=36+18+36;
@@ -227,31 +239,50 @@ function createEnvironment108(T,raw,height){
    // Source footprint conflicts with legal driveable road centerline: never
    // render an opaque obstacle across the tested graph. Retain source record.
    if(b.flags&8)continue;
-   const p=b.p,n=p.length,style=roofStyle108(b);
+   const p=b.p,n=p.length,style=roofStyle108(b),wallStyle=wallStyle108(b);
    let roof=[];
    if(!style){
     try{roof=T.ShapeUtils.triangulateShape(p.map(v=>new T.Vector2(v[0]-b.cx,v[1]-b.cz)),[])}catch(e){env.stats.triangulationFailures++;continue}
     if(!Array.isArray(roof)||roof.length!==n-2||roof.some(t=>t.length!==3||t.some(i=>!Number.isInteger(i)||i<0||i>=n))){env.stats.triangulationFailures++;continue}
    }
-   if(!available(6*n+(style?18:3*roof.length))){env.stats.droppedBuildings++;continue}
+   if(!available((wallStyle==='plain'?6:12)*n+(style?(style.variant==='terrace'?30:18):3*roof.length))){env.stats.droppedBuildings++;continue}
    const base=p.map(v=>height(v[0],v[1]));
    if(!base.every(Number.isFinite)){env.stats.badTerrainBuildings++;continue}
    // Height cap remains exactly the source/estimated conservative top.
    const top=Math.max(...base)+b.h,eave=top-(style?.rise||0),cf=facadeHex(b),seed=hash(b.id);
-   const tone=.92+seed*.08,roofBase=style?(seed<.48?0x956954:seed<.72?0x7c7b72:0x78888a):['industrial','warehouse','commercial'].includes(kindKey(b.kind))?0x7c898d:['school','apartments'].includes(kindKey(b.kind))?0x989382:0x847e74,roofColor=color(roofBase,.93+seed*.13);
+   const tone=.92+seed*.08,roofBase=style?(style.variant==='terrace'?0x96948a:seed<.48?0x96634a:seed<.72?0x797a71:0x71878a):['industrial','warehouse','commercial'].includes(kindKey(b.kind))?0x7c898d:['school','apartments'].includes(kindKey(b.kind))?0x989382:0x847e74,roofColor=color(roofBase,.93+seed*.13);
    for(let i=0;i<n;i++){const j=(i+1)%n,a=p[i],c=p[j],side=.93+.07*Math.sin(Math.atan2(c[1]-a[1],c[0]-a[0])+1.4),low=color(cf,tone*side*.78),high=color(cf,tone*side);
     const A=[a[0],base[i]-.10,a[1]],B=[a[0],eave,a[1]],C=[c[0],eave,c[1]],D=[c[0],base[j]-.10,c[1]];
-    triColors(A,B,C,[low,high,high]);triColors(A,C,D,[low,high,low]);
+    if(wallStyle==='plinth'){
+     // Integrated two-tone plaster base; contiguous triangles, no z fight.
+     const h0=Math.min(eave-.2,base[i]+clamp(b.h*.13,.24,.42)),h1=Math.min(eave-.2,base[j]+clamp(b.h*.13,.24,.42)),E=[a[0],h0,a[1]],F=[c[0],h1,c[1]],foundation=color(cf,tone*side*.60);
+     tri(A,E,F,foundation);tri(A,F,D,foundation);
+     triColors(E,B,C,[low,high,high]);triColors(E,C,F,[low,high,low]);
+    }else if(wallStyle==='corner'){
+     // Narrow corner pilaster paint band, on the original wall plane.
+     // An actual mapped building boundary becomes legible without an overhang.
+     const L=Math.hypot(c[0]-a[0],c[1]-a[1]),t=clamp(.15/L,.012,.08),x=a[0]+(c[0]-a[0])*t,z=a[1]+(c[1]-a[1])*t,bot=base[i]+(base[j]-base[i])*t-.10,E=[x,bot,z],F=[x,eave,z],trim=color(cf,tone*side*.69);
+     tri(A,B,F,trim);tri(A,F,E,trim);triColors(E,F,C,[low,high,high]);triColors(E,C,D,[low,high,low]);
+    }else{triColors(A,B,C,[low,high,high]);triColors(A,C,D,[low,high,low])}
    }
    if(style){
-    const [a,b0,c,d]=style.ring,mid=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],m0=mid(a,d,.5),m1=mid(b0,c,.5),hip=style.variant==='hip',r0=hip?mid(m0,m1,.25):m0,r1=hip?mid(m0,m1,.75):m1;
-    const P=(q,y)=>[q[0],y,q[1]],A=P(a,eave),B=P(b0,eave),C=P(c,eave),D=P(d,eave),R0=P(r0,top),R1=P(r1,top);
+    const [a,b0,c,d]=style.ring,mid=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+    const P=(q,y)=>[q[0],y,q[1]],A=P(a,eave),B=P(b0,eave),C=P(c,eave),D=P(d,eave);
     const roofTri=(a,b,c,col)=>{if((b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])>0)[b,c]=[c,b];tri(a,b,c,col)};
-    roofTri(A,B,R1,roofColor);roofTri(A,R1,R0,roofColor);
-    const shadeRoof=color(roofBase,(.87+seed*.26)*.91);
-    roofTri(D,R0,R1,shadeRoof);roofTri(D,R1,C,shadeRoof);
-    if(hip){roofTri(D,A,R0,shadeRoof);roofTri(B,C,R1,roofColor)}
-    else{const gable=color(cf,tone*.93);tri(D,R0,A,gable);tri(B,R1,C,gable)}
+    if(style.variant==='terrace'){
+     // Colored perimeter fascia and flat deck, exact original rectangle.
+     // No inset collision or added parapet height is fabricated.
+     const ring=style.ring,center=ring.reduce((v,p)=>[v[0]+p[0]/4,v[1]+p[1]/4],[0,0]),inner=ring.map(p=>P(mid(p,center,.10),top)),outer=ring.map(p=>P(p,top)),fascia=color(roofBase,.76);
+     for(let k=0;k<4;k++){const j=(k+1)%4;roofTri(outer[k],outer[j],inner[j],fascia);roofTri(outer[k],inner[j],inner[k],fascia)}
+     roofTri(inner[0],inner[1],inner[2],roofColor);roofTri(inner[0],inner[2],inner[3],roofColor);
+    }else{
+     const m0=mid(a,d,.5),m1=mid(b0,c,.5),hip=style.variant==='hip',r0=hip?mid(m0,m1,.25):m0,r1=hip?mid(m0,m1,.75):m1,R0=P(r0,top),R1=P(r1,top);
+     roofTri(A,B,R1,roofColor);roofTri(A,R1,R0,roofColor);
+     const shadeRoof=color(roofBase,(.93+seed*.13)*.87);
+     roofTri(D,R0,R1,shadeRoof);roofTri(D,R1,C,shadeRoof);
+     if(hip){roofTri(D,A,R0,shadeRoof);roofTri(B,C,R1,roofColor)}
+     else{const gable=color(cf,tone*.93);tri(D,R0,A,gable);tri(B,R1,C,gable)}
+    }
     result.illustrativeRoofs++;
    }else{
     for(const ijk of roof){let [a,b,c]=ijk.map(i=>p[i]);if(orient(a,b,c)>0)[b,c]=[c,b];tri([a[0],top,a[1]],[b[0],top,b[1]],[c[0],top,c[1]],roofColor)}
@@ -381,7 +412,7 @@ function createEnvironment108(T,raw,height){
     }return true;
    };
    for(let i=0;i<16;i++)for(let j=0;j<16;j++){
-    if(!enough(TREE_VERTICES)||result.forestDecorations>=18)break;
+    if(!enough(SMALL_TREE_VERTICES)||result.forestDecorations>=18)break;
     const id=(tx*73856093)^(tz*19349663)^(i*83492791)^(j*15279),seed=hash(id),px=tx*SIZE+16*i+4+seed*8,pz=tz*SIZE+16*j+4+hash((seed*4294967295)|0)*8;
     if(Math.hypot(px-x,pz-z)>R||env.colorAt(px,pz)!==0x78956d||!clearBuilding(px,pz)||isClear(px,pz,2.5)!==true)continue;
     const y=height(px,pz);if(!Number.isFinite(y))continue;
@@ -400,7 +431,7 @@ function createEnvironment108(T,raw,height){
  // values), optionally expose a less desaturated visual material palette.
  const styleMap={0x78956d:0x688950,0x8ca27b:0x839867,0xa4b38a:0x92a675,0xb2ba91:0xa4b584,0xa4b78d:0x97b17d,0xc0b690:0xb5aa80,0x849b83:0x789179,0xb8baa7:0xb3b29b,0xb4b0a1:0xaaa99b,0xa4b0aa:0x9ca9a6,0x9eaa91:0x95a184};
  const styleColorAt=(x,z)=>{const c=env.colorAt(x,z);return styleMap[c]??c};
- return {...env,styleColorAt,addTile,addNearDetail,treeSymbolVertices:TREE_VERTICES,poleSymbolVertices:POLE_VERTICES,appendTreeSymbol:(x,z,y,id,tri,quad)=>roundedTree(x,z,y,id,tri,quad,true),appendPoleSymbol:poleSymbol,dispose:()=>{material.dispose();detailMaterial.dispose()}};
+ return {...env,styleColorAt,addTile,addNearDetail,treeSymbolVertices:SMALL_TREE_VERTICES,poleSymbolVertices:POLE_VERTICES,appendTreeSymbol:(x,z,y,id,tri,quad)=>roundedTree(x,z,y,id,tri,quad,true),appendPoleSymbol:poleSymbol,dispose:()=>{material.dispose();detailMaterial.dispose()}};
 }
 async function loadEnvironment108(path='data108/environment.json.gz'){
  const response=await fetch(path);if(!response.ok)throw Error('Lingkungan OSM belum tersedia (HTTP '+response.status+')');
@@ -412,7 +443,7 @@ async function loadEnvironment108(path='data108/environment.json.gz'){
  const raw=JSON.parse(new TextDecoder().decode(buf));if(raw.format!=='padurenan-environment-v1')throw Error('Format lingkungan OSM tidak valid');
  return raw;
 }
-const API={loadEnvironment108,createEnvironment108,parseEnvironment108:parse,polygon108:polygon,clipLine108:clipLine,roofStyle108};
+const API={loadEnvironment108,createEnvironment108,parseEnvironment108:parse,polygon108:polygon,clipLine108:clipLine,roofStyle108,wallStyle108};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 Object.assign(root,API);
 })(typeof globalThis!=='undefined'?globalThis:this);
