@@ -3,7 +3,7 @@
  * footprints, landmarks, imagery or surveyed vegetation. All source OSM roads,
  * terrain and footprint records remain untouched. User can disable this layer. */
 (function(root){
-const SIZE=256,R=50,LIMIT=16000,PLANT_RESERVE=4200;
+const SIZE=256,R=50,LIMIT=16000,PLANT_RESERVE=4200,HOUSE_VERTICES=156,HOUSE_BUDGET=4600;
 // Existing mapped land-use palette (environment108.js). Excludes wetland,
 // cemetery, farmland and developed classes; no invented plant species/crops.
 const GREEN=new Set([0x78956d,0x8ca27b,0xa4b38a,0xb2ba91,0xa4b78d]);
@@ -23,7 +23,7 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
   return {distance:Number.isFinite(p.d)?p.d:Math.hypot(x-p.x,z-p.z),x:p.x,z:p.z,dx:e.dx/len,dz:e.dz/len};
  };
  function add(group,x,z){
-  const stat={houses:0,trees:0,poles:0,grassClumps:0,bushes:0,vergeClumps:0,plantVertices:0,vertices:0,rejectedRoad:0,rejectedSource:0,rejectedLanduse:0,rejectedInfill:0};
+  const stat={houses:0,trees:0,poles:0,grassClumps:0,bushes:0,vergeClumps:0,plantVertices:0,vertices:0,rejectedRoad:0,rejectedSource:0,rejectedLanduse:0,rejectedInfill:0,roadsideStones:0,propVertices:0};
   if(!Number.isFinite(x+z))return stat;
   const P=[],K=[],placed=[];
   const enough=n=>P.length/3+n<=LIMIT;
@@ -46,7 +46,7 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
    }
   }
   grid(11,2701,(X,Z,seed,i,j)=>{
-   if(!enough(96)||stat.houses>=45||!mappedZone(X,Z)){stat.rejectedLanduse++;return}
+   if(!enough(HOUSE_VERTICES)||(stat.houses+1)*HOUSE_VERTICES>HOUSE_BUDGET||stat.houses>=45||!mappedZone(X,Z)){stat.rejectedLanduse++;return}
    const road=getRoad(X,Z);if(!road||road.distance>24||road.distance<4)return;
    const w=4.2+seed*1.6,d=4.1+hash(i,j,2704)*1.8,r=Math.hypot(w,d)/2;
    if(!roadClear(X,Z,r+.7)){stat.rejectedRoad++;return}
@@ -69,15 +69,27 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
    quad(pt(-w/2,0,ridge),pt(w/2,0,ridge),pt(w/2,d/2,eave),pt(-w/2,d/2,eave),roof);
    tri(pt(-w/2,-d/2,eave),pt(-w/2,0,ridge),pt(-w/2,d/2,eave),wall);
    tri(pt(w/2,d/2,eave),pt(w/2,0,ridge),pt(w/2,-d/2,eave),wall);
-   // Road-facing door and windows; stylized flat trim, never modeled from photos.
-   const panel=(a,b,y0,y1,off,c)=>quad(pt(a,d/2+off,y0),pt(a,d/2+off,y1),pt(b,d/2+off,y1),pt(b,d/2+off,y0),c);
-   panel(-.49,.49,ground+.04,ground+2.13,.021,trim);
-   panel(-.41,.41,ground+.06,ground+2.04,.025,door);
+   // Road-facing doors/windows are a partition of ONE plane, not overlapping
+   // flat trim and inset leaf quads. Use a larger wall offset for shallow
+   // oblique camera/depth-buffer precision; every neighboring panel shares
+   // boundaries only, including the center window mullion.
+   const faceOff=.058;
+   const panel=(a,b,y0,y1,c)=>quad(pt(a,d/2+faceOff,y0),pt(a,d/2+faceOff,y1),pt(b,d/2+faceOff,y1),pt(b,d/2+faceOff,y0),c);
+   const frame=(a,b,y0,y1,border,c)=>{
+    const l=a+border,r=b-border,bottom=y0+border,top=y1-border;
+    // Sides occupy the full vertical span; top/bottom are between them.
+    panel(a,l,y0,y1,c);panel(r,b,y0,y1,c);panel(l,r,y0,bottom,c);panel(l,r,top,y1,c);
+    return {l,r,bottom,top};
+   };
+   const f=frame(-.49,.49,ground+.04,ground+2.13,.075,trim);
+   panel(f.l,f.r,f.bottom,f.top,door);
    for(const side of [-1,1]){
-    const a=side*w*.29;
-    panel(a-.46,a+.46,ground+.96,ground+1.94,.021,trim);
-    panel(a-.39,a+.39,ground+1.04,ground+1.86,.025,window);
-    panel(a-.021,a+.021,ground+1.04,ground+1.86,.028,trim);
+    const a=side*w*.29,F=frame(a-.46,a+.46,ground+.96,ground+1.94,.072,trim);
+    // Split the glazing around the mullion; no glazing hidden beneath it.
+    const mid=(F.l+F.r)*.5,m=.022;
+    panel(F.l,mid-m,F.bottom,F.top,window);
+    panel(mid-m,mid+m,F.bottom,F.top,trim);
+    panel(mid+m,F.r,F.bottom,F.top,C(0x647477,.91+seed*.15));
    }
    placed.push({x:X,z:Z,r:r+.5});stat.houses++;
   });
@@ -118,6 +130,38 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
    }
    placed.push({x:X,z:Z,r:r+.3});
   });
+  // A few small, generic low roadside stone groups in mapped residential /
+  // commercial verge gaps. Neither a sidewalk network nor a surveyed object:
+  // optional decoration only, never a source map feature or collision body.
+  // Stay clear of the actual road strip and existing building/tree/prop buffers.
+  const propStart=P.length/3;
+  grid(6.8,16801,(X,Z,seed,i,j)=>{
+   if(stat.roadsideStones>=17||P.length/3-propStart>=1020||!mappedZone(X,Z)||seed<.38||!enough(60))return;
+   const road=getRoad(X,Z),r=.82;
+   if(!road||road.distance<3||road.distance>9.5||water(X,Z))return;
+   if(![[-r,0],[r,0],[0,-r],[0,r]].every(([a,b])=>mappedZone(X+a,Z+b)))return;
+   if(!roadClear(X,Z,r+.22)){stat.rejectedRoad++;return}
+   if(!clearSource(X,Z,r+.35)){stat.rejectedSource++;return}
+   if(!clearPlaced(X,Z,r+.2)){stat.rejectedInfill++;return}
+   const by=height(X,Z),sides=[[r,0],[-r,0],[0,r],[0,-r]].map(([a,b])=>height(X+a,Z+b));
+   if(![by,...sides].every(Number.isFinite)||Math.max(...sides.map(v=>Math.abs(v-by)))>.26)return;
+   const turn=Math.atan2(road.dz,road.dx),ux=Math.cos(turn),uz=Math.sin(turn);
+   const stoneColor=C(seed<.55?0xa89e89:0xb7ac98,.88+seed*.15);
+   for(let j0=0;j0<2;j0++){
+    const shift=(j0?1:-1)*(.26+hash(i,j,16810)*.09),cx=X+ux*shift,cz=Z+uz*shift;
+    const base=height(cx,cz);if(!Number.isFinite(base))continue;
+    const w=.12+hash(i,j,16820+j0)*.08,H=.075+hash(i,j,16830+j0)*.065,A=[],B=[];
+    const angle=turn+hash(i,j,16840+j0);
+    for(let k=0;k<4;k++){const a=angle+k*Math.PI/2;
+     const vx=Math.cos(a),vz=Math.sin(a);
+     A.push([cx+vx*w,base+.008,cz+vz*w]);B.push([cx+vx*w*.7,base+H,cz+vz*w*.7]);
+    }
+    for(let k=0;k<4;k++){const l=(k+1)%4;quad(A[k],A[l],B[l],B[k],C(seed<.55?0xa89e89:0xb7ac98,.75+.08*k))}
+    quad(B[0],B[1],B[2],B[3],stoneColor);
+   }
+   placed.push({x:X,z:Z,r});stat.roadsideStones++;
+  });
+  stat.propVertices=P.length/3-propStart;
   // Fine, low vegetation only. Exact plant positions, colors and species
   // remain explicitly illustrative; sourced green land-use is required for
   // bushes. Unclassified roadside verges get small sparse grass only.
@@ -151,7 +195,7 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
    if(bush&&stat.bushes>=38)continue;
    if(!bush&&stat.grassClumps>=280)continue;
    if(verge&&stat.vergeClumps>=55)continue;
-   const radius=bush?1.05:verge?.44:.72,needed=bush?108:18;
+   const radius=bush?1.05:verge?.44:.72,needed=bush?108:36;
    if(!enough(needed))continue;
    if(!sameLand(q,radius)){stat.rejectedLanduse++;continue}
    if(!roadClear(X,Z,radius+.18)){stat.rejectedRoad++;continue}
@@ -179,13 +223,20 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
     stat.bushes++;
    }else{
     const base=verge?0x7e9c57:[0x87a45b,0x698b43,0x9fa662,0x74984d][Math.min(3,Math.floor(seed*4))];
-    for(let v=0;v<6;v++){
+    // Four bent, tapered blades: lower quad + pointed top triangle each.
+    // Stronger base/top color separation matches the source stylized foliage.
+    // The 36-vertex budget buys silhouette instead of making a dense field
+    // of identical upright triangles. World-grid seed retains stable shape.
+    for(let v=0;v<4;v++){
      const a=hash(i,j,20900+v)*Math.PI*2,s=hash(i,j,20910+v);
-     const cx=X+Math.cos(a)*radius*.38*s,cz=Z+Math.sin(a)*radius*.38*s;
+     const dx=Math.cos(a),dz=Math.sin(a),nx=-dz,nz=dx;
+     const cx=X+dx*radius*.38*s,cz=Z+dz*radius*.38*s;
      const by=height(cx,cz);if(!Number.isFinite(by))continue;
-     const w=(verge?.045:.065)*(1+s*.6),h=(verge?.22:.36)+s*(verge?.14:.31);
-     const lean=radius*(.13+s*.12),vx=-Math.sin(a)*w,vz=Math.cos(a)*w;
-     tri([cx+vx,by+.022,cz+vz],[cx-vx,by+.022,cz-vz],[cx+Math.cos(a)*lean,by+h,cz+Math.sin(a)*lean],C(base,.77+s*.38));
+     const w=(verge?.045:.065)*(1+s*.6),h=(verge?.22:.36)+s*(verge?.14:.31),lean=radius*(.21+s*.14);
+     const A=[cx+nx*w,by+.022,cz+nz*w],B=[cx-nx*w,by+.022,cz-nz*w];
+     const L=[cx+dx*lean*.36+nx*w*.58,by+h*.51,cz+dz*lean*.36+nz*w*.58],R=[cx+dx*lean*.36-nx*w*.58,by+h*.51,cz+dz*lean*.36-nz*w*.58];
+     quad(A,B,R,L,C(base,.65+s*.26));
+     tri(L,R,[cx+dx*lean,by+h,cz+dz*lean],C(base,.94+s*.26));
     }
     stat.grassClumps++;if(verge)stat.vergeClumps++;
    }
@@ -197,7 +248,7 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
   if(P.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3));g.computeVertexNormals();const mesh=new T.Mesh(g,mat);mesh.name='inferred-scenic-decorations';group.add(mesh)}
   stat.vertices=P.length/3;return stat;
  }
- return {add,dispose:()=>mat.dispose(),description:'Dekorasi ilustratif opsional: posisi pohon/tiang, grass dan semak perkiraan; vegetasi rendah mengikuti kelas lahan hijau atau verge kecil di dekat jalan OSM. Bukan bangunan, spesies atau landmark terpetakan.'};
+ return {add,dispose:()=>mat.dispose(),description:'Dekorasi ilustratif opsional: posisi pohon/tiang, rumput, semak dan batu verge perkiraan; vegetasi rendah mengikuti kelas lahan hijau atau verge kecil di dekat jalan OSM. Bukan bangunan, spesies atau landmark terpetakan.'};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createInfill108};
 root.createInfill108=createInfill108;
