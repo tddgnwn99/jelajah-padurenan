@@ -118,28 +118,35 @@ def make_grid(paths, output):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path.home()/"Downloads"/"Padurenan-108-data")
+    parser.add_argument("--roads-only", action="store_true", help="No DEM download or rasterio needed; unknown grades stay null")
+    parser.add_argument("--grades", type=Path, help="Explicit visual grade anchors JSON with evidence for verified OSM segment IDs")
     args=parser.parse_args()
     if not shutil.which("node"):
         raise RuntimeError("Install Node.js 20+ and reopen PowerShell first.")
-    import rasterio
-    print("Rasterio", rasterio.__version__, flush=True)
+    if not args.roads_only:
+        import rasterio
+        print("Rasterio", rasterio.__version__, flush=True)
     out=args.output.expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
     osm=out/"osm.json"
     fetch(OVERPASS,osm,urllib.parse.urlencode({"data":QUERY}).encode())
     check_osm(read_json(osm))
-    paths = [out/(n+".tif") for n in TILES]
-    for url,path in zip(URLS,paths):
-        fetch(url,path)
     grid=out/"dem-grid.json"
-    make_grid(paths, grid)
+    if not args.roads_only:
+        paths = [out/(n+".tif") for n in TILES]
+        for url,path in zip(URLS,paths):
+            fetch(url,path)
+        make_grid(paths, grid)
     candidate=out/"candidate.json"
-    subprocess.run(["node",str(Path(__file__).resolve().with_name("import108.cjs")),str(osm),str(grid),str(candidate)],check=True)
+    command=["node",str(Path(__file__).resolve().with_name("import108.cjs")),str(osm),"--roads-only" if args.roads_only else str(grid),str(candidate)]
+    if args.grades:
+        command.append(str(args.grades.resolve()))
+    subprocess.run(command,check=True)
     coverage=read_json(candidate)["coverage"]
     if not coverage["activationBlocked"]:
         raise RuntimeError("Unexpected importer status")
     manifest={"center":CENTER,"query":QUERY,"endpoint":OVERPASS,"rawOsmSHA256":digest(osm),
-              "gridSHA256":digest(grid),"candidateSHA256":digest(candidate),"coverage":coverage}
+              "gridSHA256":None if args.roads_only else digest(grid),"candidateSHA256":digest(candidate),"coverage":coverage}
     save_json(out/"manifest.json",manifest)
     print(f"Candidate files: {out} (NOT a playable release; activation blocked)",flush=True)
     counts=coverage["counts"]
