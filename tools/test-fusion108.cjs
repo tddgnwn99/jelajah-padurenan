@@ -7,6 +7,7 @@ const base='http://127.0.0.1:8765/index.html';
  try{
   for(const [name,viewport,hasTouch] of [['desktop',{width:1280,height:800},false],['mobile',{width:844,height:390},true]]){
    const context=await browser.newContext({viewport,hasTouch,isMobile:hasTouch,deviceScaleFactor:1}),page=await context.newPage(),faults=[],requests=[];
+   await context.addInitScript(()=>localStorage.setItem('padurenan-mobile109','classic'));
    page.on('pageerror',e=>faults.push(String(e)));page.on('response',res=>{if(res.status()>=400&&!res.url().includes('favicon.ico'))faults.push('HTTP '+res.status()+' '+res.url())});
    page.on('console',msg=>{if(msg.type()==='error'&&!msg.location().url.includes('favicon.ico')&&!msg.text().includes('favicon.ico'))faults.push(msg.text())});
    page.on('request',r=>requests.push(r.url()));
