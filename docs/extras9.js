@@ -243,7 +243,7 @@ function setup9(){
  $('#take9').onclick=()=>setPhoto9(true);$('#close9').onclick=()=>setPhoto9(false);
  $('#lens9').oninput=()=>dirty=true;$('#save9').onclick=()=>shutter9=dirty=true;
  $('#fleet9').onclick=()=>{
-  park();spawned=null;fleet.splice(0,fleet.length,...parked9.map(v=>({...v})));
+  park();spawned=null;fleet.splice(0,fleet.length,...parked9.map(v=>({...v})));if(fusionActive108())initializeFleet108();
   hide();dirty=true;updateUI();notice('Kendaraan sudah kembali ke tempat awal')
  };
  const btn=$('#run9');
