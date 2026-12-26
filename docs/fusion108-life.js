@@ -8,14 +8,37 @@ const km=new Set(['residential','living_street','unclassified','service','tertia
 const hash=n=>{n=Math.imul((n|0)^0x73a9f1,0x27d4eb2d);n^=n>>>15;return (n>>>0)/4294967296};
 const motor=e=>!(e.flags&12)&&km.has(e.kind)&&e.width>=3.6&&e.length>.7;
 const allowed=(e,dir)=>motor(e)&&!(e.flags&(dir===1?2:1));
+// Compact real-model traffic only on wide legal OSM edges; no car traffic
+// is asserted for the real location. Widths are the source import's estimates.
+const carMotor=e=>motor(e)&&e.width>=6.6&&e.length>=3.2&&!['service','living_street'].includes(e.kind);
+const carAllowed=(e,dir)=>carMotor(e)&&!(e.flags&(dir===1?2:1));
+const isMotor=a=>a.kind==='bike'||a.kind==='car';
+const carTypes=[4,3]; // existing Brio, Angkot model indices
+const dims={0:[.98,.34],1:[1,.35],2:[2.097,.83],3:[1.89,.79],4:[1.905,.84],5:[3,1.01],6:[.91,.335],7:[.97,.367],8:[2.198,.865]};
+// Conservative covering discs for the entire rectangular body, not just the car
+// center: each strip between sample centers is covered out to the corners.
+function vehicleDiscs(p,type){
+ const [L,w]=dims[type]||dims[5],half=w+.07,n=Math.max(2,Math.ceil(2*L/.76)),step=2*L/n,r=hypot(half,step/2);
+ const dx=Math.sin(p.yaw),dz=-Math.cos(p.yaw),discs=[];
+ for(let k=0;k<=n;k++){const u=-L+k*step;discs.push({x:p.x+dx*u,z:p.z+dz*u,r})}
+ return discs
+}
+function discsOverlap(A,B,margin=0){
+ return A.some(a=>B.some(b=>hypot(a.x-b.x,a.z-b.z)<a.r+b.r+margin))
+}
+const actorDiscs=a=>a.kind==='car'?vehicleDiscs(a,a.type):[{x:a.x,z:a.z,r:a.kind==='bike'?.76:.27}];
+function fleetDiscs(a){
+ if(Number.isFinite(a.yaw)&&dims[a.type])return vehicleDiscs(a,a.type);
+ const [L,w]=dims[a.type]||dims[5];return [{x:a.x,z:a.z,r:hypot(L,w)+.1}]
+}
 const footEligible=e=>!(e.flags&12)&&km.has(e.kind)&&e.width>=1.8&&e.length>=8;
 const angle=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
-function roadPose(e,t,dir){
+function roadPose(e,t,dir,car=false){
  const yaw=Math.atan2(e.dx*dir,-e.dz*dir);
  // Indonesia drives left, but widths are estimated; taper offset to the
  // actual shared graph node when turning. This is visual lane placement.
- const taper=clamp(Math.min(t,1-t)*e.length/2.6,0,1);
- const off=-Math.min(1.1,Math.max(0,e.width*.5-.83),e.width*.23)*taper;
+ const taper=clamp(Math.min(t,1-t)*e.length/(car?3.8:2.6),0,1);
+ const off=-Math.min(car?1.7:1.1,Math.max(0,e.width*.5-(car?1.28:.83)),e.width*.23)*taper;
  return {x:e.ax+e.dx*t+Math.cos(yaw)*off,z:e.az+e.dz*t+Math.sin(yaw)*off,yaw};
 }
 function vergePose(e,t,dir,side){
@@ -33,23 +56,37 @@ function localEdges(net,x,z,r){
  return list
 }
 function create(fusion,options={}){
- const actors=[],stats={bikes:0,walkers:0,spawned:0,removed:0,transitions:0,blocked:0,updates:0,checks:0,cap:0};
+ const actors=[],stats={bikes:0,cars:0,walkers:0,spawned:0,removed:0,transitions:0,blocked:0,updates:0,checks:0,cap:0};
  let seq=0,delay=0,last={x:NaN,z:NaN},worldTick=0,revision=0;
  const retain=options.retained||(()=>false);
  const near=(a,b,r)=>hypot(a.x-b.x,a.z-b.z)<r;
- const actorRadius=a=>a.kind==='bike'?.76:.27;
+ const actorRadius=a=>a.kind==='car'?3:a.kind==='bike'?.76:.27;
  const safe=(p,r,kind)=>{stats.checks++;
   if(!fusion.open(p.x,p.z,r)||retain(p.x,p.z,r))return false;
   return kind==='bike'?fusion.usableRoad(p.x,p.z,r):fusion.roadClear(p.x,p.z,r);
  };
- function occupied(p,r,ignore,ctx,buffer=0){
-  const a=ctx.player;if(a&&near(p,a,r+(a.radius||.6)+buffer))return true;
-  if((ctx.fleet||[]).some(q=>near(p,q,r+(q.type===5?2.4:q.type===4||q.type===8||q.type===3?1.8:.85)+.12)))return true;
-  return actors.some(v=>v!==ignore&&near(p,v,r+actorRadius(v)+Math.min(buffer,.23)))
+ function occupied(p,r,ignore,ctx,buffer=0,body=null){
+  const probes=body||[{x:p.x,z:p.z,r}],a=ctx.player;
+  if(a&&near(p,a,r+(a.radius||.6)+3+buffer)&&discsOverlap(probes,[{x:a.x,z:a.z,r:a.radius||.6}],buffer))return true;
+  if((ctx.fleet||[]).some(q=>near(p,q,r+4)&&discsOverlap(probes,fleetDiscs(q),.12)))return true;
+  return actors.some(v=>v!==ignore&&near(p,v,r+actorRadius(v)+.25)&&discsOverlap(probes,actorDiscs(v),Math.min(buffer,.23)))
+ }
+ function safeCar(p,type,ignore,ctx,buffer=0){
+  const body=vehicleDiscs(p,type);
+  return body.every(q=>safe(q,q.r,'bike'))&&!occupied(p,3,ignore,ctx,buffer,body)
+ }
+ function sweptCar(a,p,ctx){
+  const d=hypot(a.x-p.x,a.z-p.z),turn=angle(p.yaw,a.yaw);
+  // Validate intermediate poses in the actual move; reject an abrupt graph
+  // transition or any body sweep across a road edge, source/ML building, fleet.
+  const n=Math.max(1,Math.ceil(d/.22),Math.ceil(Math.abs(turn)/.1));
+  for(let i=1;i<=n;i++){const t=i/n,q={x:a.x+(p.x-a.x)*t,z:a.z+(p.z-a.z)*t,yaw:a.yaw+turn*t};if(!safeCar(q,a.type,a,ctx,.55))return false}
+  return true
  }
  function choices(a){
   const e=a.e,dir=a.dir,node=fusion.network.nodes[dir===1?e.b:e.a],yaw=roadPose(e,.5,dir).yaw;
-  const out=(node?.out||[]).filter(q=>allowed(q.e,q.dir)&&(q.e!==e||q.dir!==dir));
+  const car=a.kind==='car';
+  const out=(node?.out||[]).filter(q=>car?carAllowed(q.e,q.dir)&&q.e!==e&&Math.abs(angle(roadPose(q.e,.5,q.dir).yaw,yaw))<=.75:allowed(q.e,q.dir)&&(q.e!==e||q.dir!==dir));
   return out.sort((u,v)=>{
    const score=q=>Math.abs(angle(roadPose(q.e,.5,q.dir).yaw,yaw))+(q.e===e?3.3:0)+(q.e.way===e.way?-.28:0)+hash(q.e.id+a.uid*71+a.trip*393)*.32;
    return score(u)-score(v)
@@ -64,6 +101,19 @@ function create(fusion,options={}){
    const v={...p,e,dir,t,kind:'bike',uid:++seq,type:[1,6,7][seq%3],trip:0,deck:false,v:2.2,vel:2.2,odometer:0,tilt:0,handle:0,bank:0,signal102:0,brake:false,wait:0,stop103:0,job:'',sample:true,slot103:1,active:true};
    actors.push(v);stats.spawned++;return true
   }return false
+ }
+ function spawnCar(edges,ctx,rng){
+  for(let k=0;k<Math.min(edges.length,90);k++){
+   const e=edges[(Math.floor(rng*edges.length)+k*17)%edges.length];if(!e||!carMotor(e)||e.length<9)continue;
+   const dir=carAllowed(e,1)&&carAllowed(e,-1)?(hash(seq+e.id)>.5?1:-1):carAllowed(e,1)?1:-1;if(!carAllowed(e,dir))continue;
+   const type=carTypes[Math.floor(hash(e.id+seq*872+31)*carTypes.length)],t=.28+.44*hash(e.id+seq*109),p=roadPose(e,t,dir,true),d=hypot(p.x-ctx.player.x,p.z-ctx.player.z);
+   if(d<29||d>74||!safeCar(p,type,null,ctx,2.2))continue;
+   const a={...p,e,dir,t,kind:'car',uid:seq+1,type,trip:0,deck:false,v:1.3,vel:1.3,odometer:0,tilt:0,handle:0,bank:0,signal102:0,brake:false,wait:0,stop103:0,job:'',sample:true,slot103:1,active:true};
+   // Don't place cars on dead-end fragments where they'd just stop on spawn.
+   if(!choices(a).length)continue;
+   seq=a.uid;actors.push(a);stats.spawned++;return true
+  }
+  return false
  }
  function spawnFoot(edges,ctx,rng){
   for(let k=0;k<Math.min(edges.length,100);k++){
@@ -85,18 +135,25 @@ function create(fusion,options={}){
   last={x:ctx.player.x,z:ctx.player.z};
   const eco=!!ctx.eco,nb=ctx.traffic?eco?2:4:0,nf=ctx.people?eco?2:4:0;stats.cap=nb+nf;
   for(let i=actors.length-1;i>=0;i--){const a=actors[i],d=hypot(a.x-last.x,a.z-last.z);
-   if(!ctx.people&&a.kind==='foot'||!ctx.traffic&&a.kind==='bike'||d>100){actors.splice(i,1);stats.removed++}
+   if(!ctx.people&&a.kind==='foot'||!ctx.traffic&&isMotor(a)||d>100){actors.splice(i,1);stats.removed++}
   }
   // Cap each actor class immediately on a quality change; keep nearest ones.
-  for(const [kind,cap] of [['bike',nb],['foot',nf]]){const group=actors.filter(a=>a.kind===kind).sort((a,b)=>hypot(a.x-last.x,a.z-last.z)-hypot(b.x-last.x,b.z-last.z));for(const a of group.slice(cap)){actors.splice(actors.indexOf(a),1);stats.removed++}}
+  for(const [predicate,cap] of [[isMotor,nb],[a=>a.kind==='foot',nf]]){const group=actors.filter(predicate).sort((a,b)=>hypot(a.x-last.x,a.z-last.z)-hypot(b.x-last.x,b.z-last.z));for(const a of group.slice(cap)){actors.splice(actors.indexOf(a),1);stats.removed++}}
   delay-=dt;
   if(delay<=0){delay=.62;const edges=localEdges(fusion.network,last.x,last.z,74);
    const count=k=>actors.filter(a=>a.kind===k).length;
-   if(count('bike')<nb)spawnBike(edges,ctx,hash(++revision*119));
+   if(actors.filter(isMotor).length<nb){
+    const rng=hash(++revision*119);
+    // Keep at least one scooter and at most one car even on high quality.
+    // If wide source geometry or clearance isn't available, use the scooter fallback.
+    if(!(count('bike')>0&&!count('car')&&spawnCar(edges,ctx,rng)))spawnBike(edges,ctx,rng)
+   }
    if(count('foot')<nf)spawnFoot(edges,ctx,hash(++revision*73));
   }
   for(const a of actors){
-   const foot=a.kind==='foot',r=actorRadius(a),wanted=foot?.8+(a.uid%4)*.09:2.5+(a.uid%5)*.42;
+   const foot=a.kind==='foot',car=a.kind==='car',r=actorRadius(a),oldVel=a.vel;
+   let wanted=foot?.8+(a.uid%4)*.09:car?3.6+(a.uid%4)*.4:2.5+(a.uid%5)*.42;
+   if(car)wanted=Math.min(wanted,1.0+.42*(a.dir===1?1-a.t:a.t)*a.e.length);
    let dir=a.dir,e=a.e,step=(foot?wanted:Math.min(wanted,a.vel+.8*dt))*dt,t=a.t+dir*step/e.length,change=false;
    if(foot){if(t>a.hi||t<a.lo){dir=-dir;t=clamp(t,a.lo,a.hi);change=true}}
    else if(t>1||t<0){
@@ -105,37 +162,38 @@ function create(fusion,options={}){
     const residual=Math.max(0,Math.abs(t-(dir===1?1:0))*e.length);
     e=next.e;dir=next.dir;t=clamp(dir===1?residual/e.length:1-residual/e.length,0,1);change=true
    }
-   const p=foot?vergePose(e,t,dir,a.side):roadPose(e,t,dir);
+   const p=foot?vergePose(e,t,dir,a.side):roadPose(e,t,dir,car);
+   if(car)p.yaw=a.yaw+clamp(angle(p.yaw,a.yaw),-1.05*dt,1.05*dt);
    // Player and parked-fleet envelopes win; actors stop before touching a
    // source building, real road edge, parked vehicle or another actor.
-   if(!safe(p,foot?.32:.52,a.kind)||occupied(p,r,a,ctx,foot?.28:1.1)){
+   if(car?(hypot(p.x-a.x,p.z-a.z)>step*1.8+.03||!sweptCar(a,p,ctx)):!safe(p,foot?.32:.52,a.kind)||occupied(p,r,a,ctx,foot?.28:1.1)){
     a.vel=0;if(!foot){a.v=0;a.brake=true}stats.blocked++;continue
    }
    const dist=hypot(p.x-a.x,p.z-a.z);
    a.e=e;a.dir=dir;a.t=t;a.x=p.x;a.z=p.z;a.yaw=p.yaw;
    a.vel=foot?wanted:Math.min(wanted,a.vel+1.2*dt);
    if(foot)a.phase+=dist*6.2;
-   else{a.v=a.vel;a.odometer+=dist;a.brake=false}
+   else{a.v=a.vel;a.odometer+=dist;a.brake=car&&a.vel<oldVel-.05}
    if(change&&!foot){a.trip++;stats.transitions++}
   }
-  stats.bikes=actors.filter(a=>a.kind==='bike').length;stats.walkers=actors.length-stats.bikes;
+  stats.bikes=actors.filter(a=>a.kind==='bike').length;stats.cars=actors.filter(a=>a.kind==='car').length;stats.walkers=actors.length-stats.bikes-stats.cars;
   return stats
  }
- function reset(){actors.length=0;delay=0;stats.bikes=stats.walkers=0}
- function hit(x,z,r=0){return actors.some(a=>hypot(x-a.x,z-a.z)<r+actorRadius(a))}
+ function reset(){actors.length=0;delay=0;stats.bikes=stats.cars=stats.walkers=0}
+ function hit(x,z,r=0){return actors.some(a=>near(a,{x,z},r+actorRadius(a))&&discsOverlap([{x,z,r}],actorDiscs(a)))}
  return {actors,stats,update,reset,hit}
 }
 root.makeSourceLife108=create;
-root.SourceLife108Pure={roadPose,vergePose,motor,allowed,localEdges};
+root.SourceLife108Pure={roadPose,vergePose,motor,allowed,localEdges,carMotor,carAllowed,vehicleDiscs,actorDiscs,discsOverlap};
 })(globalThis);
 let sourceLife108=null;
 function resetSourceLife108(){sourceLife108?.reset()}
 function tickSourceLife108(dt){
  if(!fusionActive108())return;
  if(!sourceLife108)sourceLife108=makeSourceLife108(Fusion108,{retained:retainedNear108});
- const old=sourceLife108.stats.bikes+sourceLife108.stats.walkers;
- sourceLife108.update(dt,{player:{x:pos.x,z:pos.z,radius:vehicle?(isBike9(vehicle.type)?1:1.9):.35},fleet:fleet.filter(v=>v!==vehicle),traffic:!!cars7&&prefs103.traffic>0,people:!!peopleOn&&prefs103.people>0,eco:economy107()||saving107()});
- if(old||sourceLife108.stats.bikes||sourceLife108.stats.walkers)dirty=true;
+ const old=sourceLife108.actors.length;
+ sourceLife108.update(dt,{player:{x:pos.x,z:pos.z,radius:vehicle?(isBike9(vehicle.type)?1.08:vehicle.type===5?3.25:2.4):.35},fleet:fleet.filter(v=>v!==vehicle),traffic:!!cars7&&prefs103.traffic>0,people:!!peopleOn&&prefs103.people>0,eco:economy107()||saving107()});
+ if(old||sourceLife108.actors.length)dirty=true;
 }
 function sourceLifeHit108(x,z,r){return !!sourceLife108?.hit(x,z,r)}
 function drawSourceLife108(c){
@@ -148,7 +206,7 @@ function drawSourceLife108(c){
   if(ahead< -5||abs(dx*cz+dz*sx)>Math.max(ahead,0)*CX/fx+c.y+4)continue;
   if(Math.hypot(v.x-pos.x,v.z-pos.z)<(vehicle?1.5:.55))continue;
   walkersVisible=true;
-  if(v.kind==='bike'){
+  if(v.kind==='bike'||v.kind==='car'){
    at(v.x,v.z,-v.yaw);platform=surface5(v.x,v.z,false);contact101(v,d);v.slot103=slot++;
    if(d<21)fetch101(v.type);
    if(d<25&&library101[v.type][0])draw101(v,false,d,true);
