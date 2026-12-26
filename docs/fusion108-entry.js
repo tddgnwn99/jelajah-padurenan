@@ -125,15 +125,47 @@ function initializeFleet108(){
   Object.assign(v,place,{deck:false});done.push({...place,r:body});
  }
 }
+function composedArrival108(x,z){
+ const nearest=Fusion108.laneMatch(x,z,512);
+ if(!retainedNear108(x,z,3)||!retained108)return nearest;
+ // Keep the arrival on a verified OSM segment; choose its permitted heading
+ // so the retained illustrative landmark is ahead, not hidden behind a rider.
+ // No position, road or landmark geometry is translated or invented.
+ const {x:hx,z:hz}=retained108;
+ let best=null;
+ for(const e of sourceRoadEdges108(hx,hz,72)){
+  if(e.flags&12||e.width<1.4||e.length<2)continue;
+  const n=Math.max(2,Math.ceil(e.length/3));
+  for(let i=0;i<n;i++){
+   const t=(i+.5)/n,X=e.ax+e.dx*t,Z=e.az+e.dz*t,d=Math.hypot(X-hx,Z-hz);
+   if(d<22||d>68||Fusion108.sourceBuildingCollision(X,Z,.8)||!Fusion108.usableRoad(X,Z,.65))continue;
+   // Preserve a line of sight through documented open source space.
+   let blocked=false;
+   for(let u=4;u<d-retained108.r;u+=4)if(Fusion108.sourceBuildingCollision(X+(hx-X)*u/d,Z+(hz-Z)*u/d,.6)){blocked=true;break}
+   if(blocked)continue;
+   const look=Math.atan2(hx-X,Z-hz);
+   for(const dir of [1,-1]){
+    if((dir===1&&e.flags&2)||(dir===-1&&e.flags&1))continue;
+    const yaw=Math.atan2(e.dx*dir,-e.dz*dir),angle=Math.abs(Math.atan2(Math.sin(look-yaw),Math.cos(look-yaw)));
+    if(angle>.65)continue;
+    const score=Math.abs(d-36)+angle*70;
+    if(!best||score<best.score)best={x:X,z:Z,yaw,edge:e,way:e.way,flags:e.flags,width:e.width*.5,score};
+   }
+  }
+ }
+ return best||nearest;
+}
 function sourceStart108(x=0,z=0,ride=false){
  if(!fusionActive108())return false;
- const q=Fusion108.laneMatch(x,z,512);
+ const q=composedArrival108(x,z);
  if(!q||Fusion108.sourceBuildingCollision(q.x,q.z,.4)){notice('Akses jalan publik belum tersedia di titik ini');return false;}
  if(vehicle)park(false);
  stop();resetInput();setPin105(null);resetFeet81();selected=-1;orbit=false;flying=false;auto=false;speed=0;pilot=false;
  Object.assign(pos,{x:q.x,z:q.z,yaw:q.yaw,pitch:tps?-.17:0,deck:false});feet81=level(pos.z,pos.x);mapBase106=null;cached106=null;dirty=true;
  if(ride)spawn(0);
- updateUI();notice('Titik jalan sumber OSM · bukan koordinat survei lajur');return true;
+ // The source/landmark caveat remains in the menu and persistent attribution;
+ // keep the first playable view unobstructed. Failure toasts remain unchanged.
+ updateUI();return true;
 }
 function fusionTestPosition108(x,z,ride=false){return sourceStart108(x,z,ride);}
 
