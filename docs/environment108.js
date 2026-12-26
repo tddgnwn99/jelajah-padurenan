@@ -141,6 +141,7 @@ function createEnvironment108(T,raw,height){
  if(typeof height!=='function')throw Error('Fungsi elevasi belum tersedia untuk lingkungan');
  const env=parse(raw);
  const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1,flatShading:true});
+ const detailMaterial=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.86,flatShading:true});
  const color=(hex,shade=1)=>new T.Color(hex).multiplyScalar(shade);
  function addTile(group,tx,tz){
   const q=env.tiles.get(key(tx,tz));if(!q)return {buildings:0,trees:0,waterwayParts:0};
@@ -206,7 +207,104 @@ function createEnvironment108(T,raw,height){
   if(positions.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();const mesh=new T.Mesh(g,material);mesh.name='osm-environment:'+tx+':'+tz;group.add(mesh)}
   result.vertices=positions.length/3;env.stats.tilesGenerated++;return result;
  }
- return {...env,addTile,dispose:()=>material.dispose()};
+
+ // Optional one-batch near facade styling; these are generic visual treatments,
+ // not surveyed door/window placement, and add no new building footprint.
+ // Call into a separate disposable group, refreshed only after player motion
+ // (e.g. ~12m threshold, at most near tiles). Forest decorations require the
+ // caller's explicit road-clearance callback; no callback means no new trees.
+ function addNearDetail(group,tx,tz,x,z,isClear){
+  const q=env.tiles.get(key(tx,tz)),pbuf=[],cbuf=[],LIMIT=15000,R=50;
+  const result={buildings:0,windows:0,doors:0,forestDecorations:0,vertices:0};
+  if(!Number.isFinite(x+z)||Math.hypot(clamp(x,tx*SIZE,(tx+1)*SIZE)-x,clamp(z,tz*SIZE,(tz+1)*SIZE)-z)>R+2)return result;
+  const distBBox=b=>Math.hypot(clamp(x,b[0],b[2])-x,clamp(z,b[1],b[3])-z);
+  const enough=n=>pbuf.length/3+n<=LIMIT;
+  const tri=(a,b,c,C)=>{pbuf.push(...a,...b,...c);for(let i=0;i<3;i++)cbuf.push(C.r,C.g,C.b)};
+  const quad=(a,b,c,d,C)=>{tri(a,b,c,C);tri(a,c,d,C)};
+  // Palette is restrained, varied by source building ID and kind.
+  for(const b of (q?.buildings||[]).filter(b=>!(b.flags&8)&&distBBox(b.b)<=R).sort((a,b)=>distBBox(a.b)-distBBox(b.b)||a.id-b.id)){
+   if(!enough(18))break;
+   const p=b.p,base=p.map(v=>height(v[0],v[1]));
+   if(!base.every(Number.isFinite))continue;
+   const top=Math.max(...base)+b.h,seed=hash(b.id);
+   if(b.h<2||kindKey(b.kind)==='roof')continue;
+   const trim=color(['industrial','warehouse'].includes(kindKey(b.kind))?0x9ba5a1:0xd2c9b9,.83+seed*.2);
+   const glass=color(seed>.47?0x4e666d:0x576568,.86+seed*.18);
+   const door=color(seed>.5?0x837568:0x656b65,.89+seed*.2);
+   let longest=0;for(let i=1;i<p.length;i++)if(Math.hypot(p[(i+1)%p.length][0]-p[i][0],p[(i+1)%p.length][1]-p[i][1])>Math.hypot(p[(longest+1)%p.length][0]-p[longest][0],p[(longest+1)%p.length][1]-p[longest][1]))longest=i;
+   let did=false;
+   for(let i=0;i<p.length;i++){
+    const j=(i+1)%p.length,a=p[i],c=p[j],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);
+    if(L<1.6||!enough(18))continue;
+    const ux=dx/L,uz=dz/L,nx=uz,nz=-ux,wallBase=Math.max(base[i],base[j]);
+    // millimetric decorative surfaces on the existing wall, not solid extrusions.
+    const pt=(d,y,off)=>[a[0]+ux*d+nx*off,y,a[1]+uz*d+nz*off];
+    const panel=(l,r,lo,hi,off,c)=>quad(pt(l,lo,off),pt(l,hi,off),pt(r,hi,off),pt(r,lo,off),c);
+    // Generic door visual on a single facade of residential-style footprints.
+    const hasDoor=i===longest&&L>=3.2&&top-wallBase>2.45&&!['roof','warehouse','industrial'].includes(kindKey(b.kind));
+    const dc=clamp(L*.22,.9,L-.9);
+    if(hasDoor&&enough(12)){
+     panel(dc-.52,dc+.52,wallBase+.03,wallBase+2.18,.024,trim);
+     panel(dc-.44,dc+.44,wallBase+.06,wallBase+2.08,.028,door);
+     result.doors++;did=true;
+    }
+    // Max three visible bands per building, at regular generic facade intervals.
+    const floors=Math.min(3,Math.max(1,Math.floor((top-wallBase-.45)/2.7)));
+    const columns=Math.min(9,Math.max(1,Math.floor((L-.5)/2.25)));
+    const spacing=L/(columns+1),ww=clamp(spacing*.53,.57,1.15),wh=clamp(b.h*.28,.67,1.08);
+    for(let floor=0;floor<floors;floor++){
+     const cy=wallBase+1.58+floor*2.7;
+     if(cy+wh*.5>top-.35||cy-wh*.5<wallBase+.3)continue;
+     for(let col=1;col<=columns;col++){
+      const cx=spacing*col;
+      if(floor===0&&hasDoor&&Math.abs(cx-dc)<(ww*.5+.64)||!enough(18))continue;
+      if(cx-ww*.5<.18||cx+ww*.5>L-.18)continue;
+      const lo=cy-wh*.5,hi=cy+wh*.5;
+      panel(cx-ww*.5-.045,cx+ww*.5+.045,lo-.045,hi+.045,.020,trim);
+      panel(cx-ww*.5+.035,cx+ww*.5-.035,lo+.035,hi-.035,.024,glass);
+      panel(cx-.021,cx+.021,lo+.035,hi-.035,.027,trim);
+      result.windows++;did=true;
+     }
+    }
+   }
+   if(did)result.buildings++;
+  }
+  // Optional stylized decorative vegetation ONLY inside mapped forest/wood
+  // landuse. Point locations & sizes illustrative; proximity checks forbid
+  // any placement near legal road centerlines, mapped buildings or tree points.
+  if(typeof isClear==='function'){
+   const near=[];
+   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+    const tile=env.tiles.get(key(tx+i,tz+j));if(tile)near.push(tile);
+   }
+   const clearBuilding=(px,pz)=>{
+    for(const tile of near){
+     for(const b of tile.buildings)if(px>=b.b[0]-2&&px<=b.b[2]+2&&pz>=b.b[1]-2&&pz<=b.b[3]+2)return false;
+     for(const t of tile.trees)if(Math.hypot(px-t.x,pz-t.z)<3)return false;
+    }return true;
+   };
+   const green=color(0x678657),brown=color(0x82775a);
+   for(let i=0;i<16;i++)for(let j=0;j<16;j++){
+    if(!enough(48)||result.forestDecorations>=40)break;
+    const seed=hash((tx*73856093)^(tz*19349663)^(i*83492791)^(j*15279)),px=tx*SIZE+16*i+4+seed*8,pz=tz*SIZE+16*j+4+hash((seed*4294967295)|0)*8;
+    if(Math.hypot(px-x,pz-z)>R||env.colorAt(px,pz)!==0x78956d||!clearBuilding(px,pz)||isClear(px,pz,2)!==true)continue;
+    const y=height(px,pz);if(!Number.isFinite(y))continue;
+    const h=3.8+seed*.7,r=1.2+seed*.25,pt=(a,b,c)=>[px+a,y+b,pz+c];
+    for(let a=0;a<4;a++){const v=a*Math.PI*.5,w=(a+1)*Math.PI*.5;
+     quad(pt(Math.cos(v)*.11,0,Math.sin(v)*.11),pt(Math.cos(v)*.11,h*.53,Math.sin(v)*.11),pt(Math.cos(w)*.11,h*.53,Math.sin(w)*.11),pt(Math.cos(w)*.11,0,Math.sin(w)*.11),brown);}
+    for(let a=0;a<8;a++){const v=a*Math.PI*.25,w=(a+1)*Math.PI*.25;
+     tri(pt(Math.cos(v)*r,h*.52,Math.sin(v)*r),pt(0,h,0),pt(Math.cos(w)*r,h*.52,Math.sin(w)*r),green);}
+    result.forestDecorations++;
+   }
+  }
+  if(pbuf.length){
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pbuf,3));g.setAttribute('color',new T.Float32BufferAttribute(cbuf,3));g.computeVertexNormals();
+   const mesh=new T.Mesh(g,detailMaterial);mesh.name='osm-near-styling:'+tx+':'+tz;group.add(mesh);
+  }
+  result.vertices=pbuf.length/3;return result;
+ }
+
+ return {...env,addTile,addNearDetail,dispose:()=>{material.dispose();detailMaterial.dispose()}};
 }
 async function loadEnvironment108(path='data108/environment.json.gz'){
  const response=await fetch(path);if(!response.ok)throw Error('Lingkungan OSM belum tersedia (HTTP '+response.status+')');
