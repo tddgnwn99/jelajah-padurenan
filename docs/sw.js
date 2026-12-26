@@ -1,7 +1,7 @@
 'use strict';
 // Cache only this walkthrough and same-scope assets actually used by the player.
 // Online requests always see the latest Pages response.
-const root=self.registration.scope,key='jelajah-padurenan-v107-'+root;
+const root=self.registration.scope,key='jelajah-padurenan-v1081-'+root;
 self.addEventListener('install',ev=>ev.waitUntil((async()=>{
  const cache=await caches.open(key),doc=await fetch(root,{cache:'reload'});
  if(!doc.ok)throw new Error('Halaman belum tersedia');
@@ -11,7 +11,7 @@ self.addEventListener('install',ev=>ev.waitUntil((async()=>{
  await cache.put(root,doc);await self.skipWaiting()
 })()));
 self.addEventListener('activate',ev=>ev.waitUntil((async()=>{
- for(const k of await caches.keys())if([10,101,102,103,104,105,106].some(n=>k==='jelajah-padurenan-v'+n+'-'+root))await caches.delete(k);
+ for(const k of await caches.keys())if([10,101,102,103,104,105,106,107,108].some(n=>k==='jelajah-padurenan-v'+n+'-'+root))await caches.delete(k);
  await self.clients.claim()
 })()));
 self.addEventListener('fetch',ev=>{
@@ -19,12 +19,12 @@ self.addEventListener('fetch',ev=>{
  if(req.method!=='GET'||!req.url.startsWith(root))return;
  const url=new URL(req.url);
  const page=req.mode==='navigate'&&(url.pathname===new URL(root).pathname||url.pathname===new URL('index.html',root).pathname);
- if(!page&&!/\.(?:js|css|webp|svg|webmanifest|glb\.gz)$/.test(url.pathname))return;
+ if(!page&&!/\.(?:js|css|webp|svg|webmanifest|glb\.gz|json\.gz)$/.test(url.pathname))return;
  const id=page?root:req;
  ev.respondWith((async()=>{
   const store=await caches.open(key);
   try{
-   const res=await fetch(req);
+   const res=await fetch(req,{cache:page||/\.(?:js|css|webmanifest)$/.test(url.pathname)?'no-cache':'default'});
    if(res.ok&&res.status===200)await store.put(id,res.clone()).catch(()=>{});
    return res
   }catch(err){
@@ -32,3 +32,6 @@ self.addEventListener('fetch',ev=>{
   }
  })())
 });
+
+// Diagnostic version response; never changes storage or gameplay state.
+self.addEventListener('message',ev=>{if(ev.data==='PADURENAN_VERSION'&&ev.ports?.[0])ev.ports[0].postMessage({build:'v1081',key})});

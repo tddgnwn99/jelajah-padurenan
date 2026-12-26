@@ -176,7 +176,7 @@ const mlPref108='jp108-ml-layer';
 function refreshSupplement108(){
  const b=document.getElementById('mlToggle108'),a=document.getElementById('fusionAttribution108'),s=Fusion108.supplement;
  if(b){b.disabled=!s?.all.length;b.textContent=s?.all.length?'Atap ML · '+(Fusion108.supplementEnabled?'ON':'OFF')+' ('+s.all.length+')':'Atap ML · tidak tersedia';b.setAttribute('aria-pressed',String(!!Fusion108.supplementEnabled))}
- if(a)a.textContent='Uji fusi · © OpenStreetMap contributors · ODbL · Copernicus WorldDEM-30'+(Fusion108.supplementEnabled?' · Overture/Google Open Buildings (ML, estimasi)':' · sumber, tinggi & dekorasi estimasi');
+ if(a)a.textContent='Jelajah 5 km · © OpenStreetMap contributors · ODbL · Copernicus WorldDEM-30'+(Fusion108.supplementEnabled?' · Overture/Google Open Buildings (ML, estimasi)':' · sumber, tinggi & dekorasi estimasi');
 }
 function prepareSupplement108(){
  let on=true;try{on=localStorage.getItem(mlPref108)!=='off'}catch{}
@@ -211,11 +211,11 @@ function setupFusionMenus108(){
  if(b){
   b.onclick=()=>location.assign(fusionSelected108?'index.html':'index.html?fusion=1');
   if(fusionSelected108)b.lastChild.textContent='Kembali ke V10.7';
-  else b.lastChild.textContent='Jelajah 5 km · Fusi Uji';
+  else b.lastChild.textContent='Jelajah 5 km · V10.8 (opsional)';
  }
  if(!fusionSelected108)return;
  document.body.classList.add('fusion108-mode');
- const version=document.querySelector('.version');if(version)version.textContent='V10.8 fusi · eksperimen';
+ const version=document.querySelector('.version');if(version)version.textContent='V10.8 · 5 km (opsional)';
  const panel=document.getElementById('places'),box=document.createElement('div');box.id='fusionPoints108';box.className='row9';
  for(const [label,x,z] of [['K Teknik · akses OSM',0,0],['Vida / Tirta Utama',-360,-138],['Pangkalan 2',3210.8,1647],['Mirah 4',4348.6,730.85]]){
   const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.onclick=()=>{const run=()=>sourceStart108(x,z,true);if(onHome)enterGame(run);else{hide();run()}};box.append(btn);

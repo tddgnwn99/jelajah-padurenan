@@ -275,5 +275,5 @@ function setup9(){
   };
   if(onHome)enterGame(resume);else resume()
  };
- if('serviceWorker' in navigator&&location.hostname==='tddgnwn99.github.io')navigator.serviceWorker.register('./sw.js').catch(()=>{})
+ if('serviceWorker' in navigator&&location.hostname==='tddgnwn99.github.io')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(()=>{})
 }
