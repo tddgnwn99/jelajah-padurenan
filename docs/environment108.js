@@ -135,7 +135,11 @@ function clipLine(a,b,x0,z0,x1,z1){
  }
  return [[a[0]+dx*lo,a[1]+dz*lo],[a[0]+dx*hi,a[1]+dz*hi]];
 }
-const walls={residential:0xd0c7aa,house:0xd5c9b0,apartments:0xc6c4b6,detached:0xcac0a7,terrace:0xc9c0aa,commercial:0xb9c1bc,retail:0xd4c4ac,industrial:0xb2bdba,warehouse:0xb9bdb4,school:0xcfcdb8,mosque:0xe3ded1,church:0xe0d7c6,yes:0xd3ccbb};
+const walls={residential:0xb6b19c,house:0xb9aa91,apartments:0xb2bbb7,detached:0xb9aa91,terrace:0xb6b19c,commercial:0x9fabaa,retail:0xbda891,industrial:0x98a7a8,warehouse:0xa0aaa4,school:0xb2b598,mosque:0xd2d0bd,church:0xc7bfb0,yes:0xb6b19c};
+// Generic restrained plaster palette, seeded by source ID, not surveyed paint.
+// Preserve recognizable material variation instead of one continuous beige wall.
+const housePalette=[0xb5b6a2,0x9caaa2,0xbca18b,0xa4ad91,0xb7a3a0,0x9cabb3,0xc6b8a0,0xaaa592,0xa9b9ad,0xb3a38d];
+function facadeHex(b){const k=kindKey(b.kind),h=hash(b.id^0x5bc1);return ['house','residential','yes','detached','terrace'].includes(k)?housePalette[Math.min(housePalette.length-1,Math.floor(h*housePalette.length))]:(walls[k]??0xaeb8aa)}
 function hash(id){let n=Math.imul(id>>>0,2654435761);n^=n>>>16;return (n>>>0)/4294967295}
 
 // Roof appearance is illustrative only. Restrict to simple convex near-rectangles
@@ -165,6 +169,52 @@ function createEnvironment108(T,raw,height){
  const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1,flatShading:true});
  const detailMaterial=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.86,flatShading:true});
  const color=(hex,shade=1)=>new T.Color(hex).multiplyScalar(shade);
+
+ // Original V10.7 foliage language: tapered trunk/forks and multiple rounded
+ // low-poly foliage lobes. Atlas leaf texture is applied in the shared pigment
+ // renderer when foliage color classifies as kind6. No surveyed species or tree
+ // sizes are implied, and positions remain source-mapped/cleared by caller.
+ function roundedTree(x,z,y,id,tri,quad,small=false){
+  const seed=hash(id),h=(small?3.7:4.6)+seed*(small?.65:1.05),radius=(small?1.05:1.52)+seed*(small?.15:.32),bark=color(seed>.5?0x79583e:0x6e573f,.94+seed*.1),leafBase=[0x669336,0x568739,0x658635,0x458045,0x557f34,0x70943b][Math.min(5,Math.floor(seed*6))];
+  const pt=(a,b,c)=>[x+a,y+b,z+c],driftX=(hash(id^0x13)-.5)*.24,driftZ=(hash(id^0x29)-.5)*.24;
+  // Five-sided tapered trunk, then deterministic thin fork stems.
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5,b=(i+1)*Math.PI*2/5;
+   quad(pt(Math.cos(a)*.17,0,Math.sin(a)*.17),pt(driftX+Math.cos(a)*.082,h*.63,driftZ+Math.sin(a)*.082),pt(driftX+Math.cos(b)*.082,h*.63,driftZ+Math.sin(b)*.082),pt(Math.cos(b)*.17,0,Math.sin(b)*.17),bark);
+  }
+  function fork(ex,ey,ez){
+   for(let i=0;i<3;i++){const a=i*Math.PI*2/3,b=(i+1)*Math.PI*2/3;quad(pt(driftX+Math.cos(a)*.065,h*.45,driftZ+Math.sin(a)*.065),pt(ex+Math.cos(a)*.025,ey,ez+Math.sin(a)*.025),pt(ex+Math.cos(b)*.025,ey,ez+Math.sin(b)*.025),pt(driftX+Math.cos(b)*.065,h*.45,driftZ+Math.sin(b)*.065),bark)}
+  }
+  // Rounded ellipsoid lobes: two intermediate rings and top/bottom caps;
+  // 8 sides x 4 triangles = 32 triangles / 96 vertices per lobe.
+  function lobe(cx,cy,cz,rx,ry,rz,idx){
+   const n=8,rot=hash(id^Math.imul(idx+1,7919))*Math.PI*2,A=[],B=[];
+   for(let i=0;i<n;i++){const a=rot+i*Math.PI*2/n,wig=.91+hash(id^Math.imul(i+1,43)^Math.imul(idx+1,719))*.18;
+    A.push(pt(cx+Math.cos(a)*rx*.84*wig,cy-ry*.48,cz+Math.sin(a)*rz*.84*wig));
+    B.push(pt(cx+Math.cos(a)*rx*.92*wig,cy+ry*.38,cz+Math.sin(a)*rz*.92*wig));
+   }
+   const bottom=pt(cx,cy-ry,cz),top=pt(cx,cy+ry,cz),lo=color(leafBase,.72+hash(id^Math.imul(idx+1,313))*.14),mid=color(leafBase,.89+hash(id^Math.imul(idx+1,271))*.15),hi=color(leafBase,1.02+hash(id^Math.imul(idx+1,191))*.14);
+   for(let i=0;i<n;i++){const j=(i+1)%n;tri(bottom,A[i],A[j],lo);quad(A[i],B[i],B[j],A[j],mid);tri(B[j],B[i],top,hi)}
+  }
+  // 3 rounded side lobes + crown, all within visual clearance radius.
+  for(let j=0;j<3;j++){const a=seed*Math.PI*2+j*Math.PI*2/3,dx=Math.cos(a)*radius*.43,dz=Math.sin(a)*radius*.43;
+   const cy=h*(.70+hash(id^Math.imul(j+1,113))*.08);fork(dx,cy-.25,dz);lobe(dx,cy,dz,radius*.66,h*.20,radius*.66,j)}
+  lobe(driftX,h*.86,driftZ,radius*.60,h*.20,radius*.58,3);
+ }
+ const TREE_VERTICES=30+3*18+4*96;
+ // Optional reusable pole symbol for explicit inferred-only roadside layer.
+ // Tapered six-sided concrete shaft and short unconnected arm; no fake wires.
+ const POLE_VERTICES=36+18+36;
+ function poleSymbol(x,z,y,id,tri,quad){
+  const seed=hash(id),shaft=color(seed<.5?0x8c928d:0x9a9c93,.9+seed*.13),arm=color(0x757e79),h=4.35+seed*.35;
+  const p=(a,b,c)=>[x+a,y+b,z+c];
+  for(let i=0;i<6;i++){const a=i*Math.PI/3,b=(i+1)*Math.PI/3;
+   quad(p(Math.cos(a)*.13,0,Math.sin(a)*.13),p(Math.cos(a)*.075,h,Math.sin(a)*.075),p(Math.cos(b)*.075,h,Math.sin(b)*.075),p(Math.cos(b)*.13,0,Math.sin(b)*.13),shaft);
+   tri(p(Math.cos(b)*.075,h,Math.sin(b)*.075),p(Math.cos(a)*.075,h,Math.sin(a)*.075),p(0,h,0),shaft);
+  }
+  const l=-.42,r=.42,b=h-.42,t=h-.33,n=-.055,f=.055;
+  const A=p(l,b,n),B=p(r,b,n),C=p(r,t,n),D=p(l,t,n),E=p(l,b,f),F=p(r,b,f),G=p(r,t,f),H=p(l,t,f);
+  quad(A,D,C,B,arm);quad(E,F,G,H,arm);quad(A,E,H,D,arm);quad(B,C,G,F,arm);quad(D,H,G,C,arm);quad(A,B,F,E,arm);
+ }
  function addTile(group,tx,tz){
   const q=env.tiles.get(key(tx,tz));if(!q)return {buildings:0,trees:0,waterwayParts:0};
   const positions=[],colors=[];
@@ -187,9 +237,9 @@ function createEnvironment108(T,raw,height){
    const base=p.map(v=>height(v[0],v[1]));
    if(!base.every(Number.isFinite)){env.stats.badTerrainBuildings++;continue}
    // Height cap remains exactly the source/estimated conservative top.
-   const top=Math.max(...base)+b.h,eave=top-(style?.rise||0),cf=walls[kindKey(b.kind)]??0xc7c8b6,seed=hash(b.id);
-   const tone=.88+seed*.22,roofBase=style?(seed<.49?0x9f7259:seed<.76?0x8c8174:0x8f9691):['industrial','warehouse','commercial'].includes(kindKey(b.kind))?0x929c9d:['school','apartments'].includes(kindKey(b.kind))?0xa2a099:0x9d9185,roofColor=color(roofBase,.87+seed*.26);
-   for(let i=0;i<n;i++){const j=(i+1)%n,a=p[i],c=p[j],side=.93+.07*Math.sin(Math.atan2(c[1]-a[1],c[0]-a[0])+1.4),low=color(cf,tone*side*.86),high=color(cf,tone*side);
+   const top=Math.max(...base)+b.h,eave=top-(style?.rise||0),cf=facadeHex(b),seed=hash(b.id);
+   const tone=.92+seed*.08,roofBase=style?(seed<.48?0x956954:seed<.72?0x7c7b72:0x78888a):['industrial','warehouse','commercial'].includes(kindKey(b.kind))?0x7c898d:['school','apartments'].includes(kindKey(b.kind))?0x989382:0x847e74,roofColor=color(roofBase,.93+seed*.13);
+   for(let i=0;i<n;i++){const j=(i+1)%n,a=p[i],c=p[j],side=.93+.07*Math.sin(Math.atan2(c[1]-a[1],c[0]-a[0])+1.4),low=color(cf,tone*side*.78),high=color(cf,tone*side);
     const A=[a[0],base[i]-.10,a[1]],B=[a[0],eave,a[1]],C=[c[0],eave,c[1]],D=[c[0],base[j]-.10,c[1]];
     triColors(A,B,C,[low,high,high]);triColors(A,C,D,[low,high,low]);
    }
@@ -225,19 +275,12 @@ function createEnvironment108(T,raw,height){
     quad(pt(x+nx,z+nz),pt(X+nx,Z+nz),pt(X-nx,Z-nz),pt(x-nx,z-nz),waterColor);
    }result.waterwayParts++;
   }
-  // Mapped tree points only. Trunks/canopy dimensions are symbolized.
+  // Mapped tree points only. Rounded canopy form, dimensions illustrative.
   for(const t of q.trees){
-   if(!available(72)){env.stats.droppedTrees++;continue}
+   if(!available(TREE_VERTICES)){env.stats.droppedTrees++;continue}
    const ground=height(t.x,t.z);if(!Number.isFinite(ground))continue;
-   const brown=color(0x82765c),green=color(0x597d4d,.85+hash(t.id)*.25);
-   const p=(x,y,z)=>[t.x+x,ground+y,t.z+z];
-   for(let i=0;i<4;i++){const a=i*Math.PI*.5,b=(i+1)*Math.PI*.5,x=Math.cos(a)*.14,z=Math.sin(a)*.14,X=Math.cos(b)*.14,Z=Math.sin(b)*.14;
-    quad(p(x,0,z),p(x,2.3,z),p(X,2.3,Z),p(X,0,Z),brown);
-   }
-   for(let i=0;i<8;i++){const a=i*Math.PI*.25,b=(i+1)*Math.PI*.25,x=Math.cos(a)*1.35,z=Math.sin(a)*1.35,X=Math.cos(b)*1.35,Z=Math.sin(b)*1.35;
-    tri(p(x,2.5,z),p(0,4.5,0),p(X,2.5,Z),green);
-    tri(p(X,2.5,Z),p(0,1.7,0),p(x,2.5,z),green);
-   }result.trees++;
+   roundedTree(t.x,t.z,ground,t.id,tri,quad);
+   result.trees++;
   }
   if(positions.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();const mesh=new T.Mesh(g,material);mesh.name='osm-environment:'+tx+':'+tz;group.add(mesh)}
   result.vertices=positions.length/3;env.stats.tilesGenerated++;return result;
@@ -263,9 +306,9 @@ function createEnvironment108(T,raw,height){
    if(!base.every(Number.isFinite))continue;
    const top=Math.max(...base)+b.h-(roofStyle108(b)?.rise||0),seed=hash(b.id);
    if(b.h<2||kindKey(b.kind)==='roof')continue;
-   const trim=color(['industrial','warehouse'].includes(kindKey(b.kind))?0x9ba5a1:0xd2c9b9,.83+seed*.2);
-   const glass=color(seed>.47?0x4e666d:0x576568,.86+seed*.18);
-   const door=color(seed>.5?0x837568:0x656b65,.89+seed*.2);
+   const fc=facadeHex(b),trim=color(['industrial','warehouse'].includes(kindKey(b.kind))?0xa5b7b3:0xc0bab0,.95+seed*.1);
+   const glass=color(seed>.47?0x344f57:0x46586b,.88+seed*.14),sill=color(0x92988d,.92+seed*.12),baseTrim=color(fc,.67);
+   const door=color(seed>.5?0x735846:0x535e5a,.92+seed*.12);
    let longest=0;for(let i=1;i<p.length;i++)if(Math.hypot(p[(i+1)%p.length][0]-p[i][0],p[(i+1)%p.length][1]-p[i][1])>Math.hypot(p[(longest+1)%p.length][0]-p[longest][0],p[(longest+1)%p.length][1]-p[longest][1]))longest=i;
    let did=false;
    for(let i=0;i<p.length;i++){
@@ -278,6 +321,12 @@ function createEnvironment108(T,raw,height){
     // Generic door visual on a single facade of residential-style footprints.
     const hasDoor=i===longest&&L>=3.2&&top-wallBase>2.45&&!['roof','warehouse','industrial'].includes(kindKey(b.kind));
     const dc=clamp(L*.22,.9,L-.9);
+    // Thin generic plaster skirting and eave band: wall-plane color panels,
+    // never a protruding/extra footprint or claimed actual facade survey.
+    if(enough(12)&&top-wallBase>1.3){
+     panel(.035,L-.035,wallBase+.025,wallBase+.22,.017,baseTrim);
+     panel(.035,L-.035,top-.12,top-.035,.017,sill);
+    }
     if(hasDoor&&enough(12)){
      panel(dc-.52,dc+.52,wallBase+.03,wallBase+2.18,.024,trim);
      panel(dc-.44,dc+.44,wallBase+.06,wallBase+2.08,.028,door);
@@ -292,12 +341,13 @@ function createEnvironment108(T,raw,height){
      if(cy+wh*.5>top-.35||cy-wh*.5<wallBase+.3)continue;
      for(let col=1;col<=columns;col++){
       const cx=spacing*col;
-      if(floor===0&&hasDoor&&Math.abs(cx-dc)<(ww*.5+.64)||!enough(18))continue;
+      if(floor===0&&hasDoor&&Math.abs(cx-dc)<(ww*.5+.64)||!enough(24))continue;
       if(cx-ww*.5<.18||cx+ww*.5>L-.18)continue;
       const lo=cy-wh*.5,hi=cy+wh*.5;
-      panel(cx-ww*.5-.045,cx+ww*.5+.045,lo-.045,hi+.045,.020,trim);
-      panel(cx-ww*.5+.035,cx+ww*.5-.035,lo+.035,hi-.035,.024,glass);
-      panel(cx-.021,cx+.021,lo+.035,hi-.035,.027,trim);
+      panel(cx-ww*.5-.075,cx+ww*.5+.075,lo-.065,hi+.06,.020,trim);
+      panel(cx-ww*.5+.04,cx+ww*.5-.04,lo+.035,hi-.035,.024,glass);
+      panel(cx-.027,cx+.027,lo+.035,hi-.035,.027,trim);
+      panel(cx-ww*.5-.10,cx+ww*.5+.10,lo-.095,lo-.05,.028,sill);
       result.windows++;did=true;
      }
     }
@@ -314,21 +364,16 @@ function createEnvironment108(T,raw,height){
    }
    const clearBuilding=(px,pz)=>{
     for(const tile of near){
-     for(const b of tile.buildings)if(px>=b.b[0]-2&&px<=b.b[2]+2&&pz>=b.b[1]-2&&pz<=b.b[3]+2)return false;
-     for(const t of tile.trees)if(Math.hypot(px-t.x,pz-t.z)<3)return false;
+     for(const b of tile.buildings)if(px>=b.b[0]-2.5&&px<=b.b[2]+2.5&&pz>=b.b[1]-2.5&&pz<=b.b[3]+2.5)return false;
+     for(const t of tile.trees)if(Math.hypot(px-t.x,pz-t.z)<3.5)return false;
     }return true;
    };
-   const green=color(0x678657),brown=color(0x82775a);
    for(let i=0;i<16;i++)for(let j=0;j<16;j++){
-    if(!enough(48)||result.forestDecorations>=40)break;
-    const seed=hash((tx*73856093)^(tz*19349663)^(i*83492791)^(j*15279)),px=tx*SIZE+16*i+4+seed*8,pz=tz*SIZE+16*j+4+hash((seed*4294967295)|0)*8;
-    if(Math.hypot(px-x,pz-z)>R||env.colorAt(px,pz)!==0x78956d||!clearBuilding(px,pz)||isClear(px,pz,2)!==true)continue;
+    if(!enough(TREE_VERTICES)||result.forestDecorations>=18)break;
+    const id=(tx*73856093)^(tz*19349663)^(i*83492791)^(j*15279),seed=hash(id),px=tx*SIZE+16*i+4+seed*8,pz=tz*SIZE+16*j+4+hash((seed*4294967295)|0)*8;
+    if(Math.hypot(px-x,pz-z)>R||env.colorAt(px,pz)!==0x78956d||!clearBuilding(px,pz)||isClear(px,pz,2.5)!==true)continue;
     const y=height(px,pz);if(!Number.isFinite(y))continue;
-    const h=3.8+seed*.7,r=1.2+seed*.25,pt=(a,b,c)=>[px+a,y+b,pz+c];
-    for(let a=0;a<4;a++){const v=a*Math.PI*.5,w=(a+1)*Math.PI*.5;
-     quad(pt(Math.cos(v)*.11,0,Math.sin(v)*.11),pt(Math.cos(v)*.11,h*.53,Math.sin(v)*.11),pt(Math.cos(w)*.11,h*.53,Math.sin(w)*.11),pt(Math.cos(w)*.11,0,Math.sin(w)*.11),brown);}
-    for(let a=0;a<8;a++){const v=a*Math.PI*.25,w=(a+1)*Math.PI*.25;
-     tri(pt(Math.cos(v)*r,h*.52,Math.sin(v)*r),pt(0,h,0),pt(Math.cos(w)*r,h*.52,Math.sin(w)*r),green);}
+    roundedTree(px,pz,y,id,tri,quad,true);
     result.forestDecorations++;
    }
   }
@@ -339,7 +384,11 @@ function createEnvironment108(T,raw,height){
   result.vertices=pbuf.length/3;return result;
  }
 
- return {...env,addTile,addNearDetail,dispose:()=>{material.dispose();detailMaterial.dispose()}};
+ // Keep source color classification stable (infill/forest use exact numeric
+ // values), optionally expose a less desaturated visual material palette.
+ const styleMap={0x78956d:0x688950,0x8ca27b:0x839867,0xa4b38a:0x92a675,0xb2ba91:0xa4b584,0xa4b78d:0x97b17d,0xc0b690:0xb5aa80,0x849b83:0x789179,0xb8baa7:0xb3b29b,0xb4b0a1:0xaaa99b,0xa4b0aa:0x9ca9a6,0x9eaa91:0x95a184};
+ const styleColorAt=(x,z)=>{const c=env.colorAt(x,z);return styleMap[c]??c};
+ return {...env,styleColorAt,addTile,addNearDetail,treeSymbolVertices:TREE_VERTICES,poleSymbolVertices:POLE_VERTICES,appendTreeSymbol:(x,z,y,id,tri,quad)=>roundedTree(x,z,y,id,tri,quad,true),appendPoleSymbol:poleSymbol,dispose:()=>{material.dispose();detailMaterial.dispose()}};
 }
 async function loadEnvironment108(path='data108/environment.json.gz'){
  const response=await fetch(path);if(!response.ok)throw Error('Lingkungan OSM belum tersedia (HTTP '+response.status+')');
