@@ -1,0 +1,65 @@
+name: One-off Overture public footprint research (no map changes)
+on:
+  push:
+    branches:
+      - v10.8-footprint-supplement-research
+    paths:
+      - .github/workflows/footprint-supplement-research-once.yml
+permissions:
+  contents: read
+jobs:
+  sample:
+    if: github.repository == 'tddgnwn99/jelajah-padurenan' && github.ref == 'refs/heads/v10.8-footprint-supplement-research'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - name: Read isolated source snapshot
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install official public client and geometry audit library
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p overture-research
+          timeout 120 python -m pip install --disable-pip-version-check 'overturemaps' 'shapely>=2,<3'
+          python -m pip show overturemaps shapely > overture-research/package-versions.txt
+      - name: Acquire two exact bounded public building subsets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p overture-research
+          echo 'Expected source release 2026-12-16.0; no authentication, no paid service.'
+          curl --fail --silent --show-error --connect-timeout 10 --max-time 20 --max-filesize 2097152 \
+            https://stac.overturemaps.org/catalog.json -o overture-research/stac-before.json
+          python -c 'import json;d=json.load(open("overture-research/stac-before.json"));v=d.get("latest");print("STAC release",v);assert v=="2026-12-16.0","Release changed; stop rather than download a different release"'
+          # Official client targets STAC latest, guarded before and after downloads.
+          # Each query is bounded to ~1.1 km square, 145s wall clock and 24 MiB output.
+          # No retry or alternative provider if the public endpoint fails.
+          (
+            ulimit -f 24576
+            timeout 145 overturemaps download --bbox=106.980479,-6.328187,106.990421,-6.318240 -f geojsonseq --type=building -o overture-research/vida.geojsonseq
+          )
+          test "$(stat -c %s overture-research/vida.geojsonseq)" -le 25165824
+          (
+            ulimit -f 24576
+            timeout 145 overturemaps download --bbox=107.0074,-6.3522,107.0174,-6.3422 -f geojsonseq --type=building -o overture-research/pangkalan2.geojsonseq
+          )
+          test "$(stat -c %s overture-research/pangkalan2.geojsonseq)" -le 25165824
+          curl --fail --silent --show-error --connect-timeout 10 --max-time 20 --max-filesize 2097152 \
+            https://stac.overturemaps.org/catalog.json -o overture-research/stac-after.json
+          python -c 'import json;d=json.load(open("overture-research/stac-after.json"));assert d.get("latest")=="2026-12-16.0","Release changed; no valid pinned research"'
+          sha256sum overture-research/*.geojsonseq > overture-research/sha256.txt
+      - name: Audit source provenance and conservative overlap rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -f 24576
+          timeout 95 python tools/audit-overture-supplement108.py
+      - name: Retain bounded research artifacts only
+        uses: actions/upload-artifact@v4
+        with:
+          name: padurenan-overture-research
+          path: overture-research/
+          retention-days: 1
+          if-no-files-found: error
