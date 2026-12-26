@@ -1,4 +1,4 @@
-name: One-off V10.8 core-fusion visual polish and mobile border QA
+name: One-off V10.8 core-fusion artifact fix and Eco live input QA
 on:
   push:
     branches:
