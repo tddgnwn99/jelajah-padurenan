@@ -17,6 +17,7 @@ function dismiss(){
  lastTrigger=null
 }
 function resetInput(){
+ if(typeof Mobile109!=='undefined')Mobile109.reset();
  boost9=false;$('#run9').classList?.toggle('pressed',false);clearPads81();climb81=0;held={};walking6=[0,0];lift=0;drag=null;endStick();
 }
 function backHome(){

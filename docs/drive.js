@@ -219,9 +219,10 @@ function drive(dt,f,s){
  // A continuous press stops at zero. A second press at rest selects reverse.
  if(f>=0)brakeLatch81=false;
  else if(speed>0)brakeLatch81=true;
- const stopNow=held.Space||brakeLatch81;
+ const handbrake=held.Space||typeof Mobile109!=='undefined'&&Mobile109.handbrake;
+ const stopNow=handbrake||brakeLatch81;
  const accel=[5.25,6.75,3.85,3.37,4.7,2.47,5.92,5.55,3.96][v.type]*(1-.29*ratio);
- let slow=held.Space?15.5:brakeLatch81||f*speed<0?10.9:!f?1.65+ratio*1.32:f<0?3.6:accel;
+ let slow=handbrake?15.5:brakeLatch81||f*speed<0?10.9:!f?1.65+ratio*1.32:f<0?3.6:accel;
  let target=stopNow?0:clamp(f,-1,1)*(f<0?3.65:top);
  if(pilot){
  let a=[pos.x,pos.z],q=navPath[1];

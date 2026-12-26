@@ -1,0 +1,91 @@
+/* V10.9 modern touch HUD (original icons/colour system; optional).
+ * Desktop/classic layout remains governed by the previous stylesheets. */
+#wheel109[hidden],#handbrake109[hidden],#routeToggle109[hidden]{display:none!important}
+#wheel109,#handbrake109,#routeToggle109{display:none}
+body.mobile109{
+ --joy109:clamp(98px,30vw,132px);
+ --action109:clamp(55px,15.8vw,69px);
+ --touchBottom109:calc(var(--bot) + 9px);
+ --actionRow109:calc(var(--touchBottom109) + var(--action109)*1.36 + 12px);
+}
+body.mobile109:not(.atHome) #stick:not([hidden]){
+ display:grid;width:var(--joy109);height:var(--joy109);left:calc(var(--lt) + 4px);bottom:var(--touchBottom109);
+ border:1.5px solid #d5f5dfb0;background:radial-gradient(circle,#203c365c 0 43%,#122e2b9c 44% 100%);
+ box-shadow:inset 0 0 0 8px #e7fff00c,0 6px 22px #081c2633;touch-action:none;
+}
+body.mobile109 #stick:before,body.mobile109 #wheel109:before{
+ content:"";position:absolute;inset:21%;border:1px solid #d7eee550;border-radius:50%;pointer-events:none;
+}
+body.mobile109 #knob,body.mobile109 #wheelKnob109{
+ width:38%;height:38%;border-radius:50%;background:radial-gradient(circle at 35% 32%,#f5fff4,#b5ddc8 72%);
+ border:1px solid #ecfff2;box-shadow:0 3px 10px #102a2a70,inset 0 -3px #559e7c33;pointer-events:none;
+}
+body.mobile109 #pedals81 .pad81,
+body.mobile109 #steps9{
+ bottom:var(--touchBottom109);gap:8px;
+}
+body.mobile109 #pedals81 .steer81{left:calc(var(--lt) + 4px)}
+body.mobile109 #pedals81:not([hidden]) .steer81 [data-pedal=left],
+body.mobile109 #pedals81:not([hidden]) .steer81 [data-pedal=right]{display:none}
+body.mobile109 #wheel109:not([hidden]){
+ position:relative;display:grid;place-items:center;width:var(--joy109);height:var(--joy109);border-radius:50%;
+ border:1.5px solid #d5f5dfb0;background:radial-gradient(circle,#eafaf413 0 42%,#122e2b9c 43% 100%);
+ box-shadow:inset 0 0 0 8px #e7fff00c,0 6px 22px #081c2633;touch-action:none;user-select:none;
+}
+body.mobile109 #wheel109 .steerLabel109{position:absolute;bottom:10%;left:0;right:0;text-align:center;color:#d6f2e6;font-size:9px;letter-spacing:.12em;pointer-events:none}
+body.mobile109 #wheel109 .steerMark109{position:absolute;display:flex;justify-content:space-between;inset:0 10%;align-items:center;pointer-events:none;color:#f7ffefb0;font-size:17px;font-weight:800}
+body.mobile109 #wheel109.held109{border-color:#e9fff5;background-color:#46795f55}
+body.mobile109 #pedals81 .power81,body.mobile109 #steps9{right:calc(var(--rt) + 4px)}
+body.mobile109 #pedals81 .power81 button,body.mobile109 #steps9 button{
+ width:var(--action109);height:var(--action109);border-radius:33%;border:1.5px solid #e5fff1a3;
+ background:#143e35dc;box-shadow:0 5px 15px #132a2c36;touch-action:none;
+ font-size:10px;letter-spacing:.035em;
+}
+body.mobile109 #pedals81 .power81 [data-pedal=gas]{height:calc(var(--action109)*1.29);background:linear-gradient(180deg,#f6d66a,#efb54e);color:#213e32;border-color:#fff4bc;border-radius:28px}
+body.mobile109 #pedals81 .power81 [data-pedal=brake]{background:#703c39e0;border-color:#f4b3a8;color:#fff4ec}
+body.mobile109[data-vehicle109=car] #pedals81 .power81 [data-pedal=gas]{width:calc(var(--action109)*.84);height:calc(var(--action109)*1.33);border-radius:18px}
+body.mobile109[data-vehicle109=car] #pedals81 .power81 [data-pedal=brake]{width:calc(var(--action109)*1.04);border-radius:18px;height:calc(var(--action109)*.84)}
+body.mobile109 #handbrake109:not([hidden]){
+ display:flex;position:absolute;right:calc(var(--action109)*.90 + 9px);bottom:calc(var(--action109)*1.34 + 7px);
+ width:calc(var(--action109)*.82);height:calc(var(--action109)*.82);border-radius:50%;background:#143e35e6;
+ color:#f7f5dc;border-color:#d5f5dfb0;flex-direction:column;gap:2px;justify-content:center;font-size:9px;
+}
+body.mobile109 #handbrake109 svg{width:21px;height:21px}
+body.mobile109 #steps9 button{border-radius:50%;height:var(--action109);gap:3px}
+body.mobile109 #steps9 #jump9{background:linear-gradient(180deg,#f6d66a,#efb54e);color:#1d3d32;border-color:#fff4bc}
+body.mobile109 #pedals81 button.pressed,body.mobile109 #steps9 button.pressed,body.mobile109 #handbrake109.pressed{
+ transform:scale(.92);background:#e7fff2;color:#124c39;
+}
+/* Contextual controls sit one row above the right thumb cluster. Existing
+ * visibility and actions are still managed by the legacy HUD. */
+body.mobile109 #ride:not([hidden]){top:auto;bottom:var(--actionRow109);right:calc(var(--rt) + 4px);min-height:44px;border-radius:18px;padding:0 12px}
+body.mobile109 #ride kbd,body.mobile109 #greet7 kbd{display:none}
+body.mobile109 #greet7:not([hidden]){top:auto;bottom:calc(var(--actionRow109) + 52px);right:calc(var(--rt) + 4px);min-height:44px;border-radius:18px}
+body.mobile109 #horn7:not([hidden]){top:auto;bottom:var(--actionRow109);right:calc(var(--rt) + var(--action109)*2.05 + 20px);width:43px;min-height:43px;border-radius:50%}
+body.mobile109 #rideAlong101:not([hidden]){top:auto;bottom:calc(var(--actionRow109) + 50px);right:calc(var(--rt) + 4px);border-radius:50%;width:42px;min-height:42px}
+body.mobile109 #dash #routeToggle109:not([hidden]){
+ display:flex;justify-content:center;grid-column:1/-1;min-height:31px;padding:0 8px;border-radius:11px;
+ font-size:11px;background:#1f5a4f;color:#effcf3;border:1px solid #a4d4ba78;
+}
+body.mobile109 #dash:not(.routeOpen109) #assist,body.mobile109 #dash:not(.routeOpen109) #target5{display:none}
+body.mobile109.driving #dash{font-size:10px;min-width:132px;padding:6px;gap:3px 6px}
+body.mobile109 #speed{font-size:clamp(19px,5.5vw,25px);font-weight:850;font-variant-numeric:tabular-nums}
+body.mobile109 #signals8 button{font-size:11px;min-height:30px}
+body.mobile109 #mini{border-color:#e4ffeaad;box-shadow:0 4px 15px #19342f44}
+body.mobile109 #placeName{overflow:hidden;text-overflow:ellipsis}
+@media (orientation:landscape) and (max-height:570px){
+ body.mobile109{--joy109:clamp(86px,24vh,113px);--action109:clamp(48px,15.3vh,62px);--touchBottom109:calc(var(--bot) + 5px)}
+ body.mobile109 #ride:not([hidden]),body.mobile109 #greet7:not([hidden]){min-height:40px;padding:0 10px;font-size:12px}
+ body.mobile109 #horn7:not([hidden]){min-height:39px;width:39px}
+ body.mobile109 #greet7:not([hidden]),body.mobile109 #rideAlong101:not([hidden]){bottom:calc(var(--actionRow109) + 45px)}
+ body.mobile109.driving #dash{min-width:118px;padding:4px;gap:2px 5px}
+ body.mobile109 #dash #routeToggle109:not([hidden]){min-height:27px}
+ body.mobile109 #signals8 button{min-height:27px}
+ body.mobile109 #speed{font-size:20px}
+}
+@media (max-width:365px) and (orientation:portrait){
+ body.mobile109{--joy109:96px;--action109:50px}
+ body.mobile109 #horn7:not([hidden]){right:calc(var(--rt) + var(--action109)*2 + 14px)}
+}
+
+body.mobile109 #wheel109:focus-visible{outline:3px solid #fff0a5;outline-offset:3px}
