@@ -26,11 +26,23 @@ function makeDEM(d){
  const origin=sample(C.lat,C.lon);if(origin===null)throw Error('DEM does not cover verified origin');
  return {origin,sample};
 }
-function importData(osm,d){
+// Sourced visual grade anchors are explicit and scoped to a specific OSM way segment.
+// Heights use the same local vertical datum; no values should be guessed for unmatched roads.
+function gradeSampler(g){
+ if(!g||typeof g.source!=='string'||!g.source.trim()||!Array.isArray(g.points)||g.points.length<2)throw Error('Qualitative grade requires provenance and two anchors');
+ const p=g.points;
+ if(p[0][0]!==0||p.at(-1)[0]!==1||p.some((v,i)=>!Array.isArray(v)||v.length!==2||!v.every(Number.isFinite)||(i>0&&v[0]<=p[i-1][0])))throw Error('Grade requires increasing t=0..1, finite relative-datum heights');
+ return t=>{for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,h]=p[i-1],[b,k]=p[i];return h+(k-h)*(t-a)/(b-a)}return p.at(-1)[1]};
+}
+function importData(osm,d,grades={}){
+ const roadOnly=d===null;
+ if(!grades||typeof grades!=='object'||Array.isArray(grades))throw Error('Grades must be keyed by OSM way ID:segment index');
+ const gradeMap=Object.fromEntries(Object.entries(grades).map(([k,g])=>[k,gradeSampler(g)]));
  if(!Array.isArray(osm.elements)||!osm.osm3s?.timestamp_osm_base)throw Error('Expected complete timestamped Overpass JSON (out geom)');
  if(osm.remark)throw Error('Overpass returned a warning; reject partial extract: '+osm.remark);
- const {origin,sample}=makeDEM(d),edges=[],tiles={},nodes={};
- const counts={ways:0,missingGeometry:0,missingHeight:0,bridgeTunnel:0,inRadius:0};
+ const {origin,sample}=roadOnly?{origin:null,sample:()=>null}:makeDEM(d),edges=[],tiles={},nodes={},matchedGrades=new Set();
+ const saveNode=(id,p)=>{const prev=nodes[id];if(prev&&Number.isFinite(prev[1])&&Number.isFinite(p[1])&&Math.abs(prev[1]-p[1])>.05)throw Error('Grade junction mismatch at '+id);if(!prev||Number.isFinite(p[1]))nodes[id]=p;};
+ const counts={ways:0,missingGeometry:0,missingHeight:0,bridgeTunnel:0,inRadius:0,unknownGrade:0,visualGrade:0};
  for(const w of osm.elements){
   if(w.type!=='way'||!w.tags?.highway||['construction','proposed','abandoned','raceway'].includes(w.tags.highway))continue;
   ++counts.ways;
@@ -42,18 +54,19 @@ function importData(osm,d){
    const p=w.geometry[i-1],q=w.geometry[i]; if(!p||!q||![p.lat,p.lon,q.lat,q.lon].every(Number.isFinite)){++counts.missingGeometry;continue}
    const a=project(p.lat,p.lon),b=project(q.lat,q.lon),v=clip(a,b);if(!v)continue;
    ++counts.inRadius;const A=[a[0]+(b[0]-a[0])*v[0],a[1]+(b[1]-a[1])*v[0]],B=[a[0]+(b[0]-a[0])*v[1],a[1]+(b[1]-a[1])*v[1]];
-   if(elevated){++counts.bridgeTunnel;continue}
+   if(elevated){++counts.bridgeTunnel;if(!roadOnly)continue}
    const layer=String(w.tags.layer||0),nodeID=(j,t,endpoint)=>t===endpoint?'n:'+w.nodes[j]+'@'+layer:'edge:'+w.id+':'+i+':'+endpoint;
    const ids=[nodeID(i-1,v[0],0),nodeID(i,v[1],1)];
-   const n=Math.max(1,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/20)),profile=[];
+   const id=String(w.id)+':'+i,g=gradeMap[id],n=Math.max(1,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/20)),profile=[];
    for(let j=0;j<=n;j++){
     const t=j/n,x=A[0]+(B[0]-A[0])*t,z=A[1]+(B[1]-A[1])*t,[lat,lon]=unproject(x,z),h=sample(lat,lon);
-    if(h===null){profile.length=0;break}profile.push([x,h-origin,z]);
+    if(g){profile.push([x,g(v[0]+t*(v[1]-v[0])),z]);continue} if(roadOnly){profile.push([x,null,z]);continue} if(h===null){profile.length=0;break}profile.push([x,h-origin,z]);
    }
    if(!profile.length){++counts.missingHeight;continue}
-   const id=String(w.id)+':'+i;nodes[ids[0]]=profile[0];nodes[ids[1]]=profile.at(-1);
+   if(g){++counts.visualGrade;matchedGrades.add(id)}else if(roadOnly)++counts.unknownGrade;
+   saveNode(ids[0],profile[0]);saveNode(ids[1],profile.at(-1));
    const direction=w.tags.oneway==='-1'?-1:(['yes','1','true'].includes(w.tags.oneway)||w.tags.junction==='roundabout'?1:0);
-   const e={id,a:ids[0],b:ids[1],direction,osmWay:w.id,tags:{highway:w.tags.highway,name:w.tags.name||null,width:w.tags.width||null,lanes:w.tags.lanes||null,surface:w.tags.surface||null,access:w.tags.access||null,motor_vehicle:w.tags.motor_vehicle||null},profile};edges.push(e);
+   const e={id,a:ids[0],b:ids[1],direction,osmWay:w.id,gradeStatus:g?'illustrative-sourced':roadOnly?'unknown':'DSM-coarse',gradeSource:g?grades[id].source:null,elevated:!!elevated,tags:{highway:w.tags.highway,name:w.tags.name||null,width:w.tags.width||null,lanes:w.tags.lanes||null,surface:w.tags.surface||null,access:w.tags.access||null,motor_vehicle:w.tags.motor_vehicle||null},profile};edges.push(e);
    // Separate spatial records, with only edge identifiers; global topology is stable.
    const x0=Math.floor(Math.min(A[0],B[0])/C.cell),x1=Math.floor(Math.max(A[0],B[0])/C.cell),z0=Math.floor(Math.min(A[1],B[1])/C.cell),z1=Math.floor(Math.max(A[1],B[1])/C.cell);
    for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)(tiles[x+':'+z]??=[]).push(id);
@@ -61,14 +74,15 @@ function importData(osm,d){
  }
  // Every 250m point inside radius must have valid DEM, including non-road ground;
  // no claim road coverage completeness without independent audit.
- let demMissing=0,demAudit=0;for(let x=-C.radius;x<=C.radius;x+=250)for(let z=-C.radius;z<=C.radius;z+=250)if(Math.hypot(x,z)<=C.radius){++demAudit;if(sample(...unproject(x,z))===null)++demMissing}
- return {coverage:{center:C,radiusMeters:C.radius,counts,demMissing,demAudit,status:'UNVERIFIED_CANDIDATE',activationBlocked:true,reasons:['Road coverage must be independently reviewed.','Bridge/tunnel carriageway heights must be surveyed separately.','Existing V10.7 paths/collision need explicit seam reconciliation.']},provenance:{roads:{source:'OpenStreetMap contributors',license:'ODbL-1.0',url:'https://www.openstreetmap.org/copyright',timestamp:osm.osm3s.timestamp_osm_base},dem:d.source,relativeOrigin:origin},nodes,edges,tiles};
+ for(const key of Object.keys(gradeMap))if(!matchedGrades.has(key))throw Error('Unmatched grade anchor: '+key);
+ let demMissing=0,demAudit=0;if(!roadOnly)for(let x=-C.radius;x<=C.radius;x+=250)for(let z=-C.radius;z<=C.radius;z+=250)if(Math.hypot(x,z)<=C.radius){++demAudit;if(sample(...unproject(x,z))===null)++demMissing}
+ return {coverage:{center:C,radiusMeters:C.radius,counts,demMissing,demAudit,elevationMode:roadOnly?'qualitative-road-only':'coarse-DSM',status:'UNVERIFIED_CANDIDATE',activationBlocked:true,reasons:['Road coverage must be independently reviewed.','Bridge/tunnel carriageway levels need reviewed visual/vertical separation; unknown heights are not certified flat.','Existing V10.7 paths/collision need explicit seam reconciliation.']},provenance:{roads:{source:'OpenStreetMap contributors',license:'ODbL-1.0',url:'https://www.openstreetmap.org/copyright',timestamp:osm.osm3s.timestamp_osm_base},dem:roadOnly?null:d.source,relativeOrigin:origin},nodes,edges,tiles};
 }
-if(typeof module!=='undefined')module.exports={importData,project,unproject,clip,makeDEM,C};
+if(typeof module!=='undefined')module.exports={importData,project,unproject,clip,makeDEM,gradeSampler,C};
 if(typeof require!=='undefined'&&typeof module!=='undefined'&&require.main===module){
- const fs=require('node:fs'),[,,road,dem,out]=process.argv;
- if(!road||!dem||!out){console.error('node tools/import108.cjs osm.json dem-grid.json candidate.json');process.exit(2)}
- const result=importData(JSON.parse(fs.readFileSync(road)),JSON.parse(fs.readFileSync(dem)));
+ const fs=require('node:fs'),[,,road,dem,out,gradeFile]=process.argv;
+ if(!road||!dem||!out){console.error('node tools/import108.cjs osm.json dem-grid.json candidate.json [grade-anchors.json] (use --roads-only instead of dem-grid.json for qualitative mode)');process.exit(2)}
+ const result=importData(JSON.parse(fs.readFileSync(road)),dem==='--roads-only'?null:JSON.parse(fs.readFileSync(dem)),gradeFile?JSON.parse(fs.readFileSync(gradeFile)):{});
  fs.writeFileSync(out,JSON.stringify(result));console.log(JSON.stringify(result.coverage));
 }
 
