@@ -257,3 +257,12 @@ $('#sound').onclick=async()=>{
  $('#sound').innerHTML=icon(singing?'sound':'mute');$('#sound').classList.toggle('active',singing);$('#sound').setAttribute('aria-pressed',singing)
  }catch{notice('Browser ini tidak dapat memutar suara.')}}
 addEventListener('resize',()=>{dirty=true;if(!onHome)updateUI()});
+// Clear every owned control when browser/device lifecycle interrupts pointer streams.
+function resetInterrupted108(){
+ if(onHome)return;
+ resetInput();brakeLatch81=false;speed=0;pilot=false;dirty=true;
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInterrupted108()});
+window.addEventListener('pagehide',resetInterrupted108);
+window.addEventListener('orientationchange',resetInterrupted108);
+document.addEventListener('fullscreenchange',resetInterrupted108);
