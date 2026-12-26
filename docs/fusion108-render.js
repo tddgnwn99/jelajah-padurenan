@@ -1,0 +1,272 @@
+'use strict';
+/* V10.8 outer-world renderer for original V10.7 Three scene.
+ * Core is authoritative; no outside OSM road/terrain mesh enters its mask.
+ * Source building footprints touching the mask are withheld rather than sliced.
+ * Optional legacy pigment shader preserves the core atlas/weather/lighting.
+ */
+(function(root){
+const SIZE=256,RADIUS=5000,CORE={x0:-960,x1:640,z0:-640,z1:760},EPS=1e-7;
+const key=(x,z)=>x+':'+z,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const inCore=(x,z)=>x>CORE.x0&&x<CORE.x1&&z>CORE.z0&&z<CORE.z1;
+const coreDistance=(x,z)=>Math.hypot(clamp(x,CORE.x0,CORE.x1)-x,clamp(z,CORE.z0,CORE.z1)-z);
+const overlaps=(a,b)=>a.x0<b.x1-EPS&&a.x1>b.x0+EPS&&a.z0<b.z1-EPS&&a.z1>b.z0+EPS;
+function outsideRects(r){
+ const out=[],add=(x0,z0,x1,z1)=>{if(x1-x0>EPS&&z1-z0>EPS)out.push({x0,z0,x1,z1})};
+ if(!overlaps(r,CORE)){add(r.x0,r.z0,r.x1,r.z1);return out}
+ add(r.x0,r.z0,Math.min(r.x1,CORE.x0),r.z1);
+ add(Math.max(r.x0,CORE.x1),r.z0,r.x1,r.z1);
+ const a=Math.max(r.x0,CORE.x0),b=Math.min(r.x1,CORE.x1);
+ add(a,r.z0,b,Math.min(r.z1,CORE.z0));
+ add(a,Math.max(r.z0,CORE.z1),b,r.z1);
+ return out;
+}
+function clipPlane(poly,dist){
+ if(poly.length<3)return [];
+ const out=[];
+ for(let i=0;i<poly.length;i++){
+  const a=poly[i],b=poly[(i+1)%poly.length],da=dist(a),db=dist(b),ia=da>=-EPS,ib=db>=-EPS;
+  if(ia)out.push(a);
+  if(ia!==ib){const t=clamp(da/(da-db),0,1);out.push(a.map((v,j)=>v+(b[j]-v)*t))}
+ }
+ return out;
+}
+function clipRect(poly,r){for(const f of [p=>p[0]-r.x0,p=>r.x1-p[0],p=>p[2]-r.z0,p=>r.z1-p[2]])poly=clipPlane(poly,f);return poly}
+const circlePlanes=Array.from({length:128},(_,i)=>{const a=(i+.5)*2*Math.PI/128;const x=Math.cos(a),z=Math.sin(a),d=RADIUS*Math.cos(Math.PI/128);return p=>d-x*p[0]-z*p[2]});
+function clipCircle(poly){
+ if(poly.every(p=>Math.hypot(p[0],p[2])<RADIUS-1.6))return poly;
+ for(const f of circlePlanes){poly=clipPlane(poly,f);if(poly.length<3)return []}return poly;
+}
+function polygonBBox(poly){let r={x0:Infinity,x1:-Infinity,z0:Infinity,z1:-Infinity};for(const p of poly){r.x0=Math.min(r.x0,p[0]);r.x1=Math.max(r.x1,p[0]);r.z0=Math.min(r.z0,p[2]);r.z1=Math.max(r.z1,p[2])}return r}
+function outerPolys(poly){
+ const box=polygonBBox(poly);
+ if(!overlaps(box,CORE))return [poly];
+ // Pad degenerate vertical footprints for clipping; vertical source walls
+ // touching the core are already filtered by whole-building source bbox.
+ if(box.x1-box.x0<EPS||box.z1-box.z0<EPS){
+  if(poly.some(p=>inCore(p[0],p[2])))return [];return [poly];
+ }
+ return outsideRects(box).map(r=>clipRect(poly,r)).filter(p=>p.length>=3);
+}
+function clipLine(e,r){
+ let a=0,b=1;for(const [p,q] of [[-e.dx,e.ax-r.x0],[e.dx,r.x1-e.ax],[-e.dz,e.az-r.z0],[e.dz,r.z1-e.az]]){
+  if(Math.abs(p)<EPS){if(q<0)return null;continue}
+  const t=q/p;if(p<0)a=Math.max(a,t);else b=Math.min(b,t);if(a>=b)return null;
+ }return [a,b]
+}
+function parsedOutside(p,mask=true,conflict=null){
+ if(!p||!(p.tiles instanceof Map)||!p.stats||typeof p.colorAt!=='function')return null;
+ const tiles=new Map(),withheld={buildings:0,trees:0};
+ for(const [k,q] of p.tiles){
+  let changed=false;
+  const buildings=(q.buildings||[]).filter(b=>{
+   if(mask&&b.b[2]>=CORE.x0&&b.b[0]<=CORE.x1&&b.b[3]>=CORE.z0&&b.b[1]<=CORE.z1||typeof conflict==='function'&&conflict({type:'building',id:b.id,kind:b.kind,b:b.b,p:b.p})===true){withheld.buildings++;changed=true;return false}return true
+  });
+  const trees=(q.trees||[]).filter(t=>{if(mask&&coreDistance(t.x,t.z)<2||typeof conflict==='function'&&conflict({type:'tree',id:t.id,x:t.x,z:t.z,radius:2})===true){withheld.trees++;changed=true;return false}return true});
+  tiles.set(k,changed?{...q,buildings,trees}:q);
+ }
+ return {parsed:{...p,tiles,stats:{...p.stats,validBuildings:p.stats.validBuildings-withheld.buildings,validTrees:p.stats.validTrees-withheld.trees}},withheld};
+}
+function sourceOutside(raw,mask=true,conflict=null){
+ if(!raw||!raw.buildings||!raw.trees)return null;
+ const sc=raw.scale,withheld={buildings:0,trees:0};
+ const buildings=raw.buildings.filter(row=>{
+  const p=row[4];if(!Array.isArray(p)||p.length<6)return true;
+  const q={x0:Infinity,x1:-Infinity,z0:Infinity,z1:-Infinity};
+  for(let i=0;i<p.length;i+=2){const x=p[i]/sc,z=p[i+1]/sc;q.x0=Math.min(q.x0,x);q.x1=Math.max(q.x1,x);q.z0=Math.min(q.z0,z);q.z1=Math.max(q.z1,z)}
+  if(mask&&q.x1>=CORE.x0&&q.x0<=CORE.x1&&q.z1>=CORE.z0&&q.z0<=CORE.z1||typeof conflict==='function'&&conflict({type:'building',id:row[0],kind:row[3],b:[q.x0,q.z0,q.x1,q.z1],p:Array.from({length:p.length/2},(_,i)=>[p[2*i]/sc,p[2*i+1]/sc])})===true){withheld.buildings++;return false}return true;
+ });
+ const trees=raw.trees.filter(row=>{if(mask&&coreDistance(row[1]/sc,row[2]/sc)<2||typeof conflict==='function'&&conflict({type:'tree',id:row[0],x:row[1]/sc,z:row[2]/sc,radius:2})===true){withheld.trees++;return false}return true});
+ return {raw:{...raw,buildings,trees},withheld};
+}
+const srgb=x=>clamp(Math.round(255*(x<=.0031308?12.92*x:1.055*Math.pow(Math.max(0,x),1/2.4)-.055)),0,255);
+function createFusionRenderer108(T,scene,fusion){
+ const outer=new T.Group();outer.name='fusion108-outer-world';scene.add(outer);
+ const installed=new Map(),everywhere=fusion.sourceEverywhere===true,mask=!everywhere,legacy=fusion.legacyMaterial||null,groundMat=legacy||new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1,flatShading:true});
+ // No standalone lights/fog in shared legacy shader mode.
+ const oldFog=scene.fog;
+ let hemi=null,sun=null;
+ if(!legacy){hemi=new T.HemisphereLight(0xe9f4ee,0x78896d,1.65);sun=new T.DirectionalLight(0xffeed7,1.65);sun.position.set(-70,120,-40);outer.add(hemi,sun)}
+ outer.visible=false;
+ const stats={activeTiles:0,createdTiles:0,disposedTiles:0,terrainVertices:0,roadVertices:0,environmentVertices:0,nearVertices:0,nearBuildings:0,inferredHouses:0,withheldCoreBuildings:0,withheldCoreTrees:0,pendingTiles:0,pendingDetails:0,sourceEverywhere:everywhere,mode:legacy?'legacy-pigment':'standard-fallback'};
+ let env=null,infill=null,dataRef=null,conflictRef=null,conflictVersion=null,stamp='',near=null,lastNear=null,pending=[],nearPending=[];
+ const H=(x,z)=>fusion.height(x,z,fusion.legacyLevel);
+ const roadClear=(x,z,r)=>(everywhere||coreDistance(x,z)>r+.05)&&!(typeof fusion.retainedLandmarkConflict==='function'&&fusion.retainedLandmarkConflict({type:'infill',x,z,radius:r})===true)&&typeof fusion.roadClear==='function'&&fusion.roadClear(x,z,r)===true;
+ const nearestRoad=(x,z)=>typeof fusion.nearestRoad==='function'?fusion.nearestRoad(x,z):null;
+ function setupEnv(){
+  const source=fusion.environment,raw=source?.raw||source;
+  if(source===dataRef&&conflictRef===fusion.retainedLandmarkConflict&&conflictVersion===fusion.retainedLandmarkVersion&&env)return;
+  if(env&&installed.size)clearTiles();if(env)env.dispose();if(infill)infill.dispose();
+  env=infill=null;dataRef=source;conflictRef=fusion.retainedLandmarkConflict;conflictVersion=fusion.retainedLandmarkVersion;
+  if(typeof root.createEnvironment108!=='function')return;
+  const conflict=typeof fusion.retainedLandmarkConflict==='function'?fusion.retainedLandmarkConflict.bind(fusion):null,ready=parsedOutside(source,mask,conflict),filtered=ready||sourceOutside(raw,mask,conflict);if(!filtered)return;
+  stats.withheldCoreBuildings=mask?filtered.withheld.buildings:0;stats.withheldCoreTrees=mask?filtered.withheld.trees:0;stats.withheldLandmarkBuildings=everywhere?filtered.withheld.buildings:0;stats.withheldLandmarkTrees=everywhere?filtered.withheld.trees:0;
+  env=root.createEnvironment108(T,ready?ready.parsed:filtered.raw,H);
+  if(typeof root.createInfill108==='function'&&typeof fusion.roadClear==='function'&&typeof fusion.nearestRoad==='function')infill=root.createInfill108(T,env,H,roadClear,nearestRoad);
+ }
+ function disposeGroup(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose()});outer.remove(g)}
+ function clearNear(){if(near){disposeGroup(near);near=null;lastNear=null}nearPending=[];stats.pendingDetails=0;stats.nearVertices=0;stats.nearBuildings=0;stats.inferredHouses=0}
+ function clearTiles(){clearNear();for(const o of installed.values()){disposeGroup(o.group);stats.disposedTiles++}installed.clear();pending=[];stats.pendingTiles=0;stats.activeTiles=0;stats.terrainVertices=stats.roadVertices=stats.environmentVertices=0;stamp=''}
+ function baseMesh(group,pos,colors,kinds,name){
+  if(!pos.length)return 0;
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  if(legacy){const data=new Uint8Array(pos.length/3*4);for(let i=0,j=0;i<colors.length;i+=3,j+=4){data[j]=colors[i];data[j+1]=colors[i+1];data[j+2]=colors[i+2];data[j+3]=kinds[i/3]};g.setAttribute('pigment',new T.Uint8BufferAttribute(data,4,true))}
+  else{const c=[];for(let i=0;i<colors.length;i+=3){const a=new T.Color((colors[i]<<16)|(colors[i+1]<<8)|colors[i+2]);c.push(a.r,a.g,a.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals()}
+  const mesh=new T.Mesh(g,groundMat);mesh.name=name;group.add(mesh);return pos.length/3;
+ }
+ function batch(){
+  const P=[],C=[],K=[];
+  const vertex=(p,col,kind)=>{P.push(p[0],p[1],p[2]);C.push(col>>16&255,col>>8&255,col&255);K.push(kind)};
+  return {P,C,K,poly(poly,col,kind){
+   if(poly.length<3)return;
+   for(let i=1;i<poly.length-1;i++){const a=poly[0],b=poly[i],c=poly[i+1];const cross=(b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0]);if(Math.abs(cross)<EPS)continue;
+    if(cross>0){vertex(a,col,kind);vertex(c,col,kind);vertex(b,col,kind)}else{vertex(a,col,kind);vertex(b,col,kind);vertex(c,col,kind)}
+   }
+  }};
+ }
+ function terrain(group,rects,low){
+  const v=batch(),step=low?16:8,points=new Map(),pt=(x,z)=>{const k=x+':'+z;if(!points.has(k))points.set(k,[x,H(x,z)-.035,z]);return points.get(k)};
+  for(const r of rects)for(let x=r.x0;x<r.x1-EPS;x+=step)for(let z=r.z0;z<r.z1-EPS;z+=step){
+   const X=Math.min(r.x1,x+step),Z=Math.min(r.z1,z+step),cx=(x+X)*.5,cz=(z+Z)*.5;
+   if(Math.hypot(clamp(0,x,X),clamp(0,z,Z))>RADIUS)continue;
+   const color=env?.colorAt(cx,cz)??0xa8ae8a,kind=color===0x6c9ca9?2:0;
+   const shape=clipCircle([pt(x,z),pt(X,z),pt(X,Z),pt(x,Z)]);
+   if(shape.every(p=>Number.isFinite(p[1])))v.poly(shape,color,kind);
+  }
+  return baseMesh(group,v.P,v.C,v.K,'fusion108-terrain')
+ }
+ function roads(group,rects,r,tx,tz,low){
+  const v=batch(),network=fusion.network,edgeSet=new Set();
+  // Width may extend into a neighboring tile whose centerline index is empty.
+  // Collect adjacent references, deduplicate, then clip strip to exact tile.
+  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const e of network?.tiles?.get?.(key(tx+dx,tz+dz))||[])edgeSet.add(typeof e==='number'?network.edges[e]:e);
+  for(const item of edgeSet){
+   const e=typeof item==='number'?network.edges[item]:item;
+   if(!e||![e.ax,e.az,e.dx,e.dz,e.length,e.width].every(Number.isFinite)||e.length<.02)continue;
+   const w=e.width*.5,part=clipLine(e,{x0:r.x0-w,z0:r.z0-w,x1:r.x1+w,z1:r.z1+w});if(!part)continue;
+   const nx=-e.dz/e.length*w,nz=e.dx/e.length*w,[a,b]=part;
+   const count=Math.max(1,Math.ceil((b-a)*e.length/(low?10:5)));
+   const col=e.flags&4?0xb49c79:e.flags&8?0x94858b:/^(primary|secondary|trunk|motorway)/.test(e.kind)?0x515b5c:0x62696a;
+   const pt=(x,z)=>[x,H(x,z)+.13,z];
+   for(let i=0;i<count;i++){const t=a+(b-a)*i/count,u=a+(b-a)*(i+1)/count,x=e.ax+e.dx*t,z=e.az+e.dz*t,X=e.ax+e.dx*u,Z=e.az+e.dz*u;
+    const poly=[pt(x+nx,z+nz),pt(X+nx,Z+nz),pt(X-nx,Z-nz),pt(x-nx,z-nz)];
+    if(!poly.every(p=>Number.isFinite(p[1])))continue;
+    for(const rect of rects){const p=clipCircle(clipRect(poly,rect));v.poly(p,col,e.flags&8?4:1)}
+   }
+  }
+  return baseMesh(group,v.P,v.C,v.K,'fusion108-road');
+ }
+ // Source and optional decor already emit vertex-coloured nonindexed meshes.
+ // Reclip any triangles touching core, preserving vertex colour interpolation,
+ // then convert to original atlas-compatible pigments if available.
+ function adaptGroup(g,nearStyle=false){
+  let count=0;
+  for(const child of g.children.slice()){
+   const geo=child.geometry,p=geo?.getAttribute('position'),c=geo?.getAttribute('color');
+   if(!p||!c||geo.index)continue;
+   let affected=false;for(let i=0;mask&&i<p.count&&!affected;i++)if(inCore(p.getX(i),p.getZ(i)))affected=true;
+   // Crossing thin triangles may have no interior vertex. Tile/near groups near
+   // core therefore also test bounds before converting each triangle.
+   geo.computeBoundingBox();const b=geo.boundingBox;
+   if(mask&&b&&overlaps({x0:b.min.x,z0:b.min.z,x1:b.max.x,z1:b.max.z},CORE))affected=true;
+   const circleEdge=!!b&&Math.hypot(Math.max(Math.abs(b.min.x),Math.abs(b.max.x)),Math.max(Math.abs(b.min.z),Math.abs(b.max.z)))>RADIUS-1.6;if(circleEdge)affected=true;
+   let out=geo;
+   if(affected){const pp=[],cc=[];
+    for(let i=0;i+2<p.count;i+=3){const poly=[];
+     for(let j=i;j<i+3;j++)poly.push([p.getX(j),p.getY(j),p.getZ(j),c.getX(j),c.getY(j),c.getZ(j)]);
+     for(const base of (mask?outerPolys(poly):[poly])){const clipped=circleEdge?clipCircle(base):base;for(let j=1;j<clipped.length-1;j++)for(const v of [clipped[0],clipped[j],clipped[j+1]]){pp.push(v[0],v[1],v[2]);cc.push(v[3],v[4],v[5])}}
+    }
+    if(!pp.length){g.remove(child);geo.dispose();continue}
+    out=new T.BufferGeometry();out.setAttribute('position',new T.Float32BufferAttribute(pp,3));out.setAttribute('color',new T.Float32BufferAttribute(cc,3));out.computeVertexNormals();child.geometry=out;geo.dispose();
+   }
+   const pp=out.getAttribute('position'),cc=out.getAttribute('color'),nn=out.getAttribute('normal');count+=pp.count;
+   if(legacy){
+    const bytes=new Uint8Array(pp.count*4);
+    for(let i=0;i<pp.count;i++){
+     const r=srgb(cc.getX(i)),g=srgb(cc.getY(i)),b=srgb(cc.getZ(i));let type=nearStyle?0:11;
+     if(!nearStyle){if(g>r*1.11&&g>b*1.12)type=6;else if(b>r*1.13&&g>r*1.1)type=2;else if(nn&&nn.getY(i)>.55)type=7;}
+     bytes[i*4]=r;bytes[i*4+1]=g;bytes[i*4+2]=b;bytes[i*4+3]=type;
+    }
+    out.setAttribute('pigment',new T.Uint8BufferAttribute(bytes,4,true));child.material=legacy;
+   }
+  }return count;
+ }
+ function install(tx,tz,low){
+  const id=key(tx,tz);if(installed.has(id))return;
+  const r={x0:tx*SIZE,z0:tz*SIZE,x1:(tx+1)*SIZE,z1:(tz+1)*SIZE},rects=everywhere?[r]:outsideRects(r);
+  if(!rects.length||Math.hypot(clamp(0,r.x0,r.x1),clamp(0,r.z0,r.z1))>RADIUS)return;
+  const group=new T.Group();group.name='fusion108:'+id;
+  const terr=terrain(group,rects,low),road=roads(group,rects,r,tx,tz,low);
+  outer.add(group);installed.set(id,{group,tx,tz,terr,road,objectsN:0,objectsReady:!env});stats.createdTiles++;
+ }
+ function installEnv(tx,tz){
+  const o=installed.get(key(tx,tz));if(!o||o.objectsReady)return;
+  const objects=new T.Group();if(env)env.addTile(objects,tx,tz);
+  o.objectsN=adaptGroup(objects);if(objects.children.length)o.group.add(objects);o.objectsReady=true;
+ }
+ function updateNear(x,z,low){
+  const inferred=fusion.inferred!==false,unchanged=lastNear&&Math.hypot(x-lastNear.x,z-lastNear.z)<(low?16:12)&&inferred===lastNear.inferred&&low===lastNear.low;
+  if(!unchanged){
+   clearNear();lastNear={x,z,inferred,low};near=new T.Group();near.name='fusion108-near-style';outer.add(near);
+   if(env)for(const o of installed.values())if((!low||o.tx===Math.floor(x/SIZE)&&o.tz===Math.floor(z/SIZE))&&Math.hypot(clamp(x,o.tx*SIZE,(o.tx+1)*SIZE)-x,clamp(z,o.tz*SIZE,(o.tz+1)*SIZE)-z)<=50)nearPending.push({tile:o});
+   if(inferred&&infill&&(everywhere||coreDistance(x,z)>0))nearPending.push({infill:true});
+  }
+  // Build at most one near batch per frame; inferred/door styling is optional.
+  if(nearPending.length){const task=nearPending.shift(),g=new T.Group();
+   if(task.tile){const o=task.tile,d=env.addNearDetail(g,o.tx,o.tz,lastNear.x,lastNear.z,roadClear);stats.nearBuildings+=d.buildings||0}
+   else{const q=infill.add(g,lastNear.x,lastNear.z);stats.inferredHouses=q.houses||0}
+   stats.nearVertices+=adaptGroup(g,true);if(g.children.length)near.add(g);
+  }
+  stats.pendingDetails=nearPending.length;
+ }
+ function lighting(L,x,z){
+  if(legacy||!hemi||!sun)return;
+  const night=Number.isFinite(L?.night)?clamp(L.night,0,1):0;
+  hemi.intensity=1.6-.85*night;sun.intensity=1.8-1.65*night;
+  if(Array.isArray(L?.sunDirection)&&L.sunDirection.length===3)sun.position.set(...L.sunDirection.map(v=>v*120));
+  if(fusion.standalone===true&&Array.isArray(L?.fog)&&L.fog.length===3){const far=clamp(Number(L.range)||180,70,420);scene.fog=new T.Fog(new T.Color().setRGB(...L.fog),far*.48,far+45)}
+ }
+ function update(cameraLike,qualityTier=2,L={}){
+  const c=cameraLike?.position||cameraLike,x=c?.x,z=c?.z;
+  if(!fusion.enabled||!fusion.ready||!fusion.network||!Number.isFinite(x+z)){
+   outer.visible=false;if(installed.size)clearTiles();if(!legacy)scene.fog=oldFog;return stats;
+  }
+  if(L.rearPass){outer.visible=installed.size>0;return stats}
+  {
+   // Distance to nearest core boundary while camera is inside.
+   const deep=inCore(x,z)?Math.min(x-CORE.x0,CORE.x1-x,z-CORE.z0,CORE.z1-z):0,range=clamp(Number(L.range)||180,50,420);
+   if(mask&&deep>range+70){outer.visible=false;if(installed.size)clearTiles();if(!legacy)scene.fog=oldFog;return stats}
+  }
+  outer.visible=true;lighting(L,x,z);setupEnv();
+  const tx=Math.floor(x/SIZE),tz=Math.floor(z/SIZE),low=qualityTier<=1,cap=low?9:16,range=clamp(Number(L.range)||180,50,420),sig=tx+':'+tz+':'+low+':'+Math.ceil(range/64);
+  if(sig!==stamp){
+   const wants=[];
+   for(let i=tx-2;i<=tx+2;i++)for(let j=tz-2;j<=tz+2;j++){
+    const r={x0:i*SIZE,z0:j*SIZE,x1:(i+1)*SIZE,z1:(j+1)*SIZE};if(mask&&!outsideRects(r).length)continue;
+    if(Math.hypot(clamp(0,r.x0,r.x1),clamp(0,r.z0,r.z1))>RADIUS)continue;
+    const d=Math.hypot(clamp(x,r.x0,r.x1)-x,clamp(z,r.z0,r.z1)-z);
+    // Keep a 256m preload apron, preserving visibility while crossing tile edge.
+    if(d<=range+160)wants.push({i,j,d,center:Math.hypot((i+.5)*SIZE-x,(j+.5)*SIZE-z)})
+   }
+   wants.sort((a,b)=>a.d-b.d||a.center-b.center||a.i-b.i||a.j-b.j);const pick=wants.slice(0,cap),keys=new Set(pick.map(v=>key(v.i,v.j)));
+   const oldLow=stamp.split(':')[2];if(stamp&&oldLow!==String(low)){clearTiles()}
+   for(const [k,o] of installed)if(!keys.has(k)){disposeGroup(o.group);installed.delete(k);stats.disposedTiles++}
+   pending=[];
+   for(const p of pick){const o=installed.get(key(p.i,p.j));if(!o)pending.push({...p,type:'ground'});if(env&&(!o||!o.objectsReady))pending.push({...p,type:'objects'})}
+   stamp=sig;clearNear();
+  }
+  // Install nearest tile first; one bounded tile build per main render frame.
+  // Caller may mark frame dirty while stats.pendingTiles>0 for idle loading.
+  if(pending.length){const p=pending.shift();if(p.type==='ground')install(p.i,p.j,low);else installEnv(p.i,p.j)}
+  stats.activeTiles=installed.size;stats.pendingTiles=pending.length;stats.terrainVertices=0;stats.roadVertices=0;stats.environmentVertices=0;
+  for(const o of installed.values()){stats.terrainVertices+=o.terr;stats.roadVertices+=o.road;stats.environmentVertices+=o.objectsN}
+  if(pending.length)return stats;
+  updateNear(Number.isFinite(L.player?.x)?L.player.x:x,Number.isFinite(L.player?.z)?L.player.z:z,low);
+  return stats;
+ }
+ function dispose(){clearTiles();outer.visible=false;scene.remove(outer);if(!legacy){scene.fog=oldFog;groundMat.dispose()}if(env)env.dispose();if(infill)infill.dispose()}
+ return {update,dispose,stats};
+}
+const api={createFusionRenderer108,clipRect108Fusion:clipRect,outsideRects108:outsideRects,outerPolys108:outerPolys,sourceOutside108:sourceOutside,parsedOutside108:parsedOutside,clipCircle108Fusion:clipCircle};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+Object.assign(root,api);
+})(typeof globalThis!=='undefined'?globalThis:this);

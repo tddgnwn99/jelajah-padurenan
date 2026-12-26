@@ -139,7 +139,7 @@ const walls={residential:0xd0c7aa,house:0xd5c9b0,apartments:0xc6c4b6,detached:0x
 function hash(id){let n=Math.imul(id>>>0,2654435761);n^=n>>>16;return (n>>>0)/4294967295}
 function createEnvironment108(T,raw,height){
  if(typeof height!=='function')throw Error('Fungsi elevasi belum tersedia untuk lingkungan');
- const env=parse(raw);
+ const env=raw?.tiles instanceof Map&&raw.stats&&typeof raw.colorAt==='function'?raw:parse(raw);
  const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1,flatShading:true});
  const detailMaterial=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.86,flatShading:true});
  const color=(hex,shade=1)=>new T.Color(hex).multiplyScalar(shade);
