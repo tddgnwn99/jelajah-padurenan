@@ -21,22 +21,23 @@
   return {...b,x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,y:a.y+(b.y-a.y)*t,yaw:normalize(a.yaw+normalize(b.yaw-a.yaw)*t),speed:a.speed+(b.speed-a.speed)*t};
  }
  /* Transport adapter contract: createTransport(url) returns WebSocket-compatible instance. */
- function makeClient({createTransport,now=()=>Date.now(),onChange=()=>{},delay=100}={}){
-  let socket=null,own=null,code=null,phase='offline',error='',seq=0,lastSend=-Infinity,lastPose=null,generation=0;
+ function makeClient({createTransport,now=()=>Date.now(),onChange=()=>{},delay=100,hosted=false}={}){
+  let socket=null,own=null,code=null,phase='offline',error='',seq=0,lastSend=-Infinity,lastPose=null,generation=0,rejected=false,resumeToken=null,resumeCode=null,resumeURL=null;
   const peers=new Map();
   const changed=()=>onChange({phase,code,own,error,count:peers.size+(own?1:0)});
-  const close=()=>{generation++;const old=socket;socket=null;try{old?.close(1000,'leave')}catch{};own=code=null;peers.clear();phase='offline';seq=0;lastSend=-Infinity;lastPose=null;changed()};
+  const close=(keepResume=false)=>{generation++;const old=socket;socket=null;try{if(!keepResume)old?.close(1000,'leave')}catch{};if(!keepResume){resumeToken=resumeCode=resumeURL=null;}own=code=null;peers.clear();phase='offline';seq=0;lastSend=-Infinity;lastPose=null;changed()};
   function send(o){if(socket?.readyState!==1)return false;socket.send(JSON.stringify(o));return true}
-  function connect(url,requested=null){
+  function connect(url,requested=null,retry=false){
    if(requested!==null&&!codeValid(requested))throw Error('Kode ruang tidak valid');
-   close();error='';phase='connecting';changed();
+   const token=retry?resumeToken:null;if(retry&&!token)throw Error('Sesi tidak tersedia');close(retry);error='';rejected=false;phase='connecting';changed();
    const gen=generation;const s=socket=createTransport(url);
-   s.addEventListener('open',()=>{if(gen!==generation)return;send({type:requested?'join':'create',code:requested,version:VERSION,map:MAP})});
+   s.addEventListener('open',()=>{if(gen!==generation)return;send(token?{type:'resume',token,version:VERSION,map:MAP}:{type:requested?'join':'create',code:requested,version:VERSION,map:MAP})});
    s.addEventListener('message',e=>{
     if(gen!==generation||typeof e.data!=='string'||e.data.length>32768)return;
     let m;try{m=JSON.parse(e.data)}catch{return}
-    if(m.type==='welcome'&&codeValid(m.code)&&idValid(m.id)&&m.version===VERSION&&m.map===MAP){phase='joined';code=m.code;own=m.id;changed();return}
-    if(m.type==='error'){error=String(m.message||'Sambungan ditolak').slice(0,120);changed();return}
+    if(m.type==='welcome'&&codeValid(m.code)&&idValid(m.id)&&m.version===VERSION&&m.map===MAP){phase='joined';code=m.code;own=m.id;if(hosted&&typeof m.token==='string'&&m.token.length<=512){resumeToken=m.token;resumeCode=code;resumeURL=url}changed();return}
+    if(hosted&&m.type==='session'&&phase==='joined'&&typeof m.token==='string'&&m.token.length<=512){resumeToken=m.token;return}
+    if(m.type==='error'){rejected=true;error=String(m.message||'Sambungan ditolak').slice(0,120);changed();return}
     if(m.type==='leave'&&idValid(m.id)){peers.delete(m.id);changed();return}
     if(m.type==='snapshot'&&Array.isArray(m.players)&&m.players.length<=8&&phase==='joined'){
      const alive=new Set(),at=now();
@@ -51,8 +52,8 @@
      changed();
     }
    });
-   s.addEventListener('close',()=>{if(gen!==generation)return;const prev=error;close();error=prev||'Terputus. Mode tunggal tetap aktif.';changed()});
-   s.addEventListener('error',()=>{if(gen!==generation)return;error='Server lokal tidak tersedia.';changed()});
+   s.addEventListener('close',()=>{if(gen!==generation)return;const prev=error;close(hosted&&!!resumeToken);if(hosted&&rejected){resumeToken=resumeCode=resumeURL=null}error=prev||'Terputus. Mode tunggal tetap aktif.';changed()});
+   s.addEventListener('error',()=>{if(gen!==generation)return;error=hosted?'Server mabar tidak tersedia.':'Server lokal tidak tersedia.';changed()});
   }
   function update(input){
    if(phase!=='joined')return false;
@@ -66,7 +67,7 @@
    for(const[id,v]of peers){if(t-v.tSeen>5000)continue;out.push({id,...lerpPose(v.a,v.b,(t-v.at)/delay)})}
    return out;
   }
-  return {connect,close,update,sample,get phase(){return phase},get code(){return code},get own(){return own},get count(){return peers.size+(own?1:0)}};
+  return {connect,close:()=>close(),retry:()=>{if(!resumeToken||!resumeURL)throw Error('Sesi tidak tersedia');connect(resumeURL,resumeCode,true)},get canResume(){return hosted&&!!resumeToken&&phase==='offline'},update,sample,get phase(){return phase},get code(){return code},get own(){return own},get count(){return peers.size+(own?1:0)}};
  }
  return {VERSION,MAP,MAX,pose,lerpPose,codeValid,idValid,makeClient};
 });
