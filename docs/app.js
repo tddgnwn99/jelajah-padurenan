@@ -172,7 +172,7 @@ function frame(now){
  {
   townTime+=dt;advance10(dt);climate104(dt);tickLocal104(dt);tick105(dt);
   if(focus103?.target&&!active103(focus103.target))endWatch103();
-  if(!fusionActive108()){tickTraffic7(dt);environmentAudio7()}
+  if(!fusionActive108()){tickTraffic7(dt);environmentAudio7()}else tickSourceLife108(dt);
  }
 
  if(auto&&!document.hidden){seconds+=dt;follow()}

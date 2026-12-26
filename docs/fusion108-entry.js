@@ -160,7 +160,7 @@ function sourceStart108(x=0,z=0,ride=false){
  const q=composedArrival108(x,z);
  if(!q||Fusion108.sourceBuildingCollision(q.x,q.z,.4)){notice('Akses jalan publik belum tersedia di titik ini');return false;}
  if(vehicle)park(false);
- stop();resetInput();setPin105(null);resetFeet81();selected=-1;orbit=false;flying=false;auto=false;speed=0;pilot=false;
+ stop();resetSourceLife108();resetInput();setPin105(null);resetFeet81();selected=-1;orbit=false;flying=false;auto=false;speed=0;pilot=false;
  Object.assign(pos,{x:q.x,z:q.z,yaw:q.yaw,pitch:tps?-.17:0,deck:false});feet81=level(pos.z,pos.x);mapBase106=null;cached106=null;dirty=true;
  if(ride)spawn(0);
  // The source/landmark caveat remains in the menu and persistent attribution;
@@ -185,5 +185,5 @@ function setupFusionMenus108(){
  }
  const decor=document.createElement('button');decor.type='button';decor.textContent='Detail ilustratif ON';decor.onclick=()=>{Fusion108.inferred=Fusion108.inferred===false;decor.textContent=Fusion108.inferred?'Detail ilustratif ON':'Dekorasi tambahan OFF';dirty=true};box.append(decor);
  panel?.append(box);
- const info=document.createElement('p');info.className='fusion-note108';info.textContent='Mode sumber OSM + DSM: lebar/tinggi bangunan banyak estimasi, landmark lama hanya yang lolos clearance; tur/pekerjaan lokal V10.7 tetap di mode lama. Navigasi luar manual, jembatan belum survei.';panel?.append(info);
+ const info=document.createElement('p');info.className='fusion-note108';info.textContent='Mode sumber OSM + DSM: lebar/tinggi bangunan banyak estimasi, landmark lama hanya yang lolos clearance; tur/pekerjaan lokal V10.7 tetap di mode lama. Navigasi luar manual, jembatan belum survei. Motor lalu lintas/warga generik bersifat ilustratif; jalur mengikuti graf sumber atau sisi jalan yang lolos clearance.';panel?.append(info);
 }
