@@ -74,6 +74,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
 @media(pointer:coarse),(max-width:740px),(max-height:540px){#quick5{top:calc(var(--top) + 67px);min-height:37px;font-size:12px;padding:0 12px;gap:5px}}
 @media(max-width:400px),(max-height:540px){#quick5{top:calc(var(--top) + 55px)}}
 .focus #quick5{display:none}
+@media(max-height:500px){#homeMenu .actions{gap:5px;margin-top:2vh}#homeMenu .actions button{min-height:32px}#homeMenu .actions .sunbutton{min-height:39px}}
 </style><link rel="stylesheet" href="six.css?v=1071"><link rel="stylesheet" href="menu.css?v=1071"><link rel="stylesheet" href="controls81.css?v=1071"><link rel="stylesheet" href="extras9.css?v=1071"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="feel104.css?v=1071"><link rel="stylesheet" href="phone105.css?v=1071"></head>
 <body class="atHome"><main id="home">
  <img id="painting" src="padurenan.webp" fetchpriority="high" alt="">
@@ -83,7 +84,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
   <div class="region"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>Mustika Jaya, Bekasi</div>
   <div class="actions">
    <button id="startGame" class="sunbutton"><svg viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor"><path d="M6 4a1 1 0 0 1 1.6-.9l13 8a1 1 0 0 1 0 1.8l-13 8A1 1 0 0 1 6 20z"/></svg><span>Mulai Jelajah</span></button>
-   <button id="chooseStart"><svg viewBox="0 0 24 24"><path d="M2.5 5.5 9 3l6 2.5L21.5 3v15.5L15 21l-6-2.5L2.5 21ZM9 3v15.5m6-13V21"/></svg>Pilih Lokasi</button>
+   <button id="expanded108" onclick="location.assign(&#39;preview108.html&#39;)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.5 5.5l13 13"/></svg>Jelajah 5 km · Uji</button><button id="chooseStart"><svg viewBox="0 0 24 24"><path d="M2.5 5.5 9 3l6 2.5L21.5 3v15.5L15 21l-6-2.5L2.5 21ZM9 3v15.5m6-13V21"/></svg>Pilih Lokasi</button>
    <button id="guideStart"><svg viewBox="0 0 24 24"><path d="M2 4.5Q7 3 12 6Q17 3 22 4.5v15Q17 18 12 21Q7 18 2 19.5ZM12 6v15"/></svg>Panduan</button>
   </div>
  </div>
@@ -92,7 +93,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:13px;ma
   <button id="prefs" title="Pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><path d="M9.6 3.1 10 2h4l.7 2.5 2 .9L19 4.3l2.6 3.5L20 9.7v3.6l1.7 2-2.3 3.6-2.6-.7-2 1.2L14 22h-4l-.8-2.6-2-1.2-2.6.7-2.3-3.6 1.7-2V9.7L2.4 7.8 5 4.3l2.3 1.1 2-.9Z"/><circle cx="12" cy="12" r="3.6"/></svg></button>
   <button id="homeFull" title="Layar penuh" aria-label="Layar penuh"></button>
  </div>
- <small class="version">V10.7</small>
+ <small class="version">V10.8 kandidat · inti V10.7</small>
 </main>
 <button id="veil" hidden aria-label="Tutup panel" tabindex="-1"></button>
 <section class="panel v6panel" id="firstGuide" hidden>

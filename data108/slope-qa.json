@@ -1,0 +1,418 @@
+{
+  "sourceGridSHA256": "d619a928c9a2c0c23e11a64492843f2160c3e2df3e935384c6ea4d81e53248ec",
+  "terrainGzipSHA256": "de7b1010e973bd4d7e8b3d591ee726b61f8f2c40d1110c61e1f76fe620e7583a",
+  "origin_m": 43.49661408892779,
+  "smoothedRange_m": [
+    19.564625422159832,
+    76.70064290364583
+  ],
+  "gridGradient_pct": {
+    "median": 2.65,
+    "p95": 8.98,
+    "p99": 13.25,
+    "maximum": 27.41
+  },
+  "profileWarning": "Broad surface elevations derived from filtered DSM, not surveyed carriageway or exact slope. Building/vegetation effects may remain. Do not infer bridge/tunnel deck heights.",
+  "profiles": [
+    {
+      "way": 264713255,
+      "name": "Jalan Pangkalan 2",
+      "direction": "OSM way first -> last node, not traffic direction",
+      "length_m": 1504.2,
+      "samples": [
+        {
+          "m": 0,
+          "lat": -6.3424957,
+          "lon": 107.002643,
+          "DSM_smoothed_m": 40.75
+        },
+        {
+          "m": 100,
+          "lat": -6.3431938,
+          "lon": 107.0031336,
+          "DSM_smoothed_m": 47.5
+        },
+        {
+          "m": 200,
+          "lat": -6.3433846,
+          "lon": 107.0040163,
+          "DSM_smoothed_m": 48.49
+        },
+        {
+          "m": 300,
+          "lat": -6.3436142,
+          "lon": 107.0048904,
+          "DSM_smoothed_m": 48.61
+        },
+        {
+          "m": 400,
+          "lat": -6.3439102,
+          "lon": 107.0057437,
+          "DSM_smoothed_m": 45.84
+        },
+        {
+          "m": 500,
+          "lat": -6.3444225,
+          "lon": 107.0064825,
+          "DSM_smoothed_m": 45.54
+        },
+        {
+          "m": 600,
+          "lat": -6.3449061,
+          "lon": 107.0072209,
+          "DSM_smoothed_m": 49.18
+        },
+        {
+          "m": 700,
+          "lat": -6.3452508,
+          "lon": 107.0080559,
+          "DSM_smoothed_m": 48.37
+        },
+        {
+          "m": 800,
+          "lat": -6.3456472,
+          "lon": 107.0088679,
+          "DSM_smoothed_m": 44.44
+        },
+        {
+          "m": 900,
+          "lat": -6.3459885,
+          "lon": 107.0097046,
+          "DSM_smoothed_m": 42.42
+        },
+        {
+          "m": 1000,
+          "lat": -6.3463087,
+          "lon": 107.0105496,
+          "DSM_smoothed_m": 42.92
+        },
+        {
+          "m": 1100,
+          "lat": -6.3466418,
+          "lon": 107.0113867,
+          "DSM_smoothed_m": 46.59
+        },
+        {
+          "m": 1200,
+          "lat": -6.3470538,
+          "lon": 107.0121908,
+          "DSM_smoothed_m": 47.99
+        },
+        {
+          "m": 1300,
+          "lat": -6.3473045,
+          "lon": 107.0130476,
+          "DSM_smoothed_m": 49.37
+        },
+        {
+          "m": 1400,
+          "lat": -6.3470952,
+          "lon": 107.0139206,
+          "DSM_smoothed_m": 48.26
+        },
+        {
+          "m": 1500,
+          "lat": -6.3467903,
+          "lon": 107.0147591,
+          "DSM_smoothed_m": 47.05
+        }
+      ],
+      "gradient_pct_between_100m_samples": [
+        6.75,
+        0.99,
+        0.12,
+        -2.77,
+        -0.3,
+        3.64,
+        -0.81,
+        -3.93,
+        -2.02,
+        0.5,
+        3.67,
+        1.4,
+        1.38,
+        -1.11,
+        -1.21
+      ]
+    },
+    {
+      "way": 568859492,
+      "name": "Jalan Pangkalan 2",
+      "direction": "OSM way first -> last node, not traffic direction",
+      "length_m": 3192.6,
+      "samples": [
+        {
+          "m": 0,
+          "lat": -6.3307466,
+          "lon": 106.9809807,
+          "DSM_smoothed_m": 48.58
+        },
+        {
+          "m": 100,
+          "lat": -6.3309716,
+          "lon": 106.981856,
+          "DSM_smoothed_m": 53.02
+        },
+        {
+          "m": 200,
+          "lat": -6.3310989,
+          "lon": 106.9827394,
+          "DSM_smoothed_m": 53.82
+        },
+        {
+          "m": 300,
+          "lat": -6.3310847,
+          "lon": 106.9836361,
+          "DSM_smoothed_m": 50.67
+        },
+        {
+          "m": 400,
+          "lat": -6.3313559,
+          "lon": 106.9844814,
+          "DSM_smoothed_m": 46.14
+        },
+        {
+          "m": 500,
+          "lat": -6.3318538,
+          "lon": 106.9852277,
+          "DSM_smoothed_m": 43.31
+        },
+        {
+          "m": 600,
+          "lat": -6.3320967,
+          "lon": 106.9860981,
+          "DSM_smoothed_m": 49.55
+        },
+        {
+          "m": 700,
+          "lat": -6.3323269,
+          "lon": 106.9869721,
+          "DSM_smoothed_m": 52.99
+        },
+        {
+          "m": 800,
+          "lat": -6.3323814,
+          "lon": 106.9878683,
+          "DSM_smoothed_m": 52.48
+        },
+        {
+          "m": 900,
+          "lat": -6.332154,
+          "lon": 106.9887307,
+          "DSM_smoothed_m": 51.64
+        },
+        {
+          "m": 1000,
+          "lat": -6.3322133,
+          "lon": 106.9896251,
+          "DSM_smoothed_m": 49.07
+        },
+        {
+          "m": 1100,
+          "lat": -6.3324855,
+          "lon": 106.9904864,
+          "DSM_smoothed_m": 47.71
+        },
+        {
+          "m": 1200,
+          "lat": -6.3326841,
+          "lon": 106.9913677,
+          "DSM_smoothed_m": 50.42
+        },
+        {
+          "m": 1300,
+          "lat": -6.3331889,
+          "lon": 106.9921062,
+          "DSM_smoothed_m": 49.71
+        },
+        {
+          "m": 1400,
+          "lat": -6.3334275,
+          "lon": 106.9929721,
+          "DSM_smoothed_m": 47.87
+        },
+        {
+          "m": 1500,
+          "lat": -6.3336308,
+          "lon": 106.9938518,
+          "DSM_smoothed_m": 45.95
+        },
+        {
+          "m": 1600,
+          "lat": -6.3338528,
+          "lon": 106.9947252,
+          "DSM_smoothed_m": 48.04
+        },
+        {
+          "m": 1700,
+          "lat": -6.3341554,
+          "lon": 106.9955769,
+          "DSM_smoothed_m": 49.67
+        },
+        {
+          "m": 1800,
+          "lat": -6.3345058,
+          "lon": 106.9964078,
+          "DSM_smoothed_m": 46.3
+        },
+        {
+          "m": 1900,
+          "lat": -6.3352468,
+          "lon": 106.9961542,
+          "DSM_smoothed_m": 44.48
+        },
+        {
+          "m": 2000,
+          "lat": -6.3359813,
+          "lon": 106.9958816,
+          "DSM_smoothed_m": 43.55
+        },
+        {
+          "m": 2100,
+          "lat": -6.3367122,
+          "lon": 106.996038,
+          "DSM_smoothed_m": 46.52
+        },
+        {
+          "m": 2200,
+          "lat": -6.3370836,
+          "lon": 106.9968604,
+          "DSM_smoothed_m": 48.44
+        },
+        {
+          "m": 2300,
+          "lat": -6.33778,
+          "lon": 106.9969836,
+          "DSM_smoothed_m": 49.89
+        },
+        {
+          "m": 2400,
+          "lat": -6.3383087,
+          "lon": 106.9975708,
+          "DSM_smoothed_m": 50.66
+        },
+        {
+          "m": 2500,
+          "lat": -6.3389417,
+          "lon": 106.9978221,
+          "DSM_smoothed_m": 49.75
+        },
+        {
+          "m": 2600,
+          "lat": -6.3395452,
+          "lon": 106.9981975,
+          "DSM_smoothed_m": 47.77
+        },
+        {
+          "m": 2700,
+          "lat": -6.3401489,
+          "lon": 106.9988182,
+          "DSM_smoothed_m": 44.34
+        },
+        {
+          "m": 2800,
+          "lat": -6.340433,
+          "lon": 106.9996738,
+          "DSM_smoothed_m": 45.25
+        },
+        {
+          "m": 2900,
+          "lat": -6.340852,
+          "lon": 107.0004739,
+          "DSM_smoothed_m": 45.05
+        },
+        {
+          "m": 3000,
+          "lat": -6.3412914,
+          "lon": 107.0012637,
+          "DSM_smoothed_m": 42.74
+        },
+        {
+          "m": 3100,
+          "lat": -6.3417457,
+          "lon": 107.0020449,
+          "DSM_smoothed_m": 41.94
+        }
+      ],
+      "gradient_pct_between_100m_samples": [
+        4.44,
+        0.8,
+        -3.15,
+        -4.53,
+        -2.83,
+        6.24,
+        3.44,
+        -0.51,
+        -0.84,
+        -2.57,
+        -1.36,
+        2.71,
+        -0.71,
+        -1.84,
+        -1.92,
+        2.09,
+        1.63,
+        -3.37,
+        -1.82,
+        -0.93,
+        2.97,
+        1.92,
+        1.45,
+        0.77,
+        -0.91,
+        -1.98,
+        -3.43,
+        0.91,
+        -0.2,
+        -2.31,
+        -0.8
+      ]
+    },
+    {
+      "way": 573343323,
+      "name": "Jalan Tirta Utama",
+      "direction": "OSM way first -> last node, not traffic direction",
+      "length_m": 121,
+      "samples": [
+        {
+          "m": 0,
+          "lat": -6.3234655,
+          "lon": 106.9853447,
+          "DSM_smoothed_m": 37.46
+        },
+        {
+          "m": 100,
+          "lat": -6.3231156,
+          "lon": 106.9845212,
+          "DSM_smoothed_m": 42.4
+        }
+      ],
+      "gradient_pct_between_100m_samples": [
+        4.94
+      ]
+    },
+    {
+      "way": 573343610,
+      "name": "Jalan Tirta Utama",
+      "direction": "OSM way first -> last node, not traffic direction",
+      "length_m": 123.6,
+      "samples": [
+        {
+          "m": 0,
+          "lat": -6.3229638,
+          "lon": 106.9843752,
+          "DSM_smoothed_m": 42.83
+        },
+        {
+          "m": 100,
+          "lat": -6.3231683,
+          "lon": 106.9852554,
+          "DSM_smoothed_m": 38.49
+        }
+      ],
+      "gradient_pct_between_100m_samples": [
+        -4.34
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+name: One-off V10.8 candidate browser QA
+on:
+  push:
+    branches:
+      - v10.8-verified-data-candidate
+    paths:
+      - .github/workflows/padurenan-preview-qa-once.yml
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install test client only
+        run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
+      - name: Actual road network and browser test (no deployment)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _qa
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROME_PATH"
+          python -m http.server 8765 --bind 127.0.0.1 --directory docs >/tmp/padurenan-http.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in {1..20}; do if curl -fsS http://127.0.0.1:8765/preview108.html >/dev/null; then break; fi; sleep 1; done
+          node tools/test108.cjs
+          node tools/test-browser108.cjs
+      - name: Retain test-only QA snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: padurenan-v108-browser-qa
+          path: _qa/
+          if-no-files-found: ignore
+          retention-days: 1

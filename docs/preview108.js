@@ -68,25 +68,47 @@ function advance(g,s,dist,steer=0){
 }
 function flip(s){if(s.dir>0&&!backward(s.e)||s.dir<0&&!forward(s.e))return false;s.dir*=-1;s.stopped=false;return true}
 // Same V10.7 approximate grade/lateral profiles, ONLY inside the already documented
-// Vida / Tirta Utama patch. Fade 8m at edges into a flat placeholder outside.
+// Vida / Tirta Utama patch, blended continuously into filtered Copernicus DSM.
 const grades=[[-174,.25],[-155,.85],[-143,2.7],[-134,3.81],[-100,2.24],[-86,.74],[-78,.39]];
 const relief=[[-489,.45],[-479,.45],[-431,.32],[-412,.27],[-348,0],[-221,0],[-174,.28]];
 function piece(v,arr){for(let i=1;i<arr.length;i++){if(v<=arr[i][0])return mix(arr[i-1][1],arr[i][1],clamp((v-arr[i-1][0])/(arr[i][0]-arr[i-1][0]),0,1))}return arr[arr.length-1][1]}
-function height(x,z){
- if(x<=-489||x>=-174||z<=-174||z>=-78)return 0;
+let dem=null,vidaOffset=0;
+function sampleDSM(x,z){
+ if(!dem)return null;
+ const angle=Math.PI/12,S=Math.sin(angle),C=Math.cos(angle);
+ const lat=-6.3252614+(-S*x-C*z)/110580,lon=106.9882698+(C*x-S*z)/110650;
+ const gx=(lon-dem.lon0)/dem.lonStep,gy=(lat-dem.lat0)/dem.latStep,i=Math.floor(gx),j=Math.floor(gy);
+ if(i<0||j<0||i>=dem.width-1||j>=dem.height-1)return null;
+ const w=dem.width,a=gx-i,b=gy-j,v=dem.values;
+ return ((v[j*w+i]*(1-a)+v[j*w+i+1]*a)*(1-b)+(v[(j+1)*w+i]*(1-a)+v[(j+1)*w+i+1]*a)*b)/dem.scale-dem.relativeOrigin;
+}
+function vidaRaw(x,z){
  let h=piece(z,grades);
  const ramp=x< -479?(x+489)*.005:x< -431?.05+(x+479)*.0175:.89+(x+431)*.11/19;
  const t=Math.min(1,ramp,(-174-x)/47,(-78-z)/8,(z+174)/19);
  h=mix(h,.25+Math.max(0,z+155)*.14/77,t)+piece(x,relief);
- const edge=clamp(Math.min(x+489,-174-x,z+174,-78-z)/8,0,1);
- return h*edge*edge*(3-2*edge);
+ return h;
 }
-const API={parse,position,nearest,spawn,choose,advance,flip,usable,clip,height,direction,wrap};
+function setTerrain(raw){
+ if(raw?.format!=='padurenan-coarse-dsm-v1'||raw.width<2||raw.height<2||raw.values?.length!==raw.width*raw.height||!raw.values.every(Number.isFinite)||!Number.isFinite(raw.relativeOrigin)||!raw.latStep||!raw.lonStep||!raw.scale)throw Error('Grid elevasi tidak valid');
+ dem=raw;
+ const diffs=[];
+ for(let x=-470;x<-185;x+=20)for(let z=-158;z<-94;z+=16){const h=sampleDSM(x,z);if(h!==null)diffs.push(h-vidaRaw(x,z))}
+ diffs.sort((a,b)=>a-b);vidaOffset=diffs.length?diffs[Math.floor(diffs.length/2)]:0;
+}
+function height(x,z){
+ const base=sampleDSM(x,z)??0;
+ if(x<=-489||x>=-174||z<=-174||z>=-78)return base;
+ const edge=clamp(Math.min(x+489,-174-x,z+174,-78-z)/(dem?32:8),0,1);
+ const w=edge*edge*(3-2*edge);
+ return mix(base,vidaOffset+vidaRaw(x,z),w*(dem?.55:1));
+}
+const API={parse,position,nearest,spawn,choose,advance,flip,usable,clip,height,direction,wrap,setTerrain,sampleDSM};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 if(typeof document==='undefined')return;
 const by=id=>document.getElementById(id);
-async function data(){
- const response=await fetch('data108/network.json.gz');
+async function data(path){
+ const response=await fetch(path);
  if(!response.ok)throw Error('Data belum tersedia (HTTP '+response.status+')');
  let buf=await response.arrayBuffer(),a=new Uint8Array(buf);
  if(a[0]===31&&a[1]===139){if(typeof DecompressionStream==='undefined')throw Error('Browser tidak mendukung dekompresi gzip. Gunakan Chrome terbaru.');buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
@@ -102,13 +124,13 @@ function runtime(g){
  scene.add(new T.HemisphereLight(0xf0f8ff,0x80937c,2.15));
  const sun=new T.DirectionalLight(0xffebc5,2.2);sun.position.set(-80,120,25);scene.add(sun);
  const mats={ground:new T.MeshStandardMaterial({color:0xb1bca2,roughness:1,side:T.DoubleSide}),primary:new T.MeshStandardMaterial({color:0x4b5659,roughness:1,side:T.DoubleSide}),road:new T.MeshStandardMaterial({color:0x646e70,roughness:1,side:T.DoubleSide}),access:new T.MeshStandardMaterial({color:0x9c83b3,roughness:1,side:T.DoubleSide}),layer:new T.MeshStandardMaterial({color:0xddaa65,roughness:1,side:T.DoubleSide})};
- const installed=new Map();
+ const installed=new Map();let disposedTiles=0;
  function mesh(v,mat){const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(v,3));geom.computeVertexNormals();return new T.Mesh(geom,mat)}
  function quad(arr,a,b,c,d){arr.push(...a,...b,...c,...a,...c,...d)}
  function terrain(tx,tz){
   const x0=tx*SIZE,z0=tz*SIZE,x1=x0+SIZE,z1=z0+SIZE;
   const patch=x0<-174&&x1>-489&&z0<-78&&z1>-174;
-  const v=[],step=patch?4:SIZE/2;
+  const v=[],step=patch?4:8;
   const pt=(x,z)=>[x,height(x,z)-.03,z];
   for(let x=x0;x<x1;x+=step)for(let z=z0;z<z1;z+=step){
    const X=Math.min(x1,x+step),Z=Math.min(z1,z+step);
@@ -133,7 +155,7 @@ function runtime(g){
    for(let i=0;i<count;i++){
     const t=mix(a,b,i/count),u=mix(a,b,(i+1)/count);
     const x=e.ax+e.dx*t,z=e.az+e.dz*t,X=e.ax+e.dx*u,Z=e.az+e.dz*u;
-    const pt=(x,z)=>[x,height(x,z)+(inVida?.14:.075),z];
+    const pt=(x,z)=>[x,height(x,z)+(inVida?.16:.14),z];
     quad(out[typ],pt(x+nx,z+nz),pt(X+nx,Z+nz),pt(X-nx,Z-nz),pt(x-nx,z-nz));
    }
   }
@@ -142,7 +164,7 @@ function runtime(g){
  }
  let tileX=Infinity,tileZ=Infinity;
  function nearby(x,z,force=false){const cx=Math.floor(x/SIZE),cz=Math.floor(z/SIZE);if(!force&&cx===tileX&&cz===tileZ)return;tileX=cx;tileZ=cz;
-  for(const [k,o] of installed){if(Math.abs(cx-o.tx)>1||Math.abs(cz-o.tz)>1){scene.remove(o.group);o.group.traverse(v=>v.geometry?.dispose());installed.delete(k)}}
+  for(const [k,o] of installed){if(Math.abs(cx-o.tx)>1||Math.abs(cz-o.tz)>1){scene.remove(o.group);o.group.traverse(v=>v.geometry?.dispose());installed.delete(k);disposedTiles++}}
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)install(cx+i,cz+j);
  }
  const player=new T.Group();const bodyMat=new T.MeshStandardMaterial({color:0xe0b95e,roughness:.6});
@@ -150,7 +172,7 @@ function runtime(g){
  function box(w,h,l,x,y,z,mat){const m=new T.Mesh(new T.BoxGeometry(w,h,l),mat);m.position.set(x,y,z);player.add(m);return m}
  box(.62,.4,1.9,0,.66,0,bodyMat);box(.47,.09,.7,0,.92,.18,rubber);box(.41,.63,.27,0,.97,-.62,bodyMat);box(.8,.09,.14,0,1.28,-.67,rubber);
  for(const z of [-.68,.65]){const wheel=new T.Mesh(new T.CylinderGeometry(.28,.28,.16,14),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(0,.31,z);player.add(wheel)}
- scene.add(player);
+ player.rotation.order='YXZ';scene.add(player);
  function resize(){const vw=innerWidth,vh=innerHeight;renderer.setSize(vw,vh,false);camera.aspect=vw/vh;camera.updateProjectionMatrix()}resize();addEventListener('resize',resize);
  const ctrl={left:false,right:false,gas:false,brake:false};
  const mapKeys={a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right',w:'gas',ArrowUp:'gas',s:'brake',ArrowDown:'brake'};
@@ -175,29 +197,31 @@ function runtime(g){
  let s=spawn(nearest(g,0,0)),speed=0,last=performance.now(),camYaw=position(s).yaw,reverseLatched=false,notice='';
  function jump(p,label){if(!p){notice='Jalan target belum tersedia dalam jaringan publik';return}speed=0;s=spawn(p);camYaw=position(s).yaw;reverseLatched=false;notice=label||'Titik uji dipindah ke jalan terdekat';nearby(p.x,p.z,true);renderMap();}
  by('center').onclick=()=>jump(nearest(g,0,0),'K Teknik · akses publik terdekat');
- by('vida').onclick=()=>jump(nearest(g,-360,-126,new Set(['573343323','573343610','573343271','573343608'])),'Vida · profil ilustratif V10.7');
- by('pangkalan').onclick=()=>jump(nearest(g,0,0,new Set(['568859492','264713255','568053428','1288215971','1288215972'])),'Pangkalan 2 · elevasi belum diketahui');
+ by('vida').onclick=()=>jump(nearest(g,-360,-126,new Set(['573343323','573343610','573343271','573343608'])),'Vida · profil ilustratif V10.7 dipadukan ke DSM');
+ by('pangkalan').onclick=()=>jump(nearest(g,0,0,new Set(['568859492','264713255','568053428','1288215971','1288215972'])),'Pangkalan 2 · topografi DSM kasar, bukan survei jalan');
  map.onclick=e=>{const rect=map.getBoundingClientRect(),x=((e.clientX-rect.left)/rect.width*dim-dim/2)/mapScale,z=((e.clientY-rect.top)/rect.height*dim-dim/2)/mapScale;if(len(x,z)>5000)return;jump(nearest(g,x,z),'Titik peta · akses publik terdekat')};
  by('mapToggle').onclick=()=>{by('mapbox').classList.toggle('expanded');by('mapToggle').textContent=by('mapbox').classList.contains('expanded')?'Peta −':'Peta +'};
  function renderMap(){const p=position(s),[x,z]=mapPoint(p.x,p.z);mc.drawImage(bg,0,0);mc.fillStyle='#0a6a48';mc.strokeStyle='#fff';mc.lineWidth=1.4;mc.beginPath();mc.arc(x,z,5.4,0,TAU);mc.fill();mc.stroke();mc.strokeStyle='#0a6a48';mc.lineWidth=2.6;mc.beginPath();mc.moveTo(x,z);mc.lineTo(x+Math.sin(p.yaw)*13,z-Math.cos(p.yaw)*13);mc.stroke()}
  nearby(position(s).x,position(s).z,true);renderMap();by('loader').hidden=true;
+ root.__roadTest108=()=>({p:position(s),speed,way:s.e.way,flags:s.e.flags,installed:installed.size,disposedTiles,tiles:g.tiles.size,nodes:g.nodes.length,edges:g.edges.length,ground:height(position(s).x,position(s).z),useDSM:!!dem});
  let nextHud=0;
  function tick(now){
   requestAnimationFrame(tick);
   const dt=clamp((now-last)/1000,0,.05);last=now;
-  if(ctrl.gas){speed=Math.min(16.7,speed+4.3*dt);reverseLatched=false;notice=''}
+  const at=position(s),dy=height(at.x+Math.sin(at.yaw)*4,at.z-Math.cos(at.yaw)*4)-height(at.x-Math.sin(at.yaw)*4,at.z+Math.cos(at.yaw)*4),grade=clamp(dy/8,-.14,.14);
+  if(ctrl.gas){speed=Math.min(16.7,speed+Math.max(2.5,4.3-grade*6)*dt);reverseLatched=false;notice=''}
   else if(ctrl.brake){
-   speed=Math.max(0,speed-10*dt);
+   speed=Math.max(0,speed-(10+grade*5)*dt);
    if(speed===0&&!reverseLatched){if(flip(s)){notice='Arah dibalik (hanya jalan dua arah)'}else notice='Arah balik tidak diizinkan pada jalan satu arah';reverseLatched=true}
   }else{speed=Math.max(0,speed-1.7*dt);reverseLatched=false}
   if(speed>0)advance(g,s,speed*dt,(ctrl.right?1:0)-(ctrl.left?1:0));if(s.stopped){speed=0;notice='Ujung jalur / akses berikutnya belum terverifikasi';}
   const p=position(s),h=height(p.x,p.z);
-  nearby(p.x,p.z);player.position.set(p.x,h,p.z);player.rotation.y=-p.yaw;camYaw+=wrap(p.yaw-camYaw)*Math.min(1,dt*6);
+  nearby(p.x,p.z);player.position.set(p.x,h,p.z);player.rotation.y=-p.yaw;player.rotation.x=-Math.atan(grade);camYaw+=wrap(p.yaw-camYaw)*Math.min(1,dt*6);
   const off=10.5,cy=h+5.3,cx=p.x-Math.sin(camYaw)*off,cz=p.z+Math.cos(camYaw)*off;
   camera.position.set(cx,Math.max(cy,height(cx,cz)+3.8),cz);camera.lookAt(p.x+Math.sin(camYaw)*7,h+1.5,p.z-Math.cos(camYaw)*7);renderer.render(scene,camera);
-  if(now>=nextHud){nextHud=now+160;by('speed').textContent=String(Math.round(speed*3.6));by('roadName').textContent=(g.raw.names?.[s.e.way]||s.e.kind)+' · '+s.e.way;by('location').textContent='x '+Math.round(p.x)+' m · z '+Math.round(p.z)+' m · lebar '+s.e.width.toFixed(1)+' m'+(s.e.flags&16?' (estimasi)':'')+' · tile '+installed.size+'/9';by('status').textContent=notice||(p.x>-489&&p.x<-174&&p.z>-174&&p.z<-78?'Vida: profil lama (ilustratif, bukan hasil survei)':'Elevasi belum diketahui · permukaan rata sementara');renderMap()}
+  if(now>=nextHud){nextHud=now+160;by('speed').textContent=String(Math.round(speed*3.6));by('roadName').textContent=(g.raw.names?.[s.e.way]||s.e.kind)+' · '+s.e.way;by('location').textContent='x '+Math.round(p.x)+' m · z '+Math.round(p.z)+' m · lebar '+s.e.width.toFixed(1)+' m'+(s.e.flags&16?' (estimasi)':'')+' · tile '+installed.size+'/9'+' · tanjakan indikatif '+Math.round(grade*100)+'% (DSM)';by('status').textContent=notice||(p.x>-489&&p.x<-174&&p.z>-174&&p.z<-78?'Vida: profil lama + DSM kasar (ilustratif, bukan hasil survei)':'Topografi DSM kasar, bukan elevasi permukaan jalan terukur');renderMap()}
  }
  requestAnimationFrame(tick);
 }
-data().then(parse).then(runtime).catch(e=>{by('loader').textContent='Preview belum dapat dibuka: '+String(e.message||e);console.error(e)});
+Promise.all([data('data108/network.json.gz'),data('data108/terrain.json.gz')]).then(([roads,ground])=>{setTerrain(ground);return parse(roads)}).then(runtime).catch(e=>{by('loader').textContent='Preview belum dapat dibuka: '+String(e.message||e);console.error(e)});
 })(typeof globalThis!=='undefined'?globalThis:this);
