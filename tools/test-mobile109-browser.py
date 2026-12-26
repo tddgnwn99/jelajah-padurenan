@@ -144,7 +144,7 @@ try:
     until('return vehicle&&isBike9(vehicle.type)');report['landscapeBikeLayout']=layout('bike');snap('05-bike-landscape')
     w=point('#wheel109',.30);g=point('[data-pedal=gas]')
     actions(wheel=[mov(w),down],gas=[mov(g),down]);until('return joy[0]>.15&&readPads81()[0]===1')
-    js('park(false); updateUI()');until('return !vehicle');clear();d.execute(Command.W3C_CLEAR_ACTIONS,{})
+    js('park(false); updateUI()');until('return !vehicle');clear();cancel_native()
     report['landscapeWalkLayout']=layout('walk');snap('06-walk-landscape')
     p=point('#stick',0,-.30);actions(wheel=[mov(p),down]);until('return joy[1]<-.15&&joystick!==null')
     actions(wheel=[up]);clear();mark('walkFresh')
