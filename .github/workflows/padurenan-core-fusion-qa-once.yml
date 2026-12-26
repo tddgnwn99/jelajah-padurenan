@@ -1,4 +1,4 @@
-name: One-off V10.8 core-fusion browser QA retry after timestamp baselining
+name: One-off V10.8 core-fusion visual polish and mobile border QA
 on:
   push:
     branches:
