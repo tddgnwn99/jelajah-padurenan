@@ -137,6 +137,28 @@ function clipLine(a,b,x0,z0,x1,z1){
 }
 const walls={residential:0xd0c7aa,house:0xd5c9b0,apartments:0xc6c4b6,detached:0xcac0a7,terrace:0xc9c0aa,commercial:0xb9c1bc,retail:0xd4c4ac,industrial:0xb2bdba,warehouse:0xb9bdb4,school:0xcfcdb8,mosque:0xe3ded1,church:0xe0d7c6,yes:0xd3ccbb};
 function hash(id){let n=Math.imul(id>>>0,2654435761);n^=n>>>16;return (n>>>0)/4294967295}
+
+// Roof appearance is illustrative only. Restrict to simple convex near-rectangles
+// with estimated heights and residential/house/unspecified building tags.
+// Never alter the original footprint or raise its conservative top height.
+function roofStyle108(b){
+ const p=b.p,k=kindKey(b.kind);
+ if(!(b.flags&1)||p.length!==4||!['residential','house','yes'].includes(k)||b.h<2.2||b.h>12)return null;
+ const lengths=[],directions=[];
+ for(let i=0;i<4;i++){
+  const a=p[i],c=p[(i+1)%4],n=p[(i+2)%4],dx=c[0]-a[0],dz=c[1]-a[1],l=Math.hypot(dx,dz);
+  if(l<2||orient(a,c,n)<=.01)return null;
+  lengths.push(l);directions.push([dx/l,dz/l]);
+ }
+ for(let i=0;i<4;i++){
+  const a=directions[i],d=directions[(i+1)%4];
+  if(Math.abs(a[0]*d[0]+a[1]*d[1])>.15||Math.abs(lengths[i]-lengths[(i+2)%4])/Math.max(lengths[i],lengths[(i+2)%4])>.18)return null;
+ }
+ const first=lengths[0]>=lengths[1]?0:1,ring=Array.from({length:4},(_,i)=>p[(first+i)%4]),short=Math.min(lengths[first+1],lengths[(first+3)%4]),rise=Math.min(b.h*.20,short*.28,1.15);
+ if(rise<.25)return null;
+ return {variant:hash(b.id)>.56?'hip':'gable',ring,rise};
+}
+
 function createEnvironment108(T,raw,height){
  if(typeof height!=='function')throw Error('Fungsi elevasi belum tersedia untuk lingkungan');
  const env=raw?.tiles instanceof Map&&raw.stats&&typeof raw.colorAt==='function'?raw:parse(raw);
@@ -146,7 +168,7 @@ function createEnvironment108(T,raw,height){
  function addTile(group,tx,tz){
   const q=env.tiles.get(key(tx,tz));if(!q)return {buildings:0,trees:0,waterwayParts:0};
   const positions=[],colors=[];
-  const result={buildings:0,trees:0,waterwayParts:0,vertices:0};
+  const result={buildings:0,trees:0,waterwayParts:0,vertices:0,illustrativeRoofs:0};
   const available=n=>positions.length/3+n<=MAX_TILE_VERTICES;
   function tri(a,b,c,col){positions.push(...a,...b,...c);for(let i=0;i<3;i++)colors.push(col.r,col.g,col.b)}
   function triColors(a,b,c,C){positions.push(...a,...b,...c);for(const col of C)colors.push(col.r,col.g,col.b)}
@@ -155,22 +177,35 @@ function createEnvironment108(T,raw,height){
    // Source footprint conflicts with legal driveable road centerline: never
    // render an opaque obstacle across the tested graph. Retain source record.
    if(b.flags&8)continue;
-   const p=b.p,n=p.length;
-   let roof;
-   try{roof=T.ShapeUtils.triangulateShape(p.map(v=>new T.Vector2(v[0]-b.cx,v[1]-b.cz)),[])}catch(e){env.stats.triangulationFailures++;continue}
-   if(!Array.isArray(roof)||roof.length!==n-2||roof.some(t=>t.length!==3||t.some(i=>!Number.isInteger(i)||i<0||i>=n))){env.stats.triangulationFailures++;continue}
-   if(!available(6*n+3*roof.length)){env.stats.droppedBuildings++;continue}
+   const p=b.p,n=p.length,style=roofStyle108(b);
+   let roof=[];
+   if(!style){
+    try{roof=T.ShapeUtils.triangulateShape(p.map(v=>new T.Vector2(v[0]-b.cx,v[1]-b.cz)),[])}catch(e){env.stats.triangulationFailures++;continue}
+    if(!Array.isArray(roof)||roof.length!==n-2||roof.some(t=>t.length!==3||t.some(i=>!Number.isInteger(i)||i<0||i>=n))){env.stats.triangulationFailures++;continue}
+   }
+   if(!available(6*n+(style?18:3*roof.length))){env.stats.droppedBuildings++;continue}
    const base=p.map(v=>height(v[0],v[1]));
    if(!base.every(Number.isFinite)){env.stats.badTerrainBuildings++;continue}
-   // Actual plan extruded vertically with a flat cap, not a guessed roof type.
-   // A common roof level keeps the building upright over the coarse DSM.
-   const top=Math.max(...base)+b.h,cf=walls[kindKey(b.kind)]??0xc7c8b6,seed=hash(b.id);
-   const tone=.88+seed*.22,roofBase=['industrial','warehouse','commercial'].includes(kindKey(b.kind))?0x929c9d:['school','apartments'].includes(kindKey(b.kind))?0xa2a099:0x9d9185,roofColor=color(roofBase,.87+seed*.26);
+   // Height cap remains exactly the source/estimated conservative top.
+   const top=Math.max(...base)+b.h,eave=top-(style?.rise||0),cf=walls[kindKey(b.kind)]??0xc7c8b6,seed=hash(b.id);
+   const tone=.88+seed*.22,roofBase=style?(seed<.49?0x9f7259:seed<.76?0x8c8174:0x8f9691):['industrial','warehouse','commercial'].includes(kindKey(b.kind))?0x929c9d:['school','apartments'].includes(kindKey(b.kind))?0xa2a099:0x9d9185,roofColor=color(roofBase,.87+seed*.26);
    for(let i=0;i<n;i++){const j=(i+1)%n,a=p[i],c=p[j],side=.93+.07*Math.sin(Math.atan2(c[1]-a[1],c[0]-a[0])+1.4),low=color(cf,tone*side*.86),high=color(cf,tone*side);
-    const A=[a[0],base[i]-.10,a[1]],B=[a[0],top,a[1]],C=[c[0],top,c[1]],D=[c[0],base[j]-.10,c[1]];
+    const A=[a[0],base[i]-.10,a[1]],B=[a[0],eave,a[1]],C=[c[0],eave,c[1]],D=[c[0],base[j]-.10,c[1]];
     triColors(A,B,C,[low,high,high]);triColors(A,C,D,[low,high,low]);
    }
-   for(const ijk of roof){let [a,b,c]=ijk.map(i=>p[i]);if(orient(a,b,c)>0)[b,c]=[c,b];tri([a[0],top,a[1]],[b[0],top,b[1]],[c[0],top,c[1]],roofColor)}
+   if(style){
+    const [a,b0,c,d]=style.ring,mid=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],m0=mid(a,d,.5),m1=mid(b0,c,.5),hip=style.variant==='hip',r0=hip?mid(m0,m1,.25):m0,r1=hip?mid(m0,m1,.75):m1;
+    const P=(q,y)=>[q[0],y,q[1]],A=P(a,eave),B=P(b0,eave),C=P(c,eave),D=P(d,eave),R0=P(r0,top),R1=P(r1,top);
+    const roofTri=(a,b,c,col)=>{if((b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])>0)[b,c]=[c,b];tri(a,b,c,col)};
+    roofTri(A,B,R1,roofColor);roofTri(A,R1,R0,roofColor);
+    const shadeRoof=color(roofBase,(.87+seed*.26)*.91);
+    roofTri(D,R0,R1,shadeRoof);roofTri(D,R1,C,shadeRoof);
+    if(hip){roofTri(D,A,R0,shadeRoof);roofTri(B,C,R1,roofColor)}
+    else{const gable=color(cf,tone*.93);tri(D,R0,A,gable);tri(B,R1,C,gable)}
+    result.illustrativeRoofs++;
+   }else{
+    for(const ijk of roof){let [a,b,c]=ijk.map(i=>p[i]);if(orient(a,b,c)>0)[b,c]=[c,b];tri([a[0],top,a[1]],[b[0],top,b[1]],[c[0],top,c[1]],roofColor)}
+   }
    result.buildings++;
   }
   // Waterway centerlines: source geometry; illustrative widths only
@@ -226,7 +261,7 @@ function createEnvironment108(T,raw,height){
    if(!enough(18))break;
    const p=b.p,base=p.map(v=>height(v[0],v[1]));
    if(!base.every(Number.isFinite))continue;
-   const top=Math.max(...base)+b.h,seed=hash(b.id);
+   const top=Math.max(...base)+b.h-(roofStyle108(b)?.rise||0),seed=hash(b.id);
    if(b.h<2||kindKey(b.kind)==='roof')continue;
    const trim=color(['industrial','warehouse'].includes(kindKey(b.kind))?0x9ba5a1:0xd2c9b9,.83+seed*.2);
    const glass=color(seed>.47?0x4e666d:0x576568,.86+seed*.18);
@@ -316,7 +351,7 @@ async function loadEnvironment108(path='data108/environment.json.gz'){
  const raw=JSON.parse(new TextDecoder().decode(buf));if(raw.format!=='padurenan-environment-v1')throw Error('Format lingkungan OSM tidak valid');
  return raw;
 }
-const API={loadEnvironment108,createEnvironment108,parseEnvironment108:parse,polygon108:polygon,clipLine108:clipLine};
+const API={loadEnvironment108,createEnvironment108,parseEnvironment108:parse,polygon108:polygon,clipLine108:clipLine,roofStyle108};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 Object.assign(root,API);
 })(typeof globalThis!=='undefined'?globalThis:this);
