@@ -1,0 +1,5 @@
+# Padurenan road-network preview data
+Original OSM source archive + ODbL attribution: [data108](../../data108/README.md).
+Runtime compressed network format from actual source. The source way/node topology and 5 km coordinate clipping are reproducible with `python tools/pack108.py data108/padurenan-road-data.zip docs/data108/network.json.gz`. Coordinates quantized to 0.1m (4 sub-decimeter segments collapsed); this is storage precision, not survey accuracy.
+Archive SHA256 network gzip: 83a01e63c5533ed2f213741f3e0abe853f161e09ee9e56ef6aa381ed6daa4ed9. 76,590 segments, 70,471 vertices; 66,944 provisionally driveable, 9,414 restricted, 275 unresolved bridge/tunnel segments. Flags may overlap. 76,161 segment widths are approximate display widths because source width was missing; mark estimated widths. Actual building detail not included. Grade unknown unless independently sourced. This dataset is a road-check candidate, not a published game map.
+© OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright).
