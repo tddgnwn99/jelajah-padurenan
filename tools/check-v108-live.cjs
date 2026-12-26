@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('fs'),crypto=require('crypto'),assert=require('node:assert/strict'),{chromium}=require('/tmp/padurenan-qa/node_modules/playwright-core');
-const base='https://tddgnwn99.github.io/jelajah-padurenan/',sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const base='https://tddgnwn99.github.io/jelajah-padurenan/docs/',sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 (async()=>{
  const proof={assets:[]};
  for(const file of ['index.html','sw.js','app.js','fusion108-entry.js','data108/network.json.gz','data108/terrain.json.gz','data108/environment.json.gz','data108/supplement-ml.json.gz']){
