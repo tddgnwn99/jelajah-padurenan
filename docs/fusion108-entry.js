@@ -1,0 +1,157 @@
+'use strict';
+// Opt-in fused source-authoritative mode. Query is explicit; legacy mode never
+// loads the OSM packs, changes authored geometry, or writes expanded saves.
+const fusionSelected108=new URLSearchParams(location.search).get('fusion')==='1';
+const fusionActive108=()=>fusionSelected108&&Fusion108.enabled&&Fusion108.ready;
+function saveKey108(key){
+ if(!fusionSelected108)return key;
+ if(key==='position9')return 'position108';
+ if(key.startsWith('jp105-'))return 'jp108-'+key.slice(6);
+ return key;
+}
+function saveBounds108(x,z,r=0){
+ return Number.isFinite(x)&&Number.isFinite(z)&&(fusionSelected108?Math.hypot(x,z)+Math.max(0,r)<=5000:x>=-960+r&&x<=640-r&&z>=-640+r&&z<=760-r);
+}
+let retained108=null,overview108=null;
+const retainedNear108=(x,z,r=0)=>!!retained108&&Math.hypot(x-retained108.x,z-retained108.z)<=retained108.r+r;
+function retainedConflict108(feature){
+ if(!retained108)return false;
+ const {x,z,r}=retained108;
+ if(feature.b){const b=feature.b;return Math.hypot(Math.max(0,b[0]-x,x-b[2]),Math.max(0,b[1]-z,z-b[3]))<r;}
+ return Number.isFinite(feature.x)&&Number.isFinite(feature.z)&&Math.hypot(feature.x-x,feature.z-z)<r+(feature.radius||0);
+}
+function buildRetained108(){
+ // K Teknik green house is the user's reviewed V10.7 recognizable local
+ // reconstruction, not a newly surveyed footprint. Actual OSM nearest
+ // road is ~28m from its model center and no mapped building is within 30m.
+ // Recheck source clearance on every candidate initialization.
+ const x=5.75,z=-1.2,r=18;
+ retained108=null;
+ Fusion108.retainedLandmarkConflict=retainedConflict108;
+ if(!Fusion108.roadClear(x,z,r)||Fusion108.sourceBuildingCollision(x,z,r))return;
+ retained108={x,z,r,label:'K Teknik · landmark V10.7 ilustratif'};
+ house(x,z,-PI/2,13.4,7.55,0x9fc397,'pin');
+ // Original reviewed yard props and lush source-model trees, placed only
+ // inside the same road/building-clear landmark envelope.
+ for(const [a,b,h,w] of [[2.22,4.89,7.6,3.5],[-3.58,-6.7,8,4.25],[11.64,-12,9.7,4.6],[-7,-9,9,4.25]]){
+  if(Math.hypot(a-x,b-z)+w<=r+1&&Fusion108.roadClear(a,b,w)&&!Fusion108.sourceBuildingCollision(a,b,w))tree(a,b,h,w,true)
+ }
+ for(const [a,b,rot,L,N,R] of [[-4.6,-.6,.19,5.9,8,.185],[-7.54,1.06,.18,4.5,6,.179],[-4.23,5.1,.7,3,6,.21]]){
+  if(Math.hypot(a-x,b-z)+L*.65<r&&Fusion108.roadClear(a,b,L*.65)&&!Fusion108.sourceBuildingCollision(a,b,L*.65))logs(a,b,rot,L,N,R)
+ }
+ at();
+}
+function fusionStages108(){return [buildRetained108,indexLots10,indexFloors81];}
+function roofSource108(x,z,ceiling=Infinity){
+ if(!fusionActive108())return -Infinity;
+ let y=-Infinity;
+ const list=Fusion108.collisionTiles?.get(Math.floor(x/64)+':'+Math.floor(z/64))||[];
+ for(const b of list){
+  let inside=false;for(let i=0,j=b.p.length-1;i<b.p.length;j=i++){
+   const a=b.p[i],c=b.p[j];if((a[1]>z)!==(c[1]>z)&&x<(c[0]-a[0])*(z-a[1])/(c[1]-a[1])+a[0])inside=!inside;
+  }
+  if(!inside)continue;
+  const top=Math.max(...b.p.map(p=>level(p[1],p[0])))+b.h;
+  if(top<=ceiling)y=Math.max(y,top)
+ }
+ return y;
+}
+function fusionRoadName108(x,z){
+ if(retainedNear108(x,z)&&!Fusion108.nearestRoad(x,z,15))return 'K Teknik · landmark ilustratif';
+ const q=Fusion108.nearestRoad(x,z,42),way=q?.e?.way;
+ return q?(Fusion108.network.raw.names?.[way]||('Jalan OSM · '+(q.e.kind||'lokal'))):'Area terbuka · peta sumber';
+}
+function sourceRoadEdges108(x,z,range){
+ const out=[],seen=new Set(),tiles=Fusion108.network?.tiles;
+ if(!tiles)return out;
+ for(let i=Math.floor((x-range)/256);i<=Math.floor((x+range)/256);i++)
+ for(let j=Math.floor((z-range)/256);j<=Math.floor((z+range)/256);j++)
+ for(const e of tiles.get(i+':'+j)||[]){if(!seen.has(e.id)){seen.add(e.id);out.push(e)}}
+ return out;
+}
+function fusionLayerBlocked108(x,z,r){
+ if(!fusionActive108()||!vehicle)return false;
+ // Check the very small unresolved-layer index first. Regular driving
+ // should not spend CPU scanning all road strips at every swept footprint sample.
+ const net=Fusion108.network;
+ if(!net.elevatedTiles108){const idx=net.elevatedTiles108=new Map();for(const e of net.edges)if(e.flags&4)for(let i=Math.floor(Math.min(e.ax,e.bx)/256);i<=Math.floor(Math.max(e.ax,e.bx)/256);i++)for(let j=Math.floor(Math.min(e.az,e.bz)/256);j<=Math.floor(Math.max(e.az,e.bz)/256);j++){const k=i+':'+j;if(!idx.has(k))idx.set(k,[]);idx.get(k).push(e)}}
+ const hits=e=>{const u=e.dx,v=e.dz,L=e.length,t=clamp(((x-e.ax)*u+(z-e.az)*v)/(L*L),0,1);return Math.hypot(x-e.ax-u*t,z-e.az-v*t)<=e.width*.5+r};
+ let elevated=false;
+ for(let i=Math.floor((x-18-r)/256);i<=Math.floor((x+18+r)/256);i++)for(let j=Math.floor((z-18-r)/256);j<=Math.floor((z+18+r)/256);j++)if((net.elevatedTiles108.get(i+':'+j)||[]).some(hits))elevated=true;
+ if(!elevated)return false;
+ return !sourceRoadEdges108(x,z,18+r).some(e=>!(e.flags&12)&&hits(e));
+}
+function drawFusionMap108(g,x,z,range,scale){
+ if(!fusionActive108())return;
+ const net=Fusion108.network;
+ if(scale<.16){
+  if(!overview108){
+   const cv=document.createElement('canvas');cv.width=cv.height=800;const c=cv.getContext('2d');c.setTransform(.08,0,0,.08,400,400);
+   c.fillStyle='#b9cfad';c.beginPath();c.arc(0,0,5000,0,PI*2);c.fill();
+   for(let pass=0;pass<2;pass++){c.lineWidth=pass?8:5;c.strokeStyle=pass?'#6d807a':'#9a9d93';c.beginPath();for(const e of net.edges){if(Boolean(e.flags&12)===Boolean(pass))continue;c.moveTo(e.ax,e.az);c.lineTo(e.bx,e.bz)}c.stroke()}
+   overview108=cv;
+  }
+  g.drawImage(overview108,-5000,-5000,10000,10000);return;
+ }
+ const edges=sourceRoadEdges108(x,z,range),env=Fusion108.environment;
+ if(scale>.58&&env?.tiles){const seen=new Set();g.fillStyle='#d3c4ad';
+  for(let i=Math.floor((x-range)/256);i<=Math.floor((x+range)/256);i++)for(let j=Math.floor((z-range)/256);j<=Math.floor((z+range)/256);j++)
+  for(const b of env.tiles.get(i+':'+j)?.buildings||[]){if(seen.has(b.id))continue;seen.add(b.id);if(b.flags&8)continue;g.beginPath();b.p.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill()}
+ }
+ g.lineCap=g.lineJoin='round';
+ for(let pass=0;pass<2;pass++){
+  g.strokeStyle=pass?'#fffdf3':'#a5a79a';
+  for(const e of edges){if(pass&&e.flags&12)continue;g.lineWidth=Math.max(1.4/scale,e.width+(pass?0:1.2/scale));g.beginPath();g.moveTo(e.ax,e.az);g.lineTo(e.bx,e.bz);g.stroke()}
+ }
+ if(retained108){g.fillStyle='#ecaa43';g.fillRect(1.97,-7.9,7.55,13.4)}
+}
+function initializeFleet108(){
+ // Original nine vehicle model types are retained. Spawn locations are
+ // game placements, never represented as real parked vehicles.
+ const done=[];
+ for(let i=0;i<fleet.length;i++){
+  const v=fleet[i],q=Fusion108.laneMatch(v.x,v.z,512)||Fusion108.laneMatch(0,0,512);
+  let place=null;const body=isBike9(v.type)?1.1:2.8;
+  if(q)for(let k=0;k<100&&!place;k++){
+   const side=k%2?1:-1,along=(Math.floor(k/2)%10-4.5)*5,offset=q.width+body+2+Math.floor(k/20)*4.5;
+   const a=q.x+Math.sin(q.yaw)*along+Math.cos(q.yaw)*offset*side,b=q.z-Math.cos(q.yaw)*along+Math.sin(q.yaw)*offset*side;
+   if(saveBounds108(a,b,body)&&Fusion108.roadClear(a,b,body)&&!Fusion108.sourceBuildingCollision(a,b,body)&&!retainedNear108(a,b,body)&&done.every(p=>Math.hypot(p.x-a,p.z-b)>p.r+body+1))place={x:a,z:b,yaw:q.yaw};
+  }
+  if(!place){for(let k=0;k<240&&!place;k++){
+    const angle=k*2.399963,r=18+Math.floor(k/12)*8,a=Math.sin(angle)*r,b=Math.cos(angle)*r;
+    if(saveBounds108(a,b,body)&&Fusion108.roadClear(a,b,body)&&!Fusion108.sourceBuildingCollision(a,b,body)&&!retainedNear108(a,b,body)&&done.every(p=>Math.hypot(p.x-a,p.z-b)>p.r+body+1))place={x:a,z:b,yaw:angle};
+   }}
+  if(!place)throw Error('Tidak ada ruang aman untuk garasi sumber');
+  Object.assign(v,place,{deck:false});done.push({...place,r:body});
+ }
+}
+function sourceStart108(x=0,z=0,ride=false){
+ if(!fusionActive108())return false;
+ const q=Fusion108.laneMatch(x,z,512);
+ if(!q||Fusion108.sourceBuildingCollision(q.x,q.z,.4)){notice('Akses jalan publik belum tersedia di titik ini');return false;}
+ if(vehicle)park(false);
+ stop();resetInput();setPin105(null);resetFeet81();selected=-1;orbit=false;flying=false;auto=false;speed=0;pilot=false;
+ Object.assign(pos,{x:q.x,z:q.z,yaw:q.yaw,pitch:tps?-.17:0,deck:false});feet81=level(pos.z,pos.x);mapBase106=null;cached106=null;dirty=true;
+ if(ride)spawn(0);
+ updateUI();notice('Titik jalan sumber OSM · bukan koordinat survei lajur');return true;
+}
+function fusionTestPosition108(x,z,ride=false){return sourceStart108(x,z,ride);}
+
+function setupFusionMenus108(){
+ const b=document.getElementById('expanded108');
+ if(b){
+  b.onclick=()=>location.assign(fusionSelected108?'index.html':'index.html?fusion=1');
+  if(fusionSelected108)b.lastChild.textContent='Kembali ke V10.7';
+  else b.lastChild.textContent='Jelajah 5 km · Fusi Uji';
+ }
+ if(!fusionSelected108)return;
+ document.body.classList.add('fusion108-mode');
+ const version=document.querySelector('.version');if(version)version.textContent='V10.8 fusi · eksperimen';
+ const panel=document.getElementById('places'),box=document.createElement('div');box.id='fusionPoints108';box.className='row9';
+ for(const [label,x,z] of [['K Teknik · akses OSM',0,0],['Vida / Tirta Utama',-360,-138],['Pangkalan 2',3210.8,1647],['Mirah 4',4348.6,730.85]]){
+  const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.onclick=()=>{const run=()=>sourceStart108(x,z,true);if(onHome)enterGame(run);else{hide();run()}};box.append(btn);
+ }
+ const decor=document.createElement('button');decor.type='button';decor.textContent='Detail ilustratif ON';decor.onclick=()=>{Fusion108.inferred=Fusion108.inferred===false;decor.textContent=Fusion108.inferred?'Detail ilustratif ON':'Dekorasi tambahan OFF';dirty=true};box.append(decor);
+ panel?.append(box);
+ const info=document.createElement('p');info.className='fusion-note108';info.textContent='Mode sumber OSM + DSM: lebar/tinggi bangunan banyak estimasi, landmark lama hanya yang lolos clearance; tur/pekerjaan lokal V10.7 tetap di mode lama. Navigasi luar manual, jembatan belum survei.';panel?.append(info);
+}

@@ -87,7 +87,7 @@ function traffic(c){
  instantiate(v,active,d,c.y>27);if(active&&!two&&mount8<1)door9(v);if(active)vehicleLights7({...v,turn:signal8,wait:signal8===2?1:0,brake:braking,player:true});
  at()
  }
- if(cars7)passing(c)
+ if(cars7&&!fusionActive108())passing(c)
 }
 // Moving traffic on the opposite lane. Fixed local meshes avoid rebuilding
 // wheel rims, windows and the articulated rider every animation frame.

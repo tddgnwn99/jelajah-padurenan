@@ -22,6 +22,7 @@ function setupChart9(){
   chart.width=w*d;chart.height=h*d;
   g.scale(d,d);g.fillStyle='#c3dbbd';g.fillRect(0,0,w,h);
   g.save();g.translate(w/2,h/2);g.scale(k,k);g.rotate(.262);g.translate(-x,-z);
+  if(fusionActive108()){drawFusionMap108(g,x,z,Math.max(w,h)/(2*k)+120,k);g.strokeStyle='#498c7d';g.lineWidth=1.4/k;g.beginPath();g.arc(0,0,5000,0,2*PI);g.stroke()}else{
   g.fillStyle='#99be86';g.fillRect(42,-61,42,64);
   g.fillStyle='#81bfca';g.beginPath();for(let a of water5)g.lineTo(...a);g.fill();
   g.beginPath();for(let a of pond10)g.lineTo(...a);g.fill();
@@ -34,9 +35,9 @@ function setupChart9(){
    g.lineWidth=Math.max(2/k,3.5)+(c?0:2/k);g.strokeStyle=c?'#fffdf3':'#a3b29e';
    for(let path of paths){g.beginPath();for(let a of path)g.lineTo(...a);g.stroke()}
   }
-  g.fillStyle='#eead4b';g.fillRect(1.97,-7.9,7.55,13.4);
+  g.fillStyle='#eead4b';g.fillRect(1.97,-7.9,7.55,13.4);}
   const point=(a,b,r,c)=>{g.fillStyle=c;g.strokeStyle='white';g.lineWidth=2/k;g.beginPath();g.arc(a,b,r/k,0,7);g.fill();g.stroke()};
-  for(let i=0;i<surveyViews9.length;i++){
+  if(!fusionActive108())for(let i=0;i<surveyViews9.length;i++){
    if(i>=61&&k<.74)continue;
    const c=observation9(i);point(c.x,c.z,i<61?3.8:2.8,i<61?'#16806d':'#9e8051')
   }
@@ -46,7 +47,7 @@ function setupChart9(){
   point(pos.x,pos.z,7,'#1164ab');g.restore();
   g.font='bold 12px system-ui';g.lineWidth=3;g.strokeStyle='#fffdf3';g.fillStyle='#194334';
   const used=[];
-  for(let i of [0,8,40,41,42,43,44,45,46,47,48,49,50,51,34,35,37,38,36,39,18,4,5,2,19,23,3,15,10,26,31,33,17]){
+  if(!fusionActive108())for(let i of [0,8,40,41,42,43,44,45,46,47,48,49,50,51,34,35,37,38,36,39,18,4,5,2,19,23,3,15,10,26,31,33,17]){
    let [name,,a,b]=places[i],u=w/2+k*((a-x)*cos(.262)-(b-z)*sin(.262)),v=h/2+k*((a-x)*sin(.262)+(b-z)*cos(.262))-12;
    const tw=g.measureText(name).width;
    if(u<0||u>w||v<13||v>h-5)continue;
@@ -55,16 +56,16 @@ function setupChart9(){
    used.push([u,v,tw]);g.strokeText(name,u,v);g.fillText(name,u,v)
   }
   g.fillText('↑ U',12,22);
-  const length=k>3?20:k>.85?50:100;
+  const length=k>3?20:k>.85?50:k>.2?100:k>.07?500:1000;
   g.strokeStyle='#244e40';g.lineWidth=2;g.strokeRect(13,h-13,k*length,2);
   g.fillText(length+' m',13,h-19);
-  $('#reading9').textContent=mark9?'Jarak lurus ke pin · '+Math.round(Math.hypot(mark9.x-pos.x,mark9.z-pos.z))+' m':'Titik hijau membuka perbandingan. Ketuk area lain untuk pin.';
+  $('#reading9').textContent=mark9?'Jarak lurus ke pin · '+Math.round(Math.hypot(mark9.x-pos.x,mark9.z-pos.z))+' m':(fusionActive108()?'OSM · radius 5 km. Ketuk untuk pin rute manual.':'Titik hijau membuka perbandingan. Ketuk area lain untuk pin.');
   $('#favorite105').disabled=$('#gps105').disabled=$('#clear9').disabled=!mark9;lastMap=-100;dirty=true
  }
  const center=()=>{x=pos.x;z=pos.z;render()};
  $('#openMap9').onclick=$('#mini').onclick=()=>{menu('#mapPane9');center()};
- $('#ring102').onclick=()=>{x=5.75;z=-1.2;k=Math.min(chart.clientWidth,chart.clientHeight)/1100;render()};
- $('#less9').onclick=()=>{k=Math.max(.25,k/1.65);render()};
+ $('#ring102').onclick=()=>{x=fusionActive108()?0:5.75;z=fusionActive108()?0:-1.2;k=Math.min(chart.clientWidth,chart.clientHeight)/(fusionActive108()?10500:1100);render()};
+ $('#less9').onclick=()=>{k=Math.max(fusionActive108()?.025:.25,k/1.65);render()};
  $('#more9').onclick=()=>{k=Math.min(12,k*1.65);render()};
  $('#center9').onclick=center;$('#clear9').onclick=()=>{setPin105(null);render()};
  addEventListener('resize',render);
@@ -80,7 +81,7 @@ function setupChart9(){
   if(Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6){
    const [a,b]=local(e.offsetX-chart.clientWidth/2,e.offsetY-chart.clientHeight/2);
    let chosen=-1,best=10;
-   for(let i=0;i<61;i++){
+   if(!fusionActive108())for(let i=0;i<61;i++){
     const c=observation9(i),d=k*Math.hypot(c.x-x-a,c.z-z-b);
     if(d<best){chosen=i;best=d}
    }
@@ -142,7 +143,7 @@ function save9(){
  if(onHome||!loadedWorld)return;
  try{
   const {x,z,yaw,pitch,deck}=pos;
-  localStorage.setItem('position9',JSON.stringify({x,z,yaw,pitch,deck,y:here5(),flying}));
+  localStorage.setItem(saveKey108('position9'),JSON.stringify({x,z,yaw,pitch,deck,y:here5(),flying}));
   $('#resume9').hidden=false
  }catch{}
 }
@@ -262,12 +263,12 @@ function setup9(){
  $('#perf9').onchange=e=>{stats9=e.target.checked;history106.length=0;slowest106=lastSample106=0;zone106='';$('#stats9').hidden=!stats9;frames9=0;start9=performance.now()};
  addEventListener('pagehide',save9);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)save9()});
- try{$('#resume9').hidden=!localStorage.getItem('position9')}catch{}
+ try{$('#resume9').hidden=!localStorage.getItem(saveKey108('position9'))}catch{}
  $('#resume9').onclick=()=>{
   const resume=()=>{
    go(0);
    try{
-    const {x,z,yaw,pitch,deck,y,flying:air}=JSON.parse(localStorage.getItem('position9'));
+    const {x,z,yaw,pitch,deck,y,flying:air}=JSON.parse(localStorage.getItem(saveKey108('position9')));
     if(![x,z,yaw,pitch,y].every(Number.isFinite)||!open81(x,z,.19))return;
     pos={x,z,yaw,pitch,deck:!!deck};feet81=y;flying=!!air;selected=-1;updateUI()
    }catch{}

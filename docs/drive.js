@@ -9,6 +9,7 @@ function closestVehicle(){
  return best
 }
 function usableRoad(x,z,w=0){
+ if(fusionActive108())return Fusion108.usableRoad(x,z,w);
  if(z< -187&&z> -281&&x>-62&&x<1){
  if(pos.deck&&z> -277&&z< -188)return distanceTo5(atas,x,z)<2.29-w*.81;
  if(z> -247&&z< -232&&!pos.deck&&x> -30&&x< -18&&abs(z+239.35)<.48+w)return false;
@@ -23,6 +24,7 @@ function usableRoad(x,z,w=0){
  return segments.some(([a,b,c,d,h,deck])=>(!deck||pos.deck||z< -253||z> -230)&&distLine(x,z,a,b,c,d)<Math.max(.78,h+(h>4?1.6:.64)-w))
 }
 function laneMatch(x,z){
+ if(fusionActive108())return Fusion108.laneMatch(x,z,512);
  let best=Infinity,out;
  for(let [a,b,c,d,w,deck] of segments){
  if(z> -253&&z< -230&&x> -55&&x<0&&!!deck!==!!pos.deck)continue;
@@ -34,6 +36,7 @@ function laneMatch(x,z){
 const apart=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 let returning=false;
 function directions(){
+ if(fusionActive108()){if(mark9){refresh105();return route105.length?route105.map(p=>p.slice()):[[pos.x,pos.z]]}return [[pos.x,pos.z]];}
  if(mark9){refresh105();return route105.length?route105.map(p=>p.slice()):[[pos.x,pos.z]]}
  if(returning&&Math.hypot(pos.x,pos.z)<2.3)return [[pos.x,pos.z]];
  if(!returning){
@@ -103,6 +106,7 @@ function lookDownPath(distance){
  return a
 }
 function pilotToggle(){
+ if(fusionActive108()){pilot=false;notice('Mode sumber: ikuti rute peta secara manual · pilot belum divalidasi');return;}
  if(!vehicle||orbit)return;
  if(pilot){pilot=false;speed=0;notice('Kemudi manual')}
  else{
@@ -146,7 +150,8 @@ function fitsVehicle9(type,x,z,a){
 }
 function spawn(type){
  let m=laneMatch(pos.x,pos.z);
- const indoor=inside9(pos.x,pos.z);
+ if(fusionActive108()&&!m)m={x:pos.x+9999,z:pos.z,yaw:pos.yaw,width:0};
+ const indoor=!fusionActive108()&&inside9(pos.x,pos.z);
  if(indoor&&pos.x>34.31&&pos.x<37.9&&pos.z> -28&&pos.z< -24.68){m=laneMatch(0,pos.z)}
  const offroad=!indoor&&Math.hypot(pos.x-m.x,pos.z-m.z)>m.width+1.5;
  if(offroad)m={x:pos.x,z:pos.z,yaw:pos.yaw};
@@ -344,11 +349,12 @@ function hud(){engine();
  for(let p of places){let d=Math.hypot(p[2]-pos.x,p[3]-pos.z);if(d<nearest){name=p[0];nearest=d}}
  if(nearest>35)name=location5(pos.x,pos.z)||(pos.x<-585?'Raya Narogong':pos.x<-212&&pos.z<296?'Gang kampung':pos.x<0&&pos.x>=-212&&pos.z>95&&pos.z<267?'Jalan Saba':'Padurenan');
  if(pos.z< -226&&pos.z> -255&&pos.x> -49&&pos.x<2)name=pos.deck?'Atas jembatan':'Kolong jembatan';
+ if(fusionActive108())name=fusionRoadName108(pos.x,pos.z);
  if($('#placeName').textContent!==name)$('#placeName').textContent=name;
  let available=!orbit&&!flying&&!auto,near=vehicle||closestVehicle();
  $('#ride').hidden=!available||!near;
  if(typeof document.getElementById==='function'){
-  findNeighbour7();prompt104();$('#horn7').hidden=!available||!vehicle
+  if(!fusionActive108()||retainedNear108(pos.x,pos.z)){findNeighbour7();prompt104()}else{$('#greet7').hidden=true;$('#near104').hidden=true}$('#horn7').hidden=!available||!vehicle
  }
  if(near){
  const caption=vehicle?'Turun':'Naik '+(near.type===0&&near.paint8?'Stylo '+['krem','hijau','burgundi','biru','grafit'][near.paint8]:models[near.type][0]);
@@ -370,7 +376,8 @@ function hud(){engine();
  $('#assist').textContent=pilot?'Stop otomatis':dist<3?(mark9&&!route105.length?'Jalur terputus':'Sudah tiba'):mark9?'Ke pin':returning?'Ke K Teknik':'Ke Al-Muhtadin';
  $('#target5').textContent=mark9?'Lepas pin':returning?'⇄  Ke sekolah':'⇄  Ke K Teknik';
  $('#assist').disabled=dist<3&&!pilot;$('#assist').classList.toggle('active',pilot);
- $('#distance').textContent=startOff105?'Mesin mati':Math.round(dist)+' m'+(play105.free?'':' · '+Math.ceil(vehicle.fuel105??100)+'%')
+ $('#distance').textContent=startOff105?'Mesin mati':Math.round(dist)+' m'+(play105.free?'':' · '+Math.ceil(vehicle.fuel105??100)+'%');
+ if(fusionActive108()){$('#assist').textContent='Kemudi manual';$('#assist').disabled=true;$('#target5').textContent=mark9?'Lepas pin':'Set pin di peta';$('#distance').textContent=startOff105?'Mesin mati':mark9&&route105.length>1?Math.round(dist)+' m · OSM':'Peta sumber · manual'}
  }
  $('#signals8').hidden=!vehicle||orbit||flying||auto;
  $('#beam101').setAttribute?.('aria-pressed',String(head101));
@@ -406,11 +413,12 @@ function engine(){
  }
 }
 function startVida(){
+ if(fusionActive108()){sourceStart108(-360,-138,true);return}
  setPin105(null);go(16);if(!spawn(0))return;returning=true;pilotToggle();updateUI()
 }
 function initDrive(){
  $('#return5').onclick=startVida;
- $('#target5').onclick=()=>{pilot=false;speed=0;if(mark9)setPin105(null);else returning=!returning;navPath=directions();dirty=true;updateUI()};
+ $('#target5').onclick=()=>{pilot=false;speed=0;if(fusionActive108()&&!mark9){menu('#mapPane9');$('#openMap9').click();return}if(mark9)setPin105(null);else returning=!returning;navPath=directions();dirty=true;updateUI()};
  $('#ride').onclick=useVehicle;$('#camera').onclick=perspective;$('#assist').onclick=pilotToggle;
  $('#garage').onclick=()=>menu('#garagePane');
  models.forEach(([name,kind,col,top],i)=>{

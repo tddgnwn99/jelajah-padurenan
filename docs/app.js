@@ -77,9 +77,9 @@ $('#help').onclick=()=>{
  $('#guide').scrollTop=0
 };$('#spots').onclick=()=>menu('#places');
 function updateUI(){lastMap=-100;hud();
- $('#quick5').hidden=!!vehicle||orbit||auto||flying||![0,8,9,16].includes(selected);
+ $('#quick5').hidden=fusionActive108()||!!vehicle||orbit||auto||flying||![0,8,9,16].includes(selected);
  $('#tour').innerHTML=auto?icon('pause')+'Jeda':icon('play')+(paused?'Lanjut':'Tur');$('#tour').title=auto?'Jeda tur':'Tur otomatis';$('#air').classList.toggle('active',orbit);
- $('#tour').classList.toggle('active',auto);
+ $('#tour').classList.toggle('active',auto);$('#tour').disabled=fusionActive108();
  $('#air').innerHTML=orbit?icon('walk')+(vehicle?'Setir':'Jalan'):icon('air')+'Orbit';
  $('#fly').innerHTML=flying?icon('land')+'Mendarat':icon('fly')+'Terbang';
  $('#fly').classList.toggle('active',flying);$('#lift').hidden=!flying;
@@ -88,7 +88,7 @@ function updateUI(){lastMap=-100;hud();
  document.querySelectorAll('.spot').forEach((b,i)=>b.classList.toggle('chosen',selected===Number(b.dataset.idx)))
 }
 function stop(){if(auto||paused){auto=paused=false;updateUI()}$('#hint').hidden=true;hide()}
-function go(i){heading9=null;impact9=air9=run9=0;park(false);resetInput();resetFeet81();armDistance=0;
+function go(i){if(fusionActive108()){const p=places[i];return sourceStart108(p?.[2]??0,p?.[3]??0)}heading9=null;impact9=air9=run9=0;park(false);resetInput();resetFeet81();armDistance=0;
  walking6=[0,0];flying=false;lift=0;let p=places[i];pos={x:p[2],z:p[3],deck:layer5(p[2],p[3],i===25),yaw:p[4],pitch:i===28?(tps?.222:.289):tps?-.17:i===29?-.207:i===31?-.119:i===33?-.078:i===30?-.054:i===0?(innerWidth>innerHeight*1.84?-.16:-.074):i===8?.113:i===18?-.074:.015};auto=paused=orbit=false;selected=i;bob=stride=gait=0;hide();dirty=true;updateUI()
 }
 places.push(...stops102);
@@ -103,11 +103,11 @@ function follow(){
  let k=route.findIndex(q=>q[0]>seconds);if(k===-1){auto=paused=false;selected=3;updateUI();notice('Tur selesai. Kamu bisa lanjut berjalan.');return}
  let a=route[k-1],b=route[k],t=(seconds-a[0])/(b[0]-a[0]);selected=-1;pos.x=mix(a[1],b[1],t);pos.z=mix(a[2],b[2],t);t=t*t*(3-2*t);pos.yaw=mix(a[3],b[3],t);if(innerWidth<innerHeight)pos.yaw-=.2*clamp((pos.yaw-2.2)/.78,0,1);pos.pitch=mix(a[4],b[4],t);dirty=true
 }
-function toggleTour(){park(false);hide();$('#hint').hidden=true;if(auto){auto=false;paused=true}else{land();resetFeet81();pos.deck=false;orbit=false;if(!paused)seconds=0;paused=false;auto=true;follow()}updateUI();dirty=true}
+function toggleTour(){if(fusionActive108()){notice('Tur lokal V10.7 masih di mode lama · jelajah bebas sumber');return}park(false);hide();$('#hint').hidden=true;if(auto){auto=false;paused=true}else{land();resetFeet81();pos.deck=false;orbit=false;if(!paused)seconds=0;paused=false;auto=true;follow()}updateUI();dirty=true}
 $('#tour').onclick=toggleTour;
 const map=$('#map').getContext('2d');
 function minimap(){
- let g=map;g.setTransform(1,0,0,1,0,0);g.fillStyle='#a2c4aa';g.fillRect(0,0,320,320);g.translate(160,160);g.rotate(.262);let sc=orbit||flying?1.45:vehicle?1.93:3.4;g.scale(sc,sc);g.translate(-pos.x,-pos.z);map106(g,sc,g=>{g.fillStyle='#9cbd83';g.fillRect(42,-61,42,64);
+ let g=map;g.setTransform(1,0,0,1,0,0);g.fillStyle='#a2c4aa';g.fillRect(0,0,320,320);g.translate(160,160);g.rotate(.262);let sc=orbit||flying?1.45:vehicle?1.93:3.4;g.scale(sc,sc);g.translate(-pos.x,-pos.z);map106(g,sc,g=>{if(fusionActive108()){drawFusionMap108(g,pos.x,pos.z,304/sc+36,sc);return}g.fillStyle='#9cbd83';g.fillRect(42,-61,42,64);
  g.fillStyle='#559ea2';g.beginPath();for(let [x,z] of water5)g.lineTo(x,z);g.closePath();g.fill();
  g.beginPath();for(let p of pond10)g.lineTo(...p);g.closePath();g.fill();
  g.fillStyle='#d8cfaf';for(const [x,z,w,d,r] of lots){if(abs(x-pos.x)>185||abs(z-pos.z)>185)continue;g.save();g.translate(x,z);g.rotate(-r);g.fillRect(-w/2,-d/2,w,d);g.restore()}
@@ -118,7 +118,7 @@ function minimap(){
  g.strokeStyle=pilot?'#138167':'#337ad6';g.lineWidth=4.6;g.beginPath();navPath.forEach(([x,z])=>g.lineTo(x,z));g.stroke()
  }
  for(let v of fleet){if(v===vehicle)continue;g.fillStyle='#ffbc46';g.strokeStyle='#583623';g.lineWidth=2/sc;g.beginPath();g.arc(v.x,v.z,8/sc,0,7);g.fill();g.stroke()}
- g.fillStyle='#d45142';g.fillRect(-624,307,36,25);
+ if(!fusionActive108()){g.fillStyle='#d45142';g.fillRect(-624,307,36,25)}
  pin9(g,sc);g.translate(pos.x,pos.z);g.scale(1/sc,1/sc);g.rotate(orbit?az:pos.yaw);g.fillStyle='#17675840';g.beginPath();g.moveTo(0,0);g.arc(0,0,74,-2.17,-.97);g.fill();g.beginPath();g.moveTo(0,-26);g.lineTo(19,18);g.lineTo(0,10);g.lineTo(-19,18);g.closePath();g.fillStyle='#126259';g.fill();g.strokeStyle='white';g.lineWidth=5;g.stroke();
  $('#needle').style.transform='rotate('+(-(orbit?az:pos.yaw)-.262)+'rad)'
 }
@@ -130,6 +130,7 @@ function marker(){
  let e=$('#label'),x=(cam.z< -8?5.75:2.04)-cam.x,y=level(-2)+(orbit||flying?6.06:cam.z< -8?5.98:2.74)-cam.y,z=(cam.z< -8?-8:-1.65)-cam.z,d=x*sx-z*cz,w=d*cp+y*sp,X=.5+(x*cz+z*sx)*fx/w/W,Y=.5+(d*sp-y*cp)*fx/w/H;
  e.hidden=w<=0||X<.16||X>.84||Y<.2||Y>.81||(!orbit&&!flying&&(Math.hypot(x,z)>26||pos.z>7))||orbit&&Math.hypot(x,z)>radius*1.55;
  if(!e.hidden){e.style.left=X*100+'%';e.style.top=Y*100+'%'}
+ if(fusionActive108()){if(!retained108)e.hidden=true;for(const b of waypoints)if(b)b.hidden=true;return}
  let rects=e.hidden?[]:[[X*innerWidth,Y*innerHeight-16]];
  for(let i of [2,4,3,5,1,8,9,10,17,18,19,20,21,22,23,24,25,26,40,41,42,43,44,45,46,47,48,49,50,51]){
  let p=places[i],btn=waypoints[i];btn.hidden=true;if(!orbit)continue;
@@ -171,7 +172,7 @@ function frame(now){
  {
   townTime+=dt;advance10(dt);climate104(dt);tickLocal104(dt);tick105(dt);
   if(focus103?.target&&!active103(focus103.target))endWatch103();
-  tickTraffic7(dt);environmentAudio7()
+  if(!fusionActive108()){tickTraffic7(dt);environmentAudio7()}
  }
 
  if(auto&&!document.hidden){seconds+=dt;follow()}
@@ -196,7 +197,7 @@ function frame(now){
  }
  animate9(dt,s,f);
  let moving=!!fall81||!!climb81||pilot||abs(speed)>.02||auto||!!drag||!!s||!!f||!!turn||!!joystick||!!lift||!!held.KeyE||!!held.KeyQ;
- if(!document.hidden&&gl&&now-lastFrame>85)dirty=true;
+ if(!document.hidden&&gl&&(now-lastFrame>85||fusionActive108()&&gpu?.outer108&&(gpu.outer108.stats.pendingTiles||gpu.outer108.stats.pendingDetails)))dirty=true;
  // Cap low-tier drawing only. Physics and input still run every animation tick.
  idle106=moving||focus103||gait>.01||survey9!==null?0:idle106+dt;
  if(skip105(now)){

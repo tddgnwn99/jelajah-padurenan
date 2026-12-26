@@ -15,11 +15,12 @@ function distanceTo5(p,x,z){
  let d=Infinity;for(let i=1;i<p.length;i++)d=Math.min(d,distLine(x,z,...p[i-1],...p[i]));return d
 }
 function layer5(x,z,last=false){
+ if(fusionActive108())return false;
  if(x< -61||x>1||z< -285||z> -183)return false;
  if(z< -253||z> -230)return distanceTo5(atas,x,z)<3.1;
  return last
 }
-function surface5(x,z,isTop){return level(z,x)+(isTop?deckHeight(z):0)}
+function surface5(x,z,isTop){return level(z,x)+(!fusionActive108()&&isTop?deckHeight(z):0)}
 function here5(){return !vehicle&&!auto&&feet81!==null?feet81:surface5(pos.x,pos.z,pos.deck)}
 function location5(x,z){
  if(z< -115&&x> -570&&x<80){

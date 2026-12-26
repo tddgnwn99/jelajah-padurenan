@@ -38,6 +38,7 @@ function reactHorn104(){
  if(n){notice(n.name+' · “Pelan-pelan, ya. Banyak yang lewat.”');horns104=0}
 }
 function actions104(){
+ if(fusionActive108()&&!retainedNear108(pos.x,pos.z)){notice('Interaksi lokal belum dipadukan · tersedia di V10.7');return}
  if(onHome){enterGame(actions104);return}
  const id=here104(),list=$('#choices104');
  const add=(title,run)=>{

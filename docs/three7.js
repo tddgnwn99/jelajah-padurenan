@@ -375,6 +375,7 @@ function initThree7(gl){
  const trafficMesh=new T.Mesh(new T.BufferGeometry(),material);
  trafficMesh.frustumCulled=false;trafficMesh.name='Aktivitas';scene.add(trafficMesh);
  const tiles=buildTiles7(material);prep106(tiles);const select10=cluster10(tiles);scene.add(tiles);
+ const outer108=fusionActive108()?(Fusion108.legacyMaterial=material,createFusionRenderer108(T,scene,Fusion108)):null;
  let max=0,xyz,color;
  function fill(a){
   const count=a.length/10*3;trafficMesh.visible=count>0;if(!count)return;
@@ -402,7 +403,7 @@ function initThree7(gl){
  if(shaderError)throw shaderError;
  const sync8=bikeScene8(scene,uniforms),syncContact=contactMesh101(scene);
  const nearby=[];
- return {webgl2,renderer,scene,camera,resize(w,h){renderer.setSize(w,h,false)},
+ return {webgl2,renderer,scene,camera,outer108,resize(w,h){renderer.setSize(w,h,false)},
  focus104(){
   const w=Math.min(W,320),h=Math.round(w*H/W),buffer=new Uint8Array(w*h*4);
   const target=new T.WebGLRenderTarget(w,h),old=renderer.getRenderTarget();
@@ -437,6 +438,6 @@ function initThree7(gl){
    uniforms.beam.value.set(beam?.x??0,beam?.z??0,beam?.yaw??0);
    uniforms.beamGrade.value.set(beam?.y??0,beam?.slope??0,beam?.reach??0)
   }
-  stream102(c,scene,material);sync8();syncContact();fill(a);renderer.render(scene,camera)
+  if(outer108&&fusionActive108())outer108.update(c,tier,{range,fog:m.fog,night:m.night,tint:m.rgb,sun:m.sun,sunDirection:solar104(),rearPass:rearPass101,player:{x:pos.x,z:pos.z}});else stream102(c,scene,material);sync8();syncContact();fill(a);renderer.render(scene,camera)
  }}
 }

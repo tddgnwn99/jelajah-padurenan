@@ -1,0 +1,947 @@
+{
+  "legacyCount": 353,
+  "sourceRoadEdges": 66944,
+  "sourceBoundaryCrossings": 52,
+  "nearAlignedCandidates": 0,
+  "near": [],
+  "oldBoundaryEndpoints": [],
+  "rawCrossings": [
+    {
+      "way": 264713251,
+      "name": null,
+      "kind": "residential",
+      "point": [
+        -692.724427480916,
+        -640
+      ],
+      "distance": 460.1690773585369,
+      "legacySegment": 196,
+      "legacyPoint": [
+        -478,
+        -233
+      ],
+      "alignment": 0.9738951944978226,
+      "halfWidth": 5,
+      "deck": false
+    },
+    {
+      "way": 264713252,
+      "name": "Jalan Benda",
+      "kind": "tertiary",
+      "point": [
+        640,
+        -456.72195121951216
+      ],
+      "distance": 281.45590867955946,
+      "legacySegment": 267,
+      "legacyPoint": [
+        417,
+        -285
+      ],
+      "alignment": 0.6606684752293441,
+      "halfWidth": 1.62,
+      "deck": false
+    },
+    {
+      "way": 264713252,
+      "name": "Jalan Benda",
+      "kind": "tertiary",
+      "point": [
+        640,
+        -231.31331592689295
+      ],
+      "distance": 164.7939420506192,
+      "legacySegment": 287,
+      "legacyPoint": [
+        481,
+        -188
+      ],
+      "alignment": 0.9841348420531798,
+      "halfWidth": 1.47,
+      "deck": false
+    },
+    {
+      "way": 264713252,
+      "name": "Jalan Benda",
+      "kind": "tertiary",
+      "point": [
+        640,
+        208.54123222748814
+      ],
+      "distance": 142.53367788150396,
+      "legacySegment": 305,
+      "legacyPoint": [
+        501,
+        177
+      ],
+      "alignment": 0.8673363712940146,
+      "halfWidth": 1.43,
+      "deck": false
+    },
+    {
+      "way": 439090947,
+      "name": "Jalan Raya Narogong",
+      "kind": "primary",
+      "point": [
+        -623.3669191919192,
+        760
+      ],
+      "distance": 299.0974154395566,
+      "legacySegment": 129,
+      "legacyPoint": [
+        -631,
+        461
+      ],
+      "alignment": 0.999903918977174,
+      "halfWidth": 4.8,
+      "deck": false
+    },
+    {
+      "way": 568053479,
+      "name": "Jalan Niong I",
+      "kind": "living_street",
+      "point": [
+        640,
+        108.93235294117646
+      ],
+      "distance": 154.77145917812035,
+      "legacySegment": 305,
+      "legacyPoint": [
+        501,
+        177
+      ],
+      "alignment": 0.12726882035534848,
+      "halfWidth": 1.43,
+      "deck": false
+    },
+    {
+      "way": 568053480,
+      "name": null,
+      "kind": "living_street",
+      "point": [
+        640,
+        95.97732997481108
+      ],
+      "distance": 160.89025159409331,
+      "legacySegment": 305,
+      "legacyPoint": [
+        501,
+        177
+      ],
+      "alignment": 0.9704721310691762,
+      "halfWidth": 1.43,
+      "deck": false
+    },
+    {
+      "way": 568053534,
+      "name": "Jalan Kavling",
+      "kind": "residential",
+      "point": [
+        640,
+        405.3619047619048
+      ],
+      "distance": 267.339034834955,
+      "legacySegment": 305,
+      "legacyPoint": [
+        501,
+        177
+      ],
+      "alignment": 0.9649239612285837,
+      "halfWidth": 1.43,
+      "deck": false
+    },
+    {
+      "way": 568053535,
+      "name": null,
+      "kind": "service",
+      "point": [
+        640,
+        298.62
+      ],
+      "distance": 184.69549101155664,
+      "legacySegment": 305,
+      "legacyPoint": [
+        501,
+        177
+      ],
+      "alignment": 0.9624617130687919,
+      "halfWidth": 1.43,
+      "deck": false
+    },
+    {
+      "way": 568053556,
+      "name": "Gang Sanong",
+      "kind": "residential",
+      "point": [
+        349.87507936507933,
+        760
+      ],
+      "distance": 327.28891326780706,
+      "legacySegment": 326,
+      "legacyPoint": [
+        242,
+        451
+      ],
+      "alignment": 0.9999749261759358,
+      "halfWidth": 1.12,
+      "deck": false
+    },
+    {
+      "way": 568053559,
+      "name": null,
+      "kind": "living_street",
+      "point": [
+        246.0867132867133,
+        760
+      ],
+      "distance": 274.0804342565719,
+      "legacySegment": 330,
+      "legacyPoint": [
+        136,
+        509
+      ],
+      "alignment": 0.9945994817524706,
+      "halfWidth": 1.56,
+      "deck": false
+    },
+    {
+      "way": 568053723,
+      "name": null,
+      "kind": "living_street",
+      "point": [
+        -471.9102040816326,
+        760
+      ],
+      "distance": 338.6894789705576,
+      "legacySegment": 129,
+      "legacyPoint": [
+        -631,
+        461
+      ],
+      "alignment": 0.9986882006468358,
+      "halfWidth": 4.8,
+      "deck": false
+    },
+    {
+      "way": 568053747,
+      "name": null,
+      "kind": "service",
+      "point": [
+        -960,
+        693.4
+      ],
+      "distance": 402.80362461129863,
+      "legacySegment": 129,
+      "legacyPoint": [
+        -631,
+        461
+      ],
+      "alignment": 0.7418736765817244,
+      "halfWidth": 4.8,
+      "deck": false
+    },
+    {
+      "way": 568053747,
+      "name": null,
+      "kind": "service",
+      "point": [
+        -940.0777173913043,
+        760
+      ],
+      "distance": 430.0349234513622,
+      "legacySegment": 129,
+      "legacyPoint": [
+        -631,
+        461
+      ],
+      "alignment": 0.9835400068831118,
+      "halfWidth": 4.8,
+      "deck": false
+    },
+    {
+      "way": 568053756,
+      "name": null,
+      "kind": "service",
+      "point": [
+        -960,
+        679.6628865979382
+      ],
+      "distance": 395.03728681650136,
+      "legacySegment": 129,
+      "legacyPoint": [
+        -631,
+        461
+      ],
+      "alignment": 0.06073368819915445,
+      "halfWidth": 4.8,
+      "deck": false
+    },
+    {
+      "way": 568859492,
+      "name": "Jalan Pangkalan 2",
+      "kind": "tertiary",
+      "point": [
+        -350.5428571428573,
+        760
+      ],
+      "distance": 396.11045769315103,
+      "legacySegment": 338,
+      "legacyPoint": [
+        -301,
+        367
+      ],
+      "alignment": 0.9587215042077294,
+      "halfWidth": 1.26,
+      "deck": false
+    },
+    {
+      "way": 568859492,
+      "name": "Jalan Pangkalan 2",
+      "kind": "tertiary",
+      "point": [
+        -228.31411764705865,
+        760
+      ],
+      "distance": 385.0036911502382,
+      "legacySegment": 337,
+      "legacyPoint": [
+        -230,
+        375
+      ],
+      "alignment": 0.1995913088741006,
+      "halfWidth": 1.26,
+      "deck": false
+    },
+    {
+      "way": 568859492,
+      "name": "Jalan Pangkalan 2",
+      "kind": "tertiary",
+      "point": [
+        181.2952,
+        760
+      ],
+      "distance": 255.05422000633513,
+      "legacySegment": 330,
+      "legacyPoint": [
+        136,
+        509
+      ],
+      "alignment": 0.5810544385659058,
+      "halfWidth": 1.56,
+      "deck": false
+    },
+    {
+      "way": 568859492,
+      "name": "Jalan Pangkalan 2",
+      "kind": "tertiary",
+      "point": [
+        640,
+        737.6191176470588
+      ],
+      "distance": 490.4635752028672,
+      "legacySegment": 326,
+      "legacyPoint": [
+        242,
+        451
+      ],
+      "alignment": 0.13061669247821686,
+      "halfWidth": 1.12,
+      "deck": false
+    },
+    {
+      "way": 573056945,
+      "name": null,
+      "kind": "service",
+      "point": [
+        -960,
+        525.6575757575757
+      ],
+      "distance": 335.29330757240984,
+      "legacySegment": 129,
+      "legacyPoint": [
+        -631,
+        461
+      ],
+      "alignment": 0.3273733979934105,
+      "halfWidth": 4.8,
+      "deck": false
+    },
+    {
+      "way": 573057499,
+      "name": null,
+      "kind": "service",
+      "point": [
+        -831.3297368421053,
+        760
+      ],
+      "distance": 359.90693722576003,
+      "legacySegment": 129,
+      "legacyPoint": [
+        -631,
+        461
+      ],
+      "alignment": 0.9801729471416827,
+      "halfWidth": 4.8,
+      "deck": false
+    },
+    {
+      "way": 573057516,
+      "name": null,
+      "kind": "service",
+      "point": [
+        -960,
+        719.9451219512197
+      ],
+      "distance": 418.6807568808627,
+      "legacySegment": 129,
+      "legacyPoint": [
+        -631,
+        461
+      ],
+      "alignment": 0.990785597924141,
+      "halfWidth": 4.8,
+      "deck": false
+    },
+    {
+      "way": 573057516,
+      "name": null,
+      "kind": "service",
+      "point": [
+        -952.4494252873563,
+        760
+      ],
+      "distance": 439.0110853014667,
+      "legacySegment": 129,
+      "legacyPoint": [
+        -631,
+        461
+      ],
+      "alignment": 0.990785597924141,
+      "halfWidth": 4.8,
+      "deck": false
+    },
+    {
+      "way": 573343331,
+      "name": null,
+      "kind": "residential",
+      "point": [
+        -116.30546875,
+        -640
+      ],
+      "distance": 189.73860192685416,
+      "legacySegment": 250,
+      "legacyPoint": [
+        16,
+        -504
+      ],
+      "alignment": 0.9214802075568335,
+      "halfWidth": 3.68,
+      "deck": false
+    },
+    {
+      "way": 573373524,
+      "name": null,
+      "kind": "living_street",
+      "point": [
+        640,
+        -53.98153241650294
+      ],
+      "distance": 207.94698760364108,
+      "legacySegment": 287,
+      "legacyPoint": [
+        481,
+        -188
+      ],
+      "alignment": 0.9907979918630373,
+      "halfWidth": 1.47,
+      "deck": false
+    },
+    {
+      "way": 573373612,
+      "name": "Jalan Jambon",
+      "kind": "living_street",
+      "point": [
+        340.9,
+        -640
+      ],
+      "distance": 203.15513776422193,
+      "legacySegment": 274,
+      "legacyPoint": [
+        221,
+        -476
+      ],
+      "alignment": 0.9603035709513867,
+      "halfWidth": 1.29,
+      "deck": false
+    },
+    {
+      "way": 573373700,
+      "name": "Jalan Surya Kencana",
+      "kind": "tertiary",
+      "point": [
+        28.259649122807016,
+        -640
+      ],
+      "distance": 136.55145182902427,
+      "legacySegment": 250,
+      "legacyPoint": [
+        16,
+        -504
+      ],
+      "alignment": 0.7856755882260604,
+      "halfWidth": 3.68,
+      "deck": false
+    },
+    {
+      "way": 574300579,
+      "name": null,
+      "kind": "living_street",
+      "point": [
+        203.65291828793775,
+        -640
+      ],
+      "distance": 164.91489091020543,
+      "legacySegment": 274,
+      "legacyPoint": [
+        221,
+        -476
+      ],
+      "alignment": 0.9867991476015946,
+      "halfWidth": 1.29,
+      "deck": false
+    },
+    {
+      "way": 574300662,
+      "name": null,
+      "kind": "residential",
+      "point": [
+        -87.09512893982807,
+        -640
+      ],
+      "distance": 170.65932617680107,
+      "legacySegment": 250,
+      "legacyPoint": [
+        16,
+        -504
+      ],
+      "alignment": 0.9183013679317212,
+      "halfWidth": 3.68,
+      "deck": false
+    },
+    {
+      "way": 574300664,
+      "name": null,
+      "kind": "residential",
+      "point": [
+        -57.579051383399204,
+        -640
+      ],
+      "distance": 154.62818889995737,
+      "legacySegment": 250,
+      "legacyPoint": [
+        16,
+        -504
+      ],
+      "alignment": 0.943449100782836,
+      "halfWidth": 3.68,
+      "deck": false
+    },
+    {
+      "way": 574369927,
+      "name": null,
+      "kind": "service",
+      "point": [
+        -636.5383057090239,
+        -640
+      ],
+      "distance": 436.78758496217347,
+      "legacySegment": 196,
+      "legacyPoint": [
+        -478,
+        -233
+      ],
+      "alignment": 0.9847237527571798,
+      "halfWidth": 5,
+      "deck": false
+    },
+    {
+      "way": 574369935,
+      "name": null,
+      "kind": "living_street",
+      "point": [
+        -850.5728260869565,
+        -640
+      ],
+      "distance": 551.778497894238,
+      "legacySegment": 196,
+      "legacyPoint": [
+        -478,
+        -233
+      ],
+      "alignment": 0.9778436816142473,
+      "halfWidth": 5,
+      "deck": false
+    },
+    {
+      "way": 574369955,
+      "name": null,
+      "kind": "service",
+      "point": [
+        -960,
+        -546.4844036697248
+      ],
+      "distance": 574.97519193802,
+      "legacySegment": 196,
+      "legacyPoint": [
+        -478,
+        -233
+      ],
+      "alignment": 0.16575563094241072,
+      "halfWidth": 5,
+      "deck": false
+    },
+    {
+      "way": 574369958,
+      "name": null,
+      "kind": "service",
+      "point": [
+        -960,
+        -521.9006134969325
+      ],
+      "distance": 561.9497882185773,
+      "legacySegment": 196,
+      "legacyPoint": [
+        -478,
+        -233
+      ],
+      "alignment": 0.23004370874420746,
+      "halfWidth": 5,
+      "deck": false
+    },
+    {
+      "way": 574369984,
+      "name": null,
+      "kind": "unclassified",
+      "point": [
+        -960,
+        -580.8714285714286
+      ],
+      "distance": 594.4228552270904,
+      "legacySegment": 196,
+      "legacyPoint": [
+        -478,
+        -233
+      ],
+      "alignment": 0.8574929257125435,
+      "halfWidth": 5,
+      "deck": false
+    },
+    {
+      "way": 574369996,
+      "name": null,
+      "kind": "residential",
+      "point": [
+        -832.529756097561,
+        -640
+      ],
+      "distance": 539.7595278997825,
+      "legacySegment": 196,
+      "legacyPoint": [
+        -478,
+        -233
+      ],
+      "alignment": 0.964215056944091,
+      "halfWidth": 5,
+      "deck": false
+    },
+    {
+      "way": 675083737,
+      "name": null,
+      "kind": "living_street",
+      "point": [
+        640,
+        593.2215909090909
+      ],
+      "distance": 398.12464244343477,
+      "legacySegment": 322,
+      "legacyPoint": [
+        374,
+        297
+      ],
+      "alignment": 0.7230049705251779,
+      "halfWidth": 1.29,
+      "deck": false
+    },
+    {
+      "way": 675120787,
+      "name": null,
+      "kind": "residential",
+      "point": [
+        -275.1588235294118,
+        760
+      ],
+      "distance": 387.6353902674594,
+      "legacySegment": 338,
+      "legacyPoint": [
+        -231.75624474275511,
+        374.802113268422
+      ],
+      "alignment": 0.14059558692817978,
+      "halfWidth": 1.26,
+      "deck": false
+    },
+    {
+      "way": 718248442,
+      "name": "Jalan Rukun Warga Gula",
+      "kind": "residential",
+      "point": [
+        -851.7666666666667,
+        -640
+      ],
+      "distance": 552.5853066370033,
+      "legacySegment": 196,
+      "legacyPoint": [
+        -478,
+        -233
+      ],
+      "alignment": 0.5324511187414507,
+      "halfWidth": 5,
+      "deck": false
+    },
+    {
+      "way": 718248442,
+      "name": "Jalan Rukun Warga Gula",
+      "kind": "residential",
+      "point": [
+        -960,
+        -616.1260869565217
+      ],
+      "distance": 615.7187657580498,
+      "legacySegment": 196,
+      "legacyPoint": [
+        -478,
+        -233
+      ],
+      "alignment": 0.28695969907019525,
+      "halfWidth": 5,
+      "deck": false
+    },
+    {
+      "way": 718764265,
+      "name": null,
+      "kind": "living_street",
+      "point": [
+        11.900000000000006,
+        -640
+      ],
+      "distance": 136.0617874349738,
+      "legacySegment": 250,
+      "legacyPoint": [
+        16,
+        -504
+      ],
+      "alignment": 0.9159785827620764,
+      "halfWidth": 3.68,
+      "deck": false
+    },
+    {
+      "way": 718769126,
+      "name": null,
+      "kind": "living_street",
+      "point": [
+        78.33271028037385,
+        -640
+      ],
+      "distance": 149.60403327082136,
+      "legacySegment": 250,
+      "legacyPoint": [
+        16,
+        -504
+      ],
+      "alignment": 0.5323404651516039,
+      "halfWidth": 3.68,
+      "deck": false
+    },
+    {
+      "way": 776885083,
+      "name": "Jalan Pangkalan 1A",
+      "kind": "residential",
+      "point": [
+        -960,
+        -410.6655172413793
+      ],
+      "distance": 513.7013101177054,
+      "legacySegment": 196,
+      "legacyPoint": [
+        -478,
+        -233
+      ],
+      "alignment": 0.36029889117258945,
+      "halfWidth": 5,
+      "deck": false
+    },
+    {
+      "way": 776893287,
+      "name": null,
+      "kind": "residential",
+      "point": [
+        640,
+        -319.01802325581394
+      ],
+      "distance": 206.02602364230836,
+      "legacySegment": 287,
+      "legacyPoint": [
+        481,
+        -188
+      ],
+      "alignment": 0.983088705033594,
+      "halfWidth": 1.47,
+      "deck": false
+    },
+    {
+      "way": 915737112,
+      "name": "Gang Makam",
+      "kind": "service",
+      "point": [
+        76.86160558464223,
+        760
+      ],
+      "distance": 257.87273933866373,
+      "legacySegment": 330,
+      "legacyPoint": [
+        136,
+        509
+      ],
+      "alignment": 0.9999484446263671,
+      "halfWidth": 1.56,
+      "deck": false
+    },
+    {
+      "way": 915738332,
+      "name": null,
+      "kind": "service",
+      "point": [
+        -110.86328600405679,
+        760
+      ],
+      "distance": 352.05465765520097,
+      "legacySegment": 330,
+      "legacyPoint": [
+        136,
+        509
+      ],
+      "alignment": 0.9917691351030589,
+      "halfWidth": 1.56,
+      "deck": false
+    },
+    {
+      "way": 915803269,
+      "name": null,
+      "kind": "service",
+      "point": [
+        -960,
+        520.1987951807229
+      ],
+      "distance": 334.28355830170466,
+      "legacySegment": 129,
+      "legacyPoint": [
+        -631,
+        461
+      ],
+      "alignment": 0.2792270203482012,
+      "halfWidth": 4.8,
+      "deck": false
+    },
+    {
+      "way": 1095034752,
+      "name": null,
+      "kind": "service",
+      "point": [
+        177.9883116883117,
+        760
+      ],
+      "distance": 254.48775671618233,
+      "legacySegment": 330,
+      "legacyPoint": [
+        136,
+        509
+      ],
+      "alignment": 0.9972891539099245,
+      "halfWidth": 1.56,
+      "deck": false
+    },
+    {
+      "way": 1109932464,
+      "name": "Jalan Pangkalan 1",
+      "kind": "secondary",
+      "point": [
+        -960,
+        -298.4373665480427
+      ],
+      "distance": 486.3075293767408,
+      "legacySegment": 196,
+      "legacyPoint": [
+        -479.6434327209772,
+        -222.59159276714433
+      ],
+      "alignment": 0.2835761774856234,
+      "halfWidth": 5,
+      "deck": false
+    },
+    {
+      "way": 1293310034,
+      "name": null,
+      "kind": "living_street",
+      "point": [
+        134.1000000000006,
+        -640
+      ],
+      "distance": 180.12109815343715,
+      "legacySegment": 250,
+      "legacyPoint": [
+        16,
+        -504
+      ],
+      "alignment": 0.18713686924990897,
+      "halfWidth": 3.68,
+      "deck": false
+    },
+    {
+      "way": 1293696222,
+      "name": "Jalan Rawa Tengah",
+      "kind": "tertiary",
+      "point": [
+        522.5,
+        760
+      ],
+      "distance": 417.32631117627847,
+      "legacySegment": 326,
+      "legacyPoint": [
+        242,
+        451
+      ],
+      "alignment": 0.9983239041225003,
+      "halfWidth": 1.12,
+      "deck": false
+    },
+    {
+      "way": 1387813711,
+      "name": "Jalan Raya Narogong",
+      "kind": "primary",
+      "point": [
+        -469.869109947644,
+        -640
+      ],
+      "distance": 328.0606449510725,
+      "legacySegment": 256,
+      "legacyPoint": [
+        -217,
+        -431
+      ],
+      "alignment": 0.924126853238529,
+      "halfWidth": 1.48,
+      "deck": false
+    }
+  ],
+  "scope": "Geometric audit only. Do not create connectors without inspecting alignment and grade; authored road paths may end well inside boundary."
+}

@@ -26,7 +26,7 @@ function setup105(){
   const a=play105.pins;if(!a.some(p=>p.x===mark9.x&&p.z===mark9.z))a.unshift({...mark9});
   a.splice(8);$('#reading9').textContent='Tersimpan di Ponsel › Peta'
  };
- try{slot105=[1,2,3].includes(+localStorage.getItem('jp105-slot'))?+localStorage.getItem('jp105-slot'):1}catch{}
+ try{slot105=[1,2,3].includes(+localStorage.getItem(saveKey108('jp105-slot')))?+localStorage.getItem(saveKey108('jp105-slot')):1}catch{}
  autoLoad105=read105(slot105);
  if(!autoLoad105&&prefs103.weekend)day105(5);
  $('#pref103weekend').addEventListener('input',e=>day105(+e.target.value?5:0));

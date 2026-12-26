@@ -35,6 +35,7 @@ function roads105(){
  return {nodes,edges}
 }
 function routeTo105(start,dest,type){
+ if(fusionActive108()){const r=type==null?.16:isBike9(type)?.45:type===5?1.28:1.06;return Fusion108.route(start.x,start.z,dest.x,dest.z,r)}
  if(!segments.length)return [];
  const {nodes,edges}=network105??=roads105();
  const width=type==null?.16:isBike9(type)?.45:type===5?1.28:1.06;
@@ -77,7 +78,7 @@ function setPin105(p){
 }
 function refresh105(){
  const type=vehicle?.type,point=[pos.x,pos.z];
- if(!mark9||!segments.length||routeAt105>=0&&type===routeType105&&(townTime-routeAt105<.6||apart(point,routeFrom105)<1.4))return;
+ if(!mark9||!fusionActive108()&&!segments.length||routeAt105>=0&&type===routeType105&&(townTime-routeAt105<(fusionActive108()?1.8:.6)||apart(point,routeFrom105)<(fusionActive108()?8:1.4)))return;
  routeType105=type;routeAt105=townTime;routeFrom105=point;
  route105=routeTo105(pos,mark9,type)
 }

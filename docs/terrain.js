@@ -9,7 +9,8 @@ function lateral(x){
  let [a,u]=relief[i-1],[b,v]=relief[i];return mix(u,v,clamp((x-a)/(b-a),0,1))}
  return .18
 }
-function level(z,x=0){
+function level(z,x=0){return fusionActive108()?Fusion108.height(x,z,legacyLevel108):legacyLevel108(z,x)}
+function legacyLevel108(z,x=0){
  let h=elevation(z);
  // Low banks around Tirta Utama, higher ground on the Padurenan side.
  if(x< -174&&x> -489&&z< -78&&z> -174){
@@ -95,5 +96,6 @@ function indexLots10(){
  }
 }
 function occupied(x,z,e=0){
+ if(fusionActive108()&&Fusion108.occupied(x,z,e))return true;
  const list=lotIndex10&&e<=2?lotIndex10.get(Math.floor(x/16)*4096+Math.floor(z/16)):lots;
  return !!list&&list.some(([a,b,w,d,r])=>abs((x-a)*cos(r)-(z-b)*sin(r))<w/2+e&&abs((x-a)*sin(r)+(z-b)*cos(r))<d/2+e)}

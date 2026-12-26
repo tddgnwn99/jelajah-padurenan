@@ -39,7 +39,8 @@ function enterGame(action){
   try{
    if(!loadedWorld){
     loadActor9();
-    const stages=stages102(),label=$('#loading b');
+    if(fusionSelected108){Fusion108.enabled=true;Fusion108.sourceEverywhere=true;Fusion108.legacyLevel=legacyLevel108;Fusion108.inferred=true}
+    const stages=fusionActive108()?fusionStages108():stages102(),label=$('#loading b');
     let next=performance.now()+33;
     for(const [i,stage] of stages.entries()){
      stage();
@@ -49,7 +50,9 @@ function enterGame(action){
       next=performance.now()+33
      }
     }
-    setup();controls();go(0)
+    setup();
+    if(fusionSelected108&&!gl){Fusion108.enabled=false;throw Error('Mode sumber 5 km memerlukan WebGL')}
+    controls();if(fusionActive108())initializeFleet108();go(0)
    }
    onHome=false;$('#home').hidden=true;
    document.body.classList.remove('atHome');
@@ -66,13 +69,16 @@ function enterGame(action){
    document.activeElement?.blur();
    frame(performance.now());
   }catch(error){
-   document.querySelector('#loading b').textContent='Gagal memuat. Ketuk untuk mencoba lagi.';
-   $('#loading').hidden=false;$('#loading').onclick=()=>location.reload();console.error(error)
+   if(fusionSelected108){Fusion108.enabled=false;ready105=false;document.querySelector('#loading b').textContent='Mode 5 km gagal memuat. Ketuk untuk kembali ke V10.7.';$('#loading').onclick=()=>location.assign('index.html')}else{document.querySelector('#loading b').textContent='Gagal memuat. Ketuk untuk mencoba lagi.';$('#loading').onclick=()=>location.reload()}
+   $('#loading').hidden=false;console.error(error)
   }finally{preparing=false}
  }
- if(loadedWorld)run();else Promise.all([loadArt7(),loadBike8()]).then(([images])=>{
-  art7=images;requestAnimationFrame(()=>requestAnimationFrame(run))
- })
+ if(loadedWorld)run();else {
+  if(fusionSelected108)$('#loading b').textContent='Memuat jaringan jalan OSM, medan DSM & lingkungan 5 km…';
+  Promise.all([loadArt7(),loadBike8(),fusionSelected108?Fusion108.load():Promise.resolve(null)]).then(([images])=>{
+   art7=images;requestAnimationFrame(()=>requestAnimationFrame(run))
+  }).catch(error=>{preparing=false;Fusion108.enabled=false;$('#loading b').textContent='Data 5 km gagal dimuat. Ketuk untuk kembali ke V10.7.';$('#loading').onclick=()=>location.assign('index.html');console.error(error)})
+ }
 }
 function syncHome(){
  $('#homeSound').innerHTML=icon(singing?'sound':'mute');
@@ -139,6 +145,7 @@ function setupMenus(){
     ev.preventDefault();enterGame()
   }
  },true);
+ setupFusionMenus108();
  const flecks=document.querySelector('.sunflecks');
  for(let i=0;i<16;i++){
   const dot=document.createElement('i');

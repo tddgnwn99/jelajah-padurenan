@@ -35,6 +35,7 @@ function available105(){
  return Math.hypot(x-pos.x,z-pos.z)<(vehicle?11:7)&&abs(here5()-level(z,x))<2.5
 }
 function start105(id){
+ if(fusionActive108()){notice('Pekerjaan V10.7 belum dipadukan · mode sumber bebas');return false;}
  play105.job={id,step:0,left:90};play105.read=false;track105();hide();notice(step105()[1]+' · '+places[step105()[0]][0])
 }
 function finish105(photo=false){
@@ -92,7 +93,7 @@ function capture105(){
 }
 function valid105(o){
  const int=(v,h,l=0)=>Number.isInteger(v)&&v>=l&&v<=h,ok=(n,l,h)=>Number.isFinite(n)&&n>=l&&n<=h;
- const point=p=>p&&ok(p.x,-960,640)&&ok(p.z,-640,760)&&(p.deck==null||typeof p.deck==='boolean');
+ const point=p=>p&&saveBounds108(p.x,p.z,0)&&(p.deck==null||typeof p.deck==='boolean');
  if(!o||o.version!==105||!ok(o.date,0,9e12)||!point(o.point)||!ok(o.point.y,-80,10000)||!ok(o.point.yaw,-1e7,1e7)||!ok(o.point.pitch,-1.6,1.6)||o.pin!=null&&!point(o.pin))return false;
  const s=o.state,j=s?.job,t=o.time;
  if(typeof o.off!=='boolean'||typeof o.beam!=='boolean'||typeof o.point.air!=='boolean')return false;
@@ -101,7 +102,7 @@ function valid105(o){
   Array.isArray(t)&&int(t[0],6)&&ok(t[1],0,1)&&int(t[2],5)&&int(t[3],1)&&[0,7,21].includes(t[4])&&ok(t[5],0,360)&&
   int(o.gate,1)&&int(o.outfit,3)&&int(o.tea,1)&&ok(o.wind,0,2)&&ok(o.rain,0,1.3)&&Array.isArray(o.met)&&o.met.every(v=>typeof v==='boolean')&&
   Array.isArray(o.cars)&&int(o.cars.length,parked9.length+1,parked9.length)&&int(o.active,o.cars.length-1,-1)&&
-  o.cars.every((a,i)=>Array.isArray(a)&&a.length===10&&a.every(Number.isFinite)&&open81(a[0],a[1],0)&&abs(a[2])<1e7&&int(a[3],8)&&(!parked9[i]||parked9[i].type===a[3])&&int(a[4],1)&&int(a[5],4)&&int(a[6],16777215)&&ok(a[7],0,1e8)&&ok(a[8],0,100)&&ok(a[9],0,1))
+  o.cars.every((a,i)=>Array.isArray(a)&&a.length===10&&a.every(Number.isFinite)&&saveBounds108(a[0],a[1],0)&&abs(a[2])<1e7&&int(a[3],8)&&(!parked9[i]||parked9[i].type===a[3])&&int(a[4],1)&&int(a[5],4)&&int(a[6],16777215)&&ok(a[7],0,1e8)&&ok(a[8],0,100)&&ok(a[9],0,1))
 }
 function restore105(o){
  if(!valid105(o))return false;
@@ -120,13 +121,13 @@ function restore105(o){
  setPin105(o.pin);updateUI();dirty=true;return true
 }
 function read105(id){
- try{const o=JSON.parse(localStorage.getItem('jp105-'+id));return valid105(o)?o:null}catch{return null}
+ try{const o=JSON.parse(localStorage.getItem(saveKey108('jp105-'+id)));return valid105(o)?o:null}catch{return null}
 }
 function save105(){
  if(!ready105||photo9||bench105||onHome||!loadedWorld)return false;
  try{
   const o=capture105();if(!valid105(o))return false;
-  localStorage.setItem('jp105-'+slot105,JSON.stringify(o));localStorage.setItem('jp105-slot',slot105);return true
+  localStorage.setItem(saveKey108('jp105-'+slot105),JSON.stringify(o));localStorage.setItem(saveKey108('jp105-slot'),slot105);return true
  }catch{return false}
 }
 function gallery105(source){
@@ -134,9 +135,9 @@ function gallery105(source){
  try{
   const c=document.createElement('canvas');c.width=360;c.height=Math.round(360*source.height/source.width);
   c.getContext('2d').drawImage(source,0,0,c.width,c.height);
-  const pics=album105();pics.unshift(c.toDataURL('image/jpeg',.76));localStorage.setItem('jp105-pics',JSON.stringify(pics.slice(0,8)))
+  const pics=album105();pics.unshift(c.toDataURL('image/jpeg',.76));localStorage.setItem(saveKey108('jp105-pics'),JSON.stringify(pics.slice(0,8)))
  }catch{notice('Ruang galeri penuh. Foto tetap diunduh.')}
 }
 function album105(){
- try{return JSON.parse(localStorage.getItem('jp105-pics')||'[]').filter(s=>typeof s==='string'&&s.startsWith('data:image/jpeg;base64,')).slice(0,8)}catch{return []}
+ try{return JSON.parse(localStorage.getItem(saveKey108('jp105-pics'))||'[]').filter(s=>typeof s==='string'&&s.startsWith('data:image/jpeg;base64,')).slice(0,8)}catch{return []}
 }
