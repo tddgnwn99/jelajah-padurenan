@@ -1,0 +1,182 @@
+'use strict';
+/* Candidate V10.8 fusion source layer. No initialization or activation on script load.
+ * Exact authored core remains authoritative. OSM road alignment, estimated widths and
+ * coarse DSM outside are not a survey. No automatic invented route connectors. */
+(function(root){
+ const SIZE=256,RADIUS=5000,BOUND={x0:-960,x1:640,z0:-640,z1:760},BLEND=40;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hypot=Math.hypot,key=(x,z)=>x+':'+z;
+ const insideCore=(x,z)=>x>=BOUND.x0&&x<=BOUND.x1&&z>=BOUND.z0&&z<=BOUND.z1;
+ const within=(x,z,r=0)=>Number.isFinite(x+z+r)&&r>=0&&hypot(x,z)+r<=RADIUS;
+ const usable=e=>(e.flags&12)===0,forward=e=>(e.flags&2)===0,backward=e=>(e.flags&1)===0;
+ function clip(e,x0,z0,x1,z1){let a=0,b=1;for(const [p,q] of [[-e.dx,e.ax-x0],[e.dx,x1-e.ax],[-e.dz,e.az-z0],[e.dz,z1-e.az]]){if(Math.abs(p)<1e-12){if(q<0)return null}else{const r=q/p;if(p<0)a=Math.max(a,r);else b=Math.min(b,r);if(a>b)return null}}return [a,b]}
+ function edgeCore(e){return clip(e,BOUND.x0,BOUND.z0,BOUND.x1,BOUND.z1)!==null}
+ function project(e,x,z){const t=clamp(((x-e.ax)*e.dx+(z-e.az)*e.dz)/(e.length*e.length),0,1),X=e.ax+e.dx*t,Z=e.az+e.dz*t;return {e,t,x:X,z:Z,d:hypot(X-x,Z-z)}}
+ function parseNetwork(raw){
+  if(raw?.format!=='padurenan-road-network-v1'||raw.radius!==RADIUS||!Number.isFinite(raw.scale)||raw.scale<=0||!Array.isArray(raw.nodes)||!Array.isArray(raw.edges)||!Array.isArray(raw.kinds))throw Error('Fusion108: format jaringan OSM tidak valid');
+  const nodes=raw.nodes.map(p=>({x:p[0]/raw.scale,z:p[1]/raw.scale,out:[]}));
+  const edges=[],tiles=new Map();
+  for(const row of raw.edges){
+   const [a,b,w,kind,flags,way]=row,n=nodes[a],m=nodes[b];
+   if(!n||!m||![n.x,n.z,m.x,m.z,w].every(Number.isFinite)||!Number.isSafeInteger(flags))throw Error('Fusion108: segmen rusak');
+   const dx=m.x-n.x,dz=m.z-n.z,length=hypot(dx,dz);if(length<.02)continue;
+   if(hypot(n.x,n.z)>RADIUS+.2||hypot(m.x,m.z)>RADIUS+.2)throw Error('Fusion108: segmen luar radius');
+   const e={id:edges.length,a,b,ax:n.x,az:n.z,bx:m.x,bz:m.z,dx,dz,length,width:clamp(w/10,.75,35),kind:raw.kinds[kind]||'unknown',flags:flags|0,way:String(way),name:raw.names?.[String(way)]||''};
+   e.core=edgeCore(e);edges.push(e);
+   // Outer routing only: a segment touching the authored rectangle cannot establish
+   // a verified transition into the legacy graph. No coordinate-based fake joins.
+   if(usable(e)&&!e.core){if(forward(e))n.out.push({e,to:b,dir:1});if(backward(e))m.out.push({e,to:a,dir:-1})}
+   for(let tx=Math.floor(Math.min(n.x,m.x)/SIZE);tx<=Math.floor(Math.max(n.x,m.x)/SIZE);tx++)for(let tz=Math.floor(Math.min(n.z,m.z)/SIZE);tz<=Math.floor(Math.max(n.z,m.z)/SIZE);tz++){
+    if(!clip(e,tx*SIZE,tz*SIZE,(tx+1)*SIZE,(tz+1)*SIZE))continue;
+    const k=key(tx,tz);if(!tiles.has(k))tiles.set(k,[]);tiles.get(k).push(e);
+   }
+  }
+  if(!edges.some(e=>usable(e)&&!e.core))throw Error('Fusion108: jaringan luar tidak tersedia');
+  return {raw,nodes,edges,tiles};
+ }
+ function localRoads(g,x,z,range){
+  const out=[],seen=new Set();
+  for(let i=Math.floor((x-range)/SIZE);i<=Math.floor((x+range)/SIZE);i++)for(let j=Math.floor((z-range)/SIZE);j<=Math.floor((z+range)/SIZE);j++)for(const e of g.tiles.get(key(i,j))||[]){
+   if(seen.has(e.id))continue;seen.add(e.id);out.push(e);
+  }return out;
+ }
+ function nearest(g,x,z,max=256,r=0,predicate=()=>true){
+  let best=null;
+  for(const e of localRoads(g,x,z,max)){if(!usable(e)||e.width*.5<r||!predicate(e))continue;const p=project(e,x,z);if(p.d>max)continue;if(!best||p.d<best.d)best=p}return best;
+ }
+ function radiusHitsRoad(g,x,z,r=0){
+  for(const e of localRoads(g,x,z,18+r)){if(!usable(e)||e.width*.5<r)continue;const p=project(e,x,z);
+   if(p.d<=e.width*.5-r+1e-5)return true;
+  }return false;
+ }
+ // Source footprint blocker, expanded by body radius. No blocking inferred assets.
+ const segDistance=(a,b,x,z)=>{const u=b[0]-a[0],v=b[1]-a[1],d=u*u+v*v,t=d?clamp(((x-a[0])*u+(z-a[1])*v)/d,0,1):0;return hypot(x-a[0]-t*u,z-a[1]-t*v)};
+ function contains(p,x,z){let on=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])on=!on}return on}
+ function collisionIndex(env){
+  const out=new Map(),seen=new Set();
+  for(const tile of env.tiles.values())for(const b of tile.buildings){
+   if(seen.has(b.id)||b.flags&8)continue;seen.add(b.id);
+   const [x0,z0,x1,z1]=b.b;
+   // Include each spatial cell intersecting the source footprint. Query spans r.
+   for(let i=Math.floor(x0/64);i<=Math.floor(x1/64);i++)for(let j=Math.floor(z0/64);j<=Math.floor(z1/64);j++){const k=key(i,j);if(!out.has(k))out.set(k,[]);out.get(k).push(b)}
+  }return out;
+ }
+ function obstructed(index,x,z,r=0){
+  if(!index||insideCore(x,z))return false;
+  const seen=new Set();
+  for(let i=Math.floor((x-r)/64);i<=Math.floor((x+r)/64);i++)for(let j=Math.floor((z-r)/64);j<=Math.floor((z+r)/64);j++)for(const b of index.get(key(i,j))||[]){
+   if(seen.has(b.id))continue;seen.add(b.id);const [x0,z0,x1,z1]=b.b;
+   if(x<x0-r||x>x1+r||z<z0-r||z>z1+r)continue;
+   const p=b.p;if(contains(p,x,z))return true;
+   for(let n=0;n<p.length;n++)if(segDistance(p[n],p[(n+1)%p.length],x,z)<=r+1e-6)return true;
+  }return false;
+ }
+ function lineBlocked(index,x,z,X,Z,r=0){
+  if(!index)return false;
+  const a=[x,z],b=[X,Z],orientation=(p,q,v)=>(q[0]-p[0])*(v[1]-p[1])-(q[1]-p[1])*(v[0]-p[0]),seen=new Set();
+  const loX=Math.min(x,X)-r,hiX=Math.max(x,X)+r,loZ=Math.min(z,Z)-r,hiZ=Math.max(z,Z)+r;
+  for(let i=Math.floor(loX/64);i<=Math.floor(hiX/64);i++)for(let j=Math.floor(loZ/64);j<=Math.floor(hiZ/64);j++)for(const f of index.get(key(i,j))||[]){
+   if(seen.has(f.id))continue;seen.add(f.id);const [x0,z0,x1,z1]=f.b;
+   if(x1<loX||x0>hiX||z1<loZ||z0>hiZ)continue;
+   const p=f.p;if(contains(p,x,z)||contains(p,X,Z))return true;
+   for(let k=0;k<p.length;k++){
+    const c=p[k],d=p[(k+1)%p.length],o1=orientation(a,b,c),o2=orientation(a,b,d),o3=orientation(c,d,a),o4=orientation(c,d,b);
+    if(o1*o2<0&&o3*o4<0)return true;
+    if(Math.min(segDistance(a,b,c[0],c[1]),segDistance(a,b,d[0],d[1]),segDistance(c,d,x,z),segDistance(c,d,X,Z))<=r+1e-6)return true;
+   }
+  }return false;
+ }
+ function validateDEM(d){
+  if(d?.format!=='padurenan-coarse-dsm-v1'||d.width<2||d.height<2||d.values?.length!==d.width*d.height||!Number.isFinite(d.relativeOrigin)||!d.latStep||!d.lonStep||!d.scale)throw Error('Fusion108: format DSM tidak valid');return d;
+ }
+ function sampleDSM(d,x,z){
+  if(!d)return null;
+  const angle=Math.PI/12,S=Math.sin(angle),C=Math.cos(angle),lat=-6.3252614+(-S*x-C*z)/110580,lon=106.9882698+(C*x-S*z)/110650;
+  const gx=(lon-d.lon0)/d.lonStep,gy=(lat-d.lat0)/d.latStep,i=Math.floor(gx),j=Math.floor(gy);
+  if(!Number.isFinite(gx+gy)||i<0||j<0||i>=d.width-1||j>=d.height-1)return null;
+  const a=gx-i,b=gy-j,w=d.width,v=d.values,k=j*w+i,vals=[v[k],v[k+1],v[k+w],v[k+w+1]];
+  if(!vals.every(Number.isFinite))return null;
+  return ((vals[0]*(1-a)+vals[1]*a)*(1-b)+(vals[2]*(1-a)+vals[3]*a)*b)/d.scale-d.relativeOrigin;
+ }
+ // Binary minheap, Euclidean A* admissible over source edge lengths.
+ class Heap{
+  constructor(){this.a=[]}
+  push(k,f){const a=this.a,n={k,f};let i=a.length;a.push(n);while(i>0){const p=(i-1)>>1;if(a[p].f<=f)break;a[i]=a[p];i=p}a[i]=n}
+  pop(){const a=this.a;if(!a.length)return null;const top=a[0],v=a.pop();if(a.length){let i=0;for(;;){let j=i*2+1;if(j>=a.length)break;if(j+1<a.length&&a[j+1].f<a[j].f)j++;if(a[j].f>=v.f)break;a[i]=a[j];i=j}a[i]=v}return top}
+ }
+ function routeGraph(g,index,x,z,tx,tz,r=.35){
+  if(!within(x,z,r)||!within(tx,tz,r)||insideCore(x,z)||insideCore(tx,tz)||obstructed(index,x,z,r))return [];
+  const start=nearest(g,x,z,40,r,e=>!e.core),goal=nearest(g,tx,tz,120,r,e=>!e.core);
+  if(!start||!goal||start.d>start.e.width*.5-r+.5||obstructed(index,start.x,start.z,r)||obstructed(index,goal.x,goal.z,r)||lineBlocked(index,x,z,start.x,start.z,r))return [];
+  const blocked=new Map(),clear=(e)=>{if(!blocked.has(e.id))blocked.set(e.id,lineBlocked(index,e.ax,e.az,e.bx,e.bz,r));return !blocked.get(e.id)};if(!clear(start.e)||!clear(goal.e))return [];
+  const add=(out,X,Z)=>{const p=out[out.length-1];if(!p||hypot(p[0]-X,p[1]-Z)>.02)out.push([X,Z])};
+  // Direct travel on same edge only in permitted direction. Goal is road access,
+  // never an invented connector from the mapped road to an arbitrary offroad pin.
+  const direct=start.e===goal.e&&((goal.t>=start.t&&forward(start.e))||(goal.t<=start.t&&backward(start.e)));
+  let bestCost=direct?Math.abs(goal.t-start.t)*start.e.length:Infinity,bestNode=-1;
+  const n=g.nodes.length,d=new Float64Array(n);d.fill(Infinity);const parent=new Int32Array(n);parent.fill(-2);
+  const pq=new Heap(),targetCost=new Map(),h=i=>hypot(g.nodes[i].x-goal.x,g.nodes[i].z-goal.z);
+  const init=(i,cost)=>{if(cost<d[i]){d[i]=cost;parent[i]=-1;pq.push(i,cost+h(i))}};
+  if(forward(start.e))init(start.e.b,(1-start.t)*start.e.length);
+  if(backward(start.e))init(start.e.a,start.t*start.e.length);
+  if(forward(goal.e))targetCost.set(goal.e.a,goal.t*goal.e.length);
+  if(backward(goal.e))targetCost.set(goal.e.b,(1-goal.t)*goal.e.length);
+  // At an exact existing source node no direction is consumed along a zero-length edge.
+  if(start.t<1e-8)init(start.e.a,0);if(start.t>1-1e-8)init(start.e.b,0);
+  if(goal.t<1e-8)targetCost.set(goal.e.a,0);if(goal.t>1-1e-8)targetCost.set(goal.e.b,0);
+  for(let item=pq.pop();item;item=pq.pop()){
+   const i=item.k,cost=d[i];if(item.f>cost+h(i)+1e-6)continue;if(item.f>=bestCost-1e-7)break;
+   if(targetCost.has(i)){const score=cost+targetCost.get(i);if(score<bestCost){bestCost=score;bestNode=i}}
+   for(const link of g.nodes[i].out){
+    const e=link.e;if(e.width*.5<r||e.core||!usable(e)||!clear(e))continue;
+    const j=link.to,c=cost+e.length;if(c+1e-7<d[j]&&c+h(j)<bestCost){d[j]=c;parent[j]=i;pq.push(j,c+h(j))}
+   }
+  }
+  if(!Number.isFinite(bestCost))return [];
+  const out=[];add(out,x,z);add(out,start.x,start.z);
+  if(bestNode>=0){const chain=[];for(let k=bestNode;k>=0;k=parent[k]){chain.push(k);if(chain.length>n)return []}chain.reverse().forEach(i=>add(out,g.nodes[i].x,g.nodes[i].z))}
+  add(out,goal.x,goal.z);return out;
+ }
+ const Fusion108={enabled:false,ready:false,error:null,network:null,environment:null,terrain:null,roadTiles:null,collisionTiles:null,
+  insideCore,bounds:Object.freeze({...BOUND}),radius:RADIUS,tileSize:SIZE,
+  sampleDSM(x,z){return sampleDSM(this.terrain,x,z)},
+  height(x,z,legacyFn){
+   const base=typeof legacyFn==='function'?legacyFn:()=>0;
+   if(!this.enabled||!this.ready||insideCore(x,z))return base(z,x);
+   const X=clamp(x,BOUND.x0,BOUND.x1),Z=clamp(z,BOUND.z0,BOUND.z1),distance=hypot(x-X,z-Z),coarse=sampleDSM(this.terrain,x,z),legacy=base(Z,X);
+   if(coarse===null)return legacy;const t=clamp(distance/BLEND,0,1),w=t*t*(3-2*t);return legacy+(coarse-legacy)*w;
+  },
+  occupied(x,z,r=0){return this.enabled&&this.ready&&obstructed(this.collisionTiles,x,z,Math.max(0,r))},
+  open(x,z,r=.35){return this.enabled&&this.ready&&within(x,z,Math.max(0,r))&&!this.occupied(x,z,r)},
+  laneMatch(x,z,maxDistance=256){
+   if(!this.enabled||!this.ready||insideCore(x,z)||!within(x,z))return undefined;
+   const p=nearest(this.network,x,z,clamp(maxDistance,0,512));if(!p)return undefined;const e=p.e,dir=forward(e)?1:-1;
+   return {x:p.x,z:p.z,yaw:Math.atan2(e.dx*dir,-e.dz*dir),a:[e.ax,e.az],b:[e.bx,e.bz],width:e.width*.5,distance:p.d,way:e.way,kind:e.kind,flags:e.flags,edge:e};
+  },
+  usableRoad(x,z,r=0){return this.enabled&&this.ready&&!insideCore(x,z)&&this.open(x,z,r)&&radiusHitsRoad(this.network,x,z,r)},
+  route(x,z,tx,tz,r=.35){return this.enabled&&this.ready?routeGraph(this.network,this.collisionTiles,x,z,tx,tz,Math.max(0,r)):[]},
+  // Test-only pure initialization also useful for explicit caller-provided sources.
+  setSources(net,dem,envRaw,parseEnv=root.parseEnvironment108){
+   if(typeof parseEnv!=='function')throw Error('Fusion108: load environment108.js first');
+   const n=parseNetwork(net),d=validateDEM(dem),env=parseEnv(envRaw),ci=collisionIndex(env);
+   this.network=n;this.roadTiles=n.tiles;this.terrain=d;this.environment=env;this.collisionTiles=ci;this.ready=true;this.error=null;return this;
+  },
+  async load(){
+   if(this.ready)return this;if(this.loading)return this.loading;
+   this.loading=(async()=>{
+    try{
+     const [n,d,e]=await Promise.all(['data108/network.json.gz','data108/terrain.json.gz','data108/environment.json.gz'].map(readGzip));
+     return this.setSources(n,d,e);
+    }catch(error){this.ready=false;this.enabled=false;this.error=error;throw error}finally{this.loading=null}
+   })();return this.loading;
+  }
+ };
+ async function readGzip(path){
+  const r=await fetch(path);if(!r.ok)throw Error('Fusion108: '+path+' HTTP '+r.status);
+  let b=await r.arrayBuffer(),a=new Uint8Array(b);
+  if(a[0]===31&&a[1]===139){if(typeof DecompressionStream==='undefined')throw Error('Fusion108: dekompresi gzip tidak tersedia');b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+  return JSON.parse(new TextDecoder().decode(b));
+ }
+ const API={Fusion108,parseNetwork,localRoads,nearest,clip,project,routeGraph,collisionIndex,obstructed,lineBlocked,sampleDSM,insideCore,radiusHitsRoad};
+ if(typeof module!=='undefined'&&module.exports)module.exports=API;
+ root.Fusion108=Fusion108;
+})(typeof globalThis!=='undefined'?globalThis:this);
