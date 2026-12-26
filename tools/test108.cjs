@@ -28,4 +28,18 @@ assert.ok(result.edges.every(e=>e.profile.every(([x,y,z])=>Math.hypot(x,z)<=5000
 assert.throws(()=>importData({...osm,remark:'timeout'},dem),/partial extract/);
 assert.throws(()=>importData(osm,{...dem,source:{}}),/provenance/);
 assert.throws(()=>importData(osm,{...dem,values:[null,null,null,null,null,null,null,null,null]}),/origin/);
+// Explicit qualitative mode, no DEM. Unknown is null, not zero.
+const roads=importData(osm,null);
+assert.equal(roads.edges.length,5);
+assert.ok(roads.coverage.activationBlocked);
+assert.equal(roads.coverage.elevationMode,'qualitative-road-only');
+assert.ok(roads.edges.every(e=>e.profile.every(p=>p[1]===null)));
+const grade={'3:1':{source:'TEST ONLY qualitative observation',points:[[0,2],[1,1]]}};
+const visual=importData(osm,null,grade);
+const edge=visual.edges.find(e=>e.id==='3:1');
+assert.equal(edge.gradeStatus,'illustrative-sourced');
+assert.equal(edge.profile[0][1],2);
+assert.equal(edge.profile.at(-1)[1],1);
+assert.throws(()=>importData(osm,null,{'999:1':grade['3:1']}),/Unmatched/);
+assert.throws(()=>importData(osm,null,{'3:1':grade['3:1'],'3:2':{source:'TEST',points:[[0,5],[1,1]]}}),/junction mismatch/);
 console.log('V10.8 candidate tests passed (synthetic fixtures only).');
