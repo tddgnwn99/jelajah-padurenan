@@ -1,0 +1,5 @@
+# Padurenan V10.8 OSM source data (candidate only)
+Source: © OpenStreetMap contributors, Open Database License (ODbL 1.0), https://www.openstreetmap.org/copyright and https://opendatacommons.org/licenses/odbl/1-0/
+Raw source ZIP: padurenan-road-data.zip. Acquisition: Overpass API, https://overpass-api.de/api/interpreter; database snapshot 2026-12-26T07:03:34Z. Requested radius 5,200m for margin from -6.3252614, 106.9882698, exact local 5,000m radius clipped by importer. Raw JSON SHA256 1ffd0107362b3b5a7dc88728cfd8bcaf706acf1e743299a56e10fc7ad5a654a1. Archive SHA256 c27662d9351007e0932f35b48cd42083d0a967ff8aba8bd27b60fec56417ea59.
+The database and its derived OSM network data remain ODbL. The archive includes the raw JSON with original ways/node references/tags, source provenance and initial coverage report. The archive is not a game release or a survey of real ground grades. OSM data must be credited in any public map.
+GitHub one-time run source: https://github.com/tddgnwn99/jelajah-padurenan/actions/runs/51912966814
