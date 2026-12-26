@@ -114,3 +114,18 @@ body.mobile109 #wheel109:focus-visible{outline:3px solid #fff0a5;outline-offset:
 @media (max-width:365px){
  body.fusion108-mode #mabar109{top:calc(var(--hudRow) + 71px);width:63px;font-size:10px}
 }
+
+/* Keep the OSM/DSM license visible on portrait phones without drawing over
+ * the driving controls. The original landscape/default location is kept. */
+@media (orientation:portrait){
+ body.fusion108-mode.mobile109:not(.atHome) #fusionAttribution108{
+  top:calc(var(--hudRow) + 142px);bottom:auto;
+  left:var(--lt);right:var(--rt);width:auto;transform:none;
+  padding:4px 6px;border-radius:8px;
+  background:#103e35dc;color:#f1fff5;text-shadow:none;line-height:1.25;
+  font-size:10px;pointer-events:none;
+ }
+ body.fusion108-mode.mobile109.driving:not(.atHome):has(#dash.routeOpen109) #fusionAttribution108{
+  top:calc(var(--hudRow) + 215px);
+ }
+}

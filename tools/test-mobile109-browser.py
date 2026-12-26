@@ -101,18 +101,22 @@ def audit_hud(mode):
     # Exclude inactive controls and modal contents (checked separately).
     result=js("""const selector='#brand,#tools button,nav button,#mini,#compass,#dash button,#ride,#greet7,#horn7,#rideAlong101,#wheel109,#handbrake109,[data-pedal],#stick,#steps9 button,#mabar109 > button,#quick5,#lift button,.zoom button';
     const items=Array.from(document.querySelectorAll(selector)).filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return !e.disabled&&!e.hidden&&r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&s.pointerEvents!=='none'}).map(e=>({e,id:e.id?'#'+e.id:e.matches('#mabar109 > button')?'#mabar109 > button':'[data-pedal='+e.dataset.pedal+']',r:e.getBoundingClientRect()}));
-    const overlaps=[],blocked=[],offscreen=[];
+    const overlaps=[],blocked=[],offscreen=[],attributionOverlap=[];
+    const att=document.querySelector('#fusionAttribution108'),ar=att?.getBoundingClientRect(),attVisible=!!ar&&ar.width>0&&ar.height>0&&getComputedStyle(att).display!=='none';
+    if(attVisible){if(ar.left<-1||ar.top<-1||ar.right>innerWidth+1||ar.bottom>innerHeight+1)offscreen.push('#fusionAttribution108');for(const a of items){const w=Math.min(ar.right,a.r.right)-Math.max(ar.left,a.r.left),h=Math.min(ar.bottom,a.r.bottom)-Math.max(ar.top,a.r.top);if(w>1.5&&h>1.5)attributionOverlap.push([a.id,Math.round(w*10)/10,Math.round(h*10)/10]);}}
     for(const a of items){const r=a.r;if(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1)offscreen.push(a.id);
       // 5 interior points; clipping/overlays can hide edges despite center hits.
       for(const [fx,fy] of [[.5,.5],[.25,.5],[.75,.5],[.5,.25],[.5,.75]]){const x=r.left+r.width*fx,y=r.top+r.height*fy,h=document.elementFromPoint(x,y);if(h!==a.e&&!a.e.contains(h))blocked.push([a.id,fx,fy,h?.id||h?.tagName||null]);}
     }
     for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const a=items[i],b=items[j];if(a.e.contains(b.e)||b.e.contains(a.e))continue;const w=Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left),h=Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top);if(w>1.5&&h>1.5)overlaps.push([a.id,b.id,Math.round(w*10)/10,Math.round(h*10)/10]);}
-    return {rects:Object.fromEntries(items.map(a=>[a.id,[a.r.x,a.r.y,a.r.width,a.r.height]])),overlaps,blocked,offscreen}""")
+    return {rects:Object.fromEntries(items.map(a=>[a.id,[a.r.x,a.r.y,a.r.width,a.r.height]])),overlaps,blocked,offscreen,attributionOverlap,attribution:attVisible?{rect:[ar.x,ar.y,ar.width,ar.height],text:att.textContent}:null}""")
     # Store findings even in a failed run. The badge exists on local test server.
     key=mode+('-landscape' if js('return innerWidth>innerHeight') else '-portrait')
     report.setdefault('hudAudits',{})[key]=result
     check('#mabar109 > button' in result['rects'],f'Mabar badge missing: {key}')
     if mode in ('car','bike'):check('#ride' in result['rects'],f'Turun button missing: {key}')
+    check(result['attribution'] and 'OpenStreetMap' in result['attribution']['text'] and 'ODbL' in result['attribution']['text'] and 'Copernicus' in result['attribution']['text'],f'Source attribution missing: {key}')
+    check(not result['attributionOverlap'],f'Attribution overlaps interactive HUD {key}: {result}')
     check(not result['overlaps'] and not result['blocked'] and not result['offscreen'],f'HUD overlap/clipping {key}: {result}')
     return result['rects']
 def layout(mode):
