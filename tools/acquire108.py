@@ -22,6 +22,7 @@ CENTER = (-6.3252614, 106.9882698)
 # In addition to the importer's 5 km disk, preserve a 200 m road-query margin.
 QUERY = "[out:json][timeout:90];way[highway](around:5200,-6.3252614,106.9882698);out geom;"
 OVERPASS = "https://overpass-api.de/api/interpreter"
+ALTERNATE = "https://overpass.private.coffee/api/interpreter"
 BUCKET = "https://copernicus-dem-30m.s3.amazonaws.com/"
 TILES = [f"Copernicus_DSM_COG_10_S07_00_E{i:03d}_00_DEM" for i in (106, 107)]
 URLS = [f"{BUCKET}{name}/{name}.tif" for name in TILES]
@@ -44,7 +45,7 @@ def digest(p):
 def fetch(url, target, data=None):
     if target.exists():
         print("Reusing local file:", target.name, flush=True)
-        return
+        return False
     print("Downloading:", url, flush=True)
     tmp = target.with_suffix(target.suffix + ".part")
     try:
@@ -52,6 +53,7 @@ def fetch(url, target, data=None):
         with urllib.request.urlopen(req, timeout=180) as response, tmp.open("wb") as out:
             shutil.copyfileobj(response, out, length=1024*1024)
         tmp.replace(target)
+        return True
     except Exception as exc:
         tmp.unlink(missing_ok=True)
         raise RuntimeError(f"{url}: {exc}. No retries or simulated data.") from exc
@@ -118,6 +120,7 @@ def make_grid(paths, output):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path.home()/"Downloads"/"Padurenan-108-data")
+    parser.add_argument("--endpoint", choices=[OVERPASS, ALTERNATE], default=OVERPASS, help="Select documented public Overpass provider; no automatic repeated retries")
     parser.add_argument("--roads-only", action="store_true", help="No DEM download or rasterio needed; unknown grades stay null")
     parser.add_argument("--grades", type=Path, help="Explicit visual grade anchors JSON with evidence for verified OSM segment IDs")
     args=parser.parse_args()
@@ -129,8 +132,19 @@ def main():
     out=args.output.expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
     osm=out/"osm.json"
-    fetch(OVERPASS,osm,urllib.parse.urlencode({"data":QUERY}).encode())
-    check_osm(read_json(osm))
+    fresh=fetch(args.endpoint,osm,urllib.parse.urlencode({"data":QUERY}).encode())
+    data=read_json(osm)
+    check_osm(data)
+    sidecar=out/"osm-provenance.json"
+    rawHash=digest(osm)
+    if fresh:
+        roadSource={"endpoint":args.endpoint,"query":QUERY,"snapshot":data["osm3s"]["timestamp_osm_base"],"acquired_utc":dt.datetime.now(dt.timezone.utc).isoformat(),"sha256":rawHash}
+        save_json(sidecar,roadSource)
+    elif sidecar.exists() and read_json(sidecar).get("sha256")==rawHash:
+        roadSource=read_json(sidecar)
+    else:
+        roadSource={"endpoint":None,"query":None,"snapshot":data["osm3s"]["timestamp_osm_base"],"acquired_utc":None,"sha256":rawHash,"note":"Cached or user-supplied file; endpoint and query not independently verified."}
+        print("Cached roads: provider/query provenance unknown; do not claim current selected provider supplied them.",flush=True)
     grid=out/"dem-grid.json"
     if not args.roads_only:
         paths = [out/(n+".tif") for n in TILES]
@@ -145,7 +159,7 @@ def main():
     coverage=read_json(candidate)["coverage"]
     if not coverage["activationBlocked"]:
         raise RuntimeError("Unexpected importer status")
-    manifest={"center":CENTER,"query":QUERY,"endpoint":OVERPASS,"rawOsmSHA256":digest(osm),
+    manifest={"center":CENTER,"roadsSource":roadSource,"rawOsmSHA256":rawHash,
               "gridSHA256":None if args.roads_only else digest(grid),"candidateSHA256":digest(candidate),"coverage":coverage}
     save_json(out/"manifest.json",manifest)
     print(f"Candidate files: {out} (NOT a playable release; activation blocked)",flush=True)
