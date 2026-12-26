@@ -355,7 +355,7 @@ function createFusionRenderer108(T,scene,fusion){
  let hemi=null,sun=null;
  if(!legacy){hemi=new T.HemisphereLight(0xe9f4ee,0x78896d,1.65);sun=new T.DirectionalLight(0xffeed7,1.65);sun.position.set(-70,120,-40);outer.add(hemi,sun)}
  outer.visible=false;
- const stats={activeTiles:0,createdTiles:0,disposedTiles:0,terrainVertices:0,roadVertices:0,environmentVertices:0,nearVertices:0,nearBuildings:0,inferredHouses:0,withheldCoreBuildings:0,withheldCoreTrees:0,pendingTiles:0,pendingDetails:0,contactTiles:0,contactPixels:0,contactBuildings:0,contactTrees:0,inferredContactTrees:0,mlActiveBuildings:0,surfaceFallback:false,surfaceFallbackReason:'',sourceEverywhere:everywhere,mode:legacy?'legacy-pigment':'standard-fallback'};
+ const stats={activeTiles:0,createdTiles:0,disposedTiles:0,terrainVertices:0,roadVertices:0,environmentVertices:0,nearVertices:0,nearBuildings:0,inferredHouses:0,withheldCoreBuildings:0,withheldCoreTrees:0,pendingTiles:0,pendingDetails:0,contactTiles:0,contactPixels:0,contactBuildings:0,contactTrees:0,inferredContactTrees:0,mlActiveBuildings:0,surfaceMode:'legacy',surfaceFallback:false,surfaceFallbackReason:'',sourceEverywhere:everywhere,mode:legacy?'legacy-pigment':'standard-fallback'};
  let env=null,infill=null,dataRef=null,conflictRef=null,conflictVersion=null,stamp='',near=null,lastNear=null,pending=[],nearPending=[];
  const H=(x,z)=>fusion.height(x,z,fusion.legacyLevel);
  const roadClear=(x,z,r)=>(everywhere||coreDistance(x,z)>r+.05)&&!(typeof fusion.retainedLandmarkConflict==='function'&&fusion.retainedLandmarkConflict({type:'infill',x,z,radius:r})===true)&&typeof fusion.roadClear==='function'&&fusion.roadClear(x,z,r)===true;
@@ -498,8 +498,16 @@ function createFusionRenderer108(T,scene,fusion){
   for(const o of installed.values())fallbackSurfaceGroup(o.group);
   stats.surfaceFallback=true;stats.surfaceFallbackReason=surfaceFailureReason||'enhanced surface unavailable';stats.mode='legacy-pigment-fallback';stats.contactTiles=stats.contactPixels=stats.contactBuildings=stats.contactTrees=stats.inferredContactTrees=0;
  }
+ function useEnhancedSurface(low){
+  // The original shared terrain shader stays the Eco default; contact
+  // textures/clone material switches are reserved for higher quality. An
+  // explicit diagnostic override supports matched same-tier A/B testing.
+  if(surfaceFailed||!originalSurfaceShader||typeof legacy?.clone!=='function'||typeof T.DataTexture!=='function')return false;
+  if(fusion.surfaceStyle108==='legacy')return false;
+  return fusion.surfaceStyle108==='enhanced'||!low;
+ }
  function installSurface(group,tx,tz,low){
-  if(surfaceFailed||!originalSurfaceShader||typeof legacy.clone!=='function'||typeof T.DataTexture!=='function')return;
+  if(!useEnhancedSurface(low))return;
   const map=contactMap108(env,tx,tz,low?4:AO_STEP),texture=new T.DataTexture(map.pixels,map.width,map.height,T.RGBAFormat,T.UnsignedByteType);
   texture.minFilter=T.LinearFilter;texture.magFilter=T.LinearFilter;texture.generateMipmaps=false;
   texture.wrapS=texture.wrapT=T.ClampToEdgeWrapping;texture.needsUpdate=true;
@@ -557,7 +565,8 @@ function createFusionRenderer108(T,scene,fusion){
    if(mask&&deep>range+70){outer.visible=false;if(installed.size)clearTiles();if(!legacy)scene.fog=oldFog;return stats}
   }
   outer.visible=true;lighting(L,x,z);setupEnv();
-  const tx=Math.floor(x/SIZE),tz=Math.floor(z/SIZE),low=qualityTier<=1,cap=low?9:16,range=clamp(Number(L.range)||180,50,420),sig=tx+':'+tz+':'+low+':'+Math.ceil(range/64);
+  const tx=Math.floor(x/SIZE),tz=Math.floor(z/SIZE),low=qualityTier<=1,cap=low?9:16,range=clamp(Number(L.range)||180,50,420),enhanced=useEnhancedSurface(low),style=enhanced?'contact':'legacy',sig=tx+':'+tz+':'+low+':'+Math.ceil(range/64)+':'+style;
+  stats.surfaceMode=enhanced?'enhanced-contact':surfaceFailed?'legacy-fallback':fusion.surfaceStyle108==='legacy'?'legacy-override':low?'legacy-eco':'legacy';
   if(sig!==stamp){
    const wants=[];
    for(let i=tx-2;i<=tx+2;i++)for(let j=tz-2;j<=tz+2;j++){
@@ -568,7 +577,11 @@ function createFusionRenderer108(T,scene,fusion){
     if(d<=range+160)wants.push({i,j,d,center:Math.hypot((i+.5)*SIZE-x,(j+.5)*SIZE-z)})
    }
    wants.sort((a,b)=>a.d-b.d||a.center-b.center||a.i-b.i||a.j-b.j);const pick=wants.slice(0,cap),keys=new Set(pick.map(v=>key(v.i,v.j)));
-   const oldLow=stamp.split(':')[2];if(stamp&&oldLow!==String(low)){clearTiles()}
+   const oldParts=stamp.split(':'),oldLow=oldParts[2],oldStyle=oldParts[4];
+   // Tile resolution changes already rebuild. A same-tier diagnostic style
+   // switch also rebuilds (and disposes old clones) so material + pigment
+   // indices never mismatch. Shader-failure conversion happens in place.
+   if(stamp&&(oldLow!==String(low)||oldStyle!==style&&!stats.surfaceFallback)){clearTiles()}
    for(const [k,o] of installed)if(!keys.has(k)){disposeGroup(o.group);installed.delete(k);stats.disposedTiles++}
    pending=[];
    for(const p of pick){const o=installed.get(key(p.i,p.j));if(!o)pending.push({...p,type:'ground'});if(env&&(!o||!o.objectsReady))pending.push({...p,type:'objects'})}
