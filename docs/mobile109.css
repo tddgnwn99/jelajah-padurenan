@@ -46,9 +46,10 @@ body.mobile109 #pedals81 .power81 [data-pedal=brake]{background:#703c39e0;border
 body.mobile109[data-vehicle109=car] #pedals81 .power81 [data-pedal=gas]{width:calc(var(--action109)*.84);height:calc(var(--action109)*1.33);border-radius:18px}
 body.mobile109[data-vehicle109=car] #pedals81 .power81 [data-pedal=brake]{width:calc(var(--action109)*1.04);border-radius:18px;height:calc(var(--action109)*.84)}
 body.mobile109 #handbrake109:not([hidden]){
- display:flex;position:absolute;right:calc(var(--action109)*.90 + 9px);bottom:calc(var(--action109)*1.34 + 7px);
- width:calc(var(--action109)*.82);height:calc(var(--action109)*.82);border-radius:50%;background:#143e35e6;
- color:#f7f5dc;border-color:#d5f5dfb0;flex-direction:column;gap:2px;justify-content:center;font-size:9px;
+ /* Inline third pedal: keep it out of the contextual Naik/Turun row. */
+ display:flex;position:relative;right:auto;bottom:auto;flex:none;
+ width:max(44px,calc(var(--action109)*.82));height:max(44px,calc(var(--action109)*.82));min-height:44px;border-radius:50%;background:#143e35e6;
+ color:#f7f5dc;border-color:#d5f5dfb0;flex-direction:column;gap:1px;justify-content:center;font-size:8px;line-height:1;white-space:normal;text-align:center;padding:2px;
 }
 body.mobile109 #handbrake109 svg{width:21px;height:21px}
 body.mobile109 #steps9 button{border-radius:50%;height:var(--action109);gap:3px}
@@ -89,3 +90,27 @@ body.mobile109 #placeName{overflow:hidden;text-overflow:ellipsis}
 }
 
 body.mobile109 #wheel109:focus-visible{outline:3px solid #fff0a5;outline-offset:3px}
+
+/* Local Mabar is source-only. Dock within the minimap column, never over
+ * the two-row portrait navigation or the right-side contextual controls.
+ * Default V10.7 has no Mabar host and its HUD is untouched. */
+@media (pointer:coarse),(max-width:1100px),(max-height:550px){
+ body.fusion108-mode #mabar109{
+  left:var(--lt);right:auto;top:calc(var(--hudRow) + 106px);
+  width:98px;font-size:11px;
+ }
+ body.fusion108-mode #mabar109 > button{
+  display:flex;align-items:center;justify-content:center;width:100%;
+  min-height:38px;margin:0;padding:4px 3px;white-space:normal;text-align:center;
+ }
+ body.fusion108-mode #mabar109 .mabar109-pane{
+  left:0;right:auto;top:42px;max-height:calc(100dvh - var(--hudRow) - 160px);
+  overflow:auto;touch-action:pan-y;
+ }
+}
+@media (max-width:760px),(max-height:550px){
+ body.fusion108-mode #mabar109{top:calc(var(--hudRow) + 88px);width:80px}
+}
+@media (max-width:365px){
+ body.fusion108-mode #mabar109{top:calc(var(--hudRow) + 71px);width:63px;font-size:10px}
+}

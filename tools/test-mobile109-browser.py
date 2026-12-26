@@ -96,6 +96,25 @@ def calibrate():
     check(len([e for e in report['nativeCalibration'] if e['type']=='pointerup' and e['trusted']])==3,'native CDP remaining lifts not received')
 def clear():
     s=state();check(s['joy']==[0,0] and not s['pads'] and s['drag'] is None and s['joystick'] is None and not s['brake'] and not s['held'] and not s['pressed'] and not s['captures'],f'input leaked {s}')
+def audit_hud(mode):
+    # Check every visible interactive HUD rectangle, not just centers of pedals.
+    # Exclude inactive controls and modal contents (checked separately).
+    result=js("""const selector='#brand,#tools button,nav button,#mini,#compass,#dash button,#ride,#greet7,#horn7,#rideAlong101,#wheel109,#handbrake109,[data-pedal],#stick,#steps9 button,#mabar109 > button,#quick5,#lift button,.zoom button';
+    const items=Array.from(document.querySelectorAll(selector)).filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return !e.disabled&&!e.hidden&&r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&s.pointerEvents!=='none'}).map(e=>({e,id:e.id?'#'+e.id:e.matches('#mabar109 > button')?'#mabar109 > button':'[data-pedal='+e.dataset.pedal+']',r:e.getBoundingClientRect()}));
+    const overlaps=[],blocked=[],offscreen=[];
+    for(const a of items){const r=a.r;if(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1)offscreen.push(a.id);
+      // 5 interior points; clipping/overlays can hide edges despite center hits.
+      for(const [fx,fy] of [[.5,.5],[.25,.5],[.75,.5],[.5,.25],[.5,.75]]){const x=r.left+r.width*fx,y=r.top+r.height*fy,h=document.elementFromPoint(x,y);if(h!==a.e&&!a.e.contains(h))blocked.push([a.id,fx,fy,h?.id||h?.tagName||null]);}
+    }
+    for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const a=items[i],b=items[j];if(a.e.contains(b.e)||b.e.contains(a.e))continue;const w=Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left),h=Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top);if(w>1.5&&h>1.5)overlaps.push([a.id,b.id,Math.round(w*10)/10,Math.round(h*10)/10]);}
+    return {rects:Object.fromEntries(items.map(a=>[a.id,[a.r.x,a.r.y,a.r.width,a.r.height]])),overlaps,blocked,offscreen}""")
+    # Store findings even in a failed run. The badge exists on local test server.
+    key=mode+('-landscape' if js('return innerWidth>innerHeight') else '-portrait')
+    report.setdefault('hudAudits',{})[key]=result
+    check('#mabar109 > button' in result['rects'],f'Mabar badge missing: {key}')
+    if mode in ('car','bike'):check('#ride' in result['rects'],f'Turun button missing: {key}')
+    check(not result['overlaps'] and not result['blocked'] and not result['offscreen'],f'HUD overlap/clipping {key}: {result}')
+    return result['rects']
 def layout(mode):
     sels={'car':['#wheel109','[data-pedal=gas]','[data-pedal=brake]','#handbrake109'],'bike':['#wheel109','[data-pedal=gas]','[data-pedal=brake]'],'walk':['#stick','#jump9']}[mode]
     for s in sels:
@@ -103,7 +122,7 @@ def layout(mode):
     check(vis('#handbrake109')==(mode=='car'),'handbrake wrong vehicle')
     if mode=='walk': check(not vis('#wheel109') and not vis('[data-pedal=gas]'),'pedals leaked')
     else: check(not vis('#stick') and not vis('[data-pedal=left]'),'old controls leaked')
-    return js('return Object.fromEntries(arguments[0].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [s,[r.x,r.y,r.width,r.height]]}))',sels)
+    return audit_hud(mode)
 def rotate(w,h,angle,typ):
     d.execute_cdp_cmd('Emulation.setDeviceMetricsOverride',{'width':w,'height':h,'deviceScaleFactor':1,'mobile':True,'screenOrientation':{'type':typ,'angle':angle}})
 try:
@@ -112,6 +131,7 @@ try:
     d.get(base+'?fusion=1');until('return typeof Mobile109!=="undefined"&&typeof enterGame==="function"')
     d.find_element(By.ID,'startGame').click();until('return !onHome&&ready105&&fusionActive108()&&Mobile109.active')
     instrument()
+    until('return !!document.querySelector("#mabar109 > button")&&document.querySelector("#mabar109 > button").getBoundingClientRect().width>0')
     car=js("""for(const [x,z] of [[0,0],[-360,-138],[3210.8,1647]]){sourceStart108(x,z,false);if(spawn(4))return 'spawn'}const v=fleet.find(v=>!isBike9(v.type));if(v){board(v);return 'existing fleet'}return null""")
     check(car,'could not obtain existing car');report['carFixture']=car;until('return vehicle&&!isBike9(vehicle.type)&&Mobile109.active')
     report['portraitCarLayout']=layout('car');snap('01-car-portrait')
