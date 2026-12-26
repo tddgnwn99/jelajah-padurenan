@@ -81,14 +81,26 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
   // Nonbuilding scenic symbols near the actual road, including sparse mapped
   // coverage outside landuse. Still blocked by source footprints/trees/water
   // and by every road strip. All locations and dimensions illustrative.
-  grid(9.5,7901,(X,Z,seed)=>{
-   if(!enough(72)||stat.trees+stat.poles>=80||water(X,Z))return;
+  grid(9.5,7901,(X,Z,seed,i,j)=>{
+   if(stat.trees+stat.poles>=80||water(X,Z))return;
    const road=getRoad(X,Z);if(!road||road.distance>16||road.distance<2)return;
    const pole=seed<.18,r=pole?.6:1.7;
+   // Reuse the source environment's rounded tree / detailed pole symbol when
+   // available, but never bypass the existing inferred-detail vertex cap.
+   const symbol=pole?env.appendPoleSymbol:env.appendTreeSymbol,declared=pole?env.poleSymbolVertices:env.treeSymbolVertices;
+   const richer=typeof symbol==='function'&&Number.isSafeInteger(declared)&&declared>0;
+   const needed=richer?declared:(pole?24:72);
+   if(!enough(needed))return;
    if(!roadClear(X,Z,r+.4)){stat.rejectedRoad++;return}
    if(!clearSource(X,Z,r+.5)){stat.rejectedSource++;return}
    if(!clearPlaced(X,Z,r+.5)){stat.rejectedInfill++;return}
    const y=height(X,Z);if(!Number.isFinite(y))return;
+   if(richer){
+    const id=(Math.imul(i,73856093)^Math.imul(j,19349663)^7901)>>>0;
+    symbol.call(env,X,Z,y,id,tri,quad);
+    if(pole)stat.poles++;else stat.trees++;
+    placed.push({x:X,z:Z,r:r+.3});return;
+   }
    const h=pole?4.3:3.6+seed*.8,w=pole?.08:.13,wood=C(pole?0x838c83:0x82745e),leaves=C(0x5e8257,.85+seed*.3);
    const pt=(a,b,c)=>[X+a,y+b,Z+c];
    for(let i=0;i<4;i++){const a=i*Math.PI*.5,b=(i+1)*Math.PI*.5,lo=pole?h:2.25;

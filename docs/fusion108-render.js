@@ -120,6 +120,12 @@ function terrainColor(style,x,z){
  const mixSoil=(v,c)=>v+(c-v)*soil,ch=(v,delta)=>clamp(Math.round(v+delta),0,255);
  return ch(mixSoil(color>>16&255,0xa0),n*.9)<<16|ch(mixSoil(color>>8&255,0x9b),n*1.15)<<8|ch(mixSoil(color&255,0x72),n*.6);
 }
+function legacyEnvironmentKind(r,g,b,ny,nearStyle){
+ if(g>r*1.14&&g>b*1.18)return 6;
+ if(nearStyle)return 0;
+ if(b>r*1.13&&g>r*1.1)return 2;
+ return Number.isFinite(ny)&&ny>.55?7:11;
+}
 function createFusionRenderer108(T,scene,fusion){
  const outer=new T.Group();outer.name='fusion108-outer-world';scene.add(outer);
  const installed=new Map(),everywhere=fusion.sourceEverywhere===true,mask=!everywhere,legacy=fusion.legacyMaterial||null,groundMat=legacy||new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1,flatShading:true});
@@ -223,8 +229,8 @@ function createFusionRenderer108(T,scene,fusion){
    if(legacy){
     const bytes=new Uint8Array(pp.count*4);
     for(let i=0;i<pp.count;i++){
-     const r=srgb(cc.getX(i)),g=srgb(cc.getY(i)),b=srgb(cc.getZ(i));let type=nearStyle?0:11;
-     if(!nearStyle){if(g>r*1.11&&g>b*1.12)type=6;else if(b>r*1.13&&g>r*1.1)type=2;else if(nn&&nn.getY(i)>.55)type=7;}
+     const r=srgb(cc.getX(i)),g=srgb(cc.getY(i)),b=srgb(cc.getZ(i));
+     const type=legacyEnvironmentKind(r,g,b,nn?.getY(i),nearStyle);
      bytes[i*4]=r;bytes[i*4+1]=g;bytes[i*4+2]=b;bytes[i*4+3]=type;
     }
     out.setAttribute('pigment',new T.Uint8BufferAttribute(bytes,4,true));child.material=legacy;
@@ -307,7 +313,7 @@ function createFusionRenderer108(T,scene,fusion){
  function dispose(){clearTiles();outer.visible=false;scene.remove(outer);if(!legacy){scene.fog=oldFog;groundMat.dispose()}if(env)env.dispose();if(infill)infill.dispose()}
  return {update,dispose,stats};
 }
-const api={createFusionRenderer108,clipRect108Fusion:clipRect,outsideRects108:outsideRects,outerPolys108:outerPolys,sourceOutside108:sourceOutside,parsedOutside108:parsedOutside,clipCircle108Fusion:clipCircle,terrainStyle108Fusion:terrainStyle,terrainColor108Fusion:terrainColor};
+const api={createFusionRenderer108,clipRect108Fusion:clipRect,outsideRects108:outsideRects,outerPolys108:outerPolys,sourceOutside108:sourceOutside,parsedOutside108:parsedOutside,clipCircle108Fusion:clipCircle,terrainStyle108Fusion:terrainStyle,terrainColor108Fusion:terrainColor,legacyEnvironmentKind108:legacyEnvironmentKind};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 Object.assign(root,api);
 })(typeof globalThis!=='undefined'?globalThis:this);
