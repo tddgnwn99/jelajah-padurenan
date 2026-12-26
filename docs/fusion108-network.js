@@ -143,7 +143,11 @@
    const base=typeof legacyFn==='function'?legacyFn:()=>0;
    if(!this.enabled||!this.ready||insideCore(x,z))return base(z,x);
    const X=clamp(x,BOUND.x0,BOUND.x1),Z=clamp(z,BOUND.z0,BOUND.z1),distance=hypot(x-X,z-Z),coarse=sampleDSM(this.terrain,x,z),legacy=base(Z,X);
-   if(coarse===null)return legacy;const t=clamp(distance/BLEND,0,1),w=t*t*(3-2*t);return legacy+(coarse-legacy)*w;
+   if(coarse===null)return legacy;
+   // Both data sources refer to the same local geographic origin. Align the DSM
+   // relative origin to the legacy core datum before blending the boundary.
+   const datum=base(0,0),aligned=coarse+(Number.isFinite(datum)?datum:0);
+   const t=clamp(distance/BLEND,0,1),w=t*t*(3-2*t);return legacy+(aligned-legacy)*w;
   },
   occupied(x,z,r=0){return this.enabled&&this.ready&&obstructed(this.collisionTiles,x,z,Math.max(0,r))},
   open(x,z,r=.35){return this.enabled&&this.ready&&within(x,z,Math.max(0,r))&&!this.occupied(x,z,r)},
