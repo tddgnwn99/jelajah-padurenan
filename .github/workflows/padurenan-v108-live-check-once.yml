@@ -1,4 +1,4 @@
-name: One-off read-only V10.8 public served verification
+name: One-off V10.8 public served marker and source hash retry
 on:
   push:
     branches:

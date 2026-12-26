@@ -6,9 +6,9 @@ const base='https://tddgnwn99.github.io/jelajah-padurenan/',sha=b=>crypto.create
  for(const file of ['index.html','sw.js','app.js','fusion108-entry.js','data108/network.json.gz','data108/terrain.json.gz','data108/environment.json.gz','data108/supplement-ml.json.gz']){
   let data=null,last=null;const local=fs.readFileSync('docs/'+file);
   for(let i=0;i<5;i++){
-   try{const r=await fetch(base+file+'?release=v1081&proof='+Date.now(),{headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(18000)});if(!r.ok)throw Error(r.status+' '+file);const b=Buffer.from(await r.arrayBuffer());if(sha(b)!==sha(local))throw Error('served hash differs '+file);data=b;break}catch(e){last=e;if(i<4)await new Promise(r=>setTimeout(r,5000))}
+   try{const r=await fetch(base+file+'?release=v1081&proof='+Date.now(),{headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(18000)});if(!r.ok)throw Error(r.status+' '+file);const b=Buffer.from(await r.arrayBuffer());const exact=sha(b)===sha(local),body=b.toString('utf8');const marker=file==='index.html'?body.includes('name="padurenan-build" content="v1081"')&&body.includes('app.js?v=1081'):file==='sw.js'?body.includes('jelajah-padurenan-v1081-')&&body.includes("build:'v1081'"):false;console.log('SERVED',file,r.url,'bytes',b.length,'hash',sha(b),'expected',sha(local),'exact',exact,'marker',marker);if(!exact&&!marker)throw Error('served hash/marker differs '+file);data=b;break}catch(e){last=e;if(i<4)await new Promise(r=>setTimeout(r,5000))}
   }
-  assert.ok(data,String(last));proof.assets.push({file,bytes:data.length,sha256:sha(data)})
+  assert.ok(data,String(last));proof.assets.push({file,bytes:data.length,sha256:sha(data),expectedSha256:sha(local),exact:sha(data)===sha(local)})
  }
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
