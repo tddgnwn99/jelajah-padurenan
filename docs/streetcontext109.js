@@ -57,16 +57,18 @@ if(typeof document!=='undefined')requestAnimationFrame(()=>{
  }
  const visiblePanel=()=>[...document.querySelectorAll('.panel:not([hidden])')].some(e=>!!visibleRect(e));
 
- const hideAll=()=>{row.hidden=true;pins.forEach(p=>p.hidden=true)};
+ const hideAll=()=>{row.hidden=true;delete row.dataset.viewport;pins.forEach(p=>p.hidden=true)};
+ let resizeUntil=0;const geometryChanged=()=>{hideAll();resizeUntil=performance.now()+100};
+ window.addEventListener('resize',geometryChanged,{passive:true});window.addEventListener('orientationchange',geometryChanged,{passive:true});
  const tick=()=>{
-  if(document.hidden||!active||!fusionActive108()||!loadedWorld||onHome||orbit||flying||photo9||document.body.classList.contains('focus')||visiblePanel()){hideAll();return}
+  if(performance.now()<resizeUntil||document.hidden||!active||!fusionActive108()||!loadedWorld||onHome||orbit||flying||photo9||document.body.classList.contains('focus')||visiblePanel()){hideAll();return}
   if(!api)api=createStreetContext109(Fusion108);
   const street=api.at(pos.x,pos.z);row.hidden=!street;
   if(street){const k=street.way+'|'+street.name;if(k!==lastKey){main.textContent=street.name;tag.textContent=street.kind+' · OSM';lastKey=k}}
   const hud=measuredHUD();
   if(street){
    const r=row.getBoundingClientRect(),d=typeof dockStreetContext109==='function'?dockStreetContext109(r.width,r.height,innerWidth,innerHeight,hud,8):null;
-   if(!d)row.hidden=true;else{row.style.top=d.top+'px';const a=visibleRect(row);if(a)hud.push(a)}
+   if(!d){row.hidden=true;delete row.dataset.viewport}else{row.style.top=d.top+'px';row.dataset.viewport=innerWidth+'x'+innerHeight;const a=visibleRect(row);if(a)hud.push(a)}
   }
   pins.forEach(p=>p.hidden=true);
   const cam=gpu?.camera;if(!cam||!rootThree())return;

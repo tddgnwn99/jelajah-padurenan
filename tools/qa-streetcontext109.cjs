@@ -9,7 +9,17 @@ async function testStreetContext109(page,base){
  for(const style of ['modern','classic']){
   await page.locator('#clock6').click();await page.locator('#mobileStyle109').selectOption(style);await page.locator('#panel6 .close').click();
   for(const size of [{width:844,height:390},{width:390,height:844}]){
-  await page.setViewportSize(size);await row.waitFor({state:'visible',timeout:15000});await page.waitForFunction(()=>document.querySelector('#streetContext109 strong')?.textContent==='Jalan Pangkalan 2',null,{timeout:10000});
+  await page.setViewportSize(size);
+  // Wait for a freshly docked viewport-specific row, not the previous layout.
+  await page.waitForFunction(()=>{
+   const e=document.querySelector('#streetContext109');if(!e||e.hidden||e.dataset.viewport!==innerWidth+'x'+innerHeight||e.querySelector('strong')?.textContent!=='Jalan Pangkalan 2')return false;
+   const a=e.getBoundingClientRect();if(a.width<1||a.height<1)return false;
+   return ![...document.querySelectorAll('#brand,#tools,nav,#dash,#mini,#compass,#stick,#lift,#ride,#steps9,.pad81,#wheel109,#handbrake109,#routeToggle109,#mabar109,#fusionAttribution108')].some(e=>{
+    if(e.hidden||e.closest('[hidden]'))return false;
+    const s=getComputedStyle(e),b=e.getBoundingClientRect();
+    return s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0&&b.width>1&&b.height>1&&a.left<b.right+3&&a.right>b.left-3&&a.top<b.bottom+3&&a.bottom>b.top-3
+   })
+  },null,{timeout:15000});
   const state=await page.evaluate(()=>{
    const rect=e=>{if(!e||e.hidden)return null;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0&&r.width>1&&r.height>1?r:null};
    const targets=[document.getElementById('streetContext109'),...document.querySelectorAll('.roadPoint109')].map(rect).filter(Boolean);
