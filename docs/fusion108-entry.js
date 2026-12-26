@@ -96,7 +96,7 @@ function drawFusionMap108(g,x,z,range,scale){
  const edges=sourceRoadEdges108(x,z,range),env=Fusion108.environment;
  if(scale>.58&&env?.tiles){const seen=new Set();g.fillStyle='#d3c4ad';
   for(let i=Math.floor((x-range)/256);i<=Math.floor((x+range)/256);i++)for(let j=Math.floor((z-range)/256);j<=Math.floor((z+range)/256);j++)
-  for(const b of env.tiles.get(i+':'+j)?.buildings||[]){if(seen.has(b.id))continue;seen.add(b.id);if(b.flags&8)continue;g.beginPath();b.p.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill()}
+  for(const b of env.tiles.get(i+':'+j)?.buildings||[]){if(seen.has(b.id))continue;seen.add(b.id);if(b.flags&8)continue;g.fillStyle=b.flags&16?'#a9bfc4':'#d3c4ad';g.beginPath();b.p.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill()}
  }
  g.lineCap=g.lineJoin='round';
  for(let pass=0;pass<2;pass++){
@@ -169,6 +169,43 @@ function sourceStart108(x=0,z=0,ride=false){
 }
 function fusionTestPosition108(x,z,ride=false){return sourceStart108(x,z,ride);}
 
+
+// Optional ML roofprints: preference belongs only to the candidate mode,
+// not V10.7. Keep collision and rendered environment switched together.
+const mlPref108='jp108-ml-layer';
+function refreshSupplement108(){
+ const b=document.getElementById('mlToggle108'),a=document.getElementById('fusionAttribution108'),s=Fusion108.supplement;
+ if(b){b.disabled=!s?.all.length;b.textContent=s?.all.length?'Atap ML · '+(Fusion108.supplementEnabled?'ON':'OFF')+' ('+s.all.length+')':'Atap ML · tidak tersedia';b.setAttribute('aria-pressed',String(!!Fusion108.supplementEnabled))}
+ if(a)a.textContent='Uji fusi · © OpenStreetMap contributors · ODbL · Copernicus WorldDEM-30'+(Fusion108.supplementEnabled?' · Overture/Google Open Buildings (ML, estimasi)':' · sumber, tinggi & dekorasi estimasi');
+}
+function prepareSupplement108(){
+ let on=true;try{on=localStorage.getItem(mlPref108)!=='off'}catch{}
+ Fusion108.setSupplementEnabled(on);
+ refreshSupplement108()
+}
+function sourceSupplementToggle108(on,blockers=null,quiet=false){
+ if(!fusionSelected108||!Fusion108.supplement?.all.length)return false;
+ const guards=blockers||[{x:pos.x,z:pos.z,r:vehicle?(isBike9(vehicle.type)?1:2.1):.45},...fleet.map(v=>({x:v.x,z:v.z,r:isBike9(v.type)?.85:v.type===5?2.4:1.9}))];
+ if(!Fusion108.setSupplementEnabled(on,guards)){
+  if(!quiet)notice('Tidak bisa mengaktifkan atap ML: posisi pemain/kendaraan berada pada tapak estimasi. Pindah lebih dulu.');
+  return false
+ }
+ // Renderer clears all old overlay tiles synchronously; next draw loads the
+ // newly selected matching collision/visible environment. No stale blocker.
+ gpu?.outer108?.invalidateEnvironment?.();
+ resetSourceLife108();mapBase106=null;cached106=null;dirty=true;
+ try{localStorage.setItem(mlPref108,on?'on':'off')}catch{}
+ refreshSupplement108();return true
+}
+function checkSupplementRestore108(o){
+ if(!fusionActive108()||!Fusion108.supplementEnabled||!o?.point)return;
+ const guards=[{x:o.point.x,z:o.point.z,r:.85},...(o.cars||[]).map(v=>({x:v[0],z:v[1],r:isBike9(v[3])?.85:v[3]===5?2.4:1.9}))];
+ if(guards.some(p=>Fusion108.supplementCollision(p.x,p.z,p.r))){
+  sourceSupplementToggle108(false,[],true);
+  notice('Atap ML dimatikan agar posisi simpanan lama tetap aman.')
+ }
+}
+
 function setupFusionMenus108(){
  const b=document.getElementById('expanded108');
  if(b){
@@ -184,6 +221,6 @@ function setupFusionMenus108(){
   const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.onclick=()=>{const run=()=>sourceStart108(x,z,true);if(onHome)enterGame(run);else{hide();run()}};box.append(btn);
  }
  const decor=document.createElement('button');decor.type='button';decor.textContent='Detail ilustratif ON';decor.onclick=()=>{Fusion108.inferred=Fusion108.inferred===false;decor.textContent=Fusion108.inferred?'Detail ilustratif ON':'Dekorasi tambahan OFF';dirty=true};box.append(decor);
- panel?.append(box);
- const info=document.createElement('p');info.className='fusion-note108';info.textContent='Mode sumber OSM + DSM: lebar/tinggi bangunan banyak estimasi, landmark lama hanya yang lolos clearance; tur/pekerjaan lokal V10.7 tetap di mode lama. Navigasi luar manual, jembatan belum survei. Motor lalu lintas/warga generik bersifat ilustratif; jalur mengikuti graf sumber atau sisi jalan yang lolos clearance.';panel?.append(info);
+ const ml=document.createElement('button');ml.id='mlToggle108';ml.type='button';ml.textContent='Atap ML · menunggu data';ml.disabled=true;ml.onclick=()=>sourceSupplementToggle108(!Fusion108.supplementEnabled);box.append(ml);panel?.append(box);
+ const info=document.createElement('p');info.className='fusion-note108';info.textContent='Mode sumber OSM + DSM: lebar/tinggi bangunan banyak estimasi, landmark lama hanya yang lolos clearance; tur/pekerjaan lokal V10.7 tetap di mode lama. Navigasi luar manual, jembatan belum survei. Motor lalu lintas/warga generik bersifat ilustratif. Atap ML (Google Open Buildings melalui Overture, skor geometri ≥0,8) hanya Vida dan Pangkalan 2: bentuk terdeteksi, tinggi estimasi, bukan survei. Lapisan opsional punya collision sesuai tapak saat aktif; jalan dan DSM tidak berubah.';panel?.append(info);
 }

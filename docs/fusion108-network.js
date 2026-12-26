@@ -137,7 +137,74 @@
   if(bestNode>=0){const chain=[];for(let k=bestNode;k>=0;k=parent[k]){chain.push(k);if(chain.length>n)return []}chain.reverse().forEach(i=>add(out,g.nodes[i].x,g.nodes[i].z))}
   add(out,goal.x,goal.z);return out;
  }
- const Fusion108={enabled:false,ready:false,sourceEverywhere:false,error:null,network:null,environment:null,terrain:null,roadTiles:null,collisionTiles:null,
+ // Optional, confidence-screened ML roofprints. Original OSM remains
+ // authoritative, and roads/DSM are never replaced. The overlay is only
+ // admitted in the two reviewed pockets with conservative collision/clearance.
+ const ML_POCKETS=[{name:'Vida',x:-360,z:-138},{name:'Pangkalan2',x:3210.8,z:1647}];
+ function segmentGap108(a,b,c,d){
+  const cross=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  const u=cross(a,b,c),v=cross(a,b,d),s=cross(c,d,a),t=cross(c,d,b);
+  if(u*v<0&&s*t<0)return 0;
+  return Math.min(segDistance(a,b,c[0],c[1]),segDistance(a,b,d[0],d[1]),segDistance(c,d,a[0],a[1]),segDistance(c,d,b[0],b[1]));
+ }
+ function polygonGap108(a,b,margin){
+  if(a.b[2]+margin<b.b[0]||b.b[2]+margin<a.b[0]||a.b[3]+margin<b.b[1]||b.b[3]+margin<a.b[1])return false;
+  if(contains(a.p,b.p[0][0],b.p[0][1])||contains(b.p,a.p[0][0],a.p[0][1]))return true;
+  for(let i=0;i<a.p.length;i++)for(let j=0;j<b.p.length;j++)if(segmentGap108(a.p[i],a.p[(i+1)%a.p.length],b.p[j],b.p[(j+1)%b.p.length])<=margin+1e-7)return true;
+  return false;
+ }
+ function indexCandidates108(index,b,margin=.8){
+  const out=[],seen=new Set();
+  for(let i=Math.floor((b.b[0]-margin)/64);i<=Math.floor((b.b[2]+margin)/64);i++)for(let j=Math.floor((b.b[1]-margin)/64);j<=Math.floor((b.b[3]+margin)/64);j++)for(const f of index.get(key(i,j))||[]){if(!seen.has(f.id)){seen.add(f.id);out.push(f)}}
+  return out;
+ }
+ function buildingRing108(flat,scale,id){
+  if(!Array.isArray(flat)||flat.length<6||flat.length%2)return null;
+  const p=[];for(let i=0;i<flat.length;i+=2)p.push([flat[i]/scale,flat[i+1]/scale]);
+  if(p.length>3&&p[0][0]===p.at(-1)[0]&&p[0][1]===p.at(-1)[1])p.pop();
+  if(p.length<3)return null;
+  return {id,p,b:[Math.min(...p.map(a=>a[0])),Math.min(...p.map(a=>a[1])),Math.max(...p.map(a=>a[0])),Math.max(...p.map(a=>a[1]))]};
+ }
+ function buildSupplement108(net,base,baseIndex,raw,parseEnv){
+  if(!raw||raw.format!=='padurenan-environment-v1'||!Array.isArray(raw.buildings)||raw.buildings.length<1||raw.buildings.length>600||raw.scale!==10)throw Error('ML roofprint pack invalid');
+  const parsed=parseEnv(raw),all=[],seen=new Set(),acceptedTiles=new Map(),
+    counts={input:raw.buildings.length,parsed:parsed.stats.validBuildings,accepted:0,Vida:0,Pangkalan2:0,rejectedGeometry:0,rejectedPocket:0,rejectedRoad:0,rejectedBuilding:0,rejectedWater:0,rejectedBudget:0};
+  const water=[],ws=base.raw.scale;
+  for(const row of base.raw.areas||[]){if(!/(water|wetland|riverbank)/i.test(row[1]))continue;const p=buildingRing108(row[2],ws,row[0]);if(p)water.push(p)}
+  const streams=[];for(const row of base.raw.waterways||[]){const p=buildingRing108(row[2],ws,row[0]);if(p)streams.push(p);else if(Array.isArray(row[2])&&row[2].length>=4)streams.push({p:Array.from({length:row[2].length/2},(_,i)=>[row[2][i*2]/ws,row[2][i*2+1]/ws])})}
+  const supIndex=new Map(),baseTiles=base.tiles,rough=b=>Math.max(84,b.p.length*9+24),costs=new Map();
+  for(const q of parsed.tiles.values())for(const b of q.buildings||[]){
+   if(seen.has(b.id)||!(b.id<0)||b.flags!==17||b.h<2.8||b.h>4||!within(b.cx,b.cz)||b.p.length>80){counts.rejectedGeometry++;continue}
+   seen.add(b.id);
+   if(root.THREE?.ShapeUtils){let roof;try{roof=root.THREE.ShapeUtils.triangulateShape(b.p.map(a=>new root.THREE.Vector2(a[0]-b.cx,a[1]-b.cz)),[])}catch{}if(!roof||roof.length!==b.p.length-2){counts.rejectedGeometry++;continue}}
+   const pocket=ML_POCKETS.find(p=>b.p.every(a=>hypot(a[0]-p.x,a[1]-p.z)<900));
+   if(!pocket||b.p.some(a=>!within(a[0],a[1])||hypot(a[0]-5.75,a[1]+1.2)<80)){counts.rejectedPocket++;continue}
+   const roadRange=Math.max(b.b[2]-b.b[0],b.b[3]-b.b[1])+22;
+   let blocked=false;
+   for(const e of localRoads(net,b.cx,b.cz,roadRange)){
+    const a=[e.ax,e.az],d=[e.bx,e.bz],w=e.width*.5+.8;
+    if(contains(b.p,a[0],a[1])||contains(b.p,d[0],d[1])){blocked=true;break}
+    for(let i=0;i<b.p.length;i++)if(segmentGap108(a,d,b.p[i],b.p[(i+1)%b.p.length])<=w+1e-7){blocked=true;break}
+    if(blocked)break
+   }
+   if(blocked){counts.rejectedRoad++;continue}
+   if(indexCandidates108(baseIndex,b,.75).some(f=>polygonGap108(b,f,.75))||indexCandidates108(supIndex,b,.10).some(f=>polygonGap108(b,f,.10))){counts.rejectedBuilding++;continue}
+   if(water.some(f=>polygonGap108(b,f,.1))||streams.some(f=>{for(let i=0;i<f.p.length-1;i++){const a=f.p[i],d=f.p[i+1];if(contains(b.p,a[0],a[1])||contains(b.p,d[0],d[1]))return true;for(let j=0;j<b.p.length;j++)if(segmentGap108(a,d,b.p[j],b.p[(j+1)%b.p.length])<=.8)return true}return false})){counts.rejectedWater++;continue}
+   // Reserve ample headroom vs existing 96k tile mesh cap: building layers
+   // render before source trees/water; no invisible supplemental collider.
+   const k=key(Math.floor(b.cx/SIZE),Math.floor(b.cz/SIZE)),baseCost=costs.has(k)?costs.get(k):(baseTiles.get(k)?.buildings||[]).reduce((s,g)=>s+rough(g),0),next=baseCost+rough(b);
+   if(next>55000){counts.rejectedBudget++;continue}
+   costs.set(k,next);b.ml=true;b.mlPocket=pocket.name;all.push(b);counts[pocket.name]++;counts.accepted++;
+   let tile=acceptedTiles.get(k);if(!tile)acceptedTiles.set(k,tile=[]);tile.push(b);
+   for(let i=Math.floor(b.b[0]/64);i<=Math.floor(b.b[2]/64);i++)for(let j=Math.floor(b.b[1]/64);j<=Math.floor(b.b[3]/64);j++){const at=key(i,j);if(!supIndex.has(at))supIndex.set(at,[]);supIndex.get(at).push(b)}
+  }
+  const tiles=new Map(base.tiles);
+  for(const [k,buildings] of acceptedTiles){const q=tiles.get(k)||{buildings:[],areas:[],waterways:[],trees:[],pois:[]};tiles.set(k,{...q,buildings:[...q.buildings,...buildings]})}
+  const env={...base,tiles,stats:{...base.stats,validBuildings:base.stats.validBuildings+all.length,mlBuildings:all.length}};
+  const index=new Map(baseIndex);for(const [k,rows] of supIndex)index.set(k,[...(index.get(k)||[]),...rows]);
+  return {env,index,supIndex,all,counts}
+ }
+ const Fusion108={enabled:false,ready:false,sourceEverywhere:false,error:null,network:null,environment:null,terrain:null,roadTiles:null,collisionTiles:null,baseEnvironment:null,baseCollisionTiles:null,supplement:null,supplementEnabled:false,supplementError:null,
   insideCore(x,z){return !this.sourceEverywhere&&insideCore(x,z)},bounds:Object.freeze({...BOUND}),radius:RADIUS,tileSize:SIZE,
   sampleDSM(x,z){return sampleDSM(this.terrain,x,z)},
   height(x,z,legacyFn){
@@ -167,18 +234,26 @@
   },
   usableRoad(x,z,r=0){return this.enabled&&this.ready&&!this.insideCore(x,z)&&this.open(x,z,r)&&radiusHitsRoad(this.network,x,z,r)},
   route(x,z,tx,tz,r=.35){return this.enabled&&this.ready?routeGraph(this.network,this.collisionTiles,x,z,tx,tz,Math.max(0,r),this.sourceEverywhere):[]},
+  supplementCollision(x,z,r=0){return obstructed(this.supplement?.supIndex,x,z,Math.max(0,r),true)},
+  setSupplementEnabled(on,blockers=[]){
+   on=!!on;if(on&&(!this.supplement?.all.length||!this.sourceEverywhere))return false;
+   if(on&&blockers.some(p=>this.supplementCollision(p.x,p.z,p.r||0)))return false;
+   this.supplementEnabled=on;this.environment=on?this.supplement.env:this.baseEnvironment;this.collisionTiles=on?this.supplement.index:this.baseCollisionTiles;return true
+  },
   // Test-only pure initialization also useful for explicit caller-provided sources.
-  setSources(net,dem,envRaw,parseEnv=root.parseEnvironment108){
+  setSources(net,dem,envRaw,parseEnv=root.parseEnvironment108,supRaw=null){
    if(typeof parseEnv!=='function')throw Error('Fusion108: load environment108.js first');
    const n=parseNetwork(net),d=validateDEM(dem),env=parseEnv(envRaw),ci=collisionIndex(env);
-   this.network=n;this.roadTiles=n.tiles;this.terrain=d;this.environment=env;this.collisionTiles=ci;this.ready=true;this.error=null;return this;
+   this.network=n;this.roadTiles=n.tiles;this.terrain=d;this.environment=this.baseEnvironment=env;this.collisionTiles=this.baseCollisionTiles=ci;this.supplementEnabled=false;this.supplement=null;this.supplementError=null;
+   if(supRaw){try{this.supplement=buildSupplement108(n,env,ci,supRaw,parseEnv);if(this.sourceEverywhere)this.setSupplementEnabled(true)}catch(e){this.supplementError=String(e)}}
+   this.ready=true;this.error=null;return this;
   },
   async load(){
    if(this.ready)return this;if(this.loading)return this.loading;
    this.loading=(async()=>{
     try{
-     const [n,d,e]=await Promise.all(['data108/network.json.gz','data108/terrain.json.gz','data108/environment.json.gz'].map(readGzip));
-     return this.setSources(n,d,e);
+     const [n,d,e,s]=await Promise.all([...['data108/network.json.gz','data108/terrain.json.gz','data108/environment.json.gz'].map(readGzip),readGzip('data108/supplement-ml.json.gz').catch(()=>null)]);
+     return this.setSources(n,d,e,root.parseEnvironment108,s);
     }catch(error){this.ready=false;this.enabled=false;this.error=error;throw error}finally{this.loading=null}
    })();return this.loading;
   }
@@ -189,7 +264,7 @@
   if(a[0]===31&&a[1]===139){if(typeof DecompressionStream==='undefined')throw Error('Fusion108: dekompresi gzip tidak tersedia');b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
   return JSON.parse(new TextDecoder().decode(b));
  }
- const API={Fusion108,parseNetwork,localRoads,nearest,clip,project,routeGraph,collisionIndex,obstructed,lineBlocked,sampleDSM,insideCore,radiusHitsRoad};
+ const API={Fusion108,parseNetwork,localRoads,nearest,clip,project,routeGraph,collisionIndex,obstructed,lineBlocked,sampleDSM,insideCore,radiusHitsRoad,buildSupplement108,polygonGap108,segmentGap108};
  if(typeof module!=='undefined'&&module.exports)module.exports=API;
  root.Fusion108=Fusion108;
 })(typeof globalThis!=='undefined'?globalThis:this);

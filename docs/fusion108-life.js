@@ -8,6 +8,7 @@ const km=new Set(['residential','living_street','unclassified','service','tertia
 const hash=n=>{n=Math.imul((n|0)^0x73a9f1,0x27d4eb2d);n^=n>>>15;return (n>>>0)/4294967296};
 const motor=e=>!(e.flags&12)&&km.has(e.kind)&&e.width>=3.6&&e.length>.7;
 const allowed=(e,dir)=>motor(e)&&!(e.flags&(dir===1?2:1));
+const footEligible=e=>!(e.flags&12)&&km.has(e.kind)&&e.width>=1.8&&e.length>=8;
 const angle=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 function roadPose(e,t,dir){
  const yaw=Math.atan2(e.dx*dir,-e.dz*dir);
@@ -66,7 +67,7 @@ function create(fusion,options={}){
  }
  function spawnFoot(edges,ctx,rng){
   for(let k=0;k<Math.min(edges.length,100);k++){
-   const e=edges[(Math.floor(rng*edges.length)+k*11)%edges.length];if(!e||!motor(e)||e.length<12||e.length>95||e.width>11)continue;
+   const e=edges[(Math.floor(rng*edges.length)+k*11)%edges.length];if(!e||!footEligible(e)||e.length>95||e.width>11)continue;
    const side=hash(seq+e.id*3)>.5?1:-1,dir=hash(seq+e.id*7)>.5?1:-1;
    const lo=.18,hi=.82,t=lo+(hi-lo)*hash(e.id+seq*47),p=vergePose(e,t,dir,side),d=hypot(p.x-ctx.player.x,p.z-ctx.player.z);
    if(d<13||d>54||occupied(p,.27,null,ctx,1.25))continue;

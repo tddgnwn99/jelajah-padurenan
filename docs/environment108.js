@@ -230,7 +230,7 @@ function createEnvironment108(T,raw,height){
  function addTile(group,tx,tz){
   const q=env.tiles.get(key(tx,tz));if(!q)return {buildings:0,trees:0,waterwayParts:0};
   const positions=[],colors=[];
-  const result={buildings:0,trees:0,waterwayParts:0,vertices:0,illustrativeRoofs:0};
+  const result={buildings:0,mlBuildings:0,trees:0,waterwayParts:0,vertices:0,illustrativeRoofs:0};
   const available=n=>positions.length/3+n<=MAX_TILE_VERTICES;
   function tri(a,b,c,col){positions.push(...a,...b,...c);for(let i=0;i<3;i++)colors.push(col.r,col.g,col.b)}
   function triColors(a,b,c,C){positions.push(...a,...b,...c);for(const col of C)colors.push(col.r,col.g,col.b)}
@@ -287,7 +287,7 @@ function createEnvironment108(T,raw,height){
    }else{
     for(const ijk of roof){let [a,b,c]=ijk.map(i=>p[i]);if(orient(a,b,c)>0)[b,c]=[c,b];tri([a[0],top,a[1]],[b[0],top,b[1]],[c[0],top,c[1]],roofColor)}
    }
-   result.buildings++;
+   result.buildings++;if(b.flags&16)result.mlBuildings++;
   }
   // Waterway centerlines: source geometry; illustrative widths only
   // (stream 1.2m, drain 0.7m, canal 3m, river 6m), projected onto terrain.

@@ -106,6 +106,7 @@ function valid105(o){
 }
 function restore105(o){
  if(!valid105(o))return false;
+ if(fusionSelected108)checkSupplementRestore108(o);
  if(focus103)endWatch103();
  go(0);play105=o.state;day105(play105.day);
  fleet.splice(0,fleet.length,...o.cars.map(([x,z,yaw,type,deck,paint8,tint104,km105,fuel105,mud105])=>({x,z,yaw,type,deck:!!deck,paint8,tint104:tint104||undefined,km105,fuel105,mud105})));

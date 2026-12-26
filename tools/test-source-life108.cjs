@@ -21,8 +21,9 @@ for(const [label,x,z] of [['K Teknik',-.433,33.633],['Vida',-360,-138],['Pangkal
   }
  }
  if(peak>0)assert.ok(move>0,'No movement among placed actors at '+label);
- assert.ok(life.stats.checks>0);
- results.push({label,peak,peakBike,peakFoot,move:Number(move.toFixed(2)),transitions:life.stats.transitions,blocked:life.stats.blocked,elapsedMs:Date.now()-start});
+ // A narrow/no-clearance pocket must safely have no actor rather than force one.
+ if(peak>0)assert.ok(life.stats.checks>0);
+ results.push({label,peak,peakBike,peakFoot,checks:life.stats.checks,move:Number(move.toFixed(2)),transitions:life.stats.transitions,blocked:life.stats.blocked,elapsedMs:Date.now()-start});
  ctx.traffic=false;ctx.people=false;life.update(.05,ctx);assert.equal(life.actors.length,0);assert.equal(life.hit(x,z,1),false)
 }
 assert.ok(results.filter(r=>r.peakBike>0).length>=2&&results.reduce((a,b)=>a+b.move,0)>10,'Insufficient source-safe actor activity');

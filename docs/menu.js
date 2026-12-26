@@ -39,7 +39,7 @@ function enterGame(action){
   try{
    if(!loadedWorld){
     loadActor9();
-    if(fusionSelected108){Fusion108.enabled=true;Fusion108.sourceEverywhere=true;Fusion108.legacyLevel=legacyLevel108;Fusion108.inferred=true}
+    if(fusionSelected108){Fusion108.enabled=true;Fusion108.sourceEverywhere=true;Fusion108.legacyLevel=legacyLevel108;Fusion108.inferred=true;prepareSupplement108()}
     const stages=fusionActive108()?fusionStages108():stages102(),label=$('#loading b');
     let next=performance.now()+33;
     for(const [i,stage] of stages.entries()){
