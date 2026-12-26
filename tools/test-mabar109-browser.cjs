@@ -6,21 +6,22 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
 (async()=>{
  const docs=fs.mkdtempSync(path.join(os.tmpdir(),'mabar109-browser-'));
  for(const f of ['mabar109-protocol.js','mabar109-ui.js'])fs.copyFileSync(path.resolve(__dirname,'../docs',f),path.join(docs,f));
- fs.writeFileSync(path.join(docs,'index.html'),`<!doctype html><meta name="viewport" content="width=device-width"><script>
+ fs.writeFileSync(path.join(docs,'index.html'),`<!doctype html><html><head><meta name="viewport" content="width=device-width"></head><body><script>
  let onHome=false,eligible=true,vehicle=null,speed=0,pos={x:5,z:5,yaw:0},walking6=[0,0],flying=false,dirty=false,survey9=null,walkersVisible=false,actors102=0,models=Array(9).fill('model'),drawn=[];
  function fusionActive108(){return eligible}function here5(){return 2}function surface5(){return 2}function economy107(){return true}function actorLimit102(){return 20}
  function instantiate(v){drawn.push({vehicle:v.type,x:v.x,z:v.z})}function at(){}function walker(i,x,z){drawn.push({foot:true,x,z})}
  localStorage.setItem('sentinel','untouched');
- </script><script src="/mabar109-protocol.js"></script><script src="/mabar109-ui.js"></script>`);
+ </script><script src="/mabar109-protocol.js"></script><script src="/mabar109-ui.js"></script></body></html>`);
  const h=createServer109({docs});let browser;const errors=[];
  try{
   const addr=await h.listen(0);browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
   const c1=await browser.newContext(),c2=await browser.newContext({viewport:{width:844,height:390},hasTouch:true});
-  const a=await c1.newPage(),b=await c2.newPage();for(const p of [a,b])p.on('pageerror',err=>errors.push(err.message));
+  const a=await c1.newPage(),b=await c2.newPage();for(const p of [a,b]){p.on('pageerror',err=>{errors.push(err.message);console.error('MABAR STUB PAGE ERROR',err.message)});p.on('response',r=>{if(r.status()>=400&&!r.url().includes('favicon.ico')){errors.push('HTTP '+r.status()+' '+r.url());console.error(errors.at(-1))}})}
   const url='http://127.0.0.1:'+addr.port+'/index.html?fusion=1';await Promise.all([a.goto(url),b.goto(url)]);
-  await a.getByRole('button',{name:'Mabar lokal'}).click();await a.getByRole('button',{name:'Buat ruang'}).click();
+  for(const [p,name] of [[a,'A'],[b,'B']]){const boot=await p.evaluate(()=>({body:!!document.body,protocol:!!window.PadurenanRoom109,client:!!window.mabar109Client,host:!!document.getElementById('mabar109'),visible:!document.hidden}));console.log('MABAR STUB BOOT',name,JSON.stringify(boot));assert.ok(boot.body&&boot.protocol&&boot.client&&boot.host,'fixture bootstrap failed '+JSON.stringify({boot,errors}))}
+  await a.bringToFront();await a.getByRole('button',{name:'Mabar lokal'}).click();await a.getByRole('button',{name:'Buat ruang'}).click();
   await a.waitForFunction(()=>mabar109Client.phase==='joined');const room=await a.evaluate(()=>mabar109Client.code);
-  await b.getByRole('button',{name:'Mabar lokal'}).click();await b.getByRole('textbox',{name:'Kode ruang mabar'}).fill(room);await b.getByRole('button',{name:'Gabung'}).click();await b.waitForFunction(()=>mabar109Client.phase==='joined');
+  await b.bringToFront();await b.getByRole('button',{name:'Mabar lokal'}).click();await b.getByRole('textbox',{name:'Kode ruang mabar'}).fill(room);await b.getByRole('button',{name:'Gabung'}).click();await b.waitForFunction(()=>mabar109Client.phase==='joined');
   await b.evaluate(()=>{pos={x:14,z:10,yaw:.4};vehicle={type:0,yaw:.4,deck:false};speed=2});
   await a.waitForFunction(()=>mabar109Client.sample().some(p=>p.vehicle===0&&p.x>13));
   const ghost=await a.evaluate(()=>{drawn.length=0;drawMabar109({x:5,z:5,y:3});return drawn});assert.ok(ghost.some(p=>p.vehicle===0&&p.x>13));

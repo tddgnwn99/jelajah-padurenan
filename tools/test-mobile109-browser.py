@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Browser acceptance for V10.9. Requires Selenium + Chrome/ChromeDriver.
 Usage: python tools/test-mobile109-browser.py http://127.0.0.1:8000/index.html qa-mobile109
-Game fixture uses original spawn/board API; inputs use native W3C touch actions."""
+Game fixture uses original spawn/board API; inputs use trusted native Chrome DevTools touch actions."""
 import sys, json, pathlib
+from urllib.parse import quote
 from selenium import webdriver
 from selenium.webdriver.common.by import By
-from selenium.webdriver.remote.command import Command
 from selenium.webdriver.support.ui import WebDriverWait, Select
 
 opts=webdriver.ChromeOptions()
-for x in ['--headless=new','--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--window-size=1200,1000']:
+for x in ['--headless=new','--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--window-size=1200,1000','--disable-features=SyntheticPointerActions']:
     opts.add_argument(x)
 opts.add_experimental_option('mobileEmulation', {'deviceMetrics':{'width':390,'height':844,'pixelRatio':1,'touch':True,'mobile':True},'userAgent':'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36'})
 out=pathlib.Path(sys.argv[2] if len(sys.argv)>2 else 'qa-mobile109'); out.mkdir(parents=True,exist_ok=True)
@@ -21,7 +21,7 @@ def snap(name): d.save_screenshot(str(out/(name+'.png')))
 def check(v,msg): assert v,msg
 def state():
     return js("""return {modern:Mobile109.active,mode:document.body.dataset.vehicle109,joy:[...joy],pads:[...fingers81.entries()],drag:drag&&[...drag],aim:driverAim,joystick,brake:Mobile109.handbrake,wh:innerWidth,ht:innerHeight,held:!!document.querySelector('#wheel109.held109'),pressed:!!document.querySelector('[data-pedal=gas].pressed'),captures:(window.__mobileDown||[]).filter(q=>document.querySelector(q.sel)?.hasPointerCapture(q.id))}""")
-def mark(name): report[name]=state()
+def mark(name): report[name]=state(); report[name]['events']=js('return (window.__mobileEvents||[]).slice(-40)')
 def vis(sel):
     return js('const e=document.querySelector(arguments[0]);return !!e&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0&&getComputedStyle(e).display!=="none"&&!e.hidden',sel)
 def point(sel,dx=0,dy=0):
@@ -30,15 +30,70 @@ def point(sel,dx=0,dy=0):
 def camera_point():
     p=js("""for(const y of [.42,.34,.5,.28,.58])for(const x of [.65,.58,.72,.82]){let a=Math.round(innerWidth*x),b=Math.round(innerHeight*y);if(document.elementFromPoint(a,b)?.id==='view'&&document.elementFromPoint(a+42,b)?.id==='view')return [a,b]}return null""")
     check(p,'No right camera space');return p
+# ChromeDriver resets has_touch_start at the beginning of each PerformActions
+# call, so a separate pointerUp may be dropped. Use browser-native CDP input.
+# Chromium's default implementation permits touchEnd with an explicit id
+# (issue 569778218); verify this behavior in the actual browser before QA.
 ids=['wheel','gas','look','brake']
-pause={'type':'pause','duration':0};down={'type':'pointerDown','button':0};up={'type':'pointerUp','button':0}
-def mov(p,ms=0):return {'type':'pointerMove','origin':'viewport','x':int(p[0]),'y':int(p[1]),'duration':ms}
+points={}; active=set()
+down={'type':'pointerDown'};up={'type':'pointerUp'}
+def mov(p,ms=0):return {'type':'pointerMove','x':int(p[0]),'y':int(p[1]),'duration':ms}
+def dispatch(typ,id=None):
+    tp=[]
+    if id is not None:
+        x,y=points[id]
+        tp=[{'id':11+ids.index(id),'x':x,'y':y,'radiusX':2,'radiusY':2,'force':.5}]
+    d.execute_cdp_cmd('Input.dispatchTouchEvent',{'type':typ,'touchPoints':tp})
 def actions(**seq):
-    n=max(map(len,seq.values())); payload=[]
-    for id in ids:
-        arr=seq.get(id,[])
-        payload.append({'type':'pointer','id':id,'parameters':{'pointerType':'touch'},'actions':arr+[pause]*(n-len(arr))})
-    d.execute(Command.W3C_ACTIONS,{'actions':payload})
+    n=max(map(len,seq.values()))
+    for i in range(n):
+        for id in ids:
+            arr=seq.get(id,[])
+            if i>=len(arr):continue
+            act=arr[i]; typ=act['type']
+            if typ=='pointerMove':
+                points[id]=(act['x'],act['y'])
+                if id in active:dispatch('touchMove',id)
+            elif typ=='pointerDown':
+                check(id not in active,'native touch already held')
+                dispatch('touchStart',id);active.add(id)
+            elif typ=='pointerUp':
+                check(id in active,'native touch not held')
+                dispatch('touchEnd',id);active.remove(id)
+def cancel_native():
+    if active:
+        try:dispatch('touchCancel')
+        except Exception:
+            # Real device rotation may already cancel the browser touch stream.
+            # App clear() must pass before this is called.
+            pass
+    active.clear()
+def instrument():
+    js("""window.__mobileDown=[];window.__mobileEvents=[];
+    const sel=e=>{const a=e.target.closest?.('#wheel109,[data-pedal],#view,#stick,#handbrake109');return a?(a.id?'#'+a.id:'[data-pedal='+a.dataset.pedal+']'):null};
+    for(const type of ['pointerdown','pointerup','pointercancel','gotpointercapture','lostpointercapture','pointermove','touchstart','touchend','touchcancel'])document.addEventListener(type,e=>{
+      const q={type:e.type,id:e.pointerId??null,kind:e.pointerType??null,x:e.clientX??null,y:e.clientY??null,trusted:e.isTrusted,sel:sel(e),changed:e.changedTouches?Array.from(e.changedTouches,t=>t.identifier):null,touches:e.touches?Array.from(e.touches,t=>t.identifier):null};
+      if(type==='pointerdown'&&e.pointerType==='touch'&&q.sel)window.__mobileDown.push({id:q.id,sel:q.sel});
+      window.__mobileEvents.push(q);if(window.__mobileEvents.length>250)window.__mobileEvents.shift()
+    },true)""")
+def calibrate():
+    d.get('data:text/html,'+quote('<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;width:100vw;height:100vh;touch-action:none"><div id="view" style="width:100%;height:100%;touch-action:none"></div></body>'))
+    instrument()
+    actions(wheel=[mov((40,100)),down],gas=[mov((220,100)),down],look=[mov((150,260)),down])
+    events=js('return window.__mobileEvents')
+    downs=[e for e in events if e['type']=='pointerdown' and e['trusted'] and e['kind']=='touch']
+    check(len(downs)==3 and len(set(e['id'] for e in downs))==3,f'native CDP 3-touch preflight failed: {events}')
+    lookid=next(e['id'] for e in downs if e['y']==260)
+    actions(look=[up])
+    events=js('return window.__mobileEvents')
+    ups=[e for e in events if e['type']=='pointerup' and e['trusted']]
+    check(len(ups)==1 and ups[0]['id']==lookid,f'native CDP targeted partial release not supported: {events}')
+    actions(wheel=[mov((50,110))],gas=[mov((230,110))])
+    events=js('return window.__mobileEvents')
+    check(all(any(e['type']=='pointermove' and e['trusted'] and e['id']==q['id'] for e in events) for q in downs if q['id']!=lookid),'native remaining touches do not move after partial lift')
+    actions(wheel=[up],gas=[up])
+    report['nativeCalibration']=js('return window.__mobileEvents')
+    check(len([e for e in report['nativeCalibration'] if e['type']=='pointerup' and e['trusted']])==3,'native CDP remaining lifts not received')
 def clear():
     s=state();check(s['joy']==[0,0] and not s['pads'] and s['drag'] is None and s['joystick'] is None and not s['brake'] and not s['held'] and not s['pressed'] and not s['captures'],f'input leaked {s}')
 def layout(mode):
@@ -52,9 +107,11 @@ def layout(mode):
 def rotate(w,h,angle,typ):
     d.execute_cdp_cmd('Emulation.setDeviceMetricsOverride',{'width':w,'height':h,'deviceScaleFactor':1,'mobile':True,'screenOrientation':{'type':typ,'angle':angle}})
 try:
+    report['browserVersion']=d.capabilities.get('browserVersion');report['driverVersion']=d.capabilities.get('chrome',{}).get('chromedriverVersion')
+    calibrate()
     d.get(base+'?fusion=1');until('return typeof Mobile109!=="undefined"&&typeof enterGame==="function"')
     d.find_element(By.ID,'startGame').click();until('return !onHome&&ready105&&fusionActive108()&&Mobile109.active')
-    js("""window.__mobileDown=[]; document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){const a=e.target.closest('#wheel109,[data-pedal],#view,#stick,#handbrake109');if(a)window.__mobileDown.push({id:e.pointerId,sel:a.id?'#'+a.id:'[data-pedal='+a.dataset.pedal+']'})}},true)""")
+    instrument()
     car=js("""for(const [x,z] of [[0,0],[-360,-138],[3210.8,1647]]){sourceStart108(x,z,false);if(spawn(4))return 'spawn'}const v=fleet.find(v=>!isBike9(v.type));if(v){board(v);return 'existing fleet'}return null""")
     check(car,'could not obtain existing car');report['carFixture']=car;until('return vehicle&&!isBike9(vehicle.type)&&Mobile109.active')
     report['portraitCarLayout']=layout('car');snap('01-car-portrait')
@@ -64,8 +121,10 @@ try:
     actions(look=[mov(c),down,mov((c[0]+42,c[1]),120)]);until('return drag!==null')
     s=state();check(abs(s['aim']-before)>.01 and s['joy'][0]>.15 and len(s['pads'])==1,'third touch did not independently aim')
     mark('threeTouches');snap('02-three-touches')
+    lookid=state()['drag'][2]
     actions(look=[up]);until('return drag===null');s=state()
-    check(s['joy'][0]>.15 and len(s['pads'])==1 and s['held'] and s['pressed'],'partial lift cleared other controls')
+    check(js('return window.__mobileEvents.some(e=>e.type==="pointerup"&&e.trusted&&e.id===arguments[0])',lookid),'browser did not deliver native camera pointerup')
+    check(s['joy'][0]>.15 and len(s['pads'])==1 and s['held'] and s['pressed'] and len(s['captures'])==2,'partial lift cleared other controls')
     mark('partialLookLift')
     h=point('#handbrake109');actions(brake=[mov(h),down]);until('return Mobile109.handbrake')
     mark('handbrakeHeld');actions(brake=[up]);until('return !Mobile109.handbrake')
@@ -74,8 +133,8 @@ try:
     rotate(844,390,90,'landscapePrimary')
     until('return innerWidth>innerHeight&&joy[0]===0&&fingers81.size===0&&drag===null');clear()
     mark('rotationCleared');snap('03-rotated-held')
-    # Rotation can cancel the stream. Clear remote W3C sources only AFTER app reset assertion.
-    d.execute(Command.W3C_CLEAR_ACTIONS,{});clear()
+    # Rotation can cancel the stream. Clear remote native touches only AFTER app reset assertion.
+    cancel_native();clear()
     report['landscapeCarLayout']=layout('car');snap('04-car-landscape')
     w=point('#wheel109',-.30);g=point('[data-pedal=gas]')
     actions(wheel=[mov(w),down],gas=[mov(g),down]);until('return joy[0]<-.15&&readPads81()[0]===1');mark('freshAfterRotate')
@@ -102,6 +161,6 @@ try:
     d.find_element(By.ID,'startGame').click();until('return !onHome&&ready105&&!fusionSelected108')
     check(not js('return Mobile109.active'),'default legacy activated Modern');snap('10-default-legacy');report['pass']=True
 finally:
-    try: report['final']=state();snap('final')
+    try: report['finalEvents']=js('return window.__mobileEvents||[]');report['final']=state();snap('final')
     except Exception: pass
     (out/'report.json').write_text(json.dumps(report,indent=2));d.quit()

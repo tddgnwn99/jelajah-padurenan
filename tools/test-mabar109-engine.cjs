@@ -5,13 +5,15 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const {chromium}=(()=>{try{return require('playwright-core')}catch{return require('/tmp/padurenan-qa/node_modules/playwright-core')}})();
 const {createServer109}=require('./mabar109-server.js');
 (async()=>{
- const host=createServer109();let browser;const faults=[],evidence={steps:[],scope:'actual source-world two-client localhost; no external hosting'};
+ const host=createServer109();let browser,browserB;const faults=[],evidence={steps:[],scope:'actual source-world two-client localhost; no external hosting'};
  const mark=(name,data={})=>{evidence.steps.push({name,...data});console.log('MABAR109',name,JSON.stringify(data))};
  try{
   const addr=await host.listen(0),url='http://127.0.0.1:'+addr.port+'/index.html?fusion=1';
-  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+  const launchOptions={executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']};
+  // Two independent headless windows avoid the engine's intended visibilitychange input reset when tabs switch.
+  browser=await chromium.launch(launchOptions);browserB=await chromium.launch(launchOptions);
   const ctxA=await browser.newContext({viewport:{width:720,height:405},deviceScaleFactor:1});
-  const ctxB=await browser.newContext({viewport:{width:720,height:405},deviceScaleFactor:1});
+  const ctxB=await browserB.newContext({viewport:{width:720,height:405},deviceScaleFactor:1});
   const a=await ctxA.newPage(),b=await ctxB.newPage();
   for(const [name,p] of [['A',a],['B',b]]){
    p.on('pageerror',err=>faults.push(name+' pageerror: '+err.message));
@@ -19,7 +21,8 @@ const {createServer109}=require('./mabar109-server.js');
    p.on('console',m=>{if(m.type()==='error'&&!m.location().url.includes('favicon.ico')&&!m.text().includes('favicon.ico'))faults.push(name+' console: '+m.text())});
   }
   const start=async p=>{
-   await p.goto(url,{waitUntil:'domcontentloaded'});
+   await p.goto(url,{waitUntil:'domcontentloaded'});await p.bringToFront();
+   const boot=await p.evaluate(()=>({body:!!document.body,protocol:!!window.PadurenanRoom109,client:!!window.mabar109Client,host:!!document.getElementById('mabar109'),visible:!document.hidden}));mark('engine boot',boot);assert.ok(boot.body&&boot.protocol&&boot.client&&boot.host&&boot.visible,'engine bootstrap incomplete');
    await p.waitForFunction(()=>typeof document.getElementById('quality6')?.onchange==='function',{},{timeout:120000});
    await p.evaluate(()=>{const q=document.getElementById('quality6');q.value='eco';q.dispatchEvent(new Event('change',{bubbles:true}))});
    await p.waitForFunction(()=>quality6==='eco',{},{timeout:120000});
@@ -84,6 +87,7 @@ const {createServer109}=require('./mabar109-server.js');
   const rendered0=await b.evaluate(()=>({proof:{calls:window.__mabarEngineProof.calls,bikes:window.__mabarEngineProof.bikes,geometry:window.__mabarEngineProof.geometry},peer:mabar109Client.sample().find(p=>p.vehicle===0)}));
   mark('actual UI created and joined; actual vehicle geometry rendered',{room,proof:rendered0.proof});
   await b.locator('#mabar109 > button').click();await a.bringToFront();await a.locator('#mabar109 > button').click();
+  assert.equal(await a.evaluate(()=>document.hidden),false);assert.equal(await b.evaluate(()=>document.hidden),false);
   const sent0=await a.evaluate(()=>({x:pos.x,z:pos.z}));
   await a.keyboard.down('w');
   try{
@@ -123,5 +127,5 @@ const {createServer109}=require('./mabar109-server.js');
   mark('actual leave and single-player controls still work',{offline,beforeOffline});
   assert.deepEqual(faults,[]);evidence.pass=true;console.log('PASS actual source-world two-client room/UI/vehicle ghost/save/leave/offline engine QA');
   await ctxA.close();await ctxB.close();
- }finally{evidence.faults=faults;fs.mkdirSync('_qa',{recursive:true});fs.writeFileSync('_qa/mabar109-engine.json',JSON.stringify(evidence,null,2));await browser?.close();await host.shutdown()}
+ }catch(e){evidence.failure=String(e);console.error('MABAR109 FAILURE',evidence.steps.at(-1),faults);throw e}finally{evidence.faults=faults;fs.mkdirSync('_qa',{recursive:true});fs.writeFileSync('_qa/mabar109-engine.json',JSON.stringify(evidence,null,2));await browserB?.close();await browser?.close();await host.shutdown()}
 })().catch(e=>{console.error(e);process.exitCode=1});
