@@ -3,7 +3,10 @@
  * footprints, landmarks, imagery or surveyed vegetation. All source OSM roads,
  * terrain and footprint records remain untouched. User can disable this layer. */
 (function(root){
-const SIZE=256,R=50,LIMIT=16000;
+const SIZE=256,R=50,LIMIT=16000,PLANT_RESERVE=4200;
+// Existing mapped land-use palette (environment108.js). Excludes wetland,
+// cemetery, farmland and developed classes; no invented plant species/crops.
+const GREEN=new Set([0x78956d,0x8ca27b,0xa4b38a,0xb2ba91,0xa4b78d]);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const key=(x,z)=>x+':'+z;
 const hash=(a,b,salt=0)=>{let h=Math.imul(a|0,73856093)^Math.imul(b|0,19349663)^Math.imul(salt|0,83492791);h=Math.imul(h^(h>>>16),0x45d9f3b);return ((h^(h>>>16))>>>0)/4294967295};
@@ -20,7 +23,7 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
   return {distance:Number.isFinite(p.d)?p.d:Math.hypot(x-p.x,z-p.z),x:p.x,z:p.z,dx:e.dx/len,dz:e.dz/len};
  };
  function add(group,x,z){
-  const stat={houses:0,trees:0,poles:0,vertices:0,rejectedRoad:0,rejectedSource:0,rejectedLanduse:0,rejectedInfill:0};
+  const stat={houses:0,trees:0,poles:0,grassClumps:0,bushes:0,vergeClumps:0,plantVertices:0,vertices:0,rejectedRoad:0,rejectedSource:0,rejectedLanduse:0,rejectedInfill:0};
   if(!Number.isFinite(x+z))return stat;
   const P=[],K=[],placed=[];
   const enough=n=>P.length/3+n<=LIMIT;
@@ -90,7 +93,8 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
    const symbol=pole?env.appendPoleSymbol:env.appendTreeSymbol,declared=pole?env.poleSymbolVertices:env.treeSymbolVertices;
    const richer=typeof symbol==='function'&&Number.isSafeInteger(declared)&&declared>0;
    const needed=richer?declared:(pole?24:72);
-   if(!enough(needed))return;
+   // Reserve a modest part of the existing cap for ground-height greenery.
+   if(!enough(needed)||P.length/3+needed>LIMIT-PLANT_RESERVE)return;
    if(!roadClear(X,Z,r+.4)){stat.rejectedRoad++;return}
    if(!clearSource(X,Z,r+.5)){stat.rejectedSource++;return}
    if(!clearPlaced(X,Z,r+.5)){stat.rejectedInfill++;return}
@@ -114,10 +118,86 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
    }
    placed.push({x:X,z:Z,r:r+.3});
   });
+  // Fine, low vegetation only. Exact plant positions, colors and species
+  // remain explicitly illustrative; sourced green land-use is required for
+  // bushes. Unclassified roadside verges get small sparse grass only.
+  // Existing houses/trees/poles retain priority and no geometry joins collisions.
+  const plantStart=P.length/3,candidates=[];
+  grid(3.4,18801,(X,Z,seed,i,j)=>{
+   const land=env.colorAt(X,Z);
+   if(!GREEN.has(land))return;
+   // Use a lighter density in woods to retain original rounded canopy/tree symbols.
+   if(land===0x78956d&&seed<.38)return;
+   candidates.push({X,Z,seed,i,j,land,verge:false});
+  });
+  grid(4.8,19601,(X,Z,seed,i,j)=>{
+   if(seed<.36||env.colorAt(X,Z)!==null)return;
+   // Unknown coverage is not evidence of greenery. Only low, sparse blades
+   // beside actual road strips and never inside a mapped land-use class.
+   const road=getRoad(X,Z);
+   if(!road||road.distance<2.8||road.distance>8.5)return;
+   candidates.push({X,Z,seed,i,j,land:null,verge:true});
+  });
+  // Nearest vegetation wins under cap. Tie-break uses world-grid seed, so
+  // each selected clump is stable across revisits (no Math.random()).
+  candidates.sort((a,b)=>Math.hypot(a.X-x,a.Z-z)-Math.hypot(b.X-x,b.Z-z)||a.seed-b.seed||a.X-b.X||a.Z-b.Z);
+  const sameLand=(q,r)=>[[0,0],...Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4)*r,Math.sin(i*Math.PI/4)*r])].every(([a,b])=>{
+   const c=env.colorAt(q.X+a,q.Z+b);return q.verge?c===null:GREEN.has(c);
+  });
+  for(const q of candidates){
+   const {X,Z,seed,i,j,land,verge}=q;
+   // A bush is a low rounded silhouette, not a building/landmark or tree.
+   const bush=!verge&&(land===0x8ca27b?seed<.38:seed<.13);
+   if(bush&&stat.bushes>=38)continue;
+   if(!bush&&stat.grassClumps>=280)continue;
+   if(verge&&stat.vergeClumps>=55)continue;
+   const radius=bush?1.05:verge?.44:.72,needed=bush?108:18;
+   if(!enough(needed))continue;
+   if(!sameLand(q,radius)){stat.rejectedLanduse++;continue}
+   if(!roadClear(X,Z,radius+.18)){stat.rejectedRoad++;continue}
+   if(!clearSource(X,Z,radius+.25)){stat.rejectedSource++;continue}
+   if(!clearPlaced(X,Z,radius+.15)){stat.rejectedInfill++;continue}
+   const y=height(X,Z);
+   // Terrain pitch check avoids straight blades/bush ellipsoids floating off
+   // the edge of a steep slope. Ground-clinging placements are approximate.
+   const nearby=[[radius,0],[-radius,0],[0,radius],[0,-radius]].map(([a,b])=>height(X+a,Z+b));
+   if(![y,...nearby].every(Number.isFinite)||Math.max(...nearby.map(v=>Math.abs(v-y)))>.35)continue;
+   if(bush){
+    const base=[0x6f9250,0x598745,0x709957,0x648b49][Math.min(3,Math.floor(seed*4))];
+    for(let l=0;l<2;l++){
+     const phase=hash(i,j,20801+l)*Math.PI*2,ox=(l?1:-1)*(.18+hash(i,j,20803)*.12),oz=(hash(i,j,20804+l)-.5)*.18;
+     const cy=y+.28+l*.1,rad=.39+hash(i,j,20805+l)*.1,H=.28+hash(i,j,20806+l)*.17,A=[],B=[];
+     // Six-sided lobes with two rings, low silhouette <=0.85m.
+     for(let v=0;v<6;v++){
+      const a=phase+v*Math.PI/3,w=rad*(.86+.14*hash(i,j,20820+l*7+v));
+      A.push([X+ox+Math.cos(a)*w*.62,y+.025,Z+oz+Math.sin(a)*w*.62]);
+      B.push([X+ox+Math.cos(a)*w*.83,cy+H*.36,Z+oz+Math.sin(a)*w*.83]);
+     }
+     // 54 vertices/lobe: six sides (quads) and a closed top.
+     for(let v=0;v<6;v++){const w=(v+1)%6;quad(A[v],B[v],B[w],A[w],C(base,.72+hash(i,j,20850+l*7+v)*.2));tri(B[v],B[w],[X+ox,cy+H,Z+oz],C(base,.96+hash(i,j,20870+l*7+v)*.18))}
+    }
+    stat.bushes++;
+   }else{
+    const base=verge?0x7e9c57:[0x87a45b,0x698b43,0x9fa662,0x74984d][Math.min(3,Math.floor(seed*4))];
+    for(let v=0;v<6;v++){
+     const a=hash(i,j,20900+v)*Math.PI*2,s=hash(i,j,20910+v);
+     const cx=X+Math.cos(a)*radius*.38*s,cz=Z+Math.sin(a)*radius*.38*s;
+     const by=height(cx,cz);if(!Number.isFinite(by))continue;
+     const w=(verge?.045:.065)*(1+s*.6),h=(verge?.22:.36)+s*(verge?.14:.31);
+     const lean=radius*(.13+s*.12),vx=-Math.sin(a)*w,vz=Math.cos(a)*w;
+     tri([cx+vx,by+.022,cz+vz],[cx-vx,by+.022,cz-vz],[cx+Math.cos(a)*lean,by+h,cz+Math.sin(a)*lean],C(base,.77+s*.38));
+    }
+    stat.grassClumps++;if(verge)stat.vergeClumps++;
+   }
+   // Keep visible details from overlapping each other excessively. These are
+   // visual-only and are intentionally never added to physical collision.
+   placed.push({x:X,z:Z,r:radius});
+  }
+  stat.plantVertices=P.length/3-plantStart;
   if(P.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3));g.computeVertexNormals();const mesh=new T.Mesh(g,mat);mesh.name='inferred-scenic-decorations';group.add(mesh)}
   stat.vertices=P.length/3;return stat;
  }
- return {add,dispose:()=>mat.dispose(),description:'Dekorasi ilustratif, bukan bangunan atau landmark terpetakan; posisi pohon/tiang perkiraan.'};
+ return {add,dispose:()=>mat.dispose(),description:'Dekorasi ilustratif opsional: posisi pohon/tiang, grass dan semak perkiraan; vegetasi rendah mengikuti kelas lahan hijau atau verge kecil di dekat jalan OSM. Bukan bangunan, spesies atau landmark terpetakan.'};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createInfill108};
 root.createInfill108=createInfill108;
