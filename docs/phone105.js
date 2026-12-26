@@ -138,7 +138,9 @@ function phone105(app=-1){
   });
   button('Azan lokal · '+(azan107?'Matikan':'Pilih audio'),()=>audioPicker107(again));
   line('Opsional selama sesi ini. Diputar di dekat masjid pada jam simulasi.');
-  button('Uji performa 60 detik',beginBench105);
+  button('Uji 60 dtk · gang rumah hijau',()=>beginBench105('gang'));
+  button('Uji 60 dtk · Siliwangi–Vida',()=>beginBench105('vida'));
+  button('Uji 60 dtk · jalan sekolah timur',()=>beginBench105('timur'));
   line(result105||'Kamera menyusuri gang yang sama selama satu menit. Posisi pemain tetap.');
   break;
  case 10:
