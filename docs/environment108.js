@@ -315,21 +315,35 @@ function createEnvironment108(T,raw,height){
     const j=(i+1)%p.length,a=p[i],c=p[j],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);
     if(L<1.6||!enough(18))continue;
     const ux=dx/L,uz=dz/L,nx=uz,nz=-ux,wallBase=Math.max(base[i],base[j]);
-    // millimetric decorative surfaces on the existing wall, not solid extrusions.
-    const pt=(d,y,off)=>[a[0]+ux*d+nx*off,y,a[1]+uz*d+nz*off];
-    const panel=(l,r,lo,hi,off,c)=>quad(pt(l,lo,off),pt(l,hi,off),pt(r,hi,off),pt(r,lo,off),c);
+    // One shallow facade plane, with *non-overlapping* adjacent colored
+    // strips/panes. Previously full cream rectangles were layered behind
+    // glass only 4mm away; at large world coordinates/grazing view, depth
+    // ties erased half the pane's triangles. A 5cm outward visual bias
+    // separates this plate from its source wall; no solid footprint change.
+    const OFF=.05,pt=(d,y)=>[a[0]+ux*d+nx*OFF,y,a[1]+uz*d+nz*OFF];
+    const panel=(l,r,lo,hi,c)=>{if(r-l>1e-6&&hi-lo>1e-6)quad(pt(l,lo),pt(l,hi),pt(r,hi),pt(r,lo),c)};
+    const framed=(l,r,lo,hi,il,ir,ilo,ihi,frame,fill,mullion=false)=>{
+     // Four mutually exclusive border strips; no underlying full-rect frame.
+     panel(l,il,lo,hi,frame);panel(ir,r,lo,hi,frame);
+     panel(il,ir,lo,ilo,frame);panel(il,ir,ihi,hi,frame);
+     if(mullion){const cx=(il+ir)*.5;panel(il,cx-.027,ilo,ihi,fill);panel(cx-.027,cx+.027,ilo,ihi,frame);panel(cx+.027,ir,ilo,ihi,fill)}
+     else panel(il,ir,ilo,ihi,fill);
+    };
     // Generic door visual on a single facade of residential-style footprints.
     const hasDoor=i===longest&&L>=3.2&&top-wallBase>2.45&&!['roof','warehouse','industrial'].includes(kindKey(b.kind));
-    const dc=clamp(L*.22,.9,L-.9);
+    const dc=clamp(L*.22,.9,L-.9),willDoor=hasDoor&&enough(48);
     // Thin generic plaster skirting and eave band: wall-plane color panels,
     // never a protruding/extra footprint or claimed actual facade survey.
-    if(enough(12)&&top-wallBase>1.3){
-     panel(.035,L-.035,wallBase+.025,wallBase+.22,.017,baseTrim);
-     panel(.035,L-.035,top-.12,top-.035,.017,sill);
+    if(enough(willDoor?18:12)&&top-wallBase>1.3){
+     if(willDoor){
+      // Door and skirting share exact boundaries, never layered rectangles.
+      panel(.035,dc-.52,wallBase+.025,wallBase+.22,baseTrim);
+      panel(dc+.52,L-.035,wallBase+.025,wallBase+.22,baseTrim);
+     }else panel(.035,L-.035,wallBase+.025,wallBase+.22,baseTrim);
+     panel(.035,L-.035,top-.12,top-.035,sill);
     }
-    if(hasDoor&&enough(12)){
-     panel(dc-.52,dc+.52,wallBase+.03,wallBase+2.18,.024,trim);
-     panel(dc-.44,dc+.44,wallBase+.06,wallBase+2.08,.028,door);
+    if(willDoor&&enough(30)){
+     framed(dc-.52,dc+.52,wallBase+.03,wallBase+2.18,dc-.44,dc+.44,wallBase+.06,wallBase+2.08,trim,door);
      result.doors++;did=true;
     }
     // Max three visible bands per building, at regular generic facade intervals.
@@ -341,13 +355,11 @@ function createEnvironment108(T,raw,height){
      if(cy+wh*.5>top-.35||cy-wh*.5<wallBase+.3)continue;
      for(let col=1;col<=columns;col++){
       const cx=spacing*col;
-      if(floor===0&&hasDoor&&Math.abs(cx-dc)<(ww*.5+.64)||!enough(24))continue;
+      if(floor===0&&willDoor&&Math.abs(cx-dc)<(ww*.5+.64)||!enough(48))continue;
       if(cx-ww*.5<.18||cx+ww*.5>L-.18)continue;
       const lo=cy-wh*.5,hi=cy+wh*.5;
-      panel(cx-ww*.5-.075,cx+ww*.5+.075,lo-.065,hi+.06,.020,trim);
-      panel(cx-ww*.5+.04,cx+ww*.5-.04,lo+.035,hi-.035,.024,glass);
-      panel(cx-.027,cx+.027,lo+.035,hi-.035,.027,trim);
-      panel(cx-ww*.5-.10,cx+ww*.5+.10,lo-.095,lo-.05,.028,sill);
+      framed(cx-ww*.5-.075,cx+ww*.5+.075,lo-.065,hi+.06,cx-ww*.5+.04,cx+ww*.5-.04,lo+.035,hi-.035,trim,glass,ww>.75);
+      panel(cx-ww*.5-.10,cx+ww*.5+.10,lo-.115,lo-.065,sill);
       result.windows++;did=true;
      }
     }
