@@ -22,9 +22,9 @@
    if(hypot(n.x,n.z)>RADIUS+.2||hypot(m.x,m.z)>RADIUS+.2)throw Error('Fusion108: segmen luar radius');
    const e={id:edges.length,a,b,ax:n.x,az:n.z,bx:m.x,bz:m.z,dx,dz,length,width:clamp(w/10,.75,35),kind:raw.kinds[kind]||'unknown',flags:flags|0,way:String(way),name:raw.names?.[String(way)]||''};
    e.core=edgeCore(e);edges.push(e);
-   // Outer routing only: a segment touching the authored rectangle cannot establish
-   // a verified transition into the legacy graph. No coordinate-based fake joins.
-   if(usable(e)&&!e.core){if(forward(e))n.out.push({e,to:b,dir:1});if(backward(e))m.out.push({e,to:a,dir:-1})}
+   // Keep exact source adjacency for both modes. Default core-mask routing gates
+   // crossing edges at query time; opt-in sourceEverywhere uses OSM everywhere.
+   if(usable(e)){if(forward(e))n.out.push({e,to:b,dir:1});if(backward(e))m.out.push({e,to:a,dir:-1})}
    for(let tx=Math.floor(Math.min(n.x,m.x)/SIZE);tx<=Math.floor(Math.max(n.x,m.x)/SIZE);tx++)for(let tz=Math.floor(Math.min(n.z,m.z)/SIZE);tz<=Math.floor(Math.max(n.z,m.z)/SIZE);tz++){
     if(!clip(e,tx*SIZE,tz*SIZE,(tx+1)*SIZE,(tz+1)*SIZE))continue;
     const k=key(tx,tz);if(!tiles.has(k))tiles.set(k,[]);tiles.get(k).push(e);
@@ -39,9 +39,9 @@
    if(seen.has(e.id))continue;seen.add(e.id);out.push(e);
   }return out;
  }
- function nearest(g,x,z,max=256,r=0,predicate=()=>true){
+ function nearest(g,x,z,max=256,r=0,predicate=()=>true,allowRestricted=false){
   let best=null;
-  for(const e of localRoads(g,x,z,max)){if(!usable(e)||e.width*.5<r||!predicate(e))continue;const p=project(e,x,z);if(p.d>max)continue;if(!best||p.d<best.d)best=p}return best;
+  for(const e of localRoads(g,x,z,max)){if((!allowRestricted&&!usable(e))||e.width*.5<r||!predicate(e))continue;const p=project(e,x,z);if(p.d>max)continue;if(!best||p.d<best.d)best=p}return best;
  }
  function radiusHitsRoad(g,x,z,r=0){
   for(const e of localRoads(g,x,z,18+r)){if(!usable(e)||e.width*.5<r)continue;const p=project(e,x,z);
@@ -60,8 +60,8 @@
    for(let i=Math.floor(x0/64);i<=Math.floor(x1/64);i++)for(let j=Math.floor(z0/64);j<=Math.floor(z1/64);j++){const k=key(i,j);if(!out.has(k))out.set(k,[]);out.get(k).push(b)}
   }return out;
  }
- function obstructed(index,x,z,r=0){
-  if(!index||insideCore(x,z))return false;
+ function obstructed(index,x,z,r=0,sourceEverywhere=false){
+  if(!index||(!sourceEverywhere&&insideCore(x,z)))return false;
   const seen=new Set();
   for(let i=Math.floor((x-r)/64);i<=Math.floor((x+r)/64);i++)for(let j=Math.floor((z-r)/64);j<=Math.floor((z+r)/64);j++)for(const b of index.get(key(i,j))||[]){
    if(seen.has(b.id))continue;seen.add(b.id);const [x0,z0,x1,z1]=b.b;
@@ -103,10 +103,11 @@
   push(k,f){const a=this.a,n={k,f};let i=a.length;a.push(n);while(i>0){const p=(i-1)>>1;if(a[p].f<=f)break;a[i]=a[p];i=p}a[i]=n}
   pop(){const a=this.a;if(!a.length)return null;const top=a[0],v=a.pop();if(a.length){let i=0;for(;;){let j=i*2+1;if(j>=a.length)break;if(j+1<a.length&&a[j+1].f<a[j].f)j++;if(a[j].f>=v.f)break;a[i]=a[j];i=j}a[i]=v}return top}
  }
- function routeGraph(g,index,x,z,tx,tz,r=.35){
-  if(!within(x,z,r)||!within(tx,tz,r)||insideCore(x,z)||insideCore(tx,tz)||obstructed(index,x,z,r))return [];
-  const start=nearest(g,x,z,40,r,e=>!e.core),goal=nearest(g,tx,tz,120,r,e=>!e.core);
-  if(!start||!goal||start.d>start.e.width*.5-r+.5||obstructed(index,start.x,start.z,r)||obstructed(index,goal.x,goal.z,r)||lineBlocked(index,x,z,start.x,start.z,r))return [];
+ function routeGraph(g,index,x,z,tx,tz,r=.35,sourceEverywhere=false){
+  if(!within(x,z,r)||!within(tx,tz,r)||(!sourceEverywhere&&(insideCore(x,z)||insideCore(tx,tz)))||obstructed(index,x,z,r,sourceEverywhere))return [];
+  const permitted=e=>sourceEverywhere||!e.core;
+  const start=nearest(g,x,z,40,r,permitted),goal=nearest(g,tx,tz,120,r,permitted);
+  if(!start||!goal||start.d>start.e.width*.5-r+.5||obstructed(index,start.x,start.z,r,sourceEverywhere)||obstructed(index,goal.x,goal.z,r,sourceEverywhere)||lineBlocked(index,x,z,start.x,start.z,r))return [];
   const blocked=new Map(),clear=(e)=>{if(!blocked.has(e.id))blocked.set(e.id,lineBlocked(index,e.ax,e.az,e.bx,e.bz,r));return !blocked.get(e.id)};if(!clear(start.e)||!clear(goal.e))return [];
   const add=(out,X,Z)=>{const p=out[out.length-1];if(!p||hypot(p[0]-X,p[1]-Z)>.02)out.push([X,Z])};
   // Direct travel on same edge only in permitted direction. Goal is road access,
@@ -127,7 +128,7 @@
    const i=item.k,cost=d[i];if(item.f>cost+h(i)+1e-6)continue;if(item.f>=bestCost-1e-7)break;
    if(targetCost.has(i)){const score=cost+targetCost.get(i);if(score<bestCost){bestCost=score;bestNode=i}}
    for(const link of g.nodes[i].out){
-    const e=link.e;if(e.width*.5<r||e.core||!usable(e)||!clear(e))continue;
+    const e=link.e;if(e.width*.5<r||(!sourceEverywhere&&e.core)||!usable(e)||!clear(e))continue;
     const j=link.to,c=cost+e.length;if(c+1e-7<d[j]&&c+h(j)<bestCost){d[j]=c;parent[j]=i;pq.push(j,c+h(j))}
    }
   }
@@ -136,12 +137,14 @@
   if(bestNode>=0){const chain=[];for(let k=bestNode;k>=0;k=parent[k]){chain.push(k);if(chain.length>n)return []}chain.reverse().forEach(i=>add(out,g.nodes[i].x,g.nodes[i].z))}
   add(out,goal.x,goal.z);return out;
  }
- const Fusion108={enabled:false,ready:false,error:null,network:null,environment:null,terrain:null,roadTiles:null,collisionTiles:null,
-  insideCore,bounds:Object.freeze({...BOUND}),radius:RADIUS,tileSize:SIZE,
+ const Fusion108={enabled:false,ready:false,sourceEverywhere:false,error:null,network:null,environment:null,terrain:null,roadTiles:null,collisionTiles:null,
+  insideCore(x,z){return !this.sourceEverywhere&&insideCore(x,z)},bounds:Object.freeze({...BOUND}),radius:RADIUS,tileSize:SIZE,
   sampleDSM(x,z){return sampleDSM(this.terrain,x,z)},
   height(x,z,legacyFn){
    const base=typeof legacyFn==='function'?legacyFn:()=>0;
-   if(!this.enabled||!this.ready||insideCore(x,z))return base(z,x);
+   if(!this.enabled||!this.ready)return base(z,x);
+   if(this.sourceEverywhere){const coarse=sampleDSM(this.terrain,x,z),datum=base(0,0);return coarse===null?base(z,x):coarse+(Number.isFinite(datum)?datum:0)}
+   if(insideCore(x,z))return base(z,x);
    const X=clamp(x,BOUND.x0,BOUND.x1),Z=clamp(z,BOUND.z0,BOUND.z1),distance=hypot(x-X,z-Z),coarse=sampleDSM(this.terrain,x,z),legacy=base(Z,X);
    if(coarse===null)return legacy;
    // Both data sources refer to the same local geographic origin. Align the DSM
@@ -149,15 +152,21 @@
    const datum=base(0,0),aligned=coarse+(Number.isFinite(datum)?datum:0);
    const t=clamp(distance/BLEND,0,1),w=t*t*(3-2*t);return legacy+(aligned-legacy)*w;
   },
-  occupied(x,z,r=0){return this.enabled&&this.ready&&obstructed(this.collisionTiles,x,z,Math.max(0,r))},
+  occupied(x,z,r=0){return this.enabled&&this.ready&&obstructed(this.collisionTiles,x,z,Math.max(0,r),this.sourceEverywhere)},
+  sourceBuildingCollision(x,z,r=0){return this.ready&&obstructed(this.collisionTiles,x,z,Math.max(0,r),true)},
+  // Landmark/decoration placement must clear every actual source road strip,
+  // even where bridge height or legal access is still unresolved.
+  roadClear(x,z,r=0){r=Math.max(0,r);if(!this.ready||!within(x,z,r))return false;
+   for(const e of localRoads(this.network,x,z,18+r))if(project(e,x,z).d<=e.width*.5+r+1e-5)return false;return true},
+  nearestRoad(x,z,maxDistance=256){return this.ready&&within(x,z)?nearest(this.network,x,z,clamp(maxDistance,0,512),0,()=>true,true):null},
   open(x,z,r=.35){return this.enabled&&this.ready&&within(x,z,Math.max(0,r))&&!this.occupied(x,z,r)},
   laneMatch(x,z,maxDistance=256){
-   if(!this.enabled||!this.ready||insideCore(x,z)||!within(x,z))return undefined;
+   if(!this.enabled||!this.ready||this.insideCore(x,z)||!within(x,z))return undefined;
    const p=nearest(this.network,x,z,clamp(maxDistance,0,512));if(!p)return undefined;const e=p.e,dir=forward(e)?1:-1;
    return {x:p.x,z:p.z,yaw:Math.atan2(e.dx*dir,-e.dz*dir),a:[e.ax,e.az],b:[e.bx,e.bz],width:e.width*.5,distance:p.d,way:e.way,kind:e.kind,flags:e.flags,edge:e};
   },
-  usableRoad(x,z,r=0){return this.enabled&&this.ready&&!insideCore(x,z)&&this.open(x,z,r)&&radiusHitsRoad(this.network,x,z,r)},
-  route(x,z,tx,tz,r=.35){return this.enabled&&this.ready?routeGraph(this.network,this.collisionTiles,x,z,tx,tz,Math.max(0,r)):[]},
+  usableRoad(x,z,r=0){return this.enabled&&this.ready&&!this.insideCore(x,z)&&this.open(x,z,r)&&radiusHitsRoad(this.network,x,z,r)},
+  route(x,z,tx,tz,r=.35){return this.enabled&&this.ready?routeGraph(this.network,this.collisionTiles,x,z,tx,tz,Math.max(0,r),this.sourceEverywhere):[]},
   // Test-only pure initialization also useful for explicit caller-provided sources.
   setSources(net,dem,envRaw,parseEnv=root.parseEnvironment108){
    if(typeof parseEnv!=='function')throw Error('Fusion108: load environment108.js first');
