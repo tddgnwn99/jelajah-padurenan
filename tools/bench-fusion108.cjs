@@ -11,7 +11,7 @@ const median=a=>{const s=[...a].sort((a,b)=>a-b);return s[Math.floor(s.length/2)
    // Alternate baseline/candidate per device; not a physical device benchmark.
    for(const [version,url] of [['faed-baseline',baseURL],['refined-candidate',newURL]]){
     const context=await browser.newContext({viewport,hasTouch:touch,isMobile:touch,deviceScaleFactor:1}),page=await context.newPage(),errors=[];
-    page.on('pageerror',e=>errors.push(String(e)));page.on('console',msg=>{if(msg.type()==='error'&&!msg.text().includes('favicon.ico'))errors.push(msg.text())});
+    page.on('pageerror',e=>errors.push(String(e)));page.on('response',r=>{if(r.status()>=400&&!r.url().includes('favicon.ico'))errors.push('HTTP '+r.status()+' '+r.url())});page.on('console',msg=>{if(msg.type()==='error'&&!msg.location().url.includes('favicon.ico')&&!msg.text().includes('favicon.ico')&&!msg.text().startsWith('Failed to load resource: the server responded with a status of'))errors.push(msg.text())});
     await context.addInitScript(q=>localStorage.setItem('padurenan-v6',JSON.stringify({t:3,q,phase:0})),quality);
     await page.goto(url+'?fusion=1',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>typeof document.getElementById('quality6')?.onchange==='function',{},{timeout:120000});
     await page.evaluate(q=>{const s=document.getElementById('quality6');s.value=q;s.dispatchEvent(new Event('change',{bubbles:true}))},quality);
@@ -51,8 +51,8 @@ const median=a=>{const s=[...a].sort((a,b)=>a-b);return s[Math.floor(s.length/2)
     if(version==='refined-candidate'){
      await sample('K Teknik opt layers off',0,0,true);
      // Same candidate geometry and optional activity/ML disabled, isolate surface shader.
-     await page.evaluate(mode=>{Fusion108.surfaceStyle108=mode;gpu.outer108.invalidateEnvironment?.();dirty=true},touch?'enhanced':'legacy');
-     await sample(touch?'K Teknik enhanced opt layers off':'K Teknik legacy opt layers off',0,0,true);
+     await page.evaluate(mode=>{Fusion108.surfaceStyle108=mode;gpu.outer108.invalidateEnvironment?.();dirty=true},'enhanced');
+     await sample('K Teknik enhanced opt layers off',0,0,true);
      await page.evaluate(()=>{Fusion108.surfaceStyle108='auto';gpu.outer108.invalidateEnvironment?.();dirty=true});
      await page.waitForFunction(()=>gpu.outer108.stats.activeTiles>0&&gpu.outer108.stats.pendingTiles===0&&gpu.outer108.stats.pendingDetails===0,{},{timeout:180000});
     }
