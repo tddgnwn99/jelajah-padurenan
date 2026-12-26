@@ -1,9 +1,18 @@
 'use strict';
 let bench105=null,lost105=false,result105='',cap105=0,due105=0;
-function beginBench105(){
+// Fixed benchmark paths avoid changing the tested camera every run; V10.7 geometry only.
+function benchmarkPoint108(path,t){
+ let total=0;const lengths=[];
+ for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);lengths.push(d);total+=d}
+ let left=Math.max(0,Math.min(1,t))*total;
+ for(let i=0;i<lengths.length;i++){const d=lengths[i];if(d>0&&(left<=d||i===lengths.length-1)){const a=path[i],b=path[i+1],u=Math.min(1,left/d);return {x:a[0]+(b[0]-a[0])*u,z:a[1]+(b[1]-a[1])*u,yaw:Math.atan2(b[0]-a[0],a[1]-b[1])}}left-=d}
+ return {x:path.at(-1)[0],z:path.at(-1)[1],yaw:0};
+}
+function beginBench105(kind='gang'){
+ const route=kind==='vida'?[...sili,...tirta.slice(1)]:kind==='timur'?routes102[2][2]:null;
  hide();resetInput();speed=0;pilot=false;
  if(!gl)slowCPU105=0;
- idle106=due105=0;bench105={start:0,last:0,frames:[],calls:0,tris:0,elapsed:0};
+ idle106=due105=0;bench105={start:0,last:0,frames:[],calls:0,tris:0,elapsed:0,route,label:route?(kind==='vida'?'Siliwangi–Tirta Utama':'Jalan sekolah timur'):'Gang rumah hijau'};
  $('#benchmark105').textContent='Hentikan uji · 0 / 60 dtk';
  $('#benchmark105').hidden=false;$('#benchmark105').onclick=()=>stopBench105(false)
 }
@@ -13,7 +22,7 @@ function stopBench105(report){
  const frames=b.frames.sort((a,b)=>b-a),n=frames.length,slow=Math.ceil(n/100);
  if(!n)return;
  const low=1000*slow/frames.slice(0,slow).reduce((a,b)=>a+b,0);
- result105=(n*1000/b.elapsed).toFixed(1)+' fps · 1% low '+low.toFixed(1)+' · '+(b.elapsed/n).toFixed(1)+' ms per frame · '+(gl?Math.round(b.calls/n)+' draw calls · '+Math.round(b.tris/n)+' segitiga':'Canvas')+' · '+W+'×'+H;
+ result105=b.label+' · '+(n*1000/b.elapsed).toFixed(1)+' fps · 1% low '+low.toFixed(1)+' · '+(b.elapsed/n).toFixed(1)+' ms per frame · '+(gl?Math.round(b.calls/n)+' draw calls · '+Math.round(b.tris/n)+' segitiga':'Canvas')+' · '+W+'×'+H;
  phone105(9)
 }
 function benchFrame105(now,dt){
@@ -22,7 +31,8 @@ function benchFrame105(now,dt){
  const d=now-b.last;b.last=now;b.elapsed+=d;dt=Math.min(.1,d*.001);
  const t=Math.min(1,b.elapsed/60000),z=-21+t*120;
  townTime+=dt;tickTraffic7(dt);
- const c={x:-.43+.2*sin(t*27),z,y:level(z,0)+1.62,yaw:PI-.47*cos(14*t),pitch:-.08,zoom:1};
+ const p=b.route?benchmarkPoint108(b.route,t):null;
+ const c=p?{...p,y:level(p.z,p.x)+1.62,pitch:-.08,zoom:1}:{x:-.43+.2*sin(t*27),z,y:level(z,0)+1.62,yaw:PI-.47*cos(14*t),pitch:-.08,zoom:1};
  draw(c,true);
  if(d>0){
   b.frames.push(d);
