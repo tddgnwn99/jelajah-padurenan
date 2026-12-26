@@ -53,6 +53,105 @@ function clipLine(e,r){
   const t=q/p;if(p<0)a=Math.max(a,t);else b=Math.min(b,t);if(a>=b)return null;
  }return [a,b]
 }
+// A source strip is a capsule in the collision query (distance to segment <=
+// half-width). Round endpoint fans fill only that existing corridor at bends,
+// intersections, and dead ends; no interpolation between unrelated nodes.
+// Resolve overlapping paint in XZ before triangulation, using the same stable
+// layer/class/width/edge ordering in every tile. Each cutter remains convex.
+function roadPaint(e){
+ const major=/^(primary|secondary|trunk|motorway)/.test(e.kind),layer=!!(e.flags&4),restricted=!!(e.flags&8);
+ return {rank:layer?4:restricted?1:major?3:2,color:layer?0xb49c79:restricted?0x94858b:major?0x515b5c:0x62696a,kind:restricted?4:1};
+}
+function areaRoad(p){if(p.length<3)return 0;const a=p[0];let s=0;for(let i=1;i<p.length-1;i++)s+=(p[i][0]-a[0])*(p[i+1][2]-a[2])-(p[i][2]-a[2])*(p[i+1][0]-a[0]);return s*.5}
+function tidyRoad(poly){
+ const q=[];for(const p of poly){const last=q[q.length-1];if(!last||Math.hypot(p[0]-last[0],p[2]-last[2])>1e-5)q.push(p)}
+ if(q.length>1&&Math.hypot(q[0][0]-q[q.length-1][0],q[0][2]-q[q.length-1][2])<=1e-5)q.pop();
+ return q.length>=3&&Math.abs(areaRoad(q))>1e-6?q:[];
+}
+function roadCutPlanes(p){
+ const sign=areaRoad(p)>0?1:-1;return p.map((a,i)=>{const b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[2]-a[2],n=Math.hypot(dx,dz)||1;return v=>sign*(dx*(v[2]-a[2])-dz*(v[0]-a[0]))/n});
+}
+function subtractRoad(poly,cutter,planes=roadCutPlanes(cutter)){
+ // Intersect and collect exclusive outside parts in successive cutter
+ // halfplanes. If the intersection has no area, keep the unsplit original.
+ let inside=poly;const outside=[];
+ for(const f of planes){const q=tidyRoad(clipPlane(inside,v=>-f(v)));if(q.length)outside.push(q);inside=tidyRoad(clipPlane(inside,f));if(!inside.length)return [poly]}
+ return outside;
+}
+function endpointDisc(x,z,w,angle=null){
+ // Inscribed, never larger than the edge's actual collision capsule. A
+ // semicircle when heading is known avoids overlapping its own strip.
+ const n=clamp(Math.ceil(Math.PI/Math.acos(clamp(1-.10/w,-1,1))),12,32);
+ if(angle===null)return Array.from({length:n},(_,i)=>{const t=i*Math.PI*2/n;return [x+Math.cos(t)*w,0,z+Math.sin(t)*w]});
+ const count=Math.ceil(n/2);return Array.from({length:count+1},(_,i)=>{const t=angle-Math.PI*.5+i*Math.PI/count;return [x+Math.cos(t)*w,0,z+Math.sin(t)*w]});
+}
+function roadSurface(network,rects,r,tx,tz,low){
+ const edgeSet=new Set(),parts=[],nodeEdges=new Map();
+ for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const q of network?.tiles?.get?.(key(tx+dx,tz+dz))||[])edgeSet.add(typeof q==='number'?network.edges[q]:q);
+ for(const e of edgeSet)if(e)for(const node of [e.a,e.b])if(Number.isSafeInteger(node)){if(!nodeEdges.has(node))nodeEdges.set(node,[]);nodeEdges.get(node).push(e)}
+ function straightContinuation(e,node,x,z,angle,w,paint){
+  // A cap at a straight, shared source node already covered by an equal
+  // painted continuation is redundant. Require exact source node identity,
+  // sufficient outgoing length/width, and near-collinear same-type surface.
+  const ux=Math.cos(angle),uz=Math.sin(angle);
+  for(const q of nodeEdges.get(node)||[]){
+   if(q===e||q.length<w||q.width*.5+1e-6<w)continue;
+   const qp=roadPaint(q);if(qp.kind!==paint.kind||qp.color!==paint.color)continue;
+   const atStart=q.a===node,dx=(atStart?q.dx:-q.dx)/q.length,dz=(atStart?q.dz:-q.dz)/q.length;
+   const X=atStart?q.ax:q.ax+q.dx,Z=atStart?q.az:q.az+q.dz;
+   // Only skip if the full inscribed semicircle fits inside the other strip.
+   if(Math.hypot(x-X,z-Z)<1e-5&&ux*dx+uz*dz>1-1e-9&&Math.abs(ux*dz-uz*dx)<1e-5)return true;
+  }return false;
+ }
+ function add(e,poly,paint,seq,role=0){for(const rect of rects){const p=tidyRoad(clipCircle(clipRect(poly,rect)));if(p.length)parts.push({p,b:polygonBBox(p),e,paint,seq,role})}}
+ for(const e of edgeSet){
+  if(!e||![e.ax,e.az,e.dx,e.dz,e.length,e.width].every(Number.isFinite)||e.length<.02||e.width<=0)continue;
+  const w=e.width*.5,part=clipLine(e,{x0:r.x0-w,z0:r.z0-w,x1:r.x1+w,z1:r.z1+w});if(!part)continue;
+  const paint=roadPaint(e),nx=-e.dz/e.length*w,nz=e.dx/e.length*w,[a,b]=part;
+  const pt=(x,z)=>[x,0,z],x=e.ax+e.dx*a,z=e.az+e.dz*a,X=e.ax+e.dx*b,Z=e.az+e.dz*b;
+  // Clip/resolve the long convex footprint first, before terrain sampling
+  // subdivides it. This keeps intersection candidates proportional to actual
+  // source edges rather than one cutter per rendering subsegment.
+  add(e,[pt(x+nx,z+nz),pt(X+nx,Z+nz),pt(X-nx,Z-nz),pt(x-nx,z-nz)],paint,0);
+  const heading=Math.atan2(e.dz,e.dx);
+  // For a real shared node, emit only the widest source cap below. A
+  // terminal or node without source identity uses its own semicircle.
+  function cap(x,z,angle,node,seq){if(!Number.isSafeInteger(node)&&x+w>=r.x0&&x-w<=r.x1&&z+w>=r.z0&&z-w<=r.z1)add(e,endpointDisc(x,z,w,angle),paint,seq,1)}
+  cap(e.ax,e.az,heading+Math.PI,e.a,-2);cap(e.ax+e.dx,e.az+e.dz,heading,e.b,-1);
+ }
+ // Shared source node: a single max-width disk is contained in that
+ // widest edge's own capsule. Strips take precedence over the same-class
+ // cap paint so only the uncovered junction/corner portions remain.
+ for(const [node,links] of nodeEdges){
+  const candidates=links.filter(e=>[e.ax,e.az,e.dx,e.dz,e.length,e.width].every(Number.isFinite)&&e.length>=.02&&e.width>0);
+  if(!candidates.length)continue;candidates.sort((a,b)=>b.width-a.width||roadPaint(b).rank-roadPaint(a).rank||((Number(a.id)||0)-(Number(b.id)||0)));
+  const e=candidates[0],atStart=e.a===node,x=atStart?e.ax:e.ax+e.dx,z=atStart?e.az:e.az+e.dz,w=e.width*.5,paint=roadPaint(e),heading=Math.atan2(e.dz,e.dx)+(atStart?Math.PI:0);
+  if(x+w<r.x0||x-w>r.x1||z+w<r.z0||z-w>r.z1)continue;
+  if(e.length>=w&&straightContinuation(e,node,x,z,heading,w,paint))continue;
+  add(e,endpointDisc(x,z,w,candidates.length===1?heading:null),paint,-1,1);
+ }
+ // Visual priority only. Unresolved layer warnings stay visible; this does
+ // not establish their elevations or permit travel across them.
+ parts.sort((a,b)=>b.paint.rank-a.paint.rank||a.role-b.role||b.e.width-a.e.width||((Number(a.e.id)||0)-(Number(b.e.id)||0))||String(a.e.way||'').localeCompare(String(b.e.way||''))||a.seq-b.seq);
+ const bins=new Map(),B=16,out=[],seen=new Set();let maxPieces=0;
+ const cells=(box,fn)=>{for(let i=Math.floor(box.x0/B);i<=Math.floor(box.x1/B);i++)for(let j=Math.floor(box.z0/B);j<=Math.floor(box.z1/B);j++)fn(key(i,j))};
+ for(const p of parts){
+  let pieces=[p.p];const cutters=[];seen.clear();
+  cells(p.b,k=>{for(const q of bins.get(k)||[])if(!seen.has(q)){seen.add(q);if(overlaps(q.b,p.b))cutters.push(q)}});
+  for(const q of cutters){if(!pieces.length)break;const next=[];for(const v of pieces){if(!overlaps(polygonBBox(v),q.b))next.push(v);else next.push(...subtractRoad(v,q.p,q.planes))}pieces=next}
+  maxPieces=Math.max(maxPieces,pieces.length);
+  for(const v of pieces){
+   const e=p.e,step=low?10:5,along=q=>((q[0]-e.ax)*e.dx+(q[2]-e.az)*e.dz)/e.length;let min=Infinity,max=-Infinity;
+   for(const q of v){const t=along(q);min=Math.min(min,t);max=Math.max(max,t)}
+   if(max-min<=step+1e-6){out.push({p:v,paint:p.paint,e});continue}
+   for(let j=Math.floor(min/step);j<=Math.floor(max/step);j++){const a=j*step,b=(j+1)*step,q=tidyRoad(clipPlane(clipPlane(v,t=>along(t)-a),t=>b-along(t)));if(q.length)out.push({p:q,paint:p.paint,e})}
+  }
+  // Store original primitive rather than fragmented remainder: earlier source
+  // primitives cover the same union and keep overlap queries compact.
+  p.planes=roadCutPlanes(p.p);cells(p.b,k=>{if(!bins.has(k))bins.set(k,[]);bins.get(k).push(p)});
+ }
+ return {pieces:out,primitives:parts.length,maxPieces};
+}
 function parsedOutside(p,mask=true,conflict=null){
  if(!p||!(p.tiles instanceof Map)||!p.stats||typeof p.colorAt!=='function')return null;
  const tiles=new Map(),withheld={buildings:0,trees:0};
@@ -182,23 +281,9 @@ function createFusionRenderer108(T,scene,fusion){
   return baseMesh(group,v.P,v.C,v.K,'fusion108-terrain')
  }
  function roads(group,rects,r,tx,tz,low){
-  const v=batch(),network=fusion.network,edgeSet=new Set();
-  // Width may extend into a neighboring tile whose centerline index is empty.
-  // Collect adjacent references, deduplicate, then clip strip to exact tile.
-  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const e of network?.tiles?.get?.(key(tx+dx,tz+dz))||[])edgeSet.add(typeof e==='number'?network.edges[e]:e);
-  for(const item of edgeSet){
-   const e=typeof item==='number'?network.edges[item]:item;
-   if(!e||![e.ax,e.az,e.dx,e.dz,e.length,e.width].every(Number.isFinite)||e.length<.02)continue;
-   const w=e.width*.5,part=clipLine(e,{x0:r.x0-w,z0:r.z0-w,x1:r.x1+w,z1:r.z1+w});if(!part)continue;
-   const nx=-e.dz/e.length*w,nz=e.dx/e.length*w,[a,b]=part;
-   const count=Math.max(1,Math.ceil((b-a)*e.length/(low?10:5)));
-   const col=e.flags&4?0xb49c79:e.flags&8?0x94858b:/^(primary|secondary|trunk|motorway)/.test(e.kind)?0x515b5c:0x62696a;
-   const pt=(x,z)=>[x,H(x,z)+.13,z];
-   for(let i=0;i<count;i++){const t=a+(b-a)*i/count,u=a+(b-a)*(i+1)/count,x=e.ax+e.dx*t,z=e.az+e.dz*t,X=e.ax+e.dx*u,Z=e.az+e.dz*u;
-    const poly=[pt(x+nx,z+nz),pt(X+nx,Z+nz),pt(X-nx,Z-nz),pt(x-nx,z-nz)];
-    if(!poly.every(p=>Number.isFinite(p[1])))continue;
-    for(const rect of rects){const p=clipCircle(clipRect(poly,rect));v.poly(p,col,e.flags&8?4:1)}
-   }
+  const v=batch(),surface=roadSurface(fusion.network,rects,r,tx,tz,low);
+  for(const q of surface.pieces){const p=q.p.map(a=>[a[0],H(a[0],a[2])+.13,a[2]]);
+   if(p.every(a=>Number.isFinite(a[1])))v.poly(p,q.paint.color,q.paint.kind);
   }
   return baseMesh(group,v.P,v.C,v.K,'fusion108-road');
  }
@@ -313,7 +398,7 @@ function createFusionRenderer108(T,scene,fusion){
  function dispose(){clearTiles();outer.visible=false;scene.remove(outer);if(!legacy){scene.fog=oldFog;groundMat.dispose()}if(env)env.dispose();if(infill)infill.dispose()}
  return {update,dispose,stats};
 }
-const api={createFusionRenderer108,clipRect108Fusion:clipRect,outsideRects108:outsideRects,outerPolys108:outerPolys,sourceOutside108:sourceOutside,parsedOutside108:parsedOutside,clipCircle108Fusion:clipCircle,terrainStyle108Fusion:terrainStyle,terrainColor108Fusion:terrainColor,legacyEnvironmentKind108:legacyEnvironmentKind};
+const api={createFusionRenderer108,clipRect108Fusion:clipRect,outsideRects108:outsideRects,outerPolys108:outerPolys,sourceOutside108:sourceOutside,parsedOutside108:parsedOutside,clipCircle108Fusion:clipCircle,terrainStyle108Fusion:terrainStyle,terrainColor108Fusion:terrainColor,legacyEnvironmentKind108:legacyEnvironmentKind,roadSurface108:roadSurface,roadArea108:areaRoad,subtractRoad108:subtractRoad,roadEndpoint108:endpointDisc};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 Object.assign(root,api);
 })(typeof globalThis!=='undefined'?globalThis:this);
