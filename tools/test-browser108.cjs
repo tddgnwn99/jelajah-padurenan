@@ -4,7 +4,7 @@ const {chromium}=require('/tmp/padurenan-qa/node_modules/playwright-core');
 const A=require('../docs/preview108.js');
 const dir=path.join(__dirname,'../docs/data108');
 const read=p=>JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir,p))));
-const g=A.parse(read('network.json.gz'));A.setTerrain(read('terrain.json.gz'));
+const g=A.parse(read('network.json.gz'));A.setTerrain(read('terrain.json.gz'));const E=require('../docs/environment108.js');const e=E.parseEnvironment108(read('environment.json.gz'));assert.equal(e.stats.validBuildings,63010);assert.equal(e.stats.conflictingCenterline,20);assert.equal(e.stats.invalidBuildings,0);console.log('Actual environment parser',e.stats.validBuildings,'buildings',e.stats.tiles,'tiles');
 let missing=0;
 for(let x=-5000;x<=5000;x+=125)for(let z=-5000;z<=5000;z+=125)if(Math.hypot(x,z)<=5000&&A.sampleDSM(x,z)===null)missing++;
 assert.equal(missing,0);
@@ -33,7 +33,7 @@ console.log('Grid radius complete; Vida max sample-to-sample axis gradient',maxV
    await page.waitForURL('**/preview108.html',{timeout:30000});
    await page.waitForFunction(()=>typeof window.__roadTest108==='function'&&document.getElementById('loader').hidden,{timeout:60000});
    const state=()=>page.evaluate(()=>window.__roadTest108());
-   const initial=await state();assert.equal(initial.useDSM,true);assert.equal(initial.edges,76590);assert.ok(initial.installed<=9&&!(initial.flags&12));assert.ok(Number.isFinite(initial.ground));
+   const initial=await state();assert.equal(initial.useDSM,true);assert.equal(initial.edges,76590);assert.equal(initial.sourceBuildings,63010);assert.equal(initial.conflicts,20);assert.equal(initial.vehicle.source,'stylo8.glb.gz');assert.ok(initial.rider);assert.ok(initial.installed<=9&&!(initial.flags&12));assert.ok(Number.isFinite(initial.ground));
    if(hasTouch){
     const client=await context.newCDPSession(page),b=await page.locator('[data-control="gas"]').boundingBox();
     await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:Math.floor(b.x+b.width/2),y:Math.floor(b.y+b.height/2)}]});
@@ -51,17 +51,21 @@ console.log('Grid radius complete; Vida max sample-to-sample axis gradient',maxV
    await page.locator('#pangkalan').click();let pang=await state();assert.ok(['568859492','264713255','568053428','1288215971','1288215972'].includes(pang.way));
    assert.ok(Math.hypot(pang.p.x,pang.p.z)>500&&pang.disposedTiles>vida.disposedTiles&&pang.installed<=9);
    await page.screenshot({path:'_qa/'+name+'-pangkalan.png'});
+   assert.equal(pang.illustrative,true);await page.locator('#infillToggle').click();const pangSource=await state();assert.equal(pangSource.illustrative,false);assert.equal(pangSource.infillStats,null);await page.screenshot({path:'_qa/'+name+'-pangkalan-osm-only.png'});await page.locator('#infillToggle').click();
+   await page.locator('#dense').click();let dense=await state();assert.equal(dense.way,'476405533');assert.ok(dense.environmentMeshes>0&&dense.detailMeshes>0&&dense.installed<=9);assert.equal(dense.environmentStats.droppedBuildings,0);await page.screenshot({path:'_qa/'+name+'-mirah-4.png'});
+   await page.locator('#hudToggle').click();await page.screenshot({path:'_qa/'+name+'-mirah-4-view.png'});await page.locator('#hudToggle').click();
    // Jump to a different outer road via real map click; spatial index must dispose old tiles.
    const box=await page.locator('#map').boundingBox();
    await page.mouse.click(box.x+box.width*.78,box.y+box.height*.69);
    let far=await state();assert.ok(Math.hypot(far.p.x,far.p.z)>1800&&Math.hypot(far.p.x,far.p.z)<=5000+.2);
-   assert.ok(far.installed<=9&&far.disposedTiles>pang.disposedTiles&&!(far.flags&12)&&Number.isFinite(far.ground));
+   assert.ok(far.installed<=9&&far.disposedTiles>dense.disposedTiles&&!(far.flags&12)&&Number.isFinite(far.ground));
    await page.screenshot({path:'_qa/'+name+'-outer.png'});
    await page.getByRole('link',{name:'Dunia V10.7',exact:false}).click();
    await page.waitForURL('**/index.html',{timeout:30000});await page.locator('#startGame').waitFor({state:'visible'});
-   result.push({name,initial,after,vida,pang,far,errors:faults});
+   if(!hasTouch){await page.locator('#startGame').click();await page.waitForFunction(()=>document.getElementById('home').hidden&&document.getElementById('loading').hidden,{},{timeout:120000});await page.screenshot({path:'_qa/desktop-original-core.png'});}
+   result.push({name,initial,after,vida,pang,pangSource,dense,far,errors:faults});
    assert.deepEqual(faults,[],'Browser/network faults');await context.close();
   }
  }finally{fs.writeFileSync('_qa/result.json',JSON.stringify(result,null,2));await browser.close()}
- console.log('Actual desktop and mobile viewport road-check passed (NOT physical phone performance)');
+ console.log('Actual desktop and mobile viewport environment road-check passed (NOT physical phone performance)');
 })().catch(e=>{console.error(e);process.exitCode=1});
