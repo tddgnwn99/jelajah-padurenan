@@ -225,15 +225,133 @@ function legacyEnvironmentKind(r,g,b,ny,nearStyle){
  if(b>r*1.13&&g>r*1.1)return 2;
  return Number.isFinite(ny)&&ny>.55?7:11;
 }
+// Fusion-specific cosmetic shader: keep the original V10.7 material and all
+// weather uniforms intact. Only tile surface clones use these new pigment
+// kinds and a small data-derived ambient-contact texture. Actual OSM/DSM
+// geometry, heights, travel widths, legacy core and navigation are untouched.
+const AO_STEP=2;
+function fusionSurfaceShader(original){
+ if(typeof original!=='string'||!original.includes('uniform vec3 mist,tint;')||!original.includes('vec3 paint=col;')||!original.includes('if(abs(kind-11.)<.2){'))return null;
+ const variants=`if(abs(kind-17.)<.2){
+  // Organic ground. Atlas luminance only avoids imprinting brown/yellow
+  // concrete texture hues on green surfaces; two scales reduce repetition.
+  float tex0=dot(art(world.xz*.143,vec2(0.,1.)),vec3(.2126,.7152,.0722))-.5;
+  float tex1=dot(art(world.xz*mat2(.857,-.516,.516,.857)*.347,vec2(0.,0.)),vec3(.2126,.7152,.0722))-.5;
+  float patch=rng(world.xz*.031+vec2(.21,.72));
+  paint=col*vec3(.97,1.018,1.01)*(1.+detailFactor*(.26*tex0+.21*tex1+.12*patch));
+  l+=detailFactor*(.11*grit+.08*wash);
+ }else if(abs(kind-18.)<.2){
+  // Source road surface: subtle asphalt-like grain, not the strongly
+  // repetitive long cracks of the small authored lane material.
+  float a0=dot(art(world.xz*.227,vec2(0.,1.)),vec3(.2126,.7152,.0722))-.5;
+  float a1=dot(art(world.xz*mat2(.731,-.682,.682,.731)*.391,vec2(0.,1.)),vec3(.2126,.7152,.0722))-.5;
+  paint=col*(1.+detailFactor*(.15*a0+.11*a1));
+  l+=detailFactor*(.055*grit+.065*wash);
+ }else if(abs(kind-19.)<.2){
+  float p0=dot(art(world.xz*.185,vec2(0.,1.)),vec3(.2126,.7152,.0722))-.5;
+  paint=col*(1.+.27*p0*detailFactor);
+  l+=detailFactor*(.10*grit+.10*wash);
+ }else if(abs(kind-11.)<.2){`;
+ return original.replace('uniform vec3 mist,tint;','uniform vec3 mist,tint;\nuniform sampler2D fusionAOMap; uniform vec2 fusionTileOrigin; uniform float fusionAOStep,fusionAOSize;')
+ .replace('vec3 paint=col;','vec3 paint=col;\n // Source contact shade replaces the stale authored-only shade atlas here.\n shade=texture2D(fusionAOMap,((world.xz-fusionTileOrigin)/fusionAOStep+vec2(1.))/fusionAOSize).r*.88;')
+ .replace('if(abs(kind-11.)<.2){',variants)
+ .replace('if(wetness9>.01&&(abs(kind-1.)<.2||abs(kind-4.)<.2||abs(kind-3.)<.2)){','if(wetness9>.01&&(abs(kind-1.)<.2||abs(kind-4.)<.2||abs(kind-3.)<.2||abs(kind-18.)<.2||abs(kind-19.)<.2)){');
+}
+function contactDistance(p,x,z){
+ let inside=false,min=Infinity;
+ for(let i=0,j=p.length-1;i<p.length;j=i++){
+  const a=p[j],b=p[i],dx=b[0]-a[0],dz=b[1]-a[1],d=dx*dx+dz*dz,u=d?clamp(((x-a[0])*dx+(z-a[1])*dz)/d,0,1):0;
+  min=Math.min(min,(x-a[0]-u*dx)**2+(z-a[1]-u*dz)**2);
+  if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+ }
+ return inside?0:Math.sqrt(min);
+}
+function contactMap108(env,tx,tz,step=AO_STEP){
+ const size=SIZE/step+2;
+ // Samples are fixed on the world-space 2m lattice. A one-texel halo gives
+ // identical bilinear values along adjoining tile boundaries. Soft ambient
+ // grounding is an illustration from actual source footprints/tree points,
+ // not a surveyed light study, roof outline, or new obstacle geometry.
+ const x0=tx*SIZE,z0=tz*SIZE,shade=new Uint8Array(size*size),seenB=new Set(),seenT=new Set();
+ let buildings=0,trees=0;
+ function stamp(bounds,distance,r,strength){
+  if(bounds[2]+r<x0-step||bounds[0]-r>x0+SIZE+step||bounds[3]+r<z0-step||bounds[1]-r>z0+SIZE+step)return false;
+  const xa=clamp(Math.floor((bounds[0]-r-x0)/step+.5),0,size-1),xb=clamp(Math.ceil((bounds[2]+r-x0)/step+.5),0,size-1),za=clamp(Math.floor((bounds[1]-r-z0)/step+.5),0,size-1),zb=clamp(Math.ceil((bounds[3]+r-z0)/step+.5),0,size-1);
+  for(let j=za;j<=zb;j++)for(let i=xa;i<=xb;i++){
+   const x=x0+(i-.5)*step,z=z0+(j-.5)*step,d=distance(x,z);if(d>=r)continue;
+   const t=1-clamp(d/r,0,1),a=Math.round(255*strength*t*t*(3-2*t)),k=j*size+i;
+   if(a>shade[k])shade[k]=a;
+  }return true;
+ }
+ function building(b){
+  if(!b||seenB.has(b.id)||b.flags&8||!Array.isArray(b.p)||b.p.length<3||!b.b?.every(Number.isFinite))return;seenB.add(b.id);
+  const r=clamp(1.3+Math.sqrt(Math.max(1,Number(b.h)||3))*.55,2.2,4.8);
+  if(stamp(b.b,(x,z)=>contactDistance(b.p,x,z),r,.76))buildings++;
+ }
+ // Environment owns each building by centroid. The adjacent two-tile ring
+ // covers normal source footprints, and a small explicit long-footprint list
+ // covers industrial outliers whose ownership falls beyond that local ring.
+ for(const b of env?.fusionContactWide||[])building(b);
+ for(let i=tx-2;i<=tx+2;i++)for(let j=tz-2;j<=tz+2;j++){
+  const tile=env?.tiles?.get(key(i,j));if(!tile)continue;
+  for(const b of tile.buildings||[])building(b);
+  for(const t of tile.trees||[]){if(!t||seenT.has(t.id)||!Number.isFinite(t.x+t.z))continue;seenT.add(t.id);
+   if(stamp([t.x,t.z,t.x,t.z],(x,z)=>Math.hypot(x-t.x,z-t.z),3.8,.57))trees++;
+  }
+ }
+ const pixels=new Uint8Array(shade.length*4);let shadedPixels=0;
+ for(let k=0;k<shade.length;k++){const v=shade[k];if(v)shadedPixels++;pixels[k*4]=pixels[k*4+1]=pixels[k*4+2]=v;pixels[k*4+3]=255}
+ return {pixels,width:size,height:size,buildings,trees,shadedPixels};
+}
+// Optional inferred foliage is already rendered as a cosmetic mesh. Derive
+// temporary contact centres from its *visible canopy vertices*, not a second
+// set of guessed tree locations. Its global placement grid is 9.5m, and each
+// symbol crown fits inside its own cell. Source-only pixels are restored when
+// near-detail is rebuilt or toggled off; there is no factual shadow claim.
+function inferredContacts108(group){
+ const cells=new Map();
+ for(const child of group.children||[]){
+  if(child.name!=='inferred-scenic-decorations')continue;
+  const p=child.geometry?.getAttribute('position'),c=child.geometry?.getAttribute('color');if(!p||!c)continue;
+  for(let i=0;i<p.count;i++){
+   if(legacyEnvironmentKind(srgb(c.getX(i)),srgb(c.getY(i)),srgb(c.getZ(i)),0,true)!==6)continue;
+   const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(!Number.isFinite(x+y+z))continue;
+   const k=key(Math.floor(x/9.5),Math.floor(z/9.5));let q=cells.get(k);
+   if(!q){q={x0:x,x1:x,z0:z,z1:z,y0:y,y1:y,n:0};cells.set(k,q)}
+   q.x0=Math.min(q.x0,x);q.x1=Math.max(q.x1,x);q.z0=Math.min(q.z0,z);q.z1=Math.max(q.z1,z);q.y0=Math.min(q.y0,y);q.y1=Math.max(q.y1,y);q.n++;
+  }
+ }
+ const out=[];
+ for(const q of cells.values()){
+  // Ignore flat green insets or fragmentary decoration; a visible crown must
+  // have a vertical extent and enough green faces. Existing infill cap is 80.
+  if(q.n<18||q.y1-q.y0<.7||Math.max(q.x1-q.x0,q.z1-q.z0)<.8)continue;
+  out.push({x:(q.x0+q.x1)*.5,z:(q.z0+q.z1)*.5,r:clamp(Math.max(q.x1-q.x0,q.z1-q.z0)*.5+1.7,2.4,3.8)});
+  if(out.length>=80)break;
+ }return out;
+}
+function stampInferred108(pixels,size,step,tx,tz,points){
+ const x0=tx*SIZE,z0=tz*SIZE;let stamps=0,changed=0;
+ for(const p of points){const {x,z}=p,r=Math.max(p.r,step*.95);
+  if(x+r<x0-step||x-r>x0+SIZE+step||z+r<z0-step||z-r>z0+SIZE+step)continue;
+  const a=clamp(Math.floor((x-r-x0)/step+.5),0,size-1),b=clamp(Math.ceil((x+r-x0)/step+.5),0,size-1),c=clamp(Math.floor((z-r-z0)/step+.5),0,size-1),d=clamp(Math.ceil((z+r-z0)/step+.5),0,size-1);
+  let visible=false;for(let j=c;j<=d;j++)for(let i=a;i<=b;i++){
+   const dist=Math.hypot(x0+(i-.5)*step-x,z0+(j-.5)*step-z);if(dist>=r)continue;
+   const u=1-dist/r,value=Math.round(255*.48*u*u*(3-2*u)),k=(j*size+i)*4;
+   if(value>pixels[k]){pixels[k]=pixels[k+1]=pixels[k+2]=value;changed++;visible=true}
+  }if(visible)stamps++;
+ }return {stamps,changed};
+}
 function createFusionRenderer108(T,scene,fusion){
  const outer=new T.Group();outer.name='fusion108-outer-world';scene.add(outer);
  const installed=new Map(),everywhere=fusion.sourceEverywhere===true,mask=!everywhere,legacy=fusion.legacyMaterial||null,groundMat=legacy||new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1,flatShading:true});
  // No standalone lights/fog in shared legacy shader mode.
+ const originalSurfaceShader=legacy?fusionSurfaceShader(legacy.fragmentShader):null;
  const oldFog=scene.fog;
  let hemi=null,sun=null;
  if(!legacy){hemi=new T.HemisphereLight(0xe9f4ee,0x78896d,1.65);sun=new T.DirectionalLight(0xffeed7,1.65);sun.position.set(-70,120,-40);outer.add(hemi,sun)}
  outer.visible=false;
- const stats={activeTiles:0,createdTiles:0,disposedTiles:0,terrainVertices:0,roadVertices:0,environmentVertices:0,nearVertices:0,nearBuildings:0,inferredHouses:0,withheldCoreBuildings:0,withheldCoreTrees:0,pendingTiles:0,pendingDetails:0,sourceEverywhere:everywhere,mode:legacy?'legacy-pigment':'standard-fallback'};
+ const stats={activeTiles:0,createdTiles:0,disposedTiles:0,terrainVertices:0,roadVertices:0,environmentVertices:0,nearVertices:0,nearBuildings:0,inferredHouses:0,withheldCoreBuildings:0,withheldCoreTrees:0,pendingTiles:0,pendingDetails:0,contactTiles:0,contactPixels:0,contactBuildings:0,contactTrees:0,inferredContactTrees:0,sourceEverywhere:everywhere,mode:legacy?'legacy-pigment':'standard-fallback'};
  let env=null,infill=null,dataRef=null,conflictRef=null,conflictVersion=null,stamp='',near=null,lastNear=null,pending=[],nearPending=[];
  const H=(x,z)=>fusion.height(x,z,fusion.legacyLevel);
  const roadClear=(x,z,r)=>(everywhere||coreDistance(x,z)>r+.05)&&!(typeof fusion.retainedLandmarkConflict==='function'&&fusion.retainedLandmarkConflict({type:'infill',x,z,radius:r})===true)&&typeof fusion.roadClear==='function'&&fusion.roadClear(x,z,r)===true;
@@ -247,17 +365,26 @@ function createFusionRenderer108(T,scene,fusion){
   const conflict=typeof fusion.retainedLandmarkConflict==='function'?fusion.retainedLandmarkConflict.bind(fusion):null,ready=parsedOutside(source,mask,conflict),filtered=ready||sourceOutside(raw,mask,conflict);if(!filtered)return;
   stats.withheldCoreBuildings=mask?filtered.withheld.buildings:0;stats.withheldCoreTrees=mask?filtered.withheld.trees:0;stats.withheldLandmarkBuildings=everywhere?filtered.withheld.buildings:0;stats.withheldLandmarkTrees=everywhere?filtered.withheld.trees:0;
   env=root.createEnvironment108(T,ready?ready.parsed:filtered.raw,H);
+  if(originalSurfaceShader){env.fusionContactWide=[];for(const q of env.tiles.values())for(const b of q.buildings||[])if(b.b&&(b.b[2]-b.b[0]>SIZE||b.b[3]-b.b[1]>SIZE))env.fusionContactWide.push(b)}
   if(typeof root.createInfill108==='function'&&typeof fusion.roadClear==='function'&&typeof fusion.nearestRoad==='function')infill=root.createInfill108(T,env,H,roadClear,nearestRoad);
  }
- function disposeGroup(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose()});outer.remove(g)}
- function clearNear(){if(near){disposeGroup(near);near=null;lastNear=null}nearPending=[];stats.pendingDetails=0;stats.nearVertices=0;stats.nearBuildings=0;stats.inferredHouses=0}
- function clearTiles(){clearNear();for(const o of installed.values()){disposeGroup(o.group);stats.disposedTiles++}installed.clear();pending=[];stats.pendingTiles=0;stats.activeTiles=0;stats.terrainVertices=stats.roadVertices=stats.environmentVertices=0;stamp=''}
+ function disposeGroup(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose()});if(g.userData?.fusionSurface){g.userData.fusionSurface.material.dispose();g.userData.fusionSurface.texture.dispose();g.userData.fusionSurface=null}outer.remove(g)}
+ function restoreInferredContacts(){for(const o of installed.values()){const a=o.group.userData?.fusionSurface;if(a?.sourcePixels){a.texture.image.data.set(a.sourcePixels);a.texture.needsUpdate=true;a.sourcePixels=null}}stats.inferredContactTrees=0}
+ function addInferredContacts(group){const points=inferredContacts108(group);if(!points.length)return;let stamps=0;
+  for(const o of installed.values()){const a=o.group.userData?.fusionSurface;if(!a)continue;const texture=a.texture,data=texture.image.data,step=a.step,size=a.size;
+   if(!points.some(p=>{const r=Math.max(p.r,step*.95);return p.x+r>=o.tx*SIZE-step&&p.x-r<=(o.tx+1)*SIZE+step&&p.z+r>=o.tz*SIZE-step&&p.z-r<=(o.tz+1)*SIZE+step}))continue;
+   const before=a.sourcePixels||new Uint8Array(data),q=stampInferred108(data,size,step,o.tx,o.tz,points);
+   if(q.changed){a.sourcePixels=before;texture.needsUpdate=true;stamps+=q.stamps}
+  }stats.inferredContactTrees=points.length;return stamps;
+ }
+ function clearNear(){restoreInferredContacts();if(near){disposeGroup(near);near=null;lastNear=null}nearPending=[];stats.pendingDetails=0;stats.nearVertices=0;stats.nearBuildings=0;stats.inferredHouses=0}
+ function clearTiles(){clearNear();for(const o of installed.values()){disposeGroup(o.group);stats.disposedTiles++}installed.clear();pending=[];stats.pendingTiles=0;stats.activeTiles=0;stats.terrainVertices=stats.roadVertices=stats.environmentVertices=stats.contactTiles=stats.contactPixels=stats.contactBuildings=stats.contactTrees=0;stamp=''}
  function baseMesh(group,pos,colors,kinds,name){
   if(!pos.length)return 0;
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   if(legacy){const data=new Uint8Array(pos.length/3*4);for(let i=0,j=0;i<colors.length;i+=3,j+=4){data[j]=colors[i];data[j+1]=colors[i+1];data[j+2]=colors[i+2];data[j+3]=kinds[i/3]};g.setAttribute('pigment',new T.Uint8BufferAttribute(data,4,true))}
   else{const c=[];for(let i=0;i<colors.length;i+=3){const a=new T.Color((colors[i]<<16)|(colors[i+1]<<8)|colors[i+2]);c.push(a.r,a.g,a.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals()}
-  const mesh=new T.Mesh(g,groundMat);mesh.name=name;group.add(mesh);return pos.length/3;
+  const mesh=new T.Mesh(g,group.userData?.fusionSurface?.material||groundMat);mesh.name=name;group.add(mesh);return pos.length/3;
  }
  function batch(){
   const P=[],C=[],K=[];
@@ -274,7 +401,7 @@ function createFusionRenderer108(T,scene,fusion){
   for(const r of rects)for(let x=r.x0;x<r.x1-EPS;x+=step)for(let z=r.z0;z<r.z1-EPS;z+=step){
    const X=Math.min(r.x1,x+step),Z=Math.min(r.z1,z+step),cx=(x+X)*.5,cz=(z+Z)*.5;
    if(Math.hypot(clamp(0,x,X),clamp(0,z,Z))>RADIUS)continue;
-   const style=terrainStyle(env?.colorAt(cx,cz)),kind=style[1];
+   const style=terrainStyle(env?.colorAt(cx,cz)),kind=group.userData?.fusionSurface?(style[1]===0?17:style[1]===4?19:style[1]):style[1];
    const shape=clipCircle([pt(x,z),pt(X,z),pt(X,Z),pt(x,Z)]);
    if(shape.every(p=>Number.isFinite(p[1])))v.poly(shape,p=>terrainColor(style,p[0],p[2]),kind);
   }
@@ -283,7 +410,8 @@ function createFusionRenderer108(T,scene,fusion){
  function roads(group,rects,r,tx,tz,low){
   const v=batch(),surface=roadSurface(fusion.network,rects,r,tx,tz,low);
   for(const q of surface.pieces){const p=q.p.map(a=>[a[0],H(a[0],a[2])+.13,a[2]]);
-   if(p.every(a=>Number.isFinite(a[1])))v.poly(p,q.paint.color,q.paint.kind);
+   const kind=group.userData?.fusionSurface?(q.paint.kind===4?19:18):q.paint.kind;
+   if(p.every(a=>Number.isFinite(a[1])))v.poly(p,q.paint.color,kind);
   }
   return baseMesh(group,v.P,v.C,v.K,'fusion108-road');
  }
@@ -322,11 +450,22 @@ function createFusionRenderer108(T,scene,fusion){
    }
   }return count;
  }
+ function installSurface(group,tx,tz,low){
+  if(!originalSurfaceShader||typeof legacy.clone!=='function'||typeof T.DataTexture!=='function')return;
+  const map=contactMap108(env,tx,tz,low?4:AO_STEP),texture=new T.DataTexture(map.pixels,map.width,map.height,T.RGBAFormat,T.UnsignedByteType);
+  texture.minFilter=T.LinearFilter;texture.magFilter=T.LinearFilter;texture.generateMipmaps=false;
+  texture.wrapS=texture.wrapT=T.ClampToEdgeWrapping;texture.needsUpdate=true;
+  const material=legacy.clone();material.name='fusion108-contact-surface';material.fragmentShader=originalSurfaceShader;
+  // Uniform objects (not merely values) stay shared with the original dynamic
+  // clock/weather/sun pipeline. Only tile-local texture/origin are new.
+  material.uniforms={...legacy.uniforms,fusionAOMap:{value:texture},fusionTileOrigin:{value:new T.Vector2(tx*SIZE,tz*SIZE)},fusionAOStep:{value:low?4:AO_STEP},fusionAOSize:{value:map.width}};
+  material.needsUpdate=true;group.userData=group.userData||{};group.userData.fusionSurface={material,texture,step:low?4:AO_STEP,size:map.width,sourcePixels:null,buildings:map.buildings,trees:map.trees,shadedPixels:map.shadedPixels};
+ }
  function install(tx,tz,low){
   const id=key(tx,tz);if(installed.has(id))return;
   const r={x0:tx*SIZE,z0:tz*SIZE,x1:(tx+1)*SIZE,z1:(tz+1)*SIZE},rects=everywhere?[r]:outsideRects(r);
   if(!rects.length||Math.hypot(clamp(0,r.x0,r.x1),clamp(0,r.z0,r.z1))>RADIUS)return;
-  const group=new T.Group();group.name='fusion108:'+id;
+  const group=new T.Group();group.name='fusion108:'+id;installSurface(group,tx,tz,low);
   const terr=terrain(group,rects,low),road=roads(group,rects,r,tx,tz,low);
   outer.add(group);installed.set(id,{group,tx,tz,terr,road,objectsN:0,objectsReady:!env});stats.createdTiles++;
  }
@@ -346,7 +485,7 @@ function createFusionRenderer108(T,scene,fusion){
   if(nearPending.length){const task=nearPending.shift(),g=new T.Group();
    if(task.tile){const o=task.tile,d=env.addNearDetail(g,o.tx,o.tz,lastNear.x,lastNear.z,roadClear);stats.nearBuildings+=d.buildings||0}
    else{const q=infill.add(g,lastNear.x,lastNear.z);stats.inferredHouses=q.houses||0}
-   stats.nearVertices+=adaptGroup(g,true);if(g.children.length)near.add(g);
+   stats.nearVertices+=adaptGroup(g,true);if(task.infill)addInferredContacts(g);if(g.children.length)near.add(g);
   }
   stats.pendingDetails=nearPending.length;
  }
@@ -389,8 +528,8 @@ function createFusionRenderer108(T,scene,fusion){
   // Install nearest tile first; one bounded tile build per main render frame.
   // Caller may mark frame dirty while stats.pendingTiles>0 for idle loading.
   if(pending.length){const p=pending.shift();if(p.type==='ground')install(p.i,p.j,low);else installEnv(p.i,p.j)}
-  stats.activeTiles=installed.size;stats.pendingTiles=pending.length;stats.terrainVertices=0;stats.roadVertices=0;stats.environmentVertices=0;
-  for(const o of installed.values()){stats.terrainVertices+=o.terr;stats.roadVertices+=o.road;stats.environmentVertices+=o.objectsN}
+  stats.activeTiles=installed.size;stats.pendingTiles=pending.length;stats.terrainVertices=0;stats.roadVertices=0;stats.environmentVertices=0;stats.contactTiles=0;stats.contactPixels=0;stats.contactBuildings=0;stats.contactTrees=0;
+  for(const o of installed.values()){stats.terrainVertices+=o.terr;stats.roadVertices+=o.road;stats.environmentVertices+=o.objectsN;const a=o.group.userData?.fusionSurface;if(a){stats.contactTiles++;stats.contactPixels+=a.shadedPixels;stats.contactBuildings+=a.buildings;stats.contactTrees+=a.trees}}
   if(pending.length)return stats;
   updateNear(Number.isFinite(L.player?.x)?L.player.x:x,Number.isFinite(L.player?.z)?L.player.z:z,low);
   return stats;
@@ -398,7 +537,7 @@ function createFusionRenderer108(T,scene,fusion){
  function dispose(){clearTiles();outer.visible=false;scene.remove(outer);if(!legacy){scene.fog=oldFog;groundMat.dispose()}if(env)env.dispose();if(infill)infill.dispose()}
  return {update,dispose,stats};
 }
-const api={createFusionRenderer108,clipRect108Fusion:clipRect,outsideRects108:outsideRects,outerPolys108:outerPolys,sourceOutside108:sourceOutside,parsedOutside108:parsedOutside,clipCircle108Fusion:clipCircle,terrainStyle108Fusion:terrainStyle,terrainColor108Fusion:terrainColor,legacyEnvironmentKind108:legacyEnvironmentKind,roadSurface108:roadSurface,roadArea108:areaRoad,subtractRoad108:subtractRoad,roadEndpoint108:endpointDisc};
+const api={createFusionRenderer108,clipRect108Fusion:clipRect,outsideRects108:outsideRects,outerPolys108:outerPolys,sourceOutside108:sourceOutside,parsedOutside108:parsedOutside,clipCircle108Fusion:clipCircle,terrainStyle108Fusion:terrainStyle,terrainColor108Fusion:terrainColor,legacyEnvironmentKind108:legacyEnvironmentKind,roadSurface108:roadSurface,roadArea108:areaRoad,subtractRoad108:subtractRoad,roadEndpoint108:endpointDisc,fusionSurfaceShader108:fusionSurfaceShader,contactMap108,inferredContacts108,stampInferred108};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 Object.assign(root,api);
 })(typeof globalThis!=='undefined'?globalThis:this);
