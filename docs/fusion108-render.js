@@ -237,8 +237,8 @@ function fusionSurfaceShader(original){
   // concrete texture hues on green surfaces; two scales reduce repetition.
   float tex0=dot(art(world.xz*.143,vec2(0.,1.)),vec3(.2126,.7152,.0722))-.5;
   float tex1=dot(art(world.xz*mat2(.857,-.516,.516,.857)*.347,vec2(0.,0.)),vec3(.2126,.7152,.0722))-.5;
-  float patch=rng(world.xz*.031+vec2(.21,.72));
-  paint=col*vec3(.97,1.018,1.01)*(1.+detailFactor*(.26*tex0+.21*tex1+.12*patch));
+  float soilVariation108=rng(world.xz*.031+vec2(.21,.72));
+  paint=col*vec3(.97,1.018,1.01)*(1.+detailFactor*(.26*tex0+.21*tex1+.12*soilVariation108));
   l+=detailFactor*(.11*grit+.08*wash);
  }else if(abs(kind-18.)<.2){
   // Source road surface: subtle asphalt-like grain, not the strongly
@@ -252,10 +252,13 @@ function fusionSurfaceShader(original){
   paint=col*(1.+.27*p0*detailFactor);
   l+=detailFactor*(.10*grit+.10*wash);
  }else if(abs(kind-11.)<.2){`;
- return original.replace('uniform vec3 mist,tint;','uniform vec3 mist,tint;\nuniform sampler2D fusionAOMap; uniform vec2 fusionTileOrigin; uniform float fusionAOStep,fusionAOSize;')
+ const enhanced=original.replace('uniform vec3 mist,tint;','uniform vec3 mist,tint;\nuniform sampler2D fusionAOMap; uniform vec2 fusionTileOrigin; uniform float fusionAOStep,fusionAOSize;')
  .replace('vec3 paint=col;','vec3 paint=col;\n // Source contact shade replaces the stale authored-only shade atlas here.\n shade=texture2D(fusionAOMap,((world.xz-fusionTileOrigin)/fusionAOStep+vec2(1.))/fusionAOSize).r*.88;')
  .replace('if(abs(kind-11.)<.2){',variants)
  .replace('if(wetness9>.01&&(abs(kind-1.)<.2||abs(kind-4.)<.2||abs(kind-3.)<.2)){','if(wetness9>.01&&(abs(kind-1.)<.2||abs(kind-4.)<.2||abs(kind-3.)<.2||abs(kind-18.)<.2||abs(kind-19.)<.2)){');
+ // GLSL ES 3.00 reserves patch and sample even if not implemented. Reject
+ // any accidental declaration before a streamed tile can use this shader.
+ return /\b(?:float|int|bool|vec[234])\s+(?:patch|sample)\b/.test(enhanced)?null:enhanced;
 }
 function contactDistance(p,x,z){
  let inside=false,min=Infinity;
@@ -347,11 +350,12 @@ function createFusionRenderer108(T,scene,fusion){
  const installed=new Map(),everywhere=fusion.sourceEverywhere===true,mask=!everywhere,legacy=fusion.legacyMaterial||null,groundMat=legacy||new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1,flatShading:true});
  // No standalone lights/fog in shared legacy shader mode.
  const originalSurfaceShader=legacy?fusionSurfaceShader(legacy.fragmentShader):null;
+ let surfaceFailed=false,surfaceFailureReason='',surfaceProbeDone=false;
  const oldFog=scene.fog;
  let hemi=null,sun=null;
  if(!legacy){hemi=new T.HemisphereLight(0xe9f4ee,0x78896d,1.65);sun=new T.DirectionalLight(0xffeed7,1.65);sun.position.set(-70,120,-40);outer.add(hemi,sun)}
  outer.visible=false;
- const stats={activeTiles:0,createdTiles:0,disposedTiles:0,terrainVertices:0,roadVertices:0,environmentVertices:0,nearVertices:0,nearBuildings:0,inferredHouses:0,withheldCoreBuildings:0,withheldCoreTrees:0,pendingTiles:0,pendingDetails:0,contactTiles:0,contactPixels:0,contactBuildings:0,contactTrees:0,inferredContactTrees:0,sourceEverywhere:everywhere,mode:legacy?'legacy-pigment':'standard-fallback'};
+ const stats={activeTiles:0,createdTiles:0,disposedTiles:0,terrainVertices:0,roadVertices:0,environmentVertices:0,nearVertices:0,nearBuildings:0,inferredHouses:0,withheldCoreBuildings:0,withheldCoreTrees:0,pendingTiles:0,pendingDetails:0,contactTiles:0,contactPixels:0,contactBuildings:0,contactTrees:0,inferredContactTrees:0,mlActiveBuildings:0,surfaceFallback:false,surfaceFallbackReason:'',sourceEverywhere:everywhere,mode:legacy?'legacy-pigment':'standard-fallback'};
  let env=null,infill=null,dataRef=null,conflictRef=null,conflictVersion=null,stamp='',near=null,lastNear=null,pending=[],nearPending=[];
  const H=(x,z)=>fusion.height(x,z,fusion.legacyLevel);
  const roadClear=(x,z,r)=>(everywhere||coreDistance(x,z)>r+.05)&&!(typeof fusion.retainedLandmarkConflict==='function'&&fusion.retainedLandmarkConflict({type:'infill',x,z,radius:r})===true)&&typeof fusion.roadClear==='function'&&fusion.roadClear(x,z,r)===true;
@@ -378,13 +382,13 @@ function createFusionRenderer108(T,scene,fusion){
   }stats.inferredContactTrees=points.length;return stamps;
  }
  function clearNear(){restoreInferredContacts();if(near){disposeGroup(near);near=null;lastNear=null}nearPending=[];stats.pendingDetails=0;stats.nearVertices=0;stats.nearBuildings=0;stats.inferredHouses=0}
- function clearTiles(){clearNear();for(const o of installed.values()){disposeGroup(o.group);stats.disposedTiles++}installed.clear();pending=[];stats.pendingTiles=0;stats.activeTiles=0;stats.terrainVertices=stats.roadVertices=stats.environmentVertices=stats.contactTiles=stats.contactPixels=stats.contactBuildings=stats.contactTrees=0;stamp=''}
+ function clearTiles(){clearNear();for(const o of installed.values()){disposeGroup(o.group);stats.disposedTiles++}installed.clear();pending=[];stats.pendingTiles=0;stats.activeTiles=0;stats.terrainVertices=stats.roadVertices=stats.environmentVertices=stats.contactTiles=stats.contactPixels=stats.contactBuildings=stats.contactTrees=stats.mlActiveBuildings=0;stamp=''}
  function baseMesh(group,pos,colors,kinds,name){
   if(!pos.length)return 0;
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   if(legacy){const data=new Uint8Array(pos.length/3*4);for(let i=0,j=0;i<colors.length;i+=3,j+=4){data[j]=colors[i];data[j+1]=colors[i+1];data[j+2]=colors[i+2];data[j+3]=kinds[i/3]};g.setAttribute('pigment',new T.Uint8BufferAttribute(data,4,true))}
   else{const c=[];for(let i=0;i<colors.length;i+=3){const a=new T.Color((colors[i]<<16)|(colors[i+1]<<8)|colors[i+2]);c.push(a.r,a.g,a.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals()}
-  const mesh=new T.Mesh(g,group.userData?.fusionSurface?.material||groundMat);mesh.name=name;group.add(mesh);return pos.length/3;
+  const surface=group.userData?.fusionSurface,mesh=new T.Mesh(g,surface?.material||groundMat);mesh.name=name;if(surface)guardSurfaceMesh(mesh);group.add(mesh);return pos.length/3;
  }
  function batch(){
   const P=[],C=[],K=[];
@@ -450,8 +454,52 @@ function createFusionRenderer108(T,scene,fusion){
    }
   }return count;
  }
+ // Native compiler preflight on the existing live WebGL context. No new
+ // context/framebuffer or per-frame probe; delete the temporary shader.
+ function probeSurface(renderer){
+  if(surfaceProbeDone)return;surfaceProbeDone=true;
+  try{
+   const gl=renderer?.getContext?.();if(!gl||!originalSurfaceShader)return;
+   const webgl2=!!renderer.capabilities?.isWebGL2;
+   let source=originalSurfaceShader,prefix='precision highp float; precision highp int; uniform vec3 cameraPosition;\n';
+   if(webgl2){source=source.replace(/\bvarying\b/g,'in').replace(/\btexture2D\b/g,'texture').replace(/\bgl_FragColor\b/g,'fusionProbeColor');prefix='#version 300 es\n'+prefix+'out vec4 fusionProbeColor;\n'}
+   const shader=gl.createShader(gl.FRAGMENT_SHADER);if(!shader)throw Error('cannot create WebGL fragment probe');
+   try{gl.shaderSource(shader,prefix+source);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader)||'WebGL fragment compile failed')}finally{gl.deleteShader(shader)}
+  }catch(error){surfaceFailed=true;stats.pendingTiles=Math.max(1,stats.pendingTiles);surfaceFailureReason=String(error?.message||error).slice(0,500)}
+ }
+ function guardSurfaceMesh(mesh){
+  let guard=null;
+  mesh.onBeforeRender=renderer=>{
+   if(surfaceFailed)return;
+   probeSurface(renderer);if(surfaceFailed)return;
+   const debug=renderer?.debug;if(!debug)return;
+   const previous=debug.onShaderError,previousCheck=debug.checkShaderErrors;
+   const wrapped=(gl,program,vertex,fragment)=>{
+    surfaceFailed=true;stats.pendingTiles=Math.max(1,stats.pendingTiles);
+    try{surfaceFailureReason=[gl.getShaderInfoLog(vertex),gl.getShaderInfoLog(fragment),gl.getProgramInfoLog(program)].filter(Boolean).join(' ').slice(0,500)||'WebGL surface shader failed'}catch{surfaceFailureReason='WebGL surface shader failed'}
+    if(debug.onShaderError===wrapped)debug.onShaderError=previous;
+    debug.checkShaderErrors=previousCheck;
+    if(typeof previous==='function')previous(gl,program,vertex,fragment);
+   };
+   guard={debug,previous,previousCheck,wrapped};debug.checkShaderErrors=true;debug.onShaderError=wrapped;
+  };
+  mesh.onAfterRender=()=>{if(!guard)return;const {debug,previous,previousCheck,wrapped}=guard;if(debug.onShaderError===wrapped)debug.onShaderError=previous;debug.checkShaderErrors=previousCheck;guard=null};
+ }
+ function fallbackSurfaceGroup(g){
+  const a=g.userData?.fusionSurface;if(!a)return;
+  for(const mesh of g.children)if(mesh.material===a.material){
+   const pigment=mesh.geometry?.getAttribute('pigment');if(pigment){for(let i=3;i<pigment.array.length;i+=4){const k=pigment.array[i];if(k===17)pigment.array[i]=0;else if(k===18)pigment.array[i]=1;else if(k===19)pigment.array[i]=4}pigment.needsUpdate=true}
+   mesh.material=groundMat;mesh.onBeforeRender=()=>{};mesh.onAfterRender=()=>{};
+  }
+  a.material.dispose();a.texture.dispose();g.userData.fusionSurface=null;
+ }
+ function fallbackSurfaces(){
+  if(!surfaceFailed||stats.surfaceFallback)return;
+  for(const o of installed.values())fallbackSurfaceGroup(o.group);
+  stats.surfaceFallback=true;stats.surfaceFallbackReason=surfaceFailureReason||'enhanced surface unavailable';stats.mode='legacy-pigment-fallback';stats.contactTiles=stats.contactPixels=stats.contactBuildings=stats.contactTrees=stats.inferredContactTrees=0;
+ }
  function installSurface(group,tx,tz,low){
-  if(!originalSurfaceShader||typeof legacy.clone!=='function'||typeof T.DataTexture!=='function')return;
+  if(surfaceFailed||!originalSurfaceShader||typeof legacy.clone!=='function'||typeof T.DataTexture!=='function')return;
   const map=contactMap108(env,tx,tz,low?4:AO_STEP),texture=new T.DataTexture(map.pixels,map.width,map.height,T.RGBAFormat,T.UnsignedByteType);
   texture.minFilter=T.LinearFilter;texture.magFilter=T.LinearFilter;texture.generateMipmaps=false;
   texture.wrapS=texture.wrapT=T.ClampToEdgeWrapping;texture.needsUpdate=true;
@@ -467,11 +515,11 @@ function createFusionRenderer108(T,scene,fusion){
   if(!rects.length||Math.hypot(clamp(0,r.x0,r.x1),clamp(0,r.z0,r.z1))>RADIUS)return;
   const group=new T.Group();group.name='fusion108:'+id;installSurface(group,tx,tz,low);
   const terr=terrain(group,rects,low),road=roads(group,rects,r,tx,tz,low);
-  outer.add(group);installed.set(id,{group,tx,tz,terr,road,objectsN:0,objectsReady:!env});stats.createdTiles++;
+  outer.add(group);installed.set(id,{group,tx,tz,terr,road,objectsN:0,mlObjects:0,objectsReady:!env});stats.createdTiles++;
  }
  function installEnv(tx,tz){
   const o=installed.get(key(tx,tz));if(!o||o.objectsReady)return;
-  const objects=new T.Group();if(env)env.addTile(objects,tx,tz);
+  const objects=new T.Group(),result=env?env.addTile(objects,tx,tz):null;o.mlObjects=Number(result?.mlBuildings)||0;
   o.objectsN=adaptGroup(objects);if(objects.children.length)o.group.add(objects);o.objectsReady=true;
  }
  function updateNear(x,z,low){
@@ -497,6 +545,7 @@ function createFusionRenderer108(T,scene,fusion){
   if(fusion.standalone===true&&Array.isArray(L?.fog)&&L.fog.length===3){const far=clamp(Number(L.range)||180,70,420);scene.fog=new T.Fog(new T.Color().setRGB(...L.fog),far*.48,far+45)}
  }
  function update(cameraLike,qualityTier=2,L={}){
+  fallbackSurfaces();
   const c=cameraLike?.position||cameraLike,x=c?.x,z=c?.z;
   if(!fusion.enabled||!fusion.ready||!fusion.network||!Number.isFinite(x+z)){
    outer.visible=false;if(installed.size)clearTiles();if(!legacy)scene.fog=oldFog;return stats;
@@ -528,14 +577,15 @@ function createFusionRenderer108(T,scene,fusion){
   // Install nearest tile first; one bounded tile build per main render frame.
   // Caller may mark frame dirty while stats.pendingTiles>0 for idle loading.
   if(pending.length){const p=pending.shift();if(p.type==='ground')install(p.i,p.j,low);else installEnv(p.i,p.j)}
-  stats.activeTiles=installed.size;stats.pendingTiles=pending.length;stats.terrainVertices=0;stats.roadVertices=0;stats.environmentVertices=0;stats.contactTiles=0;stats.contactPixels=0;stats.contactBuildings=0;stats.contactTrees=0;
-  for(const o of installed.values()){stats.terrainVertices+=o.terr;stats.roadVertices+=o.road;stats.environmentVertices+=o.objectsN;const a=o.group.userData?.fusionSurface;if(a){stats.contactTiles++;stats.contactPixels+=a.shadedPixels;stats.contactBuildings+=a.buildings;stats.contactTrees+=a.trees}}
+  stats.activeTiles=installed.size;stats.pendingTiles=pending.length;stats.terrainVertices=0;stats.roadVertices=0;stats.environmentVertices=0;stats.contactTiles=0;stats.contactPixels=0;stats.contactBuildings=0;stats.contactTrees=0;stats.mlActiveBuildings=0;
+  for(const o of installed.values()){stats.mlActiveBuildings+=o.mlObjects||0;stats.terrainVertices+=o.terr;stats.roadVertices+=o.road;stats.environmentVertices+=o.objectsN;const a=o.group.userData?.fusionSurface;if(a){stats.contactTiles++;stats.contactPixels+=a.shadedPixels;stats.contactBuildings+=a.buildings;stats.contactTrees+=a.trees}}
   if(pending.length)return stats;
   updateNear(Number.isFinite(L.player?.x)?L.player.x:x,Number.isFinite(L.player?.z)?L.player.z:z,low);
   return stats;
  }
- function dispose(){clearTiles();outer.visible=false;scene.remove(outer);if(!legacy){scene.fog=oldFog;groundMat.dispose()}if(env)env.dispose();if(infill)infill.dispose()}
- return {update,dispose,stats};
+ function invalidateEnvironment(){clearTiles();outer.visible=false;if(env)env.dispose();if(infill)infill.dispose();env=infill=null;dataRef=conflictRef=conflictVersion=null;stamp=''}
+ function dispose(){invalidateEnvironment();scene.remove(outer);if(!legacy){scene.fog=oldFog;groundMat.dispose()}}
+ return {update,dispose,stats,invalidateEnvironment};
 }
 const api={createFusionRenderer108,clipRect108Fusion:clipRect,outsideRects108:outsideRects,outerPolys108:outerPolys,sourceOutside108:sourceOutside,parsedOutside108:parsedOutside,clipCircle108Fusion:clipCircle,terrainStyle108Fusion:terrainStyle,terrainColor108Fusion:terrainColor,legacyEnvironmentKind108:legacyEnvironmentKind,roadSurface108:roadSurface,roadArea108:areaRoad,subtractRoad108:subtractRoad,roadEndpoint108:endpointDisc,fusionSurfaceShader108:fusionSurfaceShader,contactMap108,inferredContacts108,stampInferred108};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
