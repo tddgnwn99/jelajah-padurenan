@@ -224,15 +224,21 @@ function stepBike8(dt,v){
  // Damped fork motion, driven by a road sample at each axle.
  const span=isBike9(v.type)?.64:v.type===5?1.96:1.21,x=sin(v.yaw)*span,z=-cos(v.yaw)*span;
  const dy=surface5(v.x+x,v.z+z,v.deck)+surface5(v.x-x,v.z-z,v.deck)-2*surface5(v.x,v.z,v.deck);
+ const k=[133,171,121,94,125,84,154,119,104][v.type];
+ if(typeof Handling109!=='undefined'&&fusionActive108()){
+  // Visual-only suspension from sampled DSM axle curvature. No original
+  // local pothole placement is reused as a claimed feature in the source map.
+  const target=clamp(dy*.28+Math.sin(travel8*3.35)*.0045*Math.min(1,abs(speed)*.32),-.045,.045);
+  const q=Handling109.spring({value:bump8,velocity:velocity8,target,dt,omega:Math.sqrt(k),damping:.94,limit:.061});bump8=q.value;velocity8=q.velocity;
+ }else{
  const dirt=abs(v.x)<5&&v.z<39&&v.z> -65;
  const axle=z=>height102(v.x-sin(v.yaw)*z,v.z+cos(v.yaw)*z)+dip104(v.x-sin(v.yaw)*z,v.z+cos(v.yaw)*z);
  const bumps=(axle(spec101[v.type][1])+axle(spec101[v.type][2]))*.5;
  const joints=abs(v.x-139)<11&&v.z>12&&v.z<125?.006*sin(v.z*2.095):0;
  const rough=abs(v.x)<2&&v.z>48&&v.z<104?.005:abs(v.z-121)<5&&v.x>0?.009:0;
  const road=joints+rough*sin(travel8*5.3)*clamp(abs(speed)*.36,0,1)+clamp(dy*.28,-.032,.032)-.45*bumps+(dirt?.014:.004)*sin(travel8*3.1)*Math.min(1,abs(speed)*.32);
- const k=[133,171,121,94,125,84,154,119,104][v.type];
- velocity8+=((road-bump8)*k-velocity8*1.47*Math.sqrt(k))*dt;
- bump8+=velocity8*dt;
+  velocity8+=((road-bump8)*k-velocity8*1.47*Math.sqrt(k))*dt;bump8+=velocity8*dt;
+ }
  if(dropping8&&!mount8){park();updateUI()}
 }
 let throttle106=0,lever106=0;

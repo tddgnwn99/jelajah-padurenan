@@ -211,11 +211,11 @@ function setupFusionMenus108(){
  if(b){
   b.onclick=()=>location.assign(fusionSelected108?'index.html':'index.html?fusion=1');
   if(fusionSelected108)b.lastChild.textContent='Kembali ke V10.7';
-  else b.lastChild.textContent='Jelajah 5 km · V10.8 (opsional)';
+  else b.lastChild.textContent='Jelajah 5 km · V10.9 prototype (opsional)';
  }
  if(!fusionSelected108)return;
  document.body.classList.add('fusion108-mode');
- const version=document.querySelector('.version');if(version)version.textContent='V10.8 · 5 km (opsional)';
+ const version=document.querySelector('.version');if(version)version.textContent='V10.9 · 5 km prototype';
  const panel=document.getElementById('places'),box=document.createElement('div');box.id='fusionPoints108';box.className='row9';
  for(const [label,x,z] of [['K Teknik · akses OSM',0,0],['Vida / Tirta Utama',-360,-138],['Pangkalan 2',3210.8,1647],['Mirah 4',4348.6,730.85]]){
   const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.onclick=()=>{const run=()=>sourceStart108(x,z,true);if(onHome)enterGame(run);else{hide();run()}};box.append(btn);

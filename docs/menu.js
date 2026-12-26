@@ -17,6 +17,9 @@ function dismiss(){
  lastTrigger=null
 }
 function resetInput(){
+ if(typeof Mobile109!=='undefined')Mobile109.reset();
+ // Source Modern lifecycle: release all old owned controls before clearing.
+ if(fusionSelected108){const release=(el,id)=>{try{if(id!=null&&el?.hasPointerCapture?.(id))el.releasePointerCapture(id)}catch{}};if(drag)release($('#view'),drag[2]);if(joystick!=null)release($('#stick'),joystick);for(const [id,action] of [...fingers81])release(document.querySelector('[data-pedal="'+action+'"]'),id)}
  boost9=false;$('#run9').classList?.toggle('pressed',false);clearPads81();climb81=0;held={};walking6=[0,0];lift=0;drag=null;endStick();
 }
 function backHome(){

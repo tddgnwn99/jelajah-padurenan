@@ -85,7 +85,8 @@ function updateUI(){lastMap=-100;hud();
  $('#fly').classList.toggle('active',flying);$('#lift').hidden=!flying;
  document.body.classList.toggle('flying',flying);
  $('.zoom').hidden=!orbit;$('#stick').hidden=orbit||!!vehicle&&split81;$('#pedals81').hidden=orbit||!vehicle||!split81;$('#mini').title='Buka peta';$('#steps9').hidden=!!(auto||orbit||flying||vehicle);
- document.querySelectorAll('.spot').forEach((b,i)=>b.classList.toggle('chosen',selected===Number(b.dataset.idx)))
+ document.querySelectorAll('.spot').forEach((b,i)=>b.classList.toggle('chosen',selected===Number(b.dataset.idx)));
+ if(typeof Mobile109!=='undefined')Mobile109.sync();
 }
 function stop(){if(auto||paused){auto=paused=false;updateUI()}$('#hint').hidden=true;hide()}
 function go(i){if(fusionActive108()){const p=places[i];return sourceStart108(p?.[2]??0,p?.[3]??0)}heading9=null;impact9=air9=run9=0;park(false);resetInput();resetFeet81();armDistance=0;
@@ -239,14 +240,16 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{held[e.code]=false;if(e.code==='KeyS'||e.code==='ArrowDown')brakeLatch81=false});addEventListener('blur',()=>{resetInput();speed=0;pilot=false});
 function controls(){
- let el=$('#view');el.onpointerdown=e=>{if(drag)return;if(!photo9)stop();el.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,e.pointerId]};
- el.onpointermove=e=>{if(!drag||drag[2]!==e.pointerId)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1],gain=3.18*Number($('#sensitivity').value)/100/Math.max(480,innerWidth);drag[0]=e.clientX;drag[1]=e.clientY;
+ let el=$('#view');el.onpointerdown=e=>{if(drag||typeof Mobile109!=='undefined'&&!Mobile109.acceptLook(e))return;if(!photo9)stop();el.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,e.pointerId]};
+ el.onpointermove=e=>{if(!drag||drag[2]!==e.pointerId)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1],gain=typeof Mobile109!=='undefined'&&Mobile109.active&&e.pointerType==='touch'?Mobile109.cameraGain(innerWidth,innerHeight,$('#sensitivity').value):3.18*Number($('#sensitivity').value)/100/Math.max(480,innerWidth);drag[0]=e.clientX;drag[1]=e.clientY;
  if(photo9){turnPhoto104(dx*gain,-dy*gain)}else if(focus103){focus103.yaw+=dx*gain;focus103.pitch=clamp(focus103.pitch-dy*gain,-.78,focus103.seat?.55:.09)}else if(orbit){az+=dx*gain;elv(-dy*gain)}else{if(vehicle)driverAim+=dx*gain;pos.yaw+=dx*gain;pos.pitch=clamp(pos.pitch-dy*gain,tps&&!flying?-1.24:-1.55,tps&&!flying?(vehicle?.13:.34):1.36)}dirty=true};
  el.onlostpointercapture=el.onpointerup=el.onpointercancel=e=>{if(drag&&drag[2]===e.pointerId)drag=null};
  el.onwheel=e=>{e.preventDefault();if(photo9){movePhoto104(0,-Math.sign(e.deltaY)*.6,0);return}if(focus103)return;if(orbit)zoom(Math.exp(e.deltaY*.0015));else if(flying)changeAltitude(-Math.sign(e.deltaY)*2.5);else if(!vehicle){stop();move(-sin(pos.yaw)*Math.sign(e.deltaY)*.85,cos(pos.yaw)*Math.sign(e.deltaY)*.85)}};
 }
 function elv(d){el=clamp(el-d,.3,1.55)}
-let stick=$('#stick');function steer(e){if(joystick!==e.pointerId)return;let b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,l=Math.max(31,Math.hypot(x,y));joy=[x/l,y/l];$('#knob').style.transform='translate('+joy[0]*28+'px,'+joy[1]*28+'px)'}
+let stick=$('#stick');function steer(e){if(joystick!==e.pointerId)return;let b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
+ if(typeof Mobile109!=='undefined'&&Mobile109.active){const v=Mobile109.radial(x,y,b.width,b.height,stick.offsetWidth||b.width);joy=[v.x,v.y];$('#knob').style.transform='translate('+v.px+'px,'+v.py+'px)';return}
+ let l=Math.max(31,Math.hypot(x,y));joy=[x/l,y/l];$('#knob').style.transform='translate('+joy[0]*28+'px,'+joy[1]*28+'px)'}
 function endStick(){joystick=null;joy=[0,0];$('#knob').style.transform=''}
 stick.onpointerdown=e=>{if(joystick!==null)return;stop();joystick=e.pointerId;stick.setPointerCapture(joystick);steer(e)};stick.onpointermove=steer;stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{if(e.pointerId===joystick)endStick()};
 $('#full').onclick=async()=>{hide();if(document.body.classList.contains('focus')){document.body.classList.remove('focus');$('#full').innerHTML=icon('full');return}try{if(document.webkitFullscreenElement)await document.webkitExitFullscreen();else if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else if(document.documentElement.webkitRequestFullscreen)document.documentElement.webkitRequestFullscreen();else throw Error()}catch{document.body.classList.add('focus');$('#full').innerHTML=icon('small');notice('Layar penuh tidak tersedia. Mode fokus aktif.')}};document.onfullscreenchange=()=>{$('#full').innerHTML=icon(document.fullscreenElement?'small':'full');dirty=true};
