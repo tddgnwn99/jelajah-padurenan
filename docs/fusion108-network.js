@@ -204,7 +204,26 @@
   const index=new Map(baseIndex);for(const [k,rows] of supIndex)index.set(k,[...(index.get(k)||[]),...rows]);
   return {env,index,supIndex,all,counts}
  }
- const Fusion108={enabled:false,ready:false,sourceEverywhere:false,error:null,network:null,environment:null,terrain:null,roadTiles:null,collisionTiles:null,baseEnvironment:null,baseCollisionTiles:null,supplement:null,supplementEnabled:false,supplementError:null,
+
+// Layer composition uses the same accepted footprint objects for rendering
+// and collision; raw source provenance remains untouched.
+function composeMass1010(base,index,rows,extraStats={}){
+ const tiles=new Map(base.tiles),ci=new Map(index),per=new Map();
+ for(const b of rows){const k=key(Math.floor(b.cx/SIZE),Math.floor(b.cz/SIZE));if(!per.has(k))per.set(k,[]);per.get(k).push(b);
+  for(let i=Math.floor(b.b[0]/64);i<=Math.floor(b.b[2]/64);i++)for(let j=Math.floor(b.b[1]/64);j<=Math.floor(b.b[3]/64);j++){const k2=key(i,j);ci.set(k2,[...(ci.get(k2)||[]),b])}
+ }
+ for(const [k,bs] of per){const q=tiles.get(k)||{buildings:[],areas:[],waterways:[],trees:[],pois:[]};tiles.set(k,{...q,buildings:[...q.buildings,...bs]})}
+ return {env:{...base,tiles,stats:{...base.stats,validBuildings:base.stats.validBuildings+rows.length,...extraStats}},index:ci}
+}
+function rebuildMass1010(f){
+ let env=f.baseEnvironment,index=f.baseCollisionTiles;
+ const ml=f.supplementEnabled?(f.mabarCompatibility1010?f.legacySupplement1010:f.supplement):null;
+ if(ml){env=ml.env;index=ml.index}
+ if(f.illustrativeEnabled&&!f.mabarCompatibility1010&&f.illustrative?.all.length){const c=composeMass1010(env,index,f.illustrative.all,{illustrativeBuildings:f.illustrative.all.length});env=c.env;index=c.index}
+ f.environment=env;f.collisionTiles=index;
+}
+
+ const Fusion108={enabled:false,ready:false,sourceEverywhere:false,error:null,network:null,environment:null,terrain:null,roadTiles:null,collisionTiles:null,baseEnvironment:null,baseCollisionTiles:null,supplement:null,supplementEnabled:false,supplementError:null,illustrative:null,illustrativeEnabled:false,illustrativeError:null,mabarCompatibility1010:false,mabarRestoreBlocked1010:false,illustrativeBeforeMabar1010:false,legacySupplement1010:null,
   insideCore(x,z){return !this.sourceEverywhere&&insideCore(x,z)},bounds:Object.freeze({...BOUND}),radius:RADIUS,tileSize:SIZE,
   sampleDSM(x,z){return sampleDSM(this.terrain,x,z)},
   height(x,z,legacyFn){
@@ -234,18 +253,45 @@
   },
   usableRoad(x,z,r=0){return this.enabled&&this.ready&&!this.insideCore(x,z)&&this.open(x,z,r)&&radiusHitsRoad(this.network,x,z,r)},
   route(x,z,tx,tz,r=.35){return this.enabled&&this.ready?routeGraph(this.network,this.collisionTiles,x,z,tx,tz,Math.max(0,r),this.sourceEverywhere):[]},
-  supplementCollision(x,z,r=0){return obstructed(this.supplement?.supIndex,x,z,Math.max(0,r),true)},
+  supplementCollision(x,z,r=0){return obstructed((this.mabarCompatibility1010?this.legacySupplement1010:this.supplement)?.supIndex,x,z,Math.max(0,r),true)},
+  illustrativeCollision(x,z,r=0){return obstructed(this.illustrative?.index,x,z,Math.max(0,r),true)},
+  setIllustrativeEnabled(on,blockers=[]){
+   on=!!on;if(on&&(!this.illustrative?.all.length||!this.sourceEverywhere||this.mabarCompatibility1010))return false;
+   if(on&&blockers.some(p=>this.illustrativeCollision(p.x,p.z,p.r||0)))return false;
+   this.illustrativeEnabled=on;rebuildMass1010(this);return true
+  },
+  setMabarCompatibility1010(on,blockers=[]){
+   on=!!on;if(on===this.mabarCompatibility1010)return {ok:true,active:on,restoreBlocked:this.mabarRestoreBlocked1010,illustrativeEnabled:this.illustrativeEnabled,supplementEnabled:this.supplementEnabled};
+   this.mabarRestoreBlocked1010=false;
+   if(on){this.illustrativeBeforeMabar1010=this.illustrativeEnabled;this.illustrativeEnabled=false;this.mabarCompatibility1010=true}
+   else{
+    this.mabarCompatibility1010=false;
+    if(this.supplementEnabled&&blockers.some(p=>this.supplementCollision(p.x,p.z,p.r||0))){this.supplementEnabled=false;this.mabarRestoreBlocked1010=true}
+    if(this.illustrativeBeforeMabar1010){if(blockers.some(p=>this.illustrativeCollision(p.x,p.z,p.r||0)))this.mabarRestoreBlocked1010=true;else this.illustrativeEnabled=!!this.illustrative?.all.length}
+    this.illustrativeBeforeMabar1010=false
+   }
+   rebuildMass1010(this);
+   return {ok:true,active:on,restoreBlocked:this.mabarRestoreBlocked1010,illustrativeEnabled:this.illustrativeEnabled,supplementEnabled:this.supplementEnabled}
+  },
   setSupplementEnabled(on,blockers=[]){
    on=!!on;if(on&&(!this.supplement?.all.length||!this.sourceEverywhere))return false;
    if(on&&blockers.some(p=>this.supplementCollision(p.x,p.z,p.r||0)))return false;
-   this.supplementEnabled=on;this.environment=on?this.supplement.env:this.baseEnvironment;this.collisionTiles=on?this.supplement.index:this.baseCollisionTiles;return true
+   this.supplementEnabled=on;rebuildMass1010(this);return true
   },
   // Test-only pure initialization also useful for explicit caller-provided sources.
   setSources(net,dem,envRaw,parseEnv=root.parseEnvironment108,supRaw=null){
    if(typeof parseEnv!=='function')throw Error('Fusion108: load environment108.js first');
    const n=parseNetwork(net),d=validateDEM(dem),env=parseEnv(envRaw),ci=collisionIndex(env);
-   this.network=n;this.roadTiles=n.tiles;this.terrain=d;this.environment=this.baseEnvironment=env;this.collisionTiles=this.baseCollisionTiles=ci;this.supplementEnabled=false;this.supplement=null;this.supplementError=null;
+   this.network=n;this.roadTiles=n.tiles;this.terrain=d;this.environment=this.baseEnvironment=env;this.collisionTiles=this.baseCollisionTiles=ci;this.supplementEnabled=false;this.supplement=null;this.supplementError=null;this.illustrative=null;this.illustrativeEnabled=false;this.illustrativeError=null;this.legacySupplement1010=null;this.mabarCompatibility1010=false;this.mabarRestoreBlocked1010=false;
    if(supRaw){try{this.supplement=buildSupplement108(n,env,ci,supRaw,parseEnv);if(this.sourceEverywhere)this.setSupplementEnabled(true)}catch(e){this.supplementError=String(e)}}
+   if(this.supplement){
+    const all=this.supplement.all.filter(b=>b.mlPocket==='Vida'||b.mlPocket==='Pangkalan2'),part=composeMass1010(env,ci,all,{mlBuildings:all.length});
+    const rawIndex=new Map();for(const b of all)for(let i=Math.floor(b.b[0]/64);i<=Math.floor(b.b[2]/64);i++)for(let j=Math.floor(b.b[1]/64);j<=Math.floor(b.b[3]/64);j++){const k=key(i,j);if(!rawIndex.has(k))rawIndex.set(k,[]);rawIndex.get(k).push(b)}
+    this.legacySupplement1010={...part,all,supIndex:rawIndex}
+   }
+   if(typeof root.buildIllustrative1010==='function'&&Array.isArray(root.STREET_PROFILE109_DATA))try{
+    this.illustrative=root.buildIllustrative1010({net:n,dem:d,base:env,baseIndex:ci,supplement:this.supplement,parseEnv,profiles:root.STREET_PROFILE109_DATA,helpers:{localRoads,project,polygonGap108,segmentGap108,contains,indexCandidates108,buildingRing108,sampleDSM,collisionIndex}})
+   }catch(e){this.illustrativeError=String(e)}
    this.ready=true;this.error=null;return this;
   },
   async load(){

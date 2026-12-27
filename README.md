@@ -8,7 +8,7 @@ Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan des
 
 - **Mulai Jelajah** tetap membuka dunia detail V10.7 dan simpanan aslinya. **Jelajah 5 km · V10.9 (opsional)** membuka jaringan jalan sumber OpenStreetMap dengan elevasi perkiraan DSM, simpanan terpisah, dan perbaikan kontrol Modern/Classic, kemudi, rem, suspensi, traffic sumber, 219 tujuan, serta label jalan digital.
 - Visual bangunan dan ketinggian tetap pendekatan ilustratif/estimasi; bukan survei jalan atau navigasi resmi. Kontrol browser dan simpanan diuji; FPS fisik HP belum diukur.
-- Mabar melalui internet belum aktif. Mabar lokal tersedia hanya melalui server loopback pengembangan; game tunggal tetap tersedia tanpa server Mabar.
+- **Mabar beta via internet (v1092)**: buka mode Jelajah 5 km, pilih Mabar, Buat ruang atau Gabung dengan kode teman. Beta dibatasi per ruang dan memakai WebSocket aman (WSS) Cloudflare, tanpa menyimpan progres permainan ke server; save tetap masing-masing. Game tunggal, mode detail V10.7, serta koneksi lokal pengembangan tetap tersedia. Jika koneksi terputus gunakan Coba sambung; bila ruang berakhir, buat/gabung ruang baru. Jangan membagikan kode ke publik. Pengujian browser dua klien melalui endpoint internet aktual sudah lulus; pengujian HP fisik beda jaringan masih perlu dilakukan.
 
 ## V10.7 • Rumah hijau dan aktivitas warga
 

@@ -1,0 +1,25 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('node:zlib'),path=require('node:path');
+const at=p=>path.join(__dirname,'../docs',p),read=p=>JSON.parse(zlib.gunzipSync(fs.readFileSync(at('data108/'+p+'.json.gz'))));
+const env=require(at('environment108.js'));require(at('streetprofile109-data.js'));require(at('illustrative1010-data.js'));require(at('illustrative1010.js'));const network=require(at('fusion108-network.js'));
+const f=network.Fusion108;f.sourceEverywhere=true;f.setSources(read('network'),read('terrain'),read('environment'),env.parseEnvironment108,read('supplement-ml'));f.enabled=true;
+assert.equal(f.illustrative?.all.length,407,f.illustrativeError);assert.equal(f.supplement.all.length,463);assert.equal(f.legacySupplement1010.all.length,424);
+assert.equal(new Set(f.illustrative.all.map(b=>b.id)).size,407);
+assert.equal(f.illustrativeEnabled,false);assert.equal(f.illustrative.counts.localK,8);assert.deepEqual(f.illustrative.parsed.raw.buildings,globalThis.ILLUSTRATIVE1010_DATA.rows);
+const mass=f.illustrative.all,baseCount=f.baseEnvironment.stats.validBuildings;
+assert.equal(f.environment.stats.validBuildings,baseCount+463);
+assert(mass.every(b=>!f.occupied(b.cx,b.cz)));
+for(const b of mass){assert.equal(b.flags,33);assert(b.illustrative);assert(b.id<=-7999999999999000);assert(b.p.length===4);assert(b.p.every(p=>Math.hypot(...p)<4990&&Math.hypot(p[0]-5.75,p[1]+1.2)>=(f.illustrative.meta.find(m=>m.id===b.id).date==='user-context'?26:85)));
+ const e=network.localRoads(f.network,b.cx,b.cz,45);
+ for(const road of e)for(let i=0;i<4;i++)assert(network.segmentGap108([road.ax,road.az],[road.bx,road.bz],b.p[i],b.p[(i+1)%4])>road.width/2+1.6-1e-7);
+}
+assert(!f.setIllustrativeEnabled(true,[{x:mass[0].cx,z:mass[0].cz,r:.4}]));assert(f.setIllustrativeEnabled(true));
+assert.equal(f.environment.stats.illustrativeBuildings,407);assert.equal(f.environment.stats.validBuildings,baseCount+463+407);
+for(const b of mass){assert(f.occupied(b.cx,b.cz));const t=f.environment.tiles.get(Math.floor(b.cx/256)+':'+Math.floor(b.cz/256));assert(t.buildings.includes(b))}
+const newML=f.supplement.all.filter(b=>!['Vida','Pangkalan2'].includes(b.mlPocket));assert.equal(newML.length,39);
+assert(f.setMabarCompatibility1010(true).ok);assert.equal(f.environment.stats.validBuildings,baseCount+424);assert.equal(f.environment.stats.mlBuildings,424);
+assert(mass.every(b=>!f.occupied(b.cx,b.cz)));assert(newML.every(b=>!f.occupied(b.cx,b.cz)));assert(f.legacySupplement1010.all.every(b=>f.occupied(b.cx,b.cz)));
+assert(!f.setIllustrativeEnabled(true));const r=f.setMabarCompatibility1010(false,[{x:mass[0].cx,z:mass[0].cz,r:.4}]);assert(r.restoreBlocked&&!r.illustrativeEnabled&&r.supplementEnabled);
+assert(f.setIllustrativeEnabled(true));assert(f.setSupplementEnabled(false));assert.equal(f.environment.stats.illustrativeBuildings,407);assert(mass.every(b=>f.occupied(b.cx,b.cz)));
+assert(f.setIllustrativeEnabled(false));assert(mass.every(b=>!f.occupied(b.cx,b.cz)));
+console.log('PASS 407 deterministic illustrative colliders, exact road clearance, same render objects, independent toggles, Mabar 424 subset');

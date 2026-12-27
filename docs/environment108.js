@@ -138,16 +138,17 @@ function clipLine(a,b,x0,z0,x1,z1){
 const walls={residential:0xb6b19c,house:0xb9aa91,apartments:0xb2bbb7,detached:0xb9aa91,terrace:0xb6b19c,commercial:0x9fabaa,retail:0xbda891,industrial:0x98a7a8,warehouse:0xa0aaa4,school:0xb2b598,mosque:0xd2d0bd,church:0xc7bfb0,yes:0xb6b19c};
 // Generic restrained plaster palette, seeded by source ID, not surveyed paint.
 // Preserve recognizable material variation instead of one continuous beige wall.
-const housePalette=[0xaaa992,0x8ba6a0,0xb38f7b,0x98a37e,0xae9294,0x899da8,0xc5b79a,0xa89a87,0x97ad99,0xac9279,0x988e81,0xb3b5a0];
+const housePalette=[0xb8b298,0x91aca6,0xc18e73,0xa2b185,0xb69796,0x94aab7,0xd2bea0,0xc9b26e,0x9dbc97,0xc2a383,0xa29a8b,0xb5bc9d,0x9fae76,0xd4bb85];
 function facadeHex(b){const k=kindKey(b.kind),h=hash(b.id^0x5bc1);return ['house','residential','yes','detached','terrace'].includes(k)?housePalette[Math.min(housePalette.length-1,Math.floor(h*housePalette.length))]:(walls[k]??0xaeb8aa)}
 function hash(id){let n=Math.imul(id>>>0,2654435761);n^=n>>>16;return (n>>>0)/4294967295}
 
 // Roof appearance is illustrative only. Restrict to simple convex near-rectangles
-// with estimated heights and residential/house/unspecified building tags.
+// with estimated heights and residential/industrial source classes or explicitly illustrative masses.
 // Never alter the original footprint or raise its conservative top height.
 function roofStyle108(b){
  const p=b.p,k=kindKey(b.kind);
- if(!(b.flags&1)||p.length!==4||!['residential','house','yes'].includes(k)||b.h<2.2||b.h>12)return null;
+ const industrial=['industrial','warehouse'].includes(k), residential=['residential','house','yes','detached','terrace'].includes(k);
+ if(!(b.flags&1)&&!(b.flags&32)&&!b.illustrative||p.length!==4||(!industrial&&!residential)||b.h<2.2||b.h>(industrial?18:12))return null;
  const lengths=[],directions=[];
  for(let i=0;i<4;i++){
   const a=p[i],c=p[(i+1)%4],n=p[(i+2)%4],dx=c[0]-a[0],dz=c[1]-a[1],l=Math.hypot(dx,dz);
@@ -158,18 +159,18 @@ function roofStyle108(b){
   const a=directions[i],d=directions[(i+1)%4];
   if(Math.abs(a[0]*d[0]+a[1]*d[1])>.15||Math.abs(lengths[i]-lengths[(i+2)%4])/Math.max(lengths[i],lengths[(i+2)%4])>.18)return null;
  }
- const first=lengths[0]>=lengths[1]?0:1,ring=Array.from({length:4},(_,i)=>p[(first+i)%4]),short=Math.min(lengths[first+1],lengths[(first+3)%4]),rise=Math.min(b.h*.20,short*.28,1.15);
+ const first=lengths[0]>=lengths[1]?0:1,ring=Array.from({length:4},(_,i)=>p[(first+i)%4]),short=Math.min(lengths[first+1],lengths[(first+3)%4]),rise=Math.min(b.h*(industrial?.15:.23),short*.29,industrial?1.65:1.45);
  if(rise<.25)return null;
  const seed=hash(b.id);
  // A few illustrative flat terrace caps diversify rows of generic houses.
  // Roof paint and morphology are not asserted as actual surveyed architecture.
- return {variant:seed<.19?'terrace':seed<.57?'gable':'hip',ring,rise:seed<.19?0:rise};
+ return industrial?{variant:'gable',ring,rise,finish:'metal'}:{variant:seed<.13?'terrace':seed<.57?'gable':'hip',ring,rise:seed<.13?0:rise,finish:seed<.62?'tile':'metal'};
 }
 
 function wallStyle108(b){
  // Only eligible estimated residential rectangles get integrated material bands.
  // Both variants stay exactly on their source wall plane.
- if(!roofStyle108(b))return 'plain';
+ if(!roofStyle108(b)||['industrial','warehouse'].includes(kindKey(b.kind)))return 'plain';
  return hash(b.id^0x19a7)<.54?'plinth':'corner';
 }
 function createEnvironment108(T,raw,height){
@@ -230,7 +231,7 @@ function createEnvironment108(T,raw,height){
  function addTile(group,tx,tz){
   const q=env.tiles.get(key(tx,tz));if(!q)return {buildings:0,trees:0,waterwayParts:0};
   const positions=[],colors=[];
-  const result={buildings:0,mlBuildings:0,trees:0,waterwayParts:0,vertices:0,illustrativeRoofs:0};
+  const result={buildings:0,mlBuildings:0,illustrativeBuildings:0,trees:0,waterwayParts:0,vertices:0,illustrativeRoofs:0,patternedRoofs:0};
   const available=n=>positions.length/3+n<=MAX_TILE_VERTICES;
   function tri(a,b,c,col){positions.push(...a,...b,...c);for(let i=0;i<3;i++)colors.push(col.r,col.g,col.b)}
   function triColors(a,b,c,C){positions.push(...a,...b,...c);for(const col of C)colors.push(col.r,col.g,col.b)}
@@ -250,7 +251,7 @@ function createEnvironment108(T,raw,height){
    if(!base.every(Number.isFinite)){env.stats.badTerrainBuildings++;continue}
    // Height cap remains exactly the source/estimated conservative top.
    const top=Math.max(...base)+b.h,eave=top-(style?.rise||0),cf=facadeHex(b),seed=hash(b.id);
-   const tone=.92+seed*.08,roofBase=style?(style.variant==='terrace'?0x96948a:seed<.48?0x96634a:seed<.72?0x797a71:0x71878a):['industrial','warehouse','commercial'].includes(kindKey(b.kind))?0x7c898d:['school','apartments'].includes(kindKey(b.kind))?0x989382:0x847e74,roofColor=color(roofBase,.93+seed*.13);
+   const tone=.92+seed*.08,roofBase=style?(style.variant==='terrace'?0x99998f:style.finish==='tile'?(seed<.30?0xa56b4b:0x8d5846):(seed<.76?0x7d8986:0x83969a)):['industrial','warehouse','commercial'].includes(kindKey(b.kind))?0x7c898d:['school','apartments'].includes(kindKey(b.kind))?0x989382:0x847e74,roofColor=color(roofBase,.93+seed*.13);
    for(let i=0;i<n;i++){const j=(i+1)%n,a=p[i],c=p[j],side=.93+.07*Math.sin(Math.atan2(c[1]-a[1],c[0]-a[0])+1.4),low=color(cf,tone*side*.78),high=color(cf,tone*side);
     const A=[a[0],base[i]-.10,a[1]],B=[a[0],eave,a[1]],C=[c[0],eave,c[1]],D=[c[0],base[j]-.10,c[1]];
     if(wallStyle==='plinth'){
@@ -269,6 +270,24 @@ function createEnvironment108(T,raw,height){
     const [a,b0,c,d]=style.ring,mid=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
     const P=(q,y)=>[q[0],y,q[1]],A=P(a,eave),B=P(b0,eave),C=P(c,eave),D=P(d,eave);
     const roofTri=(a,b,c,col)=>{if((b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])>0)[b,c]=[c,b];tri(a,b,c,col)};
+    // Shaded nonoverlapping strips partition the original roof triangles.
+    // No plates at epsilon height: no z-fight or altered roof/collision cap.
+    // Dense tiles keep the previous silhouette/vertex cost.
+    const patterned=q.buildings.length<=160&&result.patternedRoofs<64&&available(90);
+    const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+    const slope=(a,b,c,d,shade)=>{
+     if(!patterned){roofTri(a,b,c,color(roofBase,shade));roofTri(a,c,d,color(roofBase,shade));return}
+     const N=4;
+     // Partition original triangles along the same diagonal, even on imperfect
+     // rectangles, preserving original triangle surface area and exact cap.
+     for(let k=0;k<N;k++){
+      const t=k/N,u=(k+1)/N,band=style.finish==='metal'?(k%2?.92:1.05):(k%2?.87:1.04),C=color(roofBase,shade*band);
+      const A=blend(a,c,t),B=blend(b,c,t),X=blend(a,c,u),Y=blend(b,c,u);
+      roofTri(A,B,Y,C);if(k<N-1)roofTri(A,Y,X,C);
+      const D=blend(a,d,t),E=blend(a,d,u);
+      roofTri(A,X,E,C);if(k>0)roofTri(A,E,D,C);
+     }
+    };
     if(style.variant==='terrace'){
      // Colored perimeter fascia and flat deck, exact original rectangle.
      // No inset collision or added parapet height is fabricated.
@@ -277,9 +296,10 @@ function createEnvironment108(T,raw,height){
      roofTri(inner[0],inner[1],inner[2],roofColor);roofTri(inner[0],inner[2],inner[3],roofColor);
     }else{
      const m0=mid(a,d,.5),m1=mid(b0,c,.5),hip=style.variant==='hip',r0=hip?mid(m0,m1,.25):m0,r1=hip?mid(m0,m1,.75):m1,R0=P(r0,top),R1=P(r1,top);
-     roofTri(A,B,R1,roofColor);roofTri(A,R1,R0,roofColor);
      const shadeRoof=color(roofBase,(.93+seed*.13)*.87);
-     roofTri(D,R0,R1,shadeRoof);roofTri(D,R1,C,shadeRoof);
+     slope(A,B,R1,R0,.93+seed*.13);
+     slope(C,D,R0,R1,(.93+seed*.13)*.87);
+     if(patterned)result.patternedRoofs++;
      if(hip){roofTri(D,A,R0,shadeRoof);roofTri(B,C,R1,roofColor)}
      else{const gable=color(cf,tone*.93);tri(D,R0,A,gable);tri(B,R1,C,gable)}
     }
@@ -287,7 +307,7 @@ function createEnvironment108(T,raw,height){
    }else{
     for(const ijk of roof){let [a,b,c]=ijk.map(i=>p[i]);if(orient(a,b,c)>0)[b,c]=[c,b];tri([a[0],top,a[1]],[b[0],top,b[1]],[c[0],top,c[1]],roofColor)}
    }
-   result.buildings++;if(b.flags&16)result.mlBuildings++;
+   result.buildings++;if(b.flags&16)result.mlBuildings++;if(b.illustrative||(b.flags&32))result.illustrativeBuildings++;
   }
   // Waterway centerlines: source geometry; illustrative widths only
   // (stream 1.2m, drain 0.7m, canal 3m, river 6m), projected onto terrain.

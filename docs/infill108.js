@@ -24,7 +24,7 @@ function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnable
  };
  const profileAt=(road,X,Z,margin=0)=>streetProfilesEnabled&&road&&road.distance<=18&&typeof root.streetProfile109At==='function'?root.streetProfile109At(road,X,Z,margin):null;
  function add(group,x,z){
-  const stat={houses:0,trees:0,poles:0,grassClumps:0,bushes:0,vergeClumps:0,plantVertices:0,vertices:0,rejectedRoad:0,rejectedSource:0,rejectedLanduse:0,rejectedInfill:0,roadsideStones:0,propVertices:0,kteknikTrees109:0,streetProfileTrees109:0,streetProfileVerges109:0,auditClusters110:0,auditShrubs110:0,auditLeafPatches110:0,auditLowProps110:0,auditVertices110:0};
+  const stat={houses:0,trees:0,poles:0,grassClumps:0,bushes:0,vergeClumps:0,plantVertices:0,vertices:0,rejectedRoad:0,rejectedSource:0,rejectedLanduse:0,rejectedInfill:0,roadsideStones:0,propVertices:0,kteknikTrees109:0,streetProfileTrees109:0,streetProfileVerges109:0,auditClusters110:0,auditShrubs110:0,auditLeafPatches110:0,auditLowProps110:0,auditVertices110:0,understory110:0,vergeBands110:0,utilityPairs110:0,stallAccents110:0,ambienceVertices110:0};
   if(!Number.isFinite(x+z))return stat;
   const P=[],K=[],placed=[];
   const dryDisk=(X,Z,r)=>[[0,0],...Array.from({length:12},(_,i)=>[Math.cos(i*Math.PI/6)*r,Math.sin(i*Math.PI/6)*r])].every(([a,b])=>!water(X+a,Z+b));
@@ -167,7 +167,124 @@ function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnable
    placed.push({x:X,z:Z,r});
   }
   stat.auditVertices110=P.length/3-auditStart;
-  grid(11,2701,(X,Z,seed,i,j)=>{
+  // Second-stage roadside ambience: locally observed style where the audited
+  // OSM profile exists; generic lush verge only where it follows a mapped green
+  // landuse near an existing road. No new map values, footprints or solids.
+  // Reuse the same batched mesh with at most 3,000 vertices (within global 16k).
+  const ambStart=P.length/3,amb=[];
+  if(streetProfilesEnabled){
+   grid(4.6,11091,(X,Z,seed,i,j)=>{
+    const {road,p}=localAudit(X,Z,2.1);
+    if(!road||road.distance<2.2||road.distance>12.5||Math.hypot(X,Z)<67)return;
+    const land=env.colorAt(X,Z),green=GREEN.has(land)||land===null;
+    let kind=null;
+    if(green&&(p?.canopy==='dense'||p?.verge==='landscape'))kind=seed>.38?'under':'green';
+    else if(GREEN.has(land)&&p?.canopy!=='sparse'&&seed>.40)kind='green';
+    else if(p?.verge==='drain'&&seed>.38)kind='drain';
+    else if(p?.facade==='commercial'&&mappedZone(X,Z)&&seed>.78)kind='accent';
+    if(kind)amb.push({X,Z,seed,i,j,road,p,kind,land});
+   });
+   // Balance foreground and a midground pocket, not an entire grid of clones.
+   amb.sort((a,b)=>Math.hypot(a.X-x,a.Z-z)-Math.hypot(b.X-x,b.Z-z)||a.seed-b.seed);
+   for(const q of amb){
+    const {X,Z,seed,i,j,road,p,kind,land}=q;
+    const rad=kind==='under'?1.35:kind==='green'?.92:kind==='drain'?1.18:.70;
+    const n=kind==='under'?144:kind==='green'?72:kind==='drain'?48:42;
+    if(!enough(n)||P.length/3-ambStart+n>2550||P.length/3+n>LIMIT-1200||!safe(X,Z,rad,.28))continue;
+    if(kind==='under'&&stat.understory110>=12||kind==='green'&&stat.understory110>=18||kind==='drain'&&stat.vergeBands110>=9||kind==='accent'&&stat.stallAccents110>=5)continue;
+    const yy=ground(X,Z),cross=rad*.92,ys=[ground(X+cross,Z),ground(X-cross,Z),ground(X,Z+cross),ground(X,Z-cross)];
+    if(![yy,...ys].every(Number.isFinite)||Math.max(...ys.map(v=>Math.abs(v-yy)))>.40)continue;
+    // Keep plants out of incompatible mapped land-use for their whole footprint.
+    if((kind==='under'||kind==='green')&&!Array.from({length:8},(_,k)=>env.colorAt(X+Math.cos(k*Math.PI/4)*rad,Z+Math.sin(k*Math.PI/4)*rad)).every(c=>GREEN.has(c)||c===null))continue;
+    if(kind==='under'){
+     // Small clustered banana/bamboo-like silhouette, not a claim of species.
+     // Vary upright slender stems with broader arching tropical leaves.
+     const bamboo=seed>.62;
+     for(let k=0;k<3;k++){
+      const a=hash(i,j,11150+k)*Math.PI*2,ox=Math.cos(a)*.42,oz=Math.sin(a)*.42,
+       cx=X+ox,cz=Z+oz,y0=ground(cx,cz),h=(bamboo?1.28:.68)+hash(i,j,11160+k)*(bamboo?.68:.36);
+      if(!Number.isFinite(y0))continue;
+      const w=bamboo?.025:.045,A=[cx-w,y0+.01,cz],B=[cx+w,y0+.01,cz],U=[cx-w*.5,y0+h,cz],V=[cx+w*.5,y0+h,cz];
+      quad(A,B,V,U,C(bamboo?0x8f9b5b:0x749751,.88+seed*.18));
+      quad([cx,y0+.01,cz-w],[cx,y0+.01,cz+w],[cx,y0+h,cz+w*.5],[cx,y0+h,cz-w*.5],C(0x73844e,.8+seed*.15));
+      for(let l=0;l<4;l++){
+       const angle=a+l*Math.PI*.5+hash(i,j,11180+l)*.4,dx=Math.cos(angle),dz=Math.sin(angle),nx=-dz,nz=dx;
+       const d=bamboo?.37+.18*seed:.50+.15*seed,ww=bamboo?.044:.13,h0=y0+h*(.48+l*.14),arch=bamboo?.19:.24;
+       const root0=[cx,h0,cz],mid=[cx+dx*d*.47,h0+arch,cz+dz*d*.47],tip=[cx+dx*d,h0+arch*.2,cz+dz*d];
+       const L=[mid[0]+nx*ww,mid[1]-.043,mid[2]+nz*ww],R=[mid[0]-nx*ww,mid[1]-.043,mid[2]-nz*ww];
+       const col=C([0x547a45,0x71974d,0x839e54,0x4e7f39][(k+l)%4],.84+seed*.22);
+       tri(root0,L,mid,col);tri(root0,mid,R,col);tri(mid,L,tip,C(0x789b49,.92+seed*.14));
+       // 9 vertices/leaf x 4 + 12 stem = 48 per stem; 144 per group.
+      }
+     }
+     stat.understory110++;
+    }else if(kind==='green'){
+     // Staggered low grass tufts with a curved broad leaf; larger silhouette
+     // than scatter dots, but no physical object or road overlap.
+     for(let k=0;k<8;k++){
+      const a=hash(i,j,11200+k)*Math.PI*2,d=.18+.43*hash(i,j,11220+k),dx=Math.cos(a),dz=Math.sin(a),nx=-dz,nz=dx;
+      const cx=X+dx*d,cz=Z+dz*d,y0=ground(cx,cz),h=.19+.26*hash(i,j,11240+k),w=.04+.035*seed;
+      if(!Number.isFinite(y0))continue;
+      const A=[cx-nx*w,y0+.02,cz-nz*w],B=[cx+nx*w,y0+.02,cz+nz*w],L=[cx+dx*.12-nx*w*.48,y0+h*.59,cz+dz*.12-nz*w*.48],Q=[cx+dx*.12+nx*w*.48,y0+h*.59,cz+dz*.12+nz*w*.48];
+      quad(A,B,Q,L,C(0x668c4a,.79+seed*.21));
+      tri(L,Q,[cx+dx*.25,y0+h,cz+dz*.25],C(0x95ab61,.83+seed*.17));
+     }
+     stat.understory110++;
+    }else if(kind==='drain'){
+     // Not carved drains. Thin, separated stone/verge slats adjacent to the
+     // observed drainage edge: no hole, depth or invented channel direction.
+     const ux=road.dx,uz=road.dz,vx=-uz,vz=ux;
+     for(let k=0;k<4;k++){
+      const off=(k-1.5)*.49,h=.028,pa=[[-.19,-.12],[.19,-.12],[.19,.12],[-.19,.12]].map(([a,b])=>[X+ux*(a+off)+vx*b,Z+uz*(a+off)+vz*b]);
+      const heights=pa.map(([a,b])=>ground(a,b));if(!heights.every(Number.isFinite))continue;
+      const pts=pa.map(([a,b],n0)=>[a,heights[n0]+h,b]);
+      quad(...pts,C(k%2?0x929087:0xa8a494,.84+seed*.18));
+      const A=pts[0],B=pts[1];quad([A[0],A[1]-.02,A[2]],[B[0],B[1]-.02,B[2]],B,A,C(0x706d62));
+     }
+     stat.vergeBands110++;
+    }else{
+     // Low, open handcart-like accents; no opaque roof/wall or claimed vendor.
+     const ux=road.dx,uz=road.dz,vx=-uz,vz=ux,pt=(a,b,h)=>[X+ux*a+vx*b,yy+h,Z+uz*a+vz*b];
+     const col=C([0x9b5e40,0x668c7e,0xaa8b47][Math.floor(seed*3)%3]);
+     quad(pt(-.43,-.22,.28),pt(.43,-.22,.28),pt(.43,.22,.28),pt(-.43,.22,.28),col);
+     for(const u of [-.36,.36])for(const v of [-.17,.17]){
+      quad(pt(u-.025,v,.025),pt(u+.025,v,.025),pt(u+.025,v,.28),pt(u-.025,v,.28),C(0x6f6757));
+     }
+     for(const u of [-.35,.35]){tri(pt(u,-.26,.04),pt(u,-.26,.18),pt(u+.10,-.26,.11),C(0x5d615c));tri(pt(u,.26,.04),pt(u+.10,.26,.11),pt(u,.26,.18),C(0x5d615c));}
+     stat.stallAccents110++;
+    }
+    placed.push({x:X,z:Z,r:rad});
+   }
+   // Short roadside cable pairs, never across the road. Both bases and all
+   // span samples must be on the same profile and pass clearance. Terrain
+   // sag/curves checked at >=5.1m, but no wires are placed above road pavement.
+   grid(14,11301,(X,Z,seed,i,j)=>{
+    if(stat.utilityPairs110>=2||seed<.42||!enough(96)||P.length/3-ambStart+96>3000)return;
+    const {road,p}=localAudit(X,Z,1);
+    if(!p||!road||road.distance<4.3||road.distance>11||!['commercial','industrial','residential'].includes(p.facade))return;
+    const span=7.4+seed*1.8,XX=X+road.dx*span,ZZ=Z+road.dz*span,other=localAudit(XX,ZZ,1);
+    if(!other.p||other.road?.way!==road.way||!safe(X,Z,.20,.20)||!safe(XX,ZZ,.20,.20))return;
+    const g0=ground(X,Z),g1=ground(XX,ZZ);
+    if(![g0,g1].every(Number.isFinite)||Math.abs(g0-g1)>1.4)return;
+    const h0=g0+6.20,h1=g1+6.20,points=[];
+    for(let k=0;k<=8;k++){
+     const t=k/8,px=X+(XX-X)*t,pz=Z+(ZZ-Z)*t,py=h0+(h1-h0)*t-.38*Math.sin(t*Math.PI),g=ground(px,pz);
+     const near=localAudit(px,pz,.25);
+     if(!inside(px,pz)||!dryDisk(px,pz,.25)||!roadClear(px,pz,.34)||!clearSource(px,pz,.4)||!clearPlaced(px,pz,.12)||near.road?.way!==road.way||!near.p||!Number.isFinite(g)||py-g<5.1)return;
+     points.push([px,py,pz]);
+    }
+    const pole=(a,b,g,h)=>{for(let k=0;k<4;k++){
+     const r=k*Math.PI/2,t=(k+1)*Math.PI/2;quad([a+Math.cos(r)*.10,g,b+Math.sin(r)*.10],[a+Math.cos(t)*.10,g,b+Math.sin(t)*.10],[a+Math.cos(t)*.065,h,b+Math.sin(t)*.065],[a+Math.cos(r)*.065,h,b+Math.sin(r)*.065],C(0x858c87,.91+seed*.1));}};
+    pole(X,Z,g0,h0);pole(XX,ZZ,g1,h1);
+    for(let k=0;k<8;k++){const A=points[k],B=points[k+1];quad([A[0],A[1]-.018,A[2]],[B[0],B[1]-.018,B[2]],[B[0],B[1]+.018,B[2]],[A[0],A[1]+.018,A[2]],C(0x454949));}
+    placed.push({x:X,z:Z,r:.28},{x:XX,z:ZZ,r:.28});stat.utilityPairs110++;
+   });
+  }
+  stat.ambienceVertices110=P.length/3-ambStart;
+
+  // Existing noncolliding opaque houses are legacy-preview decoration only.
+  // Expanded source mode now receives the vetted collidable inferred mass layer.
+  if(!streetProfilesEnabled)grid(11,2701,(X,Z,seed,i,j)=>{
    if(!enough(HOUSE_VERTICES)||(stat.houses+1)*HOUSE_VERTICES>HOUSE_BUDGET||stat.houses>=45||!mappedZone(X,Z)){stat.rejectedLanduse++;return}
    const road=getRoad(X,Z);if(!road||road.distance>24||road.distance<4)return;
    if(profileAt(road,X,Z,4))return; // do not add fake opaque houses in audited local scenes

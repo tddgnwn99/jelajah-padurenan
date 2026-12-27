@@ -172,20 +172,25 @@ function fusionTestPosition108(x,z,ride=false){return sourceStart108(x,z,ride);}
 
 // Optional ML roofprints: preference belongs only to the candidate mode,
 // not V10.7. Keep collision and rendered environment switched together.
-const mlPref108='jp108-ml-layer';
+const mlPref108='jp108-ml-layer',illustrativePref1010='jp1010-illustrative-buildings';
+function sourceLayerGuards1010(){return [{x:pos.x,z:pos.z,r:vehicle?(isBike9(vehicle.type)?1:2.1):.45},...fleet.map(v=>({x:v.x,z:v.z,r:isBike9(v.type)?.85:v.type===5?2.4:1.9}))]}
+function invalidateSourceLayers1010(){gpu?.outer108?.invalidateEnvironment?.();resetSourceLife108();mapBase106=null;cached106=null;dirty=true;refreshSupplement108()}
+function sourceIllustrativeToggle1010(on,blockers=null,quiet=false){if(!fusionSelected108||!Fusion108.illustrative?.all.length||Fusion108.mabarCompatibility1010)return false;if(!Fusion108.setIllustrativeEnabled(on,blockers||sourceLayerGuards1010())){if(!quiet)notice('Pindahkan pemain dan kendaraan dari tapak ilustratif sebelum mengaktifkannya.');return false}invalidateSourceLayers1010();try{localStorage.setItem(illustrativePref1010,on?'on':'off')}catch{}return true}
+function sourceRoomCompatibility1010(on){if(!fusionActive108()||!Fusion108.ready||typeof Fusion108.setMabarCompatibility1010!=='function')return {ok:false};const q=Fusion108.setMabarCompatibility1010(on,sourceLayerGuards1010());if(q?.ok)invalidateSourceLayers1010();if(q?.restoreBlocked)notice('Detail solo belum dipulihkan karena pemain/kendaraan berada di tapak estimasi. Pindah lalu aktifkan lagi.');return q}
 function refreshSupplement108(){
- const b=document.getElementById('mlToggle108'),a=document.getElementById('fusionAttribution108'),s=Fusion108.supplement;
- if(b){b.disabled=!s?.all.length;b.textContent=s?.all.length?'Atap ML · '+(Fusion108.supplementEnabled?'ON':'OFF')+' ('+s.all.length+')':'Atap ML · tidak tersedia';b.setAttribute('aria-pressed',String(!!Fusion108.supplementEnabled))}
- if(a)a.textContent='Jelajah 5 km · © OpenStreetMap contributors · ODbL · Copernicus WorldDEM-30'+(Fusion108.supplementEnabled?' · Overture/Google Open Buildings (ML, estimasi)':' · sumber, tinggi & dekorasi estimasi');
+ const b=document.getElementById('mlToggle108'),d=document.getElementById('illustrativeToggle1010'),a=document.getElementById('fusionAttribution108'),s=Fusion108.supplement,room=!!Fusion108.mabarCompatibility1010,n=room?424:s?.all.length;
+ if(b){b.disabled=!s?.all.length||room;b.textContent=s?.all.length?'Atap ML · '+(Fusion108.supplementEnabled?'ON':'OFF')+' ('+n+')'+(room?' · Mabar dasar':''):'Atap ML · tidak tersedia';b.setAttribute('aria-pressed',String(!!Fusion108.supplementEnabled))}
+ if(d){d.disabled=!Fusion108.illustrative?.all.length||room;d.textContent=room?'Bangunan ilustratif · OFF (Mabar)':Fusion108.illustrative?.all.length?'Bangunan ilustratif · '+(Fusion108.illustrativeEnabled?'ON':'OFF')+' ('+Fusion108.illustrative.all.length+')':'Bangunan ilustratif · tidak tersedia';d.setAttribute('aria-pressed',String(!!Fusion108.illustrativeEnabled))}
+ if(a)a.textContent='Jelajah 5 km · © OpenStreetMap contributors · ODbL · Copernicus WorldDEM-30'+(Fusion108.supplementEnabled?' · Overture/Google Open Buildings (ML, estimasi)':' · sumber, tinggi & dekorasi estimasi')+(Fusion108.illustrativeEnabled?' · bangunan ilustratif, bukan tapak akurat':'')+(room?' · Mabar: collision V10.9':'');
 }
 function prepareSupplement108(){
  let on=true;try{on=localStorage.getItem(mlPref108)!=='off'}catch{}
- Fusion108.setSupplementEnabled(on);
+ Fusion108.setSupplementEnabled(on);let illustrated=true;try{illustrated=localStorage.getItem(illustrativePref1010)!=='off'}catch{}Fusion108.setIllustrativeEnabled?.(illustrated,[]);
  refreshSupplement108()
 }
 function sourceSupplementToggle108(on,blockers=null,quiet=false){
- if(!fusionSelected108||!Fusion108.supplement?.all.length)return false;
- const guards=blockers||[{x:pos.x,z:pos.z,r:vehicle?(isBike9(vehicle.type)?1:2.1):.45},...fleet.map(v=>({x:v.x,z:v.z,r:isBike9(v.type)?.85:v.type===5?2.4:1.9}))];
+ if(!fusionSelected108||!Fusion108.supplement?.all.length||Fusion108.mabarCompatibility1010)return false;
+ const guards=blockers||sourceLayerGuards1010();
  if(!Fusion108.setSupplementEnabled(on,guards)){
   if(!quiet)notice('Tidak bisa mengaktifkan atap ML: posisi pemain/kendaraan berada pada tapak estimasi. Pindah lebih dulu.');
   return false
@@ -198,12 +203,13 @@ function sourceSupplementToggle108(on,blockers=null,quiet=false){
  refreshSupplement108();return true
 }
 function checkSupplementRestore108(o){
- if(!fusionActive108()||!Fusion108.supplementEnabled||!o?.point)return;
+ if(!fusionActive108()||!o?.point)return;
  const guards=[{x:o.point.x,z:o.point.z,r:.85},...(o.cars||[]).map(v=>({x:v[0],z:v[1],r:isBike9(v[3])?.85:v[3]===5?2.4:1.9}))];
- if(guards.some(p=>Fusion108.supplementCollision(p.x,p.z,p.r))){
+ if(Fusion108.supplementEnabled&&guards.some(p=>Fusion108.supplementCollision(p.x,p.z,p.r))){
   sourceSupplementToggle108(false,[],true);
   notice('Atap ML dimatikan agar posisi simpanan lama tetap aman.')
  }
+ if(Fusion108.illustrativeEnabled&&guards.some(p=>Fusion108.illustrativeCollision(p.x,p.z,p.r))){sourceIllustrativeToggle1010(false,[],true);notice('Bangunan ilustratif dimatikan agar posisi simpanan lama tetap aman.')}
 }
 
 function setupFusionMenus108(){
@@ -211,16 +217,16 @@ function setupFusionMenus108(){
  if(b){
   b.onclick=()=>location.assign(fusionSelected108?'index.html':'index.html?fusion=1');
   if(fusionSelected108)b.lastChild.textContent='Kembali ke V10.7';
-  else b.lastChild.textContent='Jelajah 5 km · V10.9 prototype (opsional)';
+  else b.lastChild.textContent='Jelajah 5 km · V10.10 review (opsional)';
  }
  if(!fusionSelected108)return;
  document.body.classList.add('fusion108-mode');
- const version=document.querySelector('.version');if(version)version.textContent='V10.9 · 5 km prototype';
+ const version=document.querySelector('.version');if(version)version.textContent='V10.10 · 5 km review';
  const panel=document.getElementById('places'),box=document.createElement('div');box.id='fusionPoints108';box.className='row9';
  for(const [label,x,z] of [['K Teknik · akses OSM',0,0],['Vida / Tirta Utama',-360,-138],['Pangkalan 2',3210.8,1647],['Mirah 4',4348.6,730.85]]){
   const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.onclick=()=>{const run=()=>sourceStart108(x,z,true);if(onHome)enterGame(run);else{hide();run()}};box.append(btn);
  }
  const decor=document.createElement('button');decor.type='button';decor.textContent='Detail ilustratif ON';decor.onclick=()=>{Fusion108.inferred=Fusion108.inferred===false;decor.textContent=Fusion108.inferred?'Detail ilustratif ON':'Dekorasi tambahan OFF';dirty=true};box.append(decor);
- const ml=document.createElement('button');ml.id='mlToggle108';ml.type='button';ml.textContent='Atap ML · menunggu data';ml.disabled=true;ml.onclick=()=>sourceSupplementToggle108(!Fusion108.supplementEnabled);box.append(ml);panel?.append(box);
- const info=document.createElement('p');info.className='fusion-note108';info.textContent='Mode sumber OSM + DSM: lebar/tinggi bangunan banyak estimasi, landmark lama hanya yang lolos clearance; tur/pekerjaan lokal V10.7 tetap di mode lama. Navigasi luar manual, jembatan belum survei. Motor lalu lintas/warga generik bersifat ilustratif. Atap ML (Google Open Buildings melalui Overture, skor geometri ≥0,8) terbatas Vida, Pangkalan 2, Gang Arjuna, dan Rawa Tengah: bentuk terdeteksi, tinggi estimasi, bukan survei. Lapisan opsional punya collision sesuai tapak saat aktif; jalan dan DSM tidak berubah.';panel?.append(info);
+ const ml=document.createElement('button');ml.id='mlToggle108';ml.type='button';ml.textContent='Atap ML · menunggu data';ml.disabled=true;ml.onclick=()=>sourceSupplementToggle108(!Fusion108.supplementEnabled);box.append(ml);const dense=document.createElement('button');dense.id='illustrativeToggle1010';dense.type='button';dense.textContent='Bangunan ilustratif · menunggu data';dense.disabled=true;dense.onclick=()=>sourceIllustrativeToggle1010(!Fusion108.illustrativeEnabled);box.append(dense);panel?.append(box);
+ const info=document.createElement('p');info.className='fusion-note108';info.textContent='Mode sumber OSM + DSM: lebar/tinggi bangunan banyak estimasi, landmark lama hanya yang lolos clearance; tur/pekerjaan lokal V10.7 tetap di mode lama. Navigasi luar manual, jembatan belum survei. Motor lalu lintas/warga generik bersifat ilustratif. Atap ML (Google Open Buildings melalui Overture, skor geometri ≥0,8) terbatas Vida, Pangkalan 2, Gang Arjuna, dan Rawa Tengah: bentuk terdeteksi, tinggi estimasi, bukan survei. Bangunan ilustratif tambahan adalah perkiraan generik dari pola audit lokal, bukan lokasi rumah aktual atau survei. Keduanya punya collision sesuai tapak saat aktif; bangunan ilustratif dan 39 tapak baru nonaktif saat Mabar agar sama dengan collision V10.9. Jalan dan DSM tidak berubah.';panel?.append(info);
 }
