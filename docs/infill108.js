@@ -20,10 +20,10 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
   const p=nearestRoad(x,z),e=p?.e;
   if(!e||![p.x,p.z,e.dx,e.dz].every(Number.isFinite))return null;
   const len=Math.hypot(e.dx,e.dz);if(len<.1)return null;
-  return {distance:Number.isFinite(p.d)?p.d:Math.hypot(x-p.x,z-p.z),x:p.x,z:p.z,dx:e.dx/len,dz:e.dz/len};
+  return {distance:Number.isFinite(p.d)?p.d:Math.hypot(x-p.x,z-p.z),x:p.x,z:p.z,dx:e.dx/len,dz:e.dz/len,way:String(e.way),kind:e.kind};
  };
  function add(group,x,z){
-  const stat={houses:0,trees:0,poles:0,grassClumps:0,bushes:0,vergeClumps:0,plantVertices:0,vertices:0,rejectedRoad:0,rejectedSource:0,rejectedLanduse:0,rejectedInfill:0,roadsideStones:0,propVertices:0};
+  const stat={houses:0,trees:0,poles:0,grassClumps:0,bushes:0,vergeClumps:0,plantVertices:0,vertices:0,rejectedRoad:0,rejectedSource:0,rejectedLanduse:0,rejectedInfill:0,roadsideStones:0,propVertices:0,kteknikTrees109:0};
   if(!Number.isFinite(x+z))return stat;
   const P=[],K=[],placed=[];
   const enough=n=>P.length/3+n<=LIMIT;
@@ -45,6 +45,24 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
     if(inside(X,Z))cb(X,Z,hash(i,j,salt+2),i,j);
    }
   }
+  // K Teknik's dense foliage is visible in Jan 2019 Street View and
+  // confirmed by the user. Locations remain illustrative, selected only on
+  // the existing mapped local approach; never place a surveyed/fake tree.
+  // A six-tree cap shares the existing 16k near vertex budget. Tall crown
+  // silhouettes use the existing V10.8 tree symbol with V10.7-like scale.
+  grid(6.5,10901,(X,Z,seed,i,j)=>{
+   if(stat.kteknikTrees109>=6||Math.hypot(X,Z)>67||water(X,Z))return;
+   const road=getRoad(X,Z);
+   if(!road||road.way!=='573343298'||road.kind!=='living_street'||road.distance<3.1||road.distance>9)return;
+   const needed=env.treeSymbolVertices,rad=2.1+seed*.24,y=height(X,Z);
+   if(!Number.isSafeInteger(needed)||!enough(needed)||P.length/3+needed>LIMIT-PLANT_RESERVE||!Number.isFinite(y)||typeof env.appendTreeSymbol!=='function')return;
+   if(!roadClear(X,Z,rad+.4)){stat.rejectedRoad++;return}
+   if(!clearSource(X,Z,rad+.7)||!clearPlaced(X,Z,rad+.5)){stat.rejectedSource++;return}
+   const id=(Math.imul(i,73856093)^Math.imul(j,19349663)^10901)>>>0,sx=1.55+seed*.15,sy=1.62+seed*.16;
+   const fit=p=>[X+(p[0]-X)*sx,y+(p[1]-y)*sy,Z+(p[2]-Z)*sx];
+   env.appendTreeSymbol(X,Z,y,id,(a,b,c,col)=>tri(fit(a),fit(b),fit(c),col),(a,b,c,d,col)=>quad(fit(a),fit(b),fit(c),fit(d),col));
+   placed.push({x:X,z:Z,r:rad+.3});stat.kteknikTrees109++;stat.trees++;
+  });
   grid(11,2701,(X,Z,seed,i,j)=>{
    if(!enough(HOUSE_VERTICES)||(stat.houses+1)*HOUSE_VERTICES>HOUSE_BUDGET||stat.houses>=45||!mappedZone(X,Z)){stat.rejectedLanduse++;return}
    const road=getRoad(X,Z);if(!road||road.distance>24||road.distance<4)return;

@@ -70,7 +70,7 @@ function traffic(c){
  let active=vehicle===v,dx=v.x-c.x,dz=v.z-c.z,d=Math.hypot(dx,dz),front=dx*sx-dz*cz;
  if(d>(fast105?28:85)||front< -c.y-1||abs(dx*cz+dz*sx)>Math.max(front,0)*CX/fx+c.y+4)continue;
  seed=295+i;let two=isBike9(v.type),col=models[v.type][2];
- at(v.x,v.z,-v.yaw);platform=surface5(v.x,v.z,v.deck);
+ at(v.x,v.z,-v.yaw);platform=fusionActive108()?contactHeight104(v.x,v.z,v.deck):surface5(v.x,v.z,v.deck);
  contact101(v,d);
  if(active||d<32)fetch101(v.type);
  if(library101[v.type][0]&&typeof THREE!=='undefined'){
@@ -146,8 +146,9 @@ function vehicleMesh(type,active,near,far,npc=false){
 function instantiate(v,active,d,high){
  let angle=v.yaw,cs=cos(angle),sn=sin(angle),y=surface5(v.x,v.z,v.deck),two=isBike9(v.type);
  let t=two?(active?lean:d<13?-.083:0):0,s=sin(t),c=cos(t),c0=crowd,mesh=vehicleMesh(v.type,active,d<13,d>38||high,!!v.sample),span=two?.632:v.type===5?1.95:1.19;
- const back=surface5(v.x-sn*span,v.z+cs*span,v.deck),nose=surface5(v.x+sn*span,v.z-cs*span,v.deck);
- y=(back+nose)*.5;
+ const support=fusionActive108()?contactHeight104:surface5;
+ const back=support(v.x-sn*span,v.z+cs*span,v.deck),nose=support(v.x+sn*span,v.z-cs*span,v.deck);
+ y=(back+nose)*.5-(fusionActive108()?.032:0);
  const slope=(back-nose)/(span*2),rock=active?pitchLoad:0,cl=cos(roll),sl=sin(roll),turn=active?steerValue*(two?.39:.32):0;
  const st=sin(turn),ct=cos(turn),rest=active?clamp(1-abs(speed)*.58,0,1):0;
  let axle=0;

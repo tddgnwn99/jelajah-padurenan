@@ -1,14 +1,14 @@
 'use strict';
 // Cache only this walkthrough and same-scope assets actually used by the player.
 // Online requests always see the latest Pages response.
-const root=self.registration.scope,key='jelajah-padurenan-v1091-'+root;
+const root=self.registration.scope,key='jelajah-padurenan-v109r1-'+root;
 const knownSource={
  'data108/network.json.gz':'83a01e63c5533ed2f213741f3e0abe853f161e09ee9e56ef6aa381ed6daa4ed9',
  'data108/terrain.json.gz':'de7b1010e973bd4d7e8b3d591ee726b61f8f2c40d1110c61e1f76fe620e7583a',
  'data108/environment.json.gz':'babf08c8764d7b97abd685a3f227e4ecdeaa4ffa4eb646a5a1d293d8d39974f3',
  'data108/supplement-ml.json.gz':'1c34138f0857ad2972adc83a10e2d70b7324c128fdc978bf61f09b8e3e7d8062'
 };
-const prior=k=>[10,101,102,103,104,105,106,107,108,1081,1090].some(n=>k==='jelajah-padurenan-v'+n+'-'+root);
+const prior=k=>[10,101,102,103,104,105,106,107,108,1081,1090,1091].some(n=>k==='jelajah-padurenan-v'+n+'-'+root);
 async function retirePrior(){for(const k of await caches.keys())if(prior(k))await caches.delete(k)}
 async function migrateKnownPacks(dst){
  const old=(await caches.keys()).filter(prior).reverse();
@@ -58,4 +58,4 @@ self.addEventListener('fetch',ev=>{
 });
 
 // Diagnostic version response; never changes storage or gameplay state.
-self.addEventListener('message',ev=>{if(ev.data==='PADURENAN_VERSION'&&ev.ports?.[0])ev.ports[0].postMessage({build:'v1091',key})});
+self.addEventListener('message',ev=>{if(ev.data==='PADURENAN_VERSION'&&ev.ports?.[0])ev.ports[0].postMessage({build:'v109r1',key})});

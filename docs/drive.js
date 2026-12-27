@@ -335,23 +335,28 @@ function chase(c){
   c.zoom=innerWidth<innerHeight?.61:.87
  }
  if(bike){c.x-=sin(vehicle.yaw)*.164;c.z+=cos(vehicle.yaw)*.164}
+ if(typeof Handling109!=='undefined'&&fusionActive108())c.y+=contactHeight104(vehicle.x,vehicle.z,vehicle.deck)-surface5(vehicle.x,vehicle.z,vehicle.deck);
  }
  return c
  }
  let car=vehicle&&!isBike9(vehicle.type),d=vehicle&&cam8===2?(car?4.55:2.47):vehicle&&cam8===3?(car?7.32:5.02):car?(vehicle.type===5?8.8:6.45):vehicle?4.32:3.27;
  let pitch=clamp(pos.pitch+gradeView81(c),-1.24,vehicle?.13:.34),a=sin(pos.yaw)*cos(pitch),b=-cos(pos.yaw)*cos(pitch);
  if(vehicle&&typeof Handling109!=='undefined'&&fusionActive108()){
-  const baseY=here5()+(car?1.31:1.13),blocked=(x,z,y,r)=>{
+  const visualOffset=contactHeight104(pos.x,pos.z,pos.deck)-surface5(pos.x,pos.z,pos.deck);
+  const baseY=here5()+visualOffset+(car?1.31:1.13),blocked=(x,z,y,r)=>{
    if(!open81(x,z,r)||hit9(x,z,r,y))return true;
    if(!occupied(x,z,r))return false;
    return [[0,0],[r,0],[-r,0],[0,r],[0,-r]].some(([a,b])=>floor81(x+a,z+b)>y-r);
   };
-  const q=Handling109.chase({x:pos.x,z:pos.z,baseY,yaw:pos.yaw,pitch,distance:d,previousDistance:armDistance,recovery:cameraRecovery,car,terrain:(x,z)=>level(z,x),blocked});
+  // Restore the V10.7 widescreen view bias before sweeping, never push the
+  // camera after its collision result. Use visible ground for vertical clearance.
+  const wanted=innerWidth>innerHeight*1.84&&innerHeight<550&&pitch<0?Math.max(-1.24,pitch-.079):pitch;
+  const q=Handling109.chase({x:pos.x,z:pos.z,baseY,yaw:pos.yaw,pitch:wanted,distance:d,previousDistance:armDistance,recovery:cameraRecovery,car,terrain:(x,z)=>contactHeight104(x,z,false),blocked});
   armDistance=q.distance;
   if(q.clear)return {...c,x:q.x,z:q.z,y:q.y,pitch:q.pitch,zoom:innerWidth<innerHeight?.77:.94};
   // Invalid shoulder anchor: use a safe camera point above the current
   // floor rather than pushing the camera through a mapped footprint.
-  return {...c,x:pos.x,z:pos.z,y:Math.max(here5()+1.65,floor81(pos.x,pos.z)+.35),pitch:pos.pitch,zoom:innerWidth<innerHeight?.77:.94};
+  return {...c,x:pos.x,z:pos.z,y:Math.max(here5()+visualOffset+1.65,floor81(pos.x,pos.z)+.35),pitch:pos.pitch,zoom:innerWidth<innerHeight?.77:.94};
  }
  for(let u=.5;u<=d;u+=.2)if(hit9(pos.x-u*a,pos.z-u*b,.22,here5()+1-u*sin(pitch))||occupied(pos.x-u*a,pos.z-u*b,.23)&&floor81(pos.x-u*a,pos.z-u*b)>here5()+.92-u*sin(pitch)){d=Math.max(.44,u-.24);break}
  // If the chase arm collapses against a wall, lift it over the roof.

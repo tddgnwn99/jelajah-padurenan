@@ -51,6 +51,7 @@ function groundType104(x,z){
  return abs(x)<4&&z<110||abs(x-139)<8||abs(x-83)<6?2:0
 }
 function contactHeight104(x,z,deck){
+ if(typeof Handling109!=='undefined'&&fusionActive108())return Handling109.visualGround(Fusion108.network,x,z,(a,b)=>surface5(a,b,deck));
  return surface5(x,z,deck)+height102(x,z)+dip104(x,z)
 }
 // Vertical residual at each wheel relative to the rigid plane through the axles.
@@ -96,7 +97,7 @@ function lens104(c,dt){
    c.pitch+=shake104*((tps?.08:.24)*pitchLoad+kick104*.008+pulse*.5);
    // Third-person camera has already been swept against terrain/roof/walls;
    // do not move it again after the clearance solver. FPS follows suspension.
-   if(!tps)c.y=Math.max(level(c.z,c.x)+.35,c.y+shake104*(.18*bump8+.025*kick104+pulse*.5));
+   if(!tps)c.y=Math.max(contactHeight104(c.x,c.z,vehicle.deck)+.35,c.y+shake104*(.18*bump8+.025*kick104+pulse*.5));
   }else{c.pitch+=shake104*((tps?.17:.39)*pitchLoad+kick104*.019+pulse);c.y+=shake104*((tps?.38:.32)*bump8+.056*kick104+pulse);}
  }else if(!tps){
   c.pitch+=shake104*(.006*gait*cos(2*bob)-impact9*.18);

@@ -1,0 +1,103 @@
+name: One-off V10.9 visual refinement map/handling/source QA
+on:
+  push:
+    branches: [v10.9-visual-refinement]
+    paths:
+      - .github/workflows/padurenan-v109-refinement-qa-once.yml
+permissions:
+  contents: read
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
+      - name: Real source map labels, point teleport and flight, source paint pure
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/test-map109.cjs
+          node tools/test-kteknik-visual109.cjs
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          mkdir -p _qa
+          python -m http.server 8765 --bind 127.0.0.1 --directory docs >/tmp/ref-map.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in {1..20}; do if curl -fsS http://127.0.0.1:8765/index.html >/dev/null; then break; fi; sleep 1; done
+          node tools/test-map109-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v109-refined-map
+          path: _qa/
+          retention-days: 1
+          if-no-files-found: ignore
+  grounded:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: fe7eb674fa7b5b2f0f4d3fe7e21b0211a94c61c4
+          path: baseline
+          persist-credentials: false
+      - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
+      - name: Actual rendered tire/shadow ground clearance and scripted same source driving
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/test-handling109.cjs
+          node tools/test-v109-visual-ground.cjs
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          mkdir -p _qa
+          python -m http.server 8765 --bind 127.0.0.1 --directory docs >/tmp/ref-cand.log 2>&1 &
+          pid=$!
+          python -m http.server 8766 --bind 127.0.0.1 --directory baseline/docs >/tmp/ref-base.log 2>&1 &
+          pid2=$!
+          trap 'kill "$pid" "$pid2" || true' EXIT
+          for i in {1..20}; do if curl -fsS http://127.0.0.1:8765/index.html >/dev/null && curl -fsS http://127.0.0.1:8766/index.html >/dev/null; then break; fi; sleep 1; done
+          node tools/test-v109-grounded-ab.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v109-refined-grounded-ab
+          path: _qa/
+          retention-days: 1
+          if-no-files-found: ignore
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
+      - name: Source road and original gameplay regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/test-source-life108.cjs
+          node tools/test-supplement-ml108.cjs
+          node tools/test-landmarks109.cjs
+          node tools/test-streetcontext109.cjs
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          mkdir -p _qa
+          python -m http.server 8765 --bind 127.0.0.1 --directory docs >/tmp/ref-reg.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in {1..20}; do if curl -fsS http://127.0.0.1:8765/index.html >/dev/null; then break; fi; sleep 1; done
+          node tools/test-fusion108.cjs
+          node tools/check-qa-surface.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v109-refined-regression
+          path: _qa/
+          retention-days: 1
+          if-no-files-found: ignore

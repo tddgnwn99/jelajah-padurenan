@@ -71,7 +71,7 @@ function tickFeet81(dt){
  const {x,z}=pos,old=here5();
  if(flying){
   const dir=clamp(lift+Number(!!(held.KeyE||held.Space))-Number(!!(held.KeyQ||held.ShiftLeft||held.ShiftRight)),-1,1);
-  climb81=mix(climb81,dir*(held.ControlLeft?20:7.6),1-Math.exp(-dt*(dir?10:22)));
+  climb81=mix(climb81,dir*(held.KeyX?20:7.6),1-Math.exp(-dt*(dir?10:22)));
   if(abs(climb81)<.01)climb81=0;
   changeAltitude(climb81*dt)
  }else{
@@ -97,7 +97,7 @@ function fly(){
  if(flying)land();else{
   if(orbit)pos.yaw=az;
   orbit=false;flying=true;feet81=y+1.2;fall81=climb81=0;selected=-1;
-  notice(innerWidth>930?'Spasi naik · Shift turun · Ctrl cepat · F mendarat':'Tahan + atau − untuk mengatur ketinggian')
+  notice(innerWidth>930?'Spasi naik · Shift turun · X cepat · F mendarat':'Tahan + atau − untuk mengatur ketinggian')
  }
  updateUI();dirty=true
 }
