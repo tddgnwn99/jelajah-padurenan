@@ -10,7 +10,7 @@ const GREEN=new Set([0x78956d,0x8ca27b,0xa4b38a,0xb2ba91,0xa4b78d]);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const key=(x,z)=>x+':'+z;
 const hash=(a,b,salt=0)=>{let h=Math.imul(a|0,73856093)^Math.imul(b|0,19349663)^Math.imul(salt|0,83492791);h=Math.imul(h^(h>>>16),0x45d9f3b);return ((h^(h>>>16))>>>0)/4294967295};
-function createInfill108(T,env,height,roadClear,nearestRoad){
+function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnabled=false){
  if(typeof height!=='function'||typeof roadClear!=='function'||typeof nearestRoad!=='function'||!env?.tiles||typeof env.colorAt!=='function')throw Error('Layer ilustratif membutuhkan jaringan jalan dan data OSM.');
  const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.95,flatShading:true});
  const C=(hex,s=1)=>new T.Color(hex).multiplyScalar(s);
@@ -22,8 +22,9 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
   const len=Math.hypot(e.dx,e.dz);if(len<.1)return null;
   return {distance:Number.isFinite(p.d)?p.d:Math.hypot(x-p.x,z-p.z),x:p.x,z:p.z,dx:e.dx/len,dz:e.dz/len,way:String(e.way),kind:e.kind};
  };
+ const profileAt=(road,X,Z,margin=0)=>streetProfilesEnabled&&road&&road.distance<=18&&typeof root.streetProfile109At==='function'?root.streetProfile109At(road,X,Z,margin):null;
  function add(group,x,z){
-  const stat={houses:0,trees:0,poles:0,grassClumps:0,bushes:0,vergeClumps:0,plantVertices:0,vertices:0,rejectedRoad:0,rejectedSource:0,rejectedLanduse:0,rejectedInfill:0,roadsideStones:0,propVertices:0,kteknikTrees109:0};
+  const stat={houses:0,trees:0,poles:0,grassClumps:0,bushes:0,vergeClumps:0,plantVertices:0,vertices:0,rejectedRoad:0,rejectedSource:0,rejectedLanduse:0,rejectedInfill:0,roadsideStones:0,propVertices:0,kteknikTrees109:0,streetProfileTrees109:0,streetProfileVerges109:0};
   if(!Number.isFinite(x+z))return stat;
   const P=[],K=[],placed=[];
   const enough=n=>P.length/3+n<=LIMIT;
@@ -62,6 +63,20 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
    const fit=p=>[X+(p[0]-X)*sx,y+(p[1]-y)*sy,Z+(p[2]-Z)*sx];
    env.appendTreeSymbol(X,Z,y,id,(a,b,c,col)=>tri(fit(a),fit(b),fit(c),col),(a,b,c,d,col)=>quad(fit(a),fit(b),fit(c),fit(d),col));
    placed.push({x:X,z:Z,r:rad+.3});stat.kteknikTrees109++;stat.trees++;
+  });
+  // Visual-only source-observed dense canopy. Same OSM way and local evidence radius;
+  // generated positions are illustrative and use the existing shared mobile/near vertex budget.
+  grid(7.8,10952,(X,Z,seed,i,j)=>{
+   if(stat.streetProfileTrees109>=6||water(X,Z)||Math.hypot(X,Z)<67)return;
+   const road=getRoad(X,Z),p=profileAt(road,X,Z,3.5);if(p?.canopy!=='dense'||road.distance<4||road.distance>12)return;
+   const needed=env.treeSymbolVertices,rad=2.1,y=height(X,Z);
+   if(!Number.isSafeInteger(needed)||!enough(needed)||P.length/3+needed>LIMIT-PLANT_RESERVE||!Number.isFinite(y)||typeof env.appendTreeSymbol!=='function')return;
+   if(!roadClear(X,Z,rad+.4)){stat.rejectedRoad++;return}
+   if(!clearSource(X,Z,rad+.7)||!clearPlaced(X,Z,rad+.5)){stat.rejectedSource++;return}
+   const id=(Math.imul(i,73856093)^Math.imul(j,19349663)^10952)>>>0,sx=1.35+seed*.12,sy=1.48+seed*.15;
+   const fit=p=>[X+(p[0]-X)*sx,y+(p[1]-y)*sy,Z+(p[2]-Z)*sx];
+   env.appendTreeSymbol(X,Z,y,id,(a,b,c,col)=>tri(fit(a),fit(b),fit(c),col),(a,b,c,d,col)=>quad(fit(a),fit(b),fit(c),fit(d),col));
+   placed.push({x:X,z:Z,r:rad+.3});stat.streetProfileTrees109++;stat.trees++;
   });
   grid(11,2701,(X,Z,seed,i,j)=>{
    if(!enough(HOUSE_VERTICES)||(stat.houses+1)*HOUSE_VERTICES>HOUSE_BUDGET||stat.houses>=45||!mappedZone(X,Z)){stat.rejectedLanduse++;return}
@@ -117,7 +132,8 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
   grid(9.5,7901,(X,Z,seed,i,j)=>{
    if(stat.trees+stat.poles>=80||water(X,Z))return;
    const road=getRoad(X,Z);if(!road||road.distance>16||road.distance<2)return;
-   const pole=seed<.18,r=pole?.6:1.7;
+   const p=profileAt(road,X,Z,2.5),pole=seed<.18,r=pole?.6:1.7;
+   if(!pole&&p?.canopy==='sparse'&&seed>.43)return;
    // Reuse the source environment's rounded tree / detailed pole symbol when
    // available, but never bypass the existing inferred-detail vertex cap.
    const symbol=pole?env.appendPoleSymbol:env.appendTreeSymbol,declared=pole?env.poleSymbolVertices:env.treeSymbolVertices;
@@ -193,12 +209,17 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
    candidates.push({X,Z,seed,i,j,land,verge:false});
   });
   grid(4.8,19601,(X,Z,seed,i,j)=>{
-   if(seed<.36||env.colorAt(X,Z)!==null)return;
+   if(env.colorAt(X,Z)!==null)return;
    // Unknown coverage is not evidence of greenery. Only low, sparse blades
    // beside actual road strips and never inside a mapped land-use class.
    const road=getRoad(X,Z);
    if(!road||road.distance<2.8||road.distance>8.5)return;
-   candidates.push({X,Z,seed,i,j,land:null,verge:true});
+   const p=profileAt(road,X,Z,1);
+   // Do not invent drainage shape/depth; drain and soil observations reduce
+   // generic clumps, landscaped verge allows slightly richer low foliage.
+   const thresh=p?.verge==='landscape'?.16:p?.verge==='soil'||p?.verge==='drain'?.75:.36;
+   if(seed<thresh)return;
+   candidates.push({X,Z,seed,i,j,land:null,verge:true,profileVerge:p?.verge||null});
   });
   // Nearest vegetation wins under cap. Tie-break uses world-grid seed, so
   // each selected clump is stable across revisits (no Math.random()).
@@ -256,7 +277,7 @@ function createInfill108(T,env,height,roadClear,nearestRoad){
      quad(A,B,R,L,C(base,.65+s*.26));
      tri(L,R,[cx+dx*lean,by+h,cz+dz*lean],C(base,.94+s*.26));
     }
-    stat.grassClumps++;if(verge)stat.vergeClumps++;
+    stat.grassClumps++;if(verge){stat.vergeClumps++;if(q.profileVerge)stat.streetProfileVerges109++}
    }
    // Keep visible details from overlapping each other excessively. These are
    // visual-only and are intentionally never added to physical collision.

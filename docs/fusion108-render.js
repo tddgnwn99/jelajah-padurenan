@@ -385,7 +385,7 @@ function createFusionRenderer108(T,scene,fusion){
   stats.withheldCoreBuildings=mask?filtered.withheld.buildings:0;stats.withheldCoreTrees=mask?filtered.withheld.trees:0;stats.withheldLandmarkBuildings=everywhere?filtered.withheld.buildings:0;stats.withheldLandmarkTrees=everywhere?filtered.withheld.trees:0;
   env=root.createEnvironment108(T,ready?ready.parsed:filtered.raw,H);
   if(originalSurfaceShader){env.fusionContactWide=[];for(const q of env.tiles.values())for(const b of q.buildings||[])if(b.b&&(b.b[2]-b.b[0]>SIZE||b.b[3]-b.b[1]>SIZE))env.fusionContactWide.push(b)}
-  if(typeof root.createInfill108==='function'&&typeof fusion.roadClear==='function'&&typeof fusion.nearestRoad==='function')infill=root.createInfill108(T,env,H,roadClear,nearestRoad);
+  if(typeof root.createInfill108==='function'&&typeof fusion.roadClear==='function'&&typeof fusion.nearestRoad==='function')infill=root.createInfill108(T,env,H,roadClear,nearestRoad,everywhere);
  }
  function disposeGroup(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose()});if(g.userData?.fusionSurface){g.userData.fusionSurface.material.dispose();g.userData.fusionSurface.texture.dispose();g.userData.fusionSurface=null}outer.remove(g)}
  function restoreInferredContacts(){for(const o of installed.values()){const a=o.group.userData?.fusionSurface;if(a?.sourcePixels){a.texture.image.data.set(a.sourcePixels);a.texture.needsUpdate=true;a.sourcePixels=null}}stats.inferredContactTrees=0}
@@ -396,7 +396,7 @@ function createFusionRenderer108(T,scene,fusion){
    if(q.changed){a.sourcePixels=before;texture.needsUpdate=true;stamps+=q.stamps}
   }stats.inferredContactTrees=points.length;return stamps;
  }
- function clearNear(){restoreInferredContacts();if(near){disposeGroup(near);near=null;lastNear=null}nearPending=[];stats.pendingDetails=0;stats.nearVertices=0;stats.nearBuildings=0;stats.inferredHouses=0;stats.kteknikTrees109=0}
+ function clearNear(){restoreInferredContacts();if(near){disposeGroup(near);near=null;lastNear=null}nearPending=[];stats.pendingDetails=0;stats.nearVertices=0;stats.nearBuildings=0;stats.inferredHouses=0;stats.kteknikTrees109=0;stats.streetProfileTrees109=0;stats.streetProfileVerges109=0}
  function clearTiles(){clearNear();for(const o of installed.values()){disposeGroup(o.group);stats.disposedTiles++}installed.clear();pending=[];stats.pendingTiles=0;stats.activeTiles=0;stats.terrainVertices=stats.roadVertices=stats.environmentVertices=stats.contactTiles=stats.contactPixels=stats.contactBuildings=stats.contactTrees=stats.mlActiveBuildings=0;stamp=''}
  function baseMesh(group,pos,colors,kinds,name){
   if(!pos.length)return 0;
@@ -431,9 +431,11 @@ function createFusionRenderer108(T,scene,fusion){
  // A bounded leaf decal batch follows the same authored road triangles and
  // elevation. No obstacle/collision geometry, no random state, no photo texture.
   for(const q of surface.pieces){const p=q.p.map(a=>[a[0],H(a[0],a[2])+.13,a[2]]);
-   const kind=group.userData?.fusionSurface?(q.paint.kind===4?19:q.paint.kind===0?17:18):q.paint.kind;
+   const profile=everywhere&&typeof root.streetProfile109Polygon==='function'?root.streetProfile109Polygon(q.e,q.p):null;
+   const paint=profile&&typeof root.streetProfile109Paint==='function'?root.streetProfile109Paint(profile,q.paint):q.paint;
+   const kind=group.userData?.fusionSurface?(paint.enhancedKind??(paint.kind===4?19:paint.kind===0?17:18)):paint.kind;
    if(!p.every(a=>Number.isFinite(a[1])))continue;
-   v.poly(p,q.paint.color,kind);
+   v.poly(p,paint.color,kind);
    if(everywhere&&q.paint.localDirt){
     for(let k=1;k<p.length-1&&leafN<(low?140:220);k++){
      const a=p[0],b=p[k],c=p[k+1],area=Math.abs((b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2]))*.5;if(area<.025)continue;
@@ -572,8 +574,8 @@ function createFusionRenderer108(T,scene,fusion){
   }
   // Build at most one near batch per frame; inferred/door styling is optional.
   if(nearPending.length){const task=nearPending.shift(),g=new T.Group();
-   if(task.tile){const o=task.tile,d=env.addNearDetail(g,o.tx,o.tz,lastNear.x,lastNear.z,roadClear);stats.nearBuildings+=d.buildings||0}
-   else{const q=infill.add(g,lastNear.x,lastNear.z);stats.inferredHouses=q.houses||0;stats.kteknikTrees109=q.kteknikTrees109||0}
+   if(task.tile){const o=task.tile,d=env.addNearDetail(g,o.tx,o.tz,lastNear.x,lastNear.z,roadClear,everywhere&&lastNear.inferred?nearestRoad:null);stats.nearBuildings+=d.buildings||0}
+   else{const q=infill.add(g,lastNear.x,lastNear.z);stats.inferredHouses=q.houses||0;stats.kteknikTrees109=q.kteknikTrees109||0;stats.streetProfileTrees109=q.streetProfileTrees109||0;stats.streetProfileVerges109=q.streetProfileVerges109||0}
    stats.nearVertices+=adaptGroup(g,true);if(task.infill)addInferredContacts(g);if(g.children.length)near.add(g);
   }
   stats.pendingDetails=nearPending.length;

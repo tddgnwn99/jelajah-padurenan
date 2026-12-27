@@ -322,7 +322,7 @@ function createEnvironment108(T,raw,height){
  // Call into a separate disposable group, refreshed only after player motion
  // (e.g. ~12m threshold, at most near tiles). Forest decorations require the
  // caller's explicit road-clearance callback; no callback means no new trees.
- function addNearDetail(group,tx,tz,x,z,isClear){
+ function addNearDetail(group,tx,tz,x,z,isClear,profileNearestRoad=null){
   const q=env.tiles.get(key(tx,tz)),pbuf=[],cbuf=[],LIMIT=15000,R=50;
   const result={buildings:0,windows:0,doors:0,forestDecorations:0,vertices:0};
   if(!Number.isFinite(x+z)||Math.hypot(clamp(x,tx*SIZE,(tx+1)*SIZE)-x,clamp(z,tz*SIZE,(tz+1)*SIZE)-z)>R+2)return result;
@@ -337,9 +337,16 @@ function createEnvironment108(T,raw,height){
    if(!base.every(Number.isFinite))continue;
    const top=Math.max(...base)+b.h-(roofStyle108(b)?.rise||0),seed=hash(b.id);
    if(b.h<2||kindKey(b.kind)==='roof')continue;
-   const fc=facadeHex(b),trim=color(['industrial','warehouse'].includes(kindKey(b.kind))?0xa5b7b3:0xc0bab0,.95+seed*.1);
-   const glass=color(seed>.47?0x344f57:0x46586b,.88+seed*.14),sill=color(0x92988d,.92+seed*.12),baseTrim=color(fc,.67);
-   const door=color(seed>.5?0x735846:0x535e5a,.92+seed*.12);
+   const fc=facadeHex(b),bk=kindKey(b.kind),cx=(b.b[0]+b.b[2])*.5,cz=(b.b[1]+b.b[3])*.5;
+   // Match road only at an existing footprint; require its full bounding extent
+   // inside the local audit radius and never override a conflicting source class.
+   const hit=typeof profileNearestRoad==='function'?profileNearestRoad(cx,cz):null;
+   const extent=Math.hypot(b.b[2]-b.b[0],b.b[3]-b.b[1])*.5;
+   const profile=hit?.e&&Number.isFinite(hit.d)&&hit.d<=24&&typeof root.streetProfile109At==='function'?root.streetProfile109At(hit.e,cx,cz,extent):null;
+   const compatible=profile?.facade==='commercial'&&['retail','commercial','shop'].includes(bk)?'commercial':profile?.facade==='industrial'&&['industrial','warehouse'].includes(bk)?'industrial':profile?.facade==='residential'&&['house','residential','detached','terrace','apartments'].includes(bk)?'residential':null;
+   const trim=color(compatible==='industrial'?0xa0a7a5:compatible==='commercial'?0xc5b6a3:['industrial','warehouse'].includes(bk)?0xa5b7b3:0xc0bab0,.95+seed*.1);
+   const glass=color(compatible==='commercial'?0x58696c:seed>.47?0x344f57:0x46586b,.88+seed*.14),sill=color(0x92988d,.92+seed*.12),baseTrim=color(fc,.67);
+   const door=color(compatible==='commercial'?0x566c75:compatible==='residential'?0x6f7866:seed>.5?0x735846:0x535e5a,.92+seed*.12);
    let longest=0;for(let i=1;i<p.length;i++)if(Math.hypot(p[(i+1)%p.length][0]-p[i][0],p[(i+1)%p.length][1]-p[i][1])>Math.hypot(p[(longest+1)%p.length][0]-p[longest][0],p[(longest+1)%p.length][1]-p[longest][1]))longest=i;
    let did=false;
    for(let i=0;i<p.length;i++){
