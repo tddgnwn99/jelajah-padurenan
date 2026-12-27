@@ -1,0 +1,62 @@
+name: One-off Cloudflare Free Mabar local runtime and full game QA
+on:
+  push:
+    branches: [v10.9-cloudflare-mabar]
+    paths:
+      - .github/workflows/padurenan-v109-cloudflare-qa-once.yml
+permissions:
+  contents: read
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix mabar-cloudflare --ignore-scripts
+      - name: Actual local Worker and SQLite Durable Object WebSocket + old protocol
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          npm test --prefix mabar-cloudflare
+          node tools/test-mabar109.cjs
+  full-engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix mabar-cloudflare --ignore-scripts
+      - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
+      - name: Actual local Cloudflare Wrangler runtime and two real browser game windows
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          mkdir -p _qa
+          secret="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(48).toString("base64url"))')"
+          (cd mabar-cloudflare && ./node_modules/.bin/wrangler dev --local --ip 127.0.0.1 --port 8789 --var "MABAR109_SECRET:$secret" --persist-to /tmp/padurenan-cf-game-qa) >/tmp/padurenan-cf-wrangler.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          ready=0
+          for i in {1..60}; do if curl -fsS --max-time 3 http://127.0.0.1:8789/health >/dev/null; then ready=1; break; fi; sleep 1; done
+          if [ "$ready" != 1 ]; then echo 'Local Wrangler runtime did not start'; exit 1; fi
+          MABAR_CF_LOCAL_PORT=8789 node tools/test-mabar109-cloudflare-engine.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v109-cloudflare-local-game-qa
+          path: _qa/
+          retention-days: 1
+          if-no-files-found: ignore
