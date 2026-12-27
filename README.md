@@ -1,8 +1,14 @@
 # Jelajah Padurenan
 
-**[Mainkan Jelajah Padurenan](https://tddgnwn99.github.io/jelajah-padurenan/)**
+**[Mainkan Jelajah Padurenan](https://tddgnwn99.github.io/jelajah-padurenan/docs/)**
 
 Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.7 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
+
+## V10.9 • Jelajah 5 km (opsional)
+
+- **Mulai Jelajah** tetap membuka dunia detail V10.7 dan simpanan aslinya. **Jelajah 5 km · V10.9 (opsional)** membuka jaringan jalan sumber OpenStreetMap dengan elevasi perkiraan DSM, simpanan terpisah, dan perbaikan kontrol Modern/Classic, kemudi, rem, suspensi, traffic sumber, 219 tujuan, serta label jalan digital.
+- Visual bangunan dan ketinggian tetap pendekatan ilustratif/estimasi; bukan survei jalan atau navigasi resmi. Kontrol browser dan simpanan diuji; FPS fisik HP belum diukur.
+- Mabar melalui internet belum aktif. Mabar lokal tersedia hanya melalui server loopback pengembangan; game tunggal tetap tersedia tanpa server Mabar.
 
 ## V10.7 • Rumah hijau dan aktivitas warga
 
