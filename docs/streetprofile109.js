@@ -34,7 +34,7 @@ function streetProfile109Polygon(e,poly){
  }
  return found;
 }
-const paints={asphalt:{color:0x535c5d,kind:4,enhancedKind:18},concrete:{color:0xb5aea0,kind:1,enhancedKind:1},interlock:{color:0xa89a8a,kind:3,enhancedKind:3},dirt:{color:0x88674b,kind:0,enhancedKind:17}};
+const paints={asphalt:{color:0x535c5d,kind:1,enhancedKind:18},concrete:{color:0xb5aea0,kind:1,enhancedKind:1},interlock:{color:0xa89a8a,kind:3,enhancedKind:3},dirt:{color:0x88674b,kind:0,enhancedKind:17}};
 function streetProfile109Paint(p,base){
  if(!p?.surface||!paints[p.surface]||base?.localDirt)return base;
  return {...base,...paints[p.surface],streetProfile:p.surface};
