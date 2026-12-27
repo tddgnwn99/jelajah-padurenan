@@ -165,12 +165,15 @@
       "roadClass": "residential",
       "osmName": "Jalan Durian",
       "status": "exact",
-      "actual": null,
-      "date": "2024-05",
-      "latest": "no (history incompletely loaded)",
-      "surface": "concrete",
-      "width": "narrow",
-      "cues": "banana/tall tree, dirt/stone shoulder, weathered corrugated shops, distant structure unidentified; visually level"
+      "actual": [
+        -6.2937454,
+        106.9567271
+      ],
+      "date": "2025-01",
+      "latest": "yes (explicitly selected newer than 2024-05)",
+      "surface": "weathered tan/brown concrete",
+      "width": "~2–3m",
+      "cues": "narrow textured concrete lane level-looking open grassy/soil shoulder small drain rough plaster/exposed brick homes corrugated awnings dense overhead utility lines low potted plants mature tree further ahead mixed residential/commercial edge"
     },
     {
       "cell": [
@@ -2080,9 +2083,9 @@
     "grid": 88,
     "exact": 82,
     "adjacentOrAlternate": 6,
-    "latestConfirmedOrOnlyOffered": 87,
-    "latestUnconfirmed": 1,
-    "actualCoordsKnown": 73
+    "latestConfirmedOrOnlyOffered": 88,
+    "latestUnconfirmed": 0,
+    "actualCoordsKnown": 74
   },
   "anchors": [
     {

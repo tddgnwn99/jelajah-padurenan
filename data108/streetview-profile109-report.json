@@ -91,6 +91,21 @@
       "observedOnly": true
     },
     {
+      "cell": "-4,-4",
+      "way": "564514008",
+      "x": -4275.76,
+      "z": -2463.54,
+      "surface": "concrete",
+      "canopy": "moderate",
+      "verge": "drain",
+      "facade": "commercial",
+      "date": "2025-01",
+      "confidence": "confirmed",
+      "offsetM": 2.6,
+      "wayDistanceM": 2.6,
+      "observedOnly": true
+    },
+    {
       "cell": "-4,-3",
       "way": "752827284",
       "x": -4011.46,
@@ -1037,10 +1052,6 @@
     }
   ],
   "withheld": [
-    {
-      "cell": "-4,-4",
-      "reason": "adjacent/unknown coordinates or latest unconfirmed"
-    },
     {
       "cell": "-4,-2",
       "reason": "adjacent/unknown coordinates or latest unconfirmed"

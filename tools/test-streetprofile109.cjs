@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('node:zlib');
 require('../docs/streetprofile109-data.js');const P=require('../docs/streetprofile109.js'),{parseNetwork}=require('../docs/fusion108-network.js'),{roadSurface108}=require('../docs/fusion108-render.js');
-const records=globalThis.STREET_PROFILE109_DATA;assert.equal(records.length,69);assert.equal(P.streetProfileCount109(),69);
+const records=globalThis.STREET_PROFILE109_DATA;assert.equal(records.length,70);assert.equal(P.streetProfileCount109(),70);
 const n=parseNetwork(JSON.parse(zlib.gunzipSync(fs.readFileSync('docs/data108/network.json.gz'))));assert.equal(n.edges.length,76590);
 const counts={};let pieces=0,profiles=0;
 for(const r of records){

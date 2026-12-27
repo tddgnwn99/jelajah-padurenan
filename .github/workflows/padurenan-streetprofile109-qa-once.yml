@@ -1,4 +1,4 @@
-name: One-off full geographic audit visual profile QA
+name: One-off complete latest 88-cell visual profile QA
 on:
   push:
     branches: [v10.9-visual-refinement]
