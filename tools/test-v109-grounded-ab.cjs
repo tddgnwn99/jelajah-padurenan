@@ -18,10 +18,10 @@ const cases=[['Vida',-360,-138,'573343610'],['Pangkalan 2',3210.8,1647,'26471325
     assert.equal(await page.evaluate(([x,z])=>sourceStart108(x,z,true),[x,z]),true);
     await page.waitForFunction(()=>vehicle&&library101[vehicle.type]?.[2]&&gpu?.outer108?.stats.activeTiles>0&&gpu.outer108.stats.pendingTiles===0&&gpu.outer108.stats.pendingDetails===0,{},{timeout:150000});
     const measured=await page.evaluate(({label,x,z,way})=>{
-     const v=vehicle;speed=0;roll=lean=bump8=pitchLoad=velocity8=bank104=steerValue=lever106=0;mount8=1;armDistance=0;driverAim=0;pos.pitch=-.17;pos.yaw=v.yaw;dirty=true;
+     const v=vehicle;speed=0;roll=lean=bump8=pitchLoad=velocity8=bank104=steerValue=lever106=0;mount8=1;armDistance=0;driverAim=0;tps=true;cam8=1;chaseYaw=v.yaw;pos.pitch=-.17;pos.yaw=v.yaw;dirty=true;
      gpu.scene.updateMatrixWorld(true);
      const meshes=[];gpu.scene.traverse(n=>{if(n.isMesh&&(n.name==='fusion108-road'||n.name==='fusion108-terrain'))meshes.push(n)});
-     const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0);
+     const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0);const sides=meshes.map(m=>[m.material,m.material.side]);for(const [m] of sides)m.side=THREE.DoubleSide;
      function actual(x,z){ray.set(new THREE.Vector3(x,level(z,x)+20,z),down);const hit=ray.intersectObjects(meshes,false)[0];return hit?hit.point.y:null}
      const matrix=base101(v,true),rig=rig101(v.type,true),model=library101[v.type][2],min=new Map(),pt=new THREE.Vector3();
      if(!isBike9(v.type)){wheels104(v,rig);axle104(v,rig)}
@@ -36,9 +36,9 @@ const cases=[['Vida',-360,-138,'573343610'],['Pangkalan 2',3210.8,1647,'26471325
      const keep=contacts101.slice();contacts101.length=0;contact101(v,4);const seen=new Set(),shadows=[];
      for(let i=0;i<contacts101.length;i+=10){const [x,y,z]=contacts101.slice(i,i+3),k=x.toFixed(3)+','+z.toFixed(3);if(seen.has(k))continue;seen.add(k);const h=actual(x,z);shadows.push({gap:h===null?null:y-h})}
      contacts101.length=0;contacts101.push(...keep);
-     const p=Fusion108.nearestRoad(x,z,8);return {label,way:String(p?.e?.way),pose:{x:v.x,z:v.z,yaw:v.yaw},wheels,shadows,meshCount:meshes.length}
+     for(const [m,side] of sides)m.side=side;const p=Fusion108.nearestRoad(x,z,8);return {label,way:String(p?.e?.way),pose:{x:v.x,z:v.z,yaw:v.yaw,type:v.type},wheels,shadows,meshCount:meshes.length,meshNames:meshes.slice(0,4).map(n=>n.name),modelVertices:model.xyz.length/3}
     },{label,x,z,way});
-    assert.equal(measured.way,way);assert.ok(measured.meshCount>0&&measured.wheels.length>=2&&measured.wheels.every(p=>Number.isFinite(p.gap))&&measured.shadows.every(p=>Number.isFinite(p.gap)));
+    console.log('MEASURE',id,JSON.stringify(measured));out[id].push(measured);assert.equal(measured.way,way);assert.ok(measured.meshCount>0&&measured.wheels.length>=2&&measured.wheels.every(p=>Number.isFinite(p.gap))&&measured.shadows.every(p=>Number.isFinite(p.gap)));
     await page.waitForTimeout(350);fs.mkdirSync('_qa',{recursive:true});await page.screenshot({path:'_qa/v109-grounded-'+id+'-'+label.replaceAll(' ','-')+'.png'});
     const trace=await page.evaluate(()=>{
      const start={x:pos.x,z:pos.z},v=vehicle;let safe=true,camera=true,peak=0;
@@ -46,7 +46,7 @@ const cases=[['Vida',-360,-138,'573343610'],['Pangkalan 2',3210.8,1647,'26471325
      const run=(n,f)=>{for(let i=0;i<n;i++){drive(.016,f,0);peak=Math.max(peak,speed);safe&&=clearance104(v,pos.x,pos.z,v.yaw);const c=chase({...pos,y:here5()+1.716,zoom:1});camera&&=Number.isFinite(c.x+c.y+c.z+c.yaw+c.pitch)&&c.y>=level(c.z,c.x)+.30}};
      run(100,1);const throttle=sample('throttle');run(45,0);const coast=sample('coast');run(180,-1);const brake=sample('brake');drive(.016,0,0);run(50,-1);const reverse=sample('reverse');run(110,0);speed=0;park();return {throttle,coast,brake,reverse,safe,camera,peak}
     });
-    assert.ok(trace.safe&&trace.camera&&trace.peak>0&&Math.abs(trace.brake.speed)<.001);out[id].push({...measured,trace});
+    assert.ok(trace.safe&&trace.camera&&trace.peak>0&&Math.abs(trace.brake.speed)<.001);out[id][out[id].length-1]={...measured,trace};
    }
    assert.deepEqual(errors,[]);await ctx.close();
   }
