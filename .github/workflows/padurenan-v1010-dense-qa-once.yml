@@ -1,4 +1,4 @@
-name: One-off V10.10 optional dense source visual and cross-version room QA
+name: One-off V10.10 optional dense review retry with correct concave interior and atomic room layer transition
 on:
   push:
     branches: [v10.10-dense-review]

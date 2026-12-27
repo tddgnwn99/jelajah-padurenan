@@ -6,7 +6,7 @@
  // Only reviewed static configuration can enable remote play; no URL/query/storage overrides.
  if(!local&&location.origin==='https://tddgnwn99.github.io'){try{const u=new URL(window.MABAR109_WSS||'');if(u.protocol==='wss:'&&u.pathname==='/room109'&&!u.username&&!u.password&&!u.search&&!u.hash)endpoint=u.href}catch{}}
  const hosted=!!endpoint;if(!local&&!hosted||!window.WebSocket||!window.PadurenanRoom109)return;
- const baseLabel=hosted?'Mabar beta':'Mabar lokal';let roomLayers=false;
+ const baseLabel=hosted?'Mabar beta':'Mabar lokal';let roomLayers=false,roomTransition=false;
  const baseLayers=()=>{if(roomLayers)return true;const q=typeof sourceRoomCompatibility1010==='function'?sourceRoomCompatibility1010(true):{ok:true};if(!q?.ok)return false;roomLayers=true;return true};
  const soloLayers=()=>{if(!roomLayers)return;roomLayers=false;if(typeof sourceRoomCompatibility1010==='function')sourceRoomCompatibility1010(false)};
  const protocol=window.PadurenanRoom109;
@@ -27,12 +27,12 @@
  const client=protocol.makeClient({hosted,createTransport:url=>new WebSocket(url),onChange:s=>{
   state.textContent=s.error|| (s.phase==='joined'?'Kode '+s.code+' • '+s.count+' pemain':s.phase==='connecting'?(hosted?'Menyambung… Kamu tetap bisa bermain.':'Menyambung…'):'Mode tunggal');
   create.disabled=join.disabled=s.phase!=='offline';leave.disabled=s.phase==='offline';open.textContent=s.phase==='joined'?'Mabar '+s.count:baseLabel;retry.hidden=!hosted||!client.canResume;if(hosted)leave.textContent=s.phase==='connecting'?'Batal / main sendiri':'Keluar';
-  if(s.phase==='joined')code.value=s.code;if(s.phase==='offline'&&!client.canResume)soloLayers();
+  if(s.phase==='joined')code.value=s.code;if(s.phase==='offline'&&!client.canResume&&!roomTransition)soloLayers();
  }});
  const active=()=>typeof fusionActive108==='function'&&fusionActive108()&&typeof onHome!=='undefined'&&!onHome;
  open.onclick=()=>{pane.hidden=!pane.hidden;open.setAttribute('aria-expanded',String(!pane.hidden))};
- const connect=room=>{try{if(!active())throw Error('Mulai jelajah 5 km dulu');if(!baseLayers())throw Error('Mode collision Mabar belum siap');client.connect(endpoint||((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/room109'),room)}catch(e){client.close();soloLayers();state.textContent=e.message}};
- create.onclick=()=>connect(null);join.onclick=()=>connect(code.value.trim().toUpperCase());leave.onclick=()=>client.close();retry.onclick=()=>{try{if(!baseLayers())throw Error('Mode collision Mabar belum siap');client.retry()}catch(e){soloLayers();state.textContent=e.message}};
+ const connect=room=>{roomTransition=true;try{if(!active())throw Error('Mulai jelajah 5 km dulu');if(!baseLayers())throw Error('Mode collision Mabar belum siap');client.connect(endpoint||((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/room109'),room)}catch(e){client.close();soloLayers();state.textContent=e.message}finally{roomTransition=false;if(client.phase==='offline'&&!client.canResume)soloLayers()}};
+ create.onclick=()=>connect(null);join.onclick=()=>connect(code.value.trim().toUpperCase());leave.onclick=()=>client.close();retry.onclick=()=>{roomTransition=true;try{if(!baseLayers())throw Error('Mode collision Mabar belum siap');client.retry()}catch(e){soloLayers();state.textContent=e.message}finally{roomTransition=false;if(client.phase==='offline'&&!client.canResume)soloLayers()}};
  // Pinch/steering gestures in the control canvas remain independent.
  host.addEventListener('pointerdown',e=>e.stopPropagation());host.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
  const tick=()=>{

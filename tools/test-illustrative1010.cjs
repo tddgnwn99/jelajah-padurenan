@@ -20,9 +20,11 @@ for(const b of mass){assert.equal(b.flags,33);assert(b.illustrative);assert(b.id
 assert(!f.setIllustrativeEnabled(true,[{x:mass[0].cx,z:mass[0].cz,r:.4}]));assert(f.setIllustrativeEnabled(true));
 assert.equal(f.environment.stats.illustrativeBuildings,407);assert.equal(f.environment.stats.validBuildings,baseCount+463+407);
 for(const b of mass){assert(f.occupied(b.cx,b.cz));const t=f.environment.tiles.get(Math.floor(b.cx/256)+':'+Math.floor(b.cz/256));assert(t.buildings.includes(b))}
+// Area centroids of concave source rings may lie outside. Pick a strict interior scanline midpoint.
+function interior(b){const zs=[...new Set(b.p.map(p=>p[1]))].sort((a,b)=>a-b);let best=null,width=-1;for(let k=1;k<zs.length;k++){const z=(zs[k-1]+zs[k])/2,xx=[];for(let i=0;i<b.p.length;i++){const a=b.p[i],c=b.p[(i+1)%b.p.length];if((a[1]>z)!==(c[1]>z))xx.push(a[0]+(z-a[1])*(c[0]-a[0])/(c[1]-a[1]))}xx.sort((a,b)=>a-b);assert.equal(xx.length%2,0);for(let i=0;i<xx.length;i+=2){const w=xx[i+1]-xx[i];if(w>width){width=w;best=[(xx[i]+xx[i+1])/2,z]}}}assert(best&&width>0,'No interior for source '+b.id);return best}
 const newML=f.supplement.all.filter(b=>!['Vida','Pangkalan2'].includes(b.mlPocket));assert.equal(newML.length,39);
 assert(f.setMabarCompatibility1010(true).ok);assert.equal(f.environment.stats.validBuildings,baseCount+424);assert.equal(f.environment.stats.mlBuildings,424);
-assert(mass.every(b=>!f.occupied(b.cx,b.cz)));assert(newML.every(b=>!f.occupied(b.cx,b.cz)));assert(f.legacySupplement1010.all.every(b=>f.occupied(b.cx,b.cz)));
+assert(mass.every(b=>!f.occupied(b.cx,b.cz)));assert(newML.every(b=>!f.occupied(...interior(b))));assert(f.legacySupplement1010.all.every(b=>f.occupied(...interior(b))));
 assert(!f.setIllustrativeEnabled(true));const r=f.setMabarCompatibility1010(false,[{x:mass[0].cx,z:mass[0].cz,r:.4}]);assert(r.restoreBlocked&&!r.illustrativeEnabled&&r.supplementEnabled);
 assert(f.setIllustrativeEnabled(true));assert(f.setSupplementEnabled(false));assert.equal(f.environment.stats.illustrativeBuildings,407);assert(mass.every(b=>f.occupied(b.cx,b.cz)));
 assert(f.setIllustrativeEnabled(false));assert(mass.every(b=>!f.occupied(b.cx,b.cz)));
