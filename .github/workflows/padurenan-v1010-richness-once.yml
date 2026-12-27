@@ -1,15 +1,15 @@
-name: One-off V10.9 visual refinement loaded tile exact-ground acceptance retry
+name: One-off V10.10 source-safe visual richness comparison
 on:
   push:
     branches: [v10.9-visual-refinement]
     paths:
-      - .github/workflows/padurenan-v109-refinement-qa-once.yml
+      - .github/workflows/padurenan-v1010-richness-once.yml
 permissions:
   contents: read
 jobs:
-  grounded:
+  matched:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,12 +20,15 @@ jobs:
           path: baseline
           persist-credentials: false
       - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
-      - name: Actual rendered tire/shadow ground clearance and scripted same source driving
+      - name: Actual same-camera Eco/Seimbang visual and geometry QA
         shell: bash
         run: |
           set -euo pipefail
-          node tools/test-handling109.cjs
-          node tools/test-v109-visual-ground.cjs
+          node --check docs/kteknik1010.js
+          node --check docs/environment108.js
+          node --check docs/infill108.js
+          node --check docs/fusion108-render.js
+          node tools/test-streetprofile109.cjs
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           mkdir -p _qa
           python -m http.server 8765 --bind 127.0.0.1 --directory docs >/tmp/ref-cand.log 2>&1 &
@@ -34,11 +37,11 @@ jobs:
           pid2=$!
           trap 'kill "$pid" "$pid2" || true' EXIT
           for i in {1..20}; do if curl -fsS http://127.0.0.1:8765/index.html >/dev/null && curl -fsS http://127.0.0.1:8766/index.html >/dev/null; then break; fi; sleep 1; done
-          node tools/test-v109-grounded-ab.cjs
+          node tools/test-v1010-richness-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v109-refined-grounded-ab
+          name: v1010-richness-ab
           path: _qa/
           retention-days: 1
           if-no-files-found: ignore

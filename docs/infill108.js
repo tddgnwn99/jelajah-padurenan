@@ -24,9 +24,10 @@ function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnable
  };
  const profileAt=(road,X,Z,margin=0)=>streetProfilesEnabled&&road&&road.distance<=18&&typeof root.streetProfile109At==='function'?root.streetProfile109At(road,X,Z,margin):null;
  function add(group,x,z){
-  const stat={houses:0,trees:0,poles:0,grassClumps:0,bushes:0,vergeClumps:0,plantVertices:0,vertices:0,rejectedRoad:0,rejectedSource:0,rejectedLanduse:0,rejectedInfill:0,roadsideStones:0,propVertices:0,kteknikTrees109:0,streetProfileTrees109:0,streetProfileVerges109:0};
+  const stat={houses:0,trees:0,poles:0,grassClumps:0,bushes:0,vergeClumps:0,plantVertices:0,vertices:0,rejectedRoad:0,rejectedSource:0,rejectedLanduse:0,rejectedInfill:0,roadsideStones:0,propVertices:0,kteknikTrees109:0,streetProfileTrees109:0,streetProfileVerges109:0,auditClusters110:0,auditShrubs110:0,auditLeafPatches110:0,auditLowProps110:0,auditVertices110:0};
   if(!Number.isFinite(x+z))return stat;
   const P=[],K=[],placed=[];
+  const dryDisk=(X,Z,r)=>[[0,0],...Array.from({length:12},(_,i)=>[Math.cos(i*Math.PI/6)*r,Math.sin(i*Math.PI/6)*r])].every(([a,b])=>!water(X+a,Z+b));
   const enough=n=>P.length/3+n<=LIMIT;
   const tri=(a,b,c,col)=>{P.push(...a,...b,...c);for(let i=0;i<3;i++)K.push(col.r,col.g,col.b)};
   const quad=(a,b,c,d,col)=>{tri(a,b,c,col);tri(a,c,d,col)};
@@ -64,23 +65,112 @@ function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnable
    env.appendTreeSymbol(X,Z,y,id,(a,b,c,col)=>tri(fit(a),fit(b),fit(c),col),(a,b,c,d,col)=>quad(fit(a),fit(b),fit(c),fit(d),col));
    placed.push({x:X,z:Z,r:rad+.3});stat.kteknikTrees109++;stat.trees++;
   });
-  // Visual-only source-observed dense canopy. Same OSM way and local evidence radius;
-  // generated positions are illustrative and use the existing shared mobile/near vertex budget.
-  grid(7.8,10952,(X,Z,seed,i,j)=>{
-   if(stat.streetProfileTrees109>=6||water(X,Z)||Math.hypot(X,Z)<67)return;
-   const road=getRoad(X,Z),p=profileAt(road,X,Z,3.5);if(p?.canopy!=='dense'||road.distance<4||road.distance>12)return;
-   const needed=env.treeSymbolVertices,rad=2.1,y=height(X,Z);
-   if(!Number.isSafeInteger(needed)||!enough(needed)||P.length/3+needed>LIMIT-PLANT_RESERVE||!Number.isFinite(y)||typeof env.appendTreeSymbol!=='function')return;
-   if(!roadClear(X,Z,rad+.4)){stat.rejectedRoad++;return}
-   if(!clearSource(X,Z,rad+.7)||!clearPlaced(X,Z,rad+.5)){stat.rejectedSource++;return}
-   const id=(Math.imul(i,73856093)^Math.imul(j,19349663)^10952)>>>0,sx=1.35+seed*.12,sy=1.48+seed*.15;
-   const fit=p=>[X+(p[0]-X)*sx,y+(p[1]-y)*sy,Z+(p[2]-Z)*sx];
-   env.appendTreeSymbol(X,Z,y,id,(a,b,c,col)=>tri(fit(a),fit(b),fit(c),col),(a,b,c,d,col)=>quad(fit(a),fit(b),fit(c),fit(d),col));
-   placed.push({x:X,z:Z,r:rad+.3});stat.streetProfileTrees109++;stat.trees++;
+  // Evidence-local near decor. Use distances to the actual mapped way and
+  // each profile's radius, never extend a visual observation to adjacent roads.
+  // Cluster trunk positions and foliage shapes are approximate, not a survey.
+  // Fixed 16k overall near cap is shared by Eco and Seimbang; this pass reserves
+  // 4.8k maximum for canopy and 1.4k for low cover, never increases draw calls.
+  const auditStart=P.length/3,trees=[];
+  const safe=(X,Z,r,padding=.3)=>{
+   if(!inside(X,Z)||!dryDisk(X,Z,r+.3))return false;
+   if(!roadClear(X,Z,r+padding)){stat.rejectedRoad++;return false}
+   if(!clearSource(X,Z,r+.55)){stat.rejectedSource++;return false}
+   if(!clearPlaced(X,Z,r+.25)){stat.rejectedInfill++;return false}
+   return true;
+  };
+  const localAudit=(X,Z,r=0)=>{const road=getRoad(X,Z);return {road,p:profileAt(road,X,Z,r)}};
+  grid(9.4,11001,(X,Z,seed,i,j)=>{
+   if(Math.hypot(X,Z)<67)return;
+   const {road,p}=localAudit(X,Z,4);
+   if(!road||!p||road.distance<2.7||road.distance>13||p.canopy==='sparse'||!p.canopy)return;
+   if(p.canopy==='moderate'&&seed<.75)return;
+   trees.push({X,Z,seed,i,j,p,road});
   });
+  trees.sort((a,b)=>Math.hypot(a.X-x,a.Z-z)-Math.hypot(b.X-x,b.Z-z)||a.seed-b.seed);
+  const canopyV=()=>P.length/3-auditStart;
+  function crown(X,Z,sx,sy,id,tint,way){
+   const n=env.treeSymbolVertices,r=1.4*sx+.17,ground=height(X,Z);
+   const {road,p}=localAudit(X,Z,r+.7);
+   if(!p||road?.way!==way||!Number.isSafeInteger(n)||n<1||canopyV()+n>4800||
+      !enough(n)||P.length/3+n>LIMIT-PLANT_RESERVE||!Number.isFinite(ground)||
+      typeof env.appendTreeSymbol!=='function'||!safe(X,Z,r,.45))return false;
+   const fit=p0=>[X+(p0[0]-X)*sx,ground+(p0[1]-ground)*sy,Z+(p0[2]-Z)*sx];
+   const colour=c=>c.clone().multiplyScalar(tint);
+   env.appendTreeSymbol(X,Z,ground,id,(a,b,c,col)=>tri(fit(a),fit(b),fit(c),colour(col)),
+      (a,b,c,d,col)=>quad(fit(a),fit(b),fit(c),fit(d),colour(col)));
+   placed.push({x:X,z:Z,r:r+.1});stat.streetProfileTrees109++;stat.trees++;return true;
+  }
+  for(const q of trees){
+   if(stat.streetProfileTrees109>=7||stat.auditClusters110>=4)break;
+   const {X,Z,seed,i,j,p,road}=q;
+   const id=(Math.imul(i,73856093)^Math.imul(j,19349663)^11001)>>>0;
+   const dense=p.canopy==='dense',sx=dense?1.35+seed*.4:1.08+seed*.22,sy=dense?1.5+seed*.55:1.25+seed*.35;
+   if(!crown(X,Z,sx,sy,id,.88+seed*.16,road.way))continue;
+   if(!dense)continue;
+   // A smaller staggered crown alongside the road, varied in scale/height.
+   // Each trunk/crown envelope must independently pass all safety filters.
+   const sign=hash(i,j,11007)<.5?-1:1,d=4.6+seed*.9;
+   for(const side of [sign,-sign]){
+    const X2=X+road.dx*d*side,Z2=Z+road.dz*d*side;
+    if(crown(X2,Z2,.89+seed*.22,.98+seed*.27,id^0x47c4,.82+seed*.21,road.way)){
+     stat.auditClusters110++;break;
+    }
+   }
+  }
+  // Priority green layers: low ornamental fan plants at landscaped locations
+  // (e.g. Vida), ground litter in observed dense tree pockets, and flat chips
+  // on dirt lanes. No walls, fabricated drains, signs or opaque buildings.
+  // Every low group is sampled against terrain, roads, water and footprints.
+  const lowStart=P.length/3,low=[];
+  grid(3.2,11021,(X,Z,seed,i,j)=>{
+   const {road,p}=localAudit(X,Z,1.1);
+   if(!p||!road||road.distance<1.5||road.distance>9.5||Math.hypot(X,Z)<67)return;
+   if(p.verge==='landscape'||p.canopy==='dense'||p.surface==='dirt'||(p.verge==='soil'&&seed>.55))low.push({X,Z,seed,i,j,road,p});
+  });
+  low.sort((a,b)=>Math.hypot(a.X-x,a.Z-z)-Math.hypot(b.X-x,b.Z-z)||a.seed-b.seed);
+  const ground=(X,Z)=>height(X,Z);
+  for(const q of low){
+   if(P.length/3-lowStart>=1360)break;
+   const {X,Z,seed,i,j,p}=q,r=p.verge==='landscape'?.81:.42;
+   const land=env.colorAt(X,Z);
+   // Do not fabricate a plant on a mapped industrial/commercial surface.
+   const fan=p.verge==='landscape'&&(GREEN.has(land)||land===null)&&stat.auditShrubs110<9&&seed>.25;
+   const num=fan?54:18;
+   if(!enough(num)||P.length/3-lowStart+num>1400||!safe(X,Z,r,.25))continue;
+   const y=ground(X,Z);
+   const around=[ground(X+r,Z),ground(X-r,Z),ground(X,Z+r),ground(X,Z-r)];
+   if(![y,...around].every(Number.isFinite)||Math.max(...around.map(v=>Math.abs(v-y)))>.24)continue;
+   if(fan){
+    // Broad curved low foliage: restrained shape variations and leaf shades.
+    for(let k=0;k<6;k++){
+     const a=(k+hash(i,j,11030))*Math.PI/3,h=.23+hash(i,j,11040+k)*.2,d=.43+hash(i,j,11050+k)*.17;
+     const dx=Math.cos(a),dz=Math.sin(a),nx=-dz,nz=dx,w=.055+seed*.035;
+     const base=[X,y+.02,Z],L=[X+dx*d*.46+nx*w,y+h*.69,Z+dz*d*.46+nz*w],
+       R=[X+dx*d*.46-nx*w,y+h*.69,Z+dz*d*.46-nz*w],M=[X+dx*d*.31,y+h*.3,Z+dz*d*.31],
+       tip=[X+dx*d,y+h*.56,Z+dz*d];
+     tri(base,L,M,C(0x668b48,.82+seed*.17));tri(base,M,R,C(0x527d3f,.94+seed*.18));tri(L,R,tip,C(0x8ca45b,.88+seed*.15));
+    }
+    stat.auditShrubs110++;
+   } else {
+    // Six small flat leaf/gravel facets, conforming to each triangle vertex;
+    // avoid painted road entirely, collision-free height <=.04m.
+    const chip=p.surface==='dirt'&&seed>.63;
+    for(let k=0;k<6;k++){
+     const a=hash(i,j,11060+k)*Math.PI*2,d=hash(i,j,11080+k)*r*.62,
+       px=X+Math.cos(a)*d,pz=Z+Math.sin(a)*d,b=hash(i,j,11100+k)*Math.PI*2,w=.037+hash(i,j,11120+k)*.045;
+     const points=[[px+Math.cos(b)*w,pz+Math.sin(b)*w],[px-Math.sin(b)*w*.5,pz+Math.cos(b)*w*.5],[px-Math.cos(b)*w,pz-Math.sin(b)*w]];
+     const H=points.map(([a0,b0])=>ground(a0,b0));if(!H.every(Number.isFinite))continue;
+     tri(...points.map(([a0,b0],n)=>[a0,H[n]+.032,b0]),C(chip?0xb5aa97:[0x917144,0x8c593a,0xb1935d,0x6c7740][k%4],.84+seed*.18));
+    }
+    if(chip)stat.auditLowProps110++;else stat.auditLeafPatches110++;
+   }
+   placed.push({x:X,z:Z,r});
+  }
+  stat.auditVertices110=P.length/3-auditStart;
   grid(11,2701,(X,Z,seed,i,j)=>{
    if(!enough(HOUSE_VERTICES)||(stat.houses+1)*HOUSE_VERTICES>HOUSE_BUDGET||stat.houses>=45||!mappedZone(X,Z)){stat.rejectedLanduse++;return}
    const road=getRoad(X,Z);if(!road||road.distance>24||road.distance<4)return;
+   if(profileAt(road,X,Z,4))return; // do not add fake opaque houses in audited local scenes
    const w=4.2+seed*1.6,d=4.1+hash(i,j,2704)*1.8,r=Math.hypot(w,d)/2;
    if(!roadClear(X,Z,r+.7)){stat.rejectedRoad++;return}
    // Coverage gap: leave an additional buffer around every actual OSM building.

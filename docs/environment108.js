@@ -324,7 +324,7 @@ function createEnvironment108(T,raw,height){
  // caller's explicit road-clearance callback; no callback means no new trees.
  function addNearDetail(group,tx,tz,x,z,isClear,profileNearestRoad=null){
   const q=env.tiles.get(key(tx,tz)),pbuf=[],cbuf=[],LIMIT=15000,R=50;
-  const result={buildings:0,windows:0,doors:0,forestDecorations:0,vertices:0};
+  const result={buildings:0,windows:0,doors:0,shutters:0,facadeBands:0,forestDecorations:0,vertices:0};
   if(!Number.isFinite(x+z)||Math.hypot(clamp(x,tx*SIZE,(tx+1)*SIZE)-x,clamp(z,tz*SIZE,(tz+1)*SIZE)-z)>R+2)return result;
   const distBBox=b=>Math.hypot(clamp(x,b[0],b[2])-x,clamp(z,b[1],b[3])-z);
   const enough=n=>pbuf.length/3+n<=LIMIT;
@@ -344,57 +344,99 @@ function createEnvironment108(T,raw,height){
    const extent=Math.hypot(b.b[2]-b.b[0],b.b[3]-b.b[1])*.5;
    const profile=hit?.e&&Number.isFinite(hit.d)&&hit.d<=24&&typeof root.streetProfile109At==='function'?root.streetProfile109At(hit.e,cx,cz,extent):null;
    const compatible=profile?.facade==='commercial'&&['retail','commercial','shop'].includes(bk)?'commercial':profile?.facade==='industrial'&&['industrial','warehouse'].includes(bk)?'industrial':profile?.facade==='residential'&&['house','residential','detached','terrace','apartments'].includes(bk)?'residential':null;
-   const trim=color(compatible==='industrial'?0xa0a7a5:compatible==='commercial'?0xc5b6a3:['industrial','warehouse'].includes(bk)?0xa5b7b3:0xc0bab0,.95+seed*.1);
-   const glass=color(compatible==='commercial'?0x58696c:seed>.47?0x344f57:0x46586b,.88+seed*.14),sill=color(0x92988d,.92+seed*.12),baseTrim=color(fc,.67);
+   // Only tagged retail/commercial/industrial types receive distinct commercial
+   // or workshop morphology; unknown polygons are not reclassified by vicinity.
+   const typ=['industrial','warehouse'].includes(bk)?'shed':['retail','commercial','shop'].includes(bk)?'shop':['apartments','school'].includes(bk)?'institution':'house';
+   const trim=color(compatible==='industrial'?0xa0a7a5:compatible==='commercial'?0xc5b6a3:['industrial','warehouse'].includes(bk)?0xa5b7b3:0xd6cbb3,.95+seed*.1);
+   const glass=color(compatible==='commercial'?0x58696c:seed>.47?0x344f57:0x46586b,.88+seed*.14),sill=color(0xa6a393,.92+seed*.12),baseTrim=color(fc,.67);
    const door=color(compatible==='commercial'?0x566c75:compatible==='residential'?0x6f7866:seed>.5?0x735846:0x535e5a,.92+seed*.12);
+   const accent=color([0x647872,0x765846,0xa48457,0x536d76,0x806c66][Math.floor(hash(b.id^0x5521)*5)%5]);
+   const dark=color(fc,.52),light=color(fc,1.12);
    let longest=0;for(let i=1;i<p.length;i++)if(Math.hypot(p[(i+1)%p.length][0]-p[i][0],p[(i+1)%p.length][1]-p[i][1])>Math.hypot(p[(longest+1)%p.length][0]-p[longest][0],p[(longest+1)%p.length][1]-p[longest][1]))longest=i;
    let did=false;
    for(let i=0;i<p.length;i++){
     const j=(i+1)%p.length,a=p[i],c=p[j],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);
     if(L<1.6||!enough(18))continue;
-    const ux=dx/L,uz=dz/L,nx=uz,nz=-ux,wallBase=Math.max(base[i],base[j]);
-    // One shallow facade plane, with *non-overlapping* adjacent colored
-    // strips/panes. Previously full cream rectangles were layered behind
-    // glass only 4mm away; at large world coordinates/grazing view, depth
-    // ties erased half the pane's triangles. A 5cm outward visual bias
-    // separates this plate from its source wall; no solid footprint change.
+    const ux=dx/L,uz=dz/L,nx=uz,nz=-ux,wallBase=Math.max(base[i],base[j]),H=top-wallBase;
+    if(H<1.4)continue;
+    // Keep the previous 5cm coplanar detail bias strictly unchanged. No
+    // awning or gate protrudes into free space: depth is encoded in adjacent
+    // shaded fascia/reveal strips, not a new collision-bearing structure.
     const OFF=.05,pt=(d,y)=>[a[0]+ux*d+nx*OFF,y,a[1]+uz*d+nz*OFF];
     const panel=(l,r,lo,hi,c)=>{if(r-l>1e-6&&hi-lo>1e-6)quad(pt(l,lo),pt(l,hi),pt(r,hi),pt(r,lo),c)};
     const framed=(l,r,lo,hi,il,ir,ilo,ihi,frame,fill,mullion=false)=>{
-     // Four mutually exclusive border strips; no underlying full-rect frame.
-     panel(l,il,lo,hi,frame);panel(ir,r,lo,hi,frame);
-     panel(il,ir,lo,ilo,frame);panel(il,ir,ihi,hi,frame);
+     panel(l,il,lo,hi,dark);panel(ir,r,lo,hi,frame);
+     panel(il,ir,lo,ilo,frame);panel(il,ir,ihi,hi,light);
      if(mullion){const cx=(il+ir)*.5;panel(il,cx-.027,ilo,ihi,fill);panel(cx-.027,cx+.027,ilo,ihi,frame);panel(cx+.027,ir,ilo,ihi,fill)}
      else panel(il,ir,ilo,ihi,fill);
     };
-    // Generic door visual on a single facade of residential-style footprints.
-    const hasDoor=i===longest&&L>=3.2&&top-wallBase>2.45&&!['roof','warehouse','industrial'].includes(kindKey(b.kind));
-    const dc=clamp(L*.22,.9,L-.9),willDoor=hasDoor&&enough(48);
-    // Thin generic plaster skirting and eave band: wall-plane color panels,
-    // never a protruding/extra footprint or claimed actual facade survey.
-    if(enough(willDoor?18:12)&&top-wallBase>1.3){
+    // The selected long facade gets one distinct ground-level treatment.
+    // No geometry is moved between footprints and no surveyed facade is implied.
+    const front=i===longest,shopfront=front&&typ==='shop'&&L>=4.2&&H>=3.2,
+     shedfront=front&&typ==='shed'&&L>=4&&H>=3.2,
+     residential=front&&typ==='house'&&L>=3.2&&H>2.45;
+    const special=(shopfront||shedfront)&&enough(144);
+    const willDoor=!special&&residential&&enough(114),dc=clamp(L*.22,.9,L-.9);
+    if(enough(willDoor?18:12)){
      if(willDoor){
-      // Door and skirting share exact boundaries, never layered rectangles.
-      panel(.035,dc-.52,wallBase+.025,wallBase+.22,baseTrim);
-      panel(dc+.52,L-.035,wallBase+.025,wallBase+.22,baseTrim);
-     }else panel(.035,L-.035,wallBase+.025,wallBase+.22,baseTrim);
-     panel(.035,L-.035,top-.12,top-.035,sill);
+      panel(.035,dc-.52,wallBase+.025,wallBase+.21,baseTrim);
+      panel(dc+.52,L-.035,wallBase+.025,wallBase+.21,baseTrim);
+     }else if(!special) panel(.035,L-.035,wallBase+.025,wallBase+.21,baseTrim);
+     panel(.035,L-.035,top-.12,top-.035,sill);result.facadeBands++;
     }
-    if(willDoor&&enough(30)){
-     framed(dc-.52,dc+.52,wallBase+.03,wallBase+2.18,dc-.44,dc+.44,wallBase+.06,wallBase+2.08,trim,door);
+    // Vertical color-band pilasters plus tonal inset, kept at facade plane.
+    if(L>=2.6&&enough(24)){
+     const cw=clamp(L*.035,.08,.22),yu=top-.25,yl=wallBase+.24;
+     panel(.04,.04+cw*.45,yl,yu,light);panel(.04+cw*.45,.04+cw,yl,yu,dark);
+     panel(L-.04-cw,L-.04-cw*.45,yl,yu,dark);panel(L-.04-cw*.45,L-.04,yl,yu,light);
+    }
+    if(special){
+     // Shutter / garage bays on verified non-residential source classes.
+     // Segmented shutter strips are coplanar; no protruding eaves, no logos.
+     const l=.38,r=L-.38,lo=wallBase+.12,hi=wallBase+Math.min(2.72,H-.64),hh=hi-lo;
+     if(shopfront){
+      const split=l+(r-l)*.54,post=.09;
+      framed(l,split-post,lo,hi,l+.11,split-post-.11,lo+.10,hi-.10,trim,glass,true);
+      framed(split+post,r,lo,hi,split+post+.11,r-.11,lo+.10,hi-.10,trim,door,true);
+      panel(split-post,split+post,lo,hi,accent);result.doors++;result.windows++;
+     }else{
+      // Roller-door corrugation uses 6 bands instead of dozens of meshes.
+      panel(l,l+.14,lo,hi,dark);panel(r-.14,r,lo,hi,light);
+      const rows=6,cy=hh/rows;
+      for(let k=0;k<rows;k++){
+       const y=lo+k*cy;panel(l+.14,r-.14,y,y+cy*.20,dark);
+       panel(l+.14,r-.14,y+cy*.20,y+cy,trim);
+      }
+      result.shutters++;
+     }
+     // Two-tier fascia creates an awning silhouette without projection.
+     panel(l,r,hi+.03,hi+.10,dark);panel(l,r,hi+.10,hi+.30,accent);
+     result.facadeBands++;did=true;
+    }
+    if(willDoor&&enough(72)){
+     const l=dc-.52,r=dc+.52,lo=wallBase+.03,hi=wallBase+2.18;
+     if(seed>.56){
+      // Metal grille design: horizontal band top/bottom + slatted filled door.
+      panel(l,l+.065,lo,hi,trim);panel(r-.065,r,lo,hi,dark);
+      panel(l+.065,r-.065,lo,lo+.24,door);panel(l+.065,r-.065,hi-.25,hi,trim);
+      const w=(r-l-.13)/4;
+      for(let k=0;k<4;k++){const a=l+.065+w*k;panel(a,a+w*.19,lo+.24,hi-.25,trim);panel(a+w*.19,a+w,lo+.24,hi-.25,door)}
+     }else framed(l,r,lo,hi,l+.08,r-.08,lo+.03,hi-.10,trim,door);
      result.doors++;did=true;
     }
-    // Max three visible bands per building, at regular generic facade intervals.
-    const floors=Math.min(3,Math.max(1,Math.floor((top-wallBase-.45)/2.7)));
-    const columns=Math.min(9,Math.max(1,Math.floor((L-.5)/2.25)));
+    // Windows are smaller and fewer on secondary sides; upper stories use
+    // source-estimated height and wide facade bands, not fabricated floors.
+    const floors=Math.min(3,Math.max(1,Math.floor((H-.45)/2.7)));
+    const columns=Math.min(front?7:3,Math.max(1,Math.floor((L-.5)/(typ==='shed'?3.6:2.25))));
     const spacing=L/(columns+1),ww=clamp(spacing*.53,.57,1.15),wh=clamp(b.h*.28,.67,1.08);
     for(let floor=0;floor<floors;floor++){
+     if(special&&floor===0)continue;
      const cy=wallBase+1.58+floor*2.7;
      if(cy+wh*.5>top-.35||cy-wh*.5<wallBase+.3)continue;
      for(let col=1;col<=columns;col++){
       const cx=spacing*col;
       if(floor===0&&willDoor&&Math.abs(cx-dc)<(ww*.5+.64)||!enough(48))continue;
-      if(cx-ww*.5<.18||cx+ww*.5>L-.18)continue;
+      if(cx-ww*.5<.37||cx+ww*.5>L-.37)continue;
       const lo=cy-wh*.5,hi=cy+wh*.5;
       framed(cx-ww*.5-.075,cx+ww*.5+.075,lo-.065,hi+.06,cx-ww*.5+.04,cx+ww*.5-.04,lo+.035,hi-.035,trim,glass,ww>.75);
       panel(cx-ww*.5-.10,cx+ww*.5+.10,lo-.115,lo-.065,sill);
