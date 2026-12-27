@@ -1,4 +1,4 @@
-name: One-off V10.10 source-safe visual richness comparison
+name: One-off V10.10 source-safe visual richness comparison retry with HTTP URL diagnostics
 on:
   push:
     branches: [v10.9-visual-refinement]

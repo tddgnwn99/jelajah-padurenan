@@ -5,7 +5,7 @@ const ids=['Vida','Pangkalan 2','-2,1','-4,1','0,1','2,-2'],records=[{cell:'K Te
 const slug=s=>s.replaceAll(/[^\w-]+/g,'_');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const out=[];
 try{fs.mkdirSync('_qa',{recursive:true});for(const quality of ['eco','mid'])for(const [name,port] of [['baseline',8766],['candidate',8765]]){
- const c=await b.newContext({viewport:{width:1100,height:690},deviceScaleFactor:1}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('favicon'))errors.push(m.text())});
+ const c=await b.newContext({viewport:{width:1100,height:690},deviceScaleFactor:1}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));p.on('response',r=>{if(r.status()>=400&&!r.url().includes('favicon.ico'))errors.push('HTTP '+r.status()+' '+r.url())});p.on('console',m=>{if(m.type()==='error'&&!m.text().startsWith('Failed to load resource:'))errors.push(m.text()+' '+m.location().url)});
  await c.addInitScript(q=>{localStorage.setItem('padurenan-v6',JSON.stringify({t:3,q,phase:0}));localStorage.setItem('padurenan-mobile109','classic')},quality);
  await p.goto('http://127.0.0.1:'+port+'/index.html?fusion=1');await p.locator('#startGame').click();await p.waitForFunction(()=>!onHome&&loadedWorld&&fusionActive108()&&Fusion108.ready,{},{timeout:150000});
  for(const r of records){
