@@ -9,3 +9,6 @@ This isolated branch contains only the verified Cloudflare Worker and locked dep
 5. Copy only the public workers.dev URL and open `/health`. It should report version v109-room-1/map padurenan-v108-geo-20261226. Root / returns Forbidden by design. Actual WSS + real two-client device/engine QA and frontend version/cache update are still required before enabling public Mabar.
 
 Official guides: https://developers.cloudflare.com/workers/ci-cd/builds/ ; https://developers.cloudflare.com/workers/ci-cd/builds/configuration/ ; https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/ ; https://developers.cloudflare.com/workers/configuration/secrets/ . Workers Free advertises no credit card at https://www.cloudflare.com/products/workers/ . Hibernation DO Free limits https://developers.cloudflare.com/durable-objects/platform/pricing/ .
+
+## Verified package
+[CI 52166215057](https://github.com/tddgnwn99/jelajah-padurenan/actions/runs/52166215057) passed an actual local Wrangler SQLite Hibernation socket session and deployment dry-run; exact ROOMS binding, compiled 23.10 KiB (gzip 7.04 KiB). No Cloudflare login, endpoint, deployment, secrets, or charges. Existing full monorepo candidate remains the primary setup; use this root branch only if dashboard Root Directory settings cause an import issue.
