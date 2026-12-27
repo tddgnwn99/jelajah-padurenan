@@ -12,3 +12,5 @@ Official guides: https://developers.cloudflare.com/workers/ci-cd/builds/ ; https
 
 ## Verified package
 [CI 52166215057](https://github.com/tddgnwn99/jelajah-padurenan/actions/runs/52166215057) passed an actual local Wrangler SQLite Hibernation socket session and deployment dry-run; exact ROOMS binding, compiled 23.10 KiB (gzip 7.04 KiB). No Cloudflare login, endpoint, deployment, secrets, or charges. Existing full monorepo candidate remains the primary setup; use this root branch only if dashboard Root Directory settings cause an import issue.
+
+Deployment trigger (2026-12-28 03:40 WIB): owner configured this backend-only branch as Workers Builds production branch; documentation-only change to trigger that configured build. No server code, secrets, plan, or game changes.
