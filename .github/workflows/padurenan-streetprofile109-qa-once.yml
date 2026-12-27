@@ -1,4 +1,4 @@
-name: One-off complete latest audit material and inferred geometry cap retry
+name: One-off observed asphalt shader corrective visual replay
 on:
   push:
     branches: [v10.9-visual-refinement]
