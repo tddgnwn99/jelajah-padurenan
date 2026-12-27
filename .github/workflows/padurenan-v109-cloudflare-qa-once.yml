@@ -1,4 +1,4 @@
-name: One-off Cloudflare Free Mabar local runtime and full game QA
+name: One-off Cloudflare Free Mabar local runtime and full game reconnect retry
 on:
   push:
     branches: [v10.9-cloudflare-mabar]

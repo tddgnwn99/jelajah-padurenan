@@ -130,10 +130,10 @@ const path=require('node:path'),os=require('node:os'),https=require('node:https'
   // A real transport interruption, not a mocked client-side status.
   assert.ok(pairs.length>=2);pairs[0].up.destroy();pairs[0].down.destroy();
   await a.waitForFunction(()=>mabar109Client.phase==='offline'&&mabar109Client.canResume,{},{timeout:20000});
-  await b.waitForFunction(()=>mabar109Client.sample().every(p=>p.id!==aid),{},{timeout:20000});
+  await b.waitForFunction(id=>mabar109Client.sample().every(p=>p.id!==id),aid,{timeout:20000});
   await a.bringToFront();await a.locator('#mabar109 > button').click();await a.getByRole('button',{name:'Sambung ulang'}).click();
   await a.waitForFunction(()=>mabar109Client.phase==='joined',{},{timeout:28000});assert.equal(await a.evaluate(()=>mabar109Client.own),aid);assert.equal(await a.evaluate(()=>mabar109Client.code),room);
-  await b.waitForFunction(()=>mabar109Client.sample().some(p=>p.id===aid&&p.vehicle===0),{},{timeout:30000});
+  await b.waitForFunction(id=>mabar109Client.sample().some(p=>p.id===id&&p.vehicle===0),aid,{timeout:30000});
   await a.locator('#mabar109 > button').click();mark('actual transport reconnect keeps same player and room');
   fs.mkdirSync('_qa',{recursive:true});await b.screenshot({path:'_qa/mabar109-cloudflare-peer.png'});
   // Independent save data: observed peer never creates B vehicle or mutates B player/fleet.

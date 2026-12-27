@@ -37,7 +37,7 @@
     if(!valid())return;let opened=false,s;
     const current=()=>valid()&&socket===s;
     const lost=()=>{if(!current())return;clearTimeout(timer);timer=null;socket=null;try{s?.close()}catch{}
-     if(hosted&&!opened&&!rejected&&now()+coldStart.retryMs<deadline){error=retry?'Sambung ulang sesi…':'Server sedang bangun (bisa sekitar 1 menit). Menunggu…';changed();timer=setTimeout(launch,coldStart.retryMs);return}
+     if(hosted&&!opened&&!rejected&&now()+coldStart.retryMs<deadline){error=retry?'Sambung ulang sesi…':'Koneksi belum siap. Mencoba lagi…';changed();timer=setTimeout(launch,coldStart.retryMs);return}
      const wasJoined=phase==='joined';if(wasJoined&&hosted&&resumeToken)resumeUntil=now()+30000;
      if(rejected){resumeToken=resumeCode=resumeURL=null;resumeUntil=0}
      fail(rejected?error:wasJoined?'Terputus. Sambung ulang dalam 30 detik; mode tunggal tetap aktif.':retry?'Sesi lama mungkin berakhir. Buat ruang baru atau gabung dengan kode baru.':opened?'Sambungan tidak dikonfirmasi. Coba buat/gabung lagi; mode tunggal tetap aktif.':'Server belum siap. Coba lagi nanti atau lanjut sendiri.');

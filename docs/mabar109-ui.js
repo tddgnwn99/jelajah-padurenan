@@ -12,7 +12,7 @@
  const open=document.createElement('button');open.type='button';open.textContent=baseLabel;open.setAttribute('aria-expanded','false');
  const pane=document.createElement('div');pane.className='mabar109-pane';pane.hidden=true;
  const head=document.createElement('strong');head.textContent='Ruang uji V10.9';
- const desc=document.createElement('p');desc.textContent=hosted?'Mabar beta via internet. Server bisa perlu bangun sekitar 1 menit. Kode ruang hanya untuk teman; simpan game tetap masing-masing.':'Dua tab, satu server lokal. Tidak terhubung internet; kotak simpan tetap masing-masing.';
+ const desc=document.createElement('p');desc.textContent=hosted?'Mabar beta via internet. Jika koneksi lambat, game tunggal tetap bisa dimainkan. Kode ruang hanya untuk teman; simpan game tetap masing-masing.':'Dua tab, satu server lokal. Tidak terhubung internet; kotak simpan tetap masing-masing.';
  const label=document.createElement('label');label.textContent='Kode ruang ';
  const code=document.createElement('input');code.maxLength=6;code.autocomplete='off';code.spellcheck=false;code.placeholder='ABC234';code.setAttribute('aria-label','Kode ruang mabar');label.append(code);
  const create=document.createElement('button');create.type='button';create.textContent='Buat ruang';
