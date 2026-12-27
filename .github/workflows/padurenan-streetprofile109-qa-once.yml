@@ -1,4 +1,4 @@
-name: One-off complete latest 88-cell visual profile QA
+name: One-off complete latest audit material and inferred geometry cap retry
 on:
   push:
     branches: [v10.9-visual-refinement]
