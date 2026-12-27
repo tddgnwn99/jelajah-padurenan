@@ -258,6 +258,10 @@ function createEnvironment108(T,raw,height){
    // Height cap remains exactly the source/estimated conservative top.
    const top=Math.max(...base)+b.h,eave=top-(style?.rise||0),cf=facadeHex(b),seed=hash(b.id);
    const taggedRoof=sourceMaterial1010(b)?.roofMaterial||null;
+   // The authored roof atlas is terracotta. Non-tile source materials must not
+   // be recolored by that atlas; neutral legacy kind retains explicit material
+   // palette and existing bounded patterned geometry without changing shape.
+   const roofKind=taggedRoof?(taggedRoof==='tile'?7:0):style?(style.variant==='terrace'||style.finish==='metal'?0:7):(['industrial','warehouse','commercial','school','apartments'].includes(kindKey(b.kind))?0:7);
    const tone=.92+seed*.08,roofBase=roofMaterialHex1010(b)??(style?(style.variant==='terrace'?0x99998f:style.finish==='tile'?(seed<.30?0xa56b4b:0x8d5846):(seed<.76?0x7d8986:0x83969a)):['industrial','warehouse','commercial'].includes(kindKey(b.kind))?0x7c898d:['school','apartments'].includes(kindKey(b.kind))?0x989382:0x847e74),roofColor=color(roofBase,.93+seed*.13);
    for(let i=0;i<n;i++){const j=(i+1)%n,a=p[i],c=p[j],side=.93+.07*Math.sin(Math.atan2(c[1]-a[1],c[0]-a[0])+1.4),low=color(cf,tone*side*.78),high=color(cf,tone*side);
     const A=[a[0],base[i]-.10,a[1]],B=[a[0],eave,a[1]],C=[c[0],eave,c[1]],D=[c[0],base[j]-.10,c[1]];
@@ -276,7 +280,7 @@ function createEnvironment108(T,raw,height){
    if(style){
     const [a,b0,c,d]=style.ring,mid=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
     const P=(q,y)=>[q[0],y,q[1]],A=P(a,eave),B=P(b0,eave),C=P(c,eave),D=P(d,eave);
-    const roofTri=(a,b,c,col)=>{if((b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])>0)[b,c]=[c,b];tri(a,b,c,col,7)};
+    const roofTri=(a,b,c,col)=>{if((b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])>0)[b,c]=[c,b];tri(a,b,c,col,roofKind)};
     // Shaded nonoverlapping strips partition the original roof triangles.
     // No plates at epsilon height: no z-fight or altered roof/collision cap.
     // Dense tiles keep the previous silhouette/vertex cost.
@@ -312,7 +316,7 @@ function createEnvironment108(T,raw,height){
     }
     result.illustrativeRoofs++;
    }else{
-    for(const ijk of roof){let [a,b,c]=ijk.map(i=>p[i]);if(orient(a,b,c)>0)[b,c]=[c,b];tri([a[0],top,a[1]],[b[0],top,b[1]],[c[0],top,c[1]],roofColor,7)}
+    for(const ijk of roof){let [a,b,c]=ijk.map(i=>p[i]);if(orient(a,b,c)>0)[b,c]=[c,b];tri([a[0],top,a[1]],[b[0],top,b[1]],[c[0],top,c[1]],roofColor,roofKind)}
    }
    if(taggedRoof)result.sourceTaggedRoofs++;if(sourceMaterial1010(b)?.wallColor!=null)result.sourceTaggedWalls++;
    result.buildings++;if(b.flags&16)result.mlBuildings++;if(b.illustrative||(b.flags&32))result.illustrativeBuildings++;

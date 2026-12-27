@@ -1,4 +1,4 @@
-name: One-off V10.10 exact OSM building material camera proof retry
+name: One-off V10.10 exact OSM building material camera proof final non-terracotta source roof palette
 on:
   push:
     branches: [v10.10-dense-review]
