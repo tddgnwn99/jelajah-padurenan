@@ -48,7 +48,7 @@ self.addEventListener('fetch',ev=>{
  ev.respondWith((async()=>{
   const store=await caches.open(key);
   try{
-   const res=await fetch(req,{cache:page||/\.(?:js|css|webmanifest)$/.test(url.pathname)?'no-cache':'default'});
+   const res=await fetch(req,{cache:page||/\.(?:js|css|webmanifest)$/.test(url.pathname)||url.pathname.endsWith('/data108/supplement-ml.json.gz')?'no-cache':'default'});
    if(res.ok&&res.status===200)await store.put(id,res.clone()).catch(()=>{});
    return res
   }catch(err){

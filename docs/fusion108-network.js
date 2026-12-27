@@ -279,7 +279,7 @@ function rebuildMass1010(f){
    this.supplementEnabled=on;rebuildMass1010(this);return true
   },
   // Test-only pure initialization also useful for explicit caller-provided sources.
-  setSources(net,dem,envRaw,parseEnv=root.parseEnvironment108,supRaw=null){
+  setSources(net,dem,envRaw,parseEnv=root.parseEnvironment108,supRaw=null,sourceVerification='unavailable'){
    if(typeof parseEnv!=='function')throw Error('Fusion108: load environment108.js first');
    const n=parseNetwork(net),d=validateDEM(dem),env=parseEnv(envRaw),ci=collisionIndex(env);
    this.network=n;this.roadTiles=n.tiles;this.terrain=d;this.environment=this.baseEnvironment=env;this.collisionTiles=this.baseCollisionTiles=ci;this.supplementEnabled=false;this.supplement=null;this.supplementError=null;this.illustrative=null;this.illustrativeEnabled=false;this.illustrativeError=null;this.legacySupplement1010=null;this.mabarCompatibility1010=false;this.mabarRestoreBlocked1010=false;
@@ -290,7 +290,9 @@ function rebuildMass1010(f){
     this.legacySupplement1010={...part,all,supIndex:rawIndex}
    }
    if(typeof root.buildIllustrative1010==='function'&&Array.isArray(root.STREET_PROFILE109_DATA))try{
-    this.illustrative=root.buildIllustrative1010({net:n,dem:d,base:env,baseIndex:ci,supplement:this.supplement,parseEnv,profiles:root.STREET_PROFILE109_DATA,helpers:{localRoads,project,polygonGap108,segmentGap108,contains,indexCandidates108,buildingRing108,sampleDSM,collisionIndex}})
+    if(sourceVerification==='mismatch')throw Error('Illustrative layer disabled: source fingerprint changed');
+    if(sourceVerification==='verified'){if(typeof root.loadVerifiedIllustrative1010!=='function'||this.supplement?.all.length!==463||env.stats.validBuildings!==63010)throw Error('Verified source parse counts changed');this.illustrative=root.loadVerifiedIllustrative1010({parseEnv,collisionIndex,pre:root.ILLUSTRATIVE1010_DATA,profiles:root.STREET_PROFILE109_DATA})}
+    else this.illustrative=root.buildIllustrative1010({net:n,dem:d,base:env,baseIndex:ci,supplement:this.supplement,parseEnv,profiles:root.STREET_PROFILE109_DATA,helpers:{localRoads,project,polygonGap108,segmentGap108,contains,indexCandidates108,buildingRing108,sampleDSM,collisionIndex}})
    }catch(e){this.illustrativeError=String(e)}
    this.ready=true;this.error=null;return this;
   },
@@ -298,15 +300,18 @@ function rebuildMass1010(f){
    if(this.ready)return this;if(this.loading)return this.loading;
    this.loading=(async()=>{
     try{
-     const [n,d,e,s]=await Promise.all([...['data108/network.json.gz','data108/terrain.json.gz','data108/environment.json.gz'].map(readGzip),readGzip('data108/supplement-ml.json.gz').catch(()=>null)]);
-     return this.setSources(n,d,e,root.parseEnvironment108,s);
+     const expected={"data108/network.json.gz":"83a01e63c5533ed2f213741f3e0abe853f161e09ee9e56ef6aa381ed6daa4ed9","data108/terrain.json.gz":"de7b1010e973bd4d7e8b3d591ee726b61f8f2c40d1110c61e1f76fe620e7583a","data108/environment.json.gz":"babf08c8764d7b97abd685a3f227e4ecdeaa4ffa4eb646a5a1d293d8d39974f3","data108/supplement-ml.json.gz":"4581c54ce1c692fa85f227cd18c1ef71ebbe498b69ec286b044cc51308f3c001"},fingerprints={};
+     const [n,d,e,s]=await Promise.all([...['data108/network.json.gz','data108/terrain.json.gz','data108/environment.json.gz'].map(p=>readGzip(p,fingerprints)),readGzip('data108/supplement-ml.json.gz',fingerprints).catch(()=>null)]);
+     const keys=Object.keys(expected),state=keys.some(p=>fingerprints[p]!==null&&fingerprints[p]!==expected[p])?'mismatch':keys.every(p=>fingerprints[p]===expected[p])?'verified':'unavailable';
+     return this.setSources(n,d,e,root.parseEnvironment108,s,state);
     }catch(error){this.ready=false;this.enabled=false;this.error=error;throw error}finally{this.loading=null}
    })();return this.loading;
   }
  };
- async function readGzip(path){
+ async function readGzip(path,fingerprints){
   const r=await fetch(path);if(!r.ok)throw Error('Fusion108: '+path+' HTTP '+r.status);
   let b=await r.arrayBuffer(),a=new Uint8Array(b);
+  if(fingerprints){try{if(!root.crypto?.subtle)fingerprints[path]=null;else fingerprints[path]=Array.from(new Uint8Array(await root.crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('')}catch{fingerprints[path]=null}}
   if(a[0]===31&&a[1]===139){if(typeof DecompressionStream==='undefined')throw Error('Fusion108: dekompresi gzip tidak tersedia');b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
   return JSON.parse(new TextDecoder().decode(b));
  }

@@ -2,7 +2,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),zlib=require('node:zlib'),path=require('node:path');
 const at=p=>path.join(__dirname,'../docs',p),read=p=>JSON.parse(zlib.gunzipSync(fs.readFileSync(at('data108/'+p+'.json.gz'))));
 const env=require(at('environment108.js'));require(at('streetprofile109-data.js'));require(at('illustrative1010-data.js'));require(at('illustrative1010.js'));const network=require(at('fusion108-network.js'));
-const f=network.Fusion108;f.sourceEverywhere=true;f.setSources(read('network'),read('terrain'),read('environment'),env.parseEnvironment108,read('supplement-ml'));f.enabled=true;
+const crypto=require('node:crypto'),expected={"data108/network.json.gz":"83a01e63c5533ed2f213741f3e0abe853f161e09ee9e56ef6aa381ed6daa4ed9","data108/terrain.json.gz":"de7b1010e973bd4d7e8b3d591ee726b61f8f2c40d1110c61e1f76fe620e7583a","data108/environment.json.gz":"babf08c8764d7b97abd685a3f227e4ecdeaa4ffa4eb646a5a1d293d8d39974f3","data108/supplement-ml.json.gz":"4581c54ce1c692fa85f227cd18c1ef71ebbe498b69ec286b044cc51308f3c001"};for(const [file,sha] of Object.entries(expected))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(at(file))).digest('hex'),sha);
+const ver=process.argv.includes('--fast')?'verified':process.argv.includes('--mismatch')?'mismatch':'unavailable';
+const f=network.Fusion108;f.sourceEverywhere=true;f.setSources(read('network'),read('terrain'),read('environment'),env.parseEnvironment108,read('supplement-ml'),ver);f.enabled=true;
+if(ver==='mismatch'){assert.equal(f.illustrative,null);assert.match(f.illustrativeError,/fingerprint changed/);assert.equal(f.setIllustrativeEnabled(true),false);console.log('PASS mismatch fails closed');process.exit(0)}
+if(ver==='verified')assert(f.illustrative.counts.fingerprintsVerified);
 assert.equal(f.illustrative?.all.length,407,f.illustrativeError);assert.equal(f.supplement.all.length,463);assert.equal(f.legacySupplement1010.all.length,424);
 assert.equal(new Set(f.illustrative.all.map(b=>b.id)).size,407);
 assert.equal(f.illustrativeEnabled,false);assert.equal(f.illustrative.counts.localK,8);assert.deepEqual(f.illustrative.parsed.raw.buildings,globalThis.ILLUSTRATIVE1010_DATA.rows);

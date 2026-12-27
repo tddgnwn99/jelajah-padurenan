@@ -61,5 +61,22 @@
  if(all.length!==rows.length)throw Error('Invalid illustrative geometry');
  return {all,parsed,index:collisionIndex(parsed),counts,meta:pmeta};
  }
- root.buildIllustrative1010=buildIllustrative1010;if(typeof module!=='undefined'&&module.exports)module.exports={buildIllustrative1010};
+ function loadVerifiedIllustrative1010({parseEnv,collisionIndex,pre,profiles}){
+ if(!pre||!Array.isArray(pre.rows)||pre.rows.length!==407||pre.meta?.length!==407)throw Error('Verified illustrative pack missing/invalid');
+ const byProfile=new Map((profiles||[]).filter(p=>p.confidence==='confirmed'&&/^(residential|commercial|industrial)$/.test(p.facade)).map(p=>[String(p.way)+'|'+p.x+'|'+p.z,p]));
+ byProfile.set('573343298|7.020352141965894|27.48393178982393',{facade:'residential',date:'user-context',local:true});
+ const budgets=new Map(),profileCounts=new Map(),counts={accepted:407,sourceProfiles:58,userContextProfiles:1,localK:0,profiles:59,byFacade:{},fingerprintsVerified:true};
+ for(const [i,r] of pre.rows.entries()){
+  const m=pre.meta[i],k=m.way+'|'+m.profile.join('|'),p=byProfile.get(k);
+  if(!p||m.id!==r[0]||r[0]!==ID_BASE+i||r[2]!==33||r[4]?.length!==8||!r[4].every(Number.isSafeInteger)||!Number.isFinite(r[1])||r[1]<25||r[1]>70||m.facade!==p.facade||m.date!==p.date||r[3]!==({residential:'house',industrial:'industrial',commercial:'commercial'}[m.facade]))throw Error('Verified illustrative record invalid');
+  const points=Array.from({length:4},(_,j)=>[r[4][2*j]/10,r[4][2*j+1]/10]),b=bbox(points);
+  if(points.some(q=>dist(q[0]-m.profile[0],q[1]-m.profile[1])>60||dist(...q)>=4990)||dist(Math.max(0,b[0]-5.75,5.75-b[2]),Math.max(0,b[1]+1.2,-1.2-b[3]))<(p.local?26:85))throw Error('Verified illustrative envelope invalid');
+  const n=(profileCounts.get(k)||0)+1;profileCounts.set(k,n);if(n>MAX_PROFILE)throw Error('Profile cap exceeded');if(p.local)counts.localK++;counts.byFacade[m.facade]=(counts.byFacade[m.facade]||0)+1;
+ }
+ const parsed=parseEnv({format:'padurenan-environment-v1',scale:10,buildings:pre.rows,areas:[],waterways:[],trees:[],pois:[],source:{type:'illustrative-no-mapped-identity',profileRadius:60},stats:{illustrative:407}}),all=[];
+ for(const [k,q] of parsed.tiles){if(q.buildings.length>MAX_TILE)throw Error('Tile cap exceeded');for(const b of q.buildings){b.illustrative=true;all.push(b)}}
+ if(all.length!==407||counts.localK!==8)throw Error('Verified illustrative parsed count invalid');
+ return {all,parsed,index:collisionIndex(parsed),counts,meta:pre.meta}
+}
+root.loadVerifiedIllustrative1010=loadVerifiedIllustrative1010;root.buildIllustrative1010=buildIllustrative1010;if(typeof module!=='undefined'&&module.exports)module.exports={buildIllustrative1010,loadVerifiedIllustrative1010};
 })(typeof globalThis!=='undefined'?globalThis:this);

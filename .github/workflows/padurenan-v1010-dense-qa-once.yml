@@ -1,0 +1,106 @@
+name: One-off V10.10 optional dense source visual and cross-version room QA
+on:
+  push:
+    branches: [v10.10-dense-review]
+    paths:
+      - .github/workflows/padurenan-v1010-dense-qa-once.yml
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: bb83bbbcd479666e6ac267e752b842f2472a7908
+          path: baseline
+          persist-credentials: false
+      - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
+      - name: Actual matched previous held candidate, 8 camera views, Eco/Seimbang and collision
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check docs/illustrative1010.js
+          node --check docs/fusion108-network.js
+          node --check docs/fusion108-entry.js
+          node --check docs/fusion108-render.js
+          node --check docs/mabar109-ui.js
+          node tools/test-streetprofile109.cjs
+          node tools/test-illustrative1010.cjs
+          node tools/test-illustrative1010.cjs --fast
+          node tools/test-illustrative1010.cjs --mismatch
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          mkdir -p _qa
+          python -m http.server 8765 --bind 127.0.0.1 --directory docs >/tmp/ref-cand.log 2>&1 &
+          pid=$!
+          python -m http.server 8766 --bind 127.0.0.1 --directory baseline/docs >/tmp/ref-base.log 2>&1 &
+          pid2=$!
+          trap 'kill "$pid" "$pid2" || true' EXIT
+          for i in {1..20}; do if curl -fsS http://127.0.0.1:8765/index.html >/dev/null && curl -fsS http://127.0.0.1:8766/index.html >/dev/null; then break; fi; sleep 1; done
+          node tools/test-v1010-dense-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v1010-dense-visual-ab
+          path: _qa/
+          retention-days: 1
+          if-no-files-found: ignore
+  migration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 92be8e686865eb443f64cb2d8bc94c9c49050121
+          path: baseline
+          persist-credentials: false
+      - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
+      - name: Exact road and DSM packs; warm V10.9 plus source/legacy saves and offline review
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in network terrain environment; do cmp "docs/data108/$f.json.gz" "baseline/docs/data108/$f.json.gz"; done
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node tools/test-v1010-dense-migration.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v1010-dense-migration
+          path: _qa/
+          retention-days: 1
+          if-no-files-found: ignore
+  mixed-mabar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 92be8e686865eb443f64cb2d8bc94c9c49050121
+          path: live
+          persist-credentials: false
+      - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
+      - name: Actual public native WSS V10.10/V10.9 two-client room and collision compatibility
+        shell: bash
+        env:
+          AUTHORIZED_MABAR_WSS: wss://padurenan-mabar-beta.tddgnwn99.workers.dev/room109
+        run: |
+          set -euo pipefail
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node tools/test-v1010-cross-mabar.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v1010-cross-mabar
+          path: _qa/
+          retention-days: 1
+          if-no-files-found: ignore
