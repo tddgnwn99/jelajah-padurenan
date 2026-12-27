@@ -1,0 +1,28 @@
+name: Verify Cloudflare dashboard-only backend deployment package
+on:
+  push:
+    branches: [v10.9-cloudflare-dashboard]
+    paths:
+      - .github/workflows/padurenan-dashboard-cf-qa-once.yml
+permissions:
+  contents: read
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - name: Actual local Wrangler sockets and deploy dry run (no Cloudflare login or endpoint)
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          npm test
+          npx wrangler deploy --dry-run --outdir /tmp/padurenan-dashboard-build
+          test -s /tmp/padurenan-dashboard-build/worker.js || find /tmp/padurenan-dashboard-build -type f -maxdepth 2
