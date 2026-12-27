@@ -16,7 +16,7 @@ const cases=[['Vida',-360,-138,'573343610'],['Pangkalan 2',3210.8,1647,'26471325
    out[id]=[];
    for(const [label,x,z,way] of cases){
     assert.equal(await page.evaluate(([x,z])=>sourceStart108(x,z,true),[x,z]),true);
-    await page.waitForFunction(()=>vehicle&&library101[vehicle.type]?.[2]&&gpu?.outer108?.stats.activeTiles>0&&gpu.outer108.stats.pendingTiles===0&&gpu.outer108.stats.pendingDetails===0,{},{timeout:150000});
+    await page.waitForFunction(()=>vehicle&&library101[vehicle.type]?.[2]&&gpu?.outer108?.stats.activeTiles>0&&gpu.outer108.stats.pendingTiles===0&&gpu.outer108.stats.pendingDetails===0&&gpu.scene.getObjectByName('fusion108:'+Math.floor(pos.x/256)+':'+Math.floor(pos.z/256))?.children.some(n=>n.name==='fusion108-terrain'),{},{timeout:150000});
     const measured=await page.evaluate(({label,x,z,way})=>{
      const v=vehicle;speed=0;roll=lean=bump8=pitchLoad=velocity8=bank104=steerValue=lever106=0;mount8=1;armDistance=0;driverAim=0;tps=true;cam8=1;chaseYaw=v.yaw;pos.pitch=-.17;pos.yaw=v.yaw;dirty=true;
      gpu.scene.updateMatrixWorld(true);
@@ -27,7 +27,7 @@ const cases=[['Vida',-360,-138,'573343610'],['Pangkalan 2',3210.8,1647,'26471325
      if(!isBike9(v.type)){wheels104(v,rig);axle104(v,rig)}
      const world=rig.map(m=>matrix.clone().multiply(m));
      for(let i=0;i<model.xyz.length;i+=3){
-      const part=model.tags[i/3*4+1];if(![2,3,4].includes(part))continue;
+      const part=model.tags[i/3*4+1];if(!(isBike9(v.type)?[2,3]:[2,3,4]).includes(part))continue;
       pt.set(model.xyz[i],model.xyz[i+1],model.xyz[i+2]).applyMatrix4(world[part]);
       const k=part===3&&spec101[v.type][4]?String(part)+(model.xyz[i]<0?'L':'R'):String(part);
       if(!min.has(k)||pt.y<min.get(k).y)min.set(k,{x:pt.x,y:pt.y,z:pt.z})
