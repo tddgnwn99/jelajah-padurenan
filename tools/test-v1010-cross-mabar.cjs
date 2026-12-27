@@ -87,7 +87,7 @@ const path=require('node:path');
   const saveA0=await saveState(a),saveB0=await saveState(b);
   assert.equal(saveA0.source.active>=0,true);assert.equal(saveB0.source.active,-1);
   mark('verified source arrivals and own saves',{road:points.way,length:points.length,A:beforeA,B:beforeB});
-  const initialLayers=await a.evaluate(()=>({approx:Fusion108.illustrativeEnabled,ml:Fusion108.environment.stats.mlBuildings,base:Fusion108.mabarCompatibility1010,build:document.querySelector('meta[name=padurenan-build]').content}));assert.deepEqual(initialLayers,{approx:true,ml:463,base:false,build:'v1010r3'});assert.equal(await b.evaluate(()=>document.querySelector('meta[name=padurenan-build]').content),'v1092');
+  const initialLayers=await a.evaluate(()=>({approx:Fusion108.illustrativeEnabled,ml:Fusion108.environment.stats.mlBuildings,base:Fusion108.mabarCompatibility1010,build:document.querySelector('meta[name=padurenan-build]').content}));assert.deepEqual(initialLayers,{approx:true,ml:463,base:false,build:'v1010r4'});assert.equal(await b.evaluate(()=>document.querySelector('meta[name=padurenan-build]').content),'v1092');
   await a.bringToFront();await a.locator('#mabar109 > button').click();await a.getByRole('button',{name:'Buat ruang'}).click();await a.waitForFunction(()=>mabar109Client.phase==='joined',{},{timeout:120000});
   const room=await a.evaluate(()=>mabar109Client.code);
   await b.bringToFront();await b.locator('#mabar109 > button').click();await b.getByRole('textbox',{name:'Kode ruang mabar'}).fill(room);await b.getByRole('button',{name:'Gabung'}).click();await b.waitForFunction(()=>mabar109Client.phase==='joined',{},{timeout:120000});

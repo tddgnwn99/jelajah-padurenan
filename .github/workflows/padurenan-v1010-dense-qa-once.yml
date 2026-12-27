@@ -1,4 +1,4 @@
-name: One-off V10.10 optional dense review retry with correct concave interior and atomic room layer transition
+name: One-off V10.10 source-tag material and explicit semantic shader visual regression
 on:
   push:
     branches: [v10.10-dense-review]
@@ -16,7 +16,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: bb83bbbcd479666e6ac267e752b842f2472a7908
+          ref: 44858f99061f55ed2f278a32a8985bc2f6a4eb78
           path: baseline
           persist-credentials: false
       - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
@@ -33,6 +33,7 @@ jobs:
           node tools/test-illustrative1010.cjs
           node tools/test-illustrative1010.cjs --fast
           node tools/test-illustrative1010.cjs --mismatch
+          node tools/test-buildingtags1010.cjs
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           mkdir -p _qa
           python -m http.server 8765 --bind 127.0.0.1 --directory docs >/tmp/ref-cand.log 2>&1 &
@@ -42,6 +43,7 @@ jobs:
           trap 'kill "$pid" "$pid2" || true' EXIT
           for i in {1..20}; do if curl -fsS http://127.0.0.1:8765/index.html >/dev/null && curl -fsS http://127.0.0.1:8766/index.html >/dev/null; then break; fi; sleep 1; done
           node tools/test-v1010-dense-browser.cjs
+          node tools/test-v1010-source-tags-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

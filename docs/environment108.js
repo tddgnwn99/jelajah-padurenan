@@ -139,7 +139,13 @@ const walls={residential:0xb6b19c,house:0xb9aa91,apartments:0xb2bbb7,detached:0x
 // Generic restrained plaster palette, seeded by source ID, not surveyed paint.
 // Preserve recognizable material variation instead of one continuous beige wall.
 const housePalette=[0xb8b298,0x91aca6,0xc18e73,0xa2b185,0xb69796,0x94aab7,0xd2bea0,0xc9b26e,0x9dbc97,0xc2a383,0xa29a8b,0xb5bc9d,0x9fae76,0xd4bb85];
-function facadeHex(b){const k=kindKey(b.kind),h=hash(b.id^0x5bc1);return ['house','residential','yes','detached','terrace'].includes(k)?housePalette[Math.min(housePalette.length-1,Math.floor(h*housePalette.length))]:(walls[k]??0xaeb8aa)}
+// Exact IDs only. ML/synthetic masses must never inherit an OSM tag by coincidence.
+function sourceMaterial1010(b){return b.id>0&&!(b.flags&48)&&!b.illustrative&&typeof root.buildingTags1010?.lookup==='function'?root.buildingTags1010.lookup(b.id):null}
+function roofMaterialHex1010(b){const k=sourceMaterial1010(b)?.roofMaterial;
+ // OSM records material, not colour; tones are representative, not surveyed paint.
+ return ({tile:0x9c6749,asbestos:0x8b8d87,tin:0x89969d,concrete:0xaaa59a})[k]??null;
+}
+function facadeHex(b){const explicit=sourceMaterial1010(b)?.wallColor;if(explicit!=null)return explicit;const k=kindKey(b.kind),h=hash(b.id^0x5bc1);return ['house','residential','yes','detached','terrace'].includes(k)?housePalette[Math.min(housePalette.length-1,Math.floor(h*housePalette.length))]:(walls[k]??0xaeb8aa)}
 function hash(id){let n=Math.imul(id>>>0,2654435761);n^=n>>>16;return (n>>>0)/4294967295}
 
 // Roof appearance is illustrative only. Restrict to simple convex near-rectangles
@@ -189,10 +195,10 @@ function createEnvironment108(T,raw,height){
   const pt=(a,b,c)=>[x+a,y+b,z+c],driftX=(hash(id^0x13)-.5)*.24,driftZ=(hash(id^0x29)-.5)*.24;
   // Five-sided tapered trunk, then deterministic thin fork stems.
   for(let i=0;i<5;i++){const a=i*Math.PI*2/5,b=(i+1)*Math.PI*2/5;
-   quad(pt(Math.cos(a)*.17,0,Math.sin(a)*.17),pt(driftX+Math.cos(a)*.082,h*.63,driftZ+Math.sin(a)*.082),pt(driftX+Math.cos(b)*.082,h*.63,driftZ+Math.sin(b)*.082),pt(Math.cos(b)*.17,0,Math.sin(b)*.17),bark);
+   quad(pt(Math.cos(a)*.17,0,Math.sin(a)*.17),pt(driftX+Math.cos(a)*.082,h*.63,driftZ+Math.sin(a)*.082),pt(driftX+Math.cos(b)*.082,h*.63,driftZ+Math.sin(b)*.082),pt(Math.cos(b)*.17,0,Math.sin(b)*.17),bark,0);
   }
   function fork(ex,ey,ez){
-   for(let i=0;i<3;i++){const a=i*Math.PI*2/3,b=(i+1)*Math.PI*2/3;quad(pt(driftX+Math.cos(a)*.065,h*.45,driftZ+Math.sin(a)*.065),pt(ex+Math.cos(a)*.025,ey,ez+Math.sin(a)*.025),pt(ex+Math.cos(b)*.025,ey,ez+Math.sin(b)*.025),pt(driftX+Math.cos(b)*.065,h*.45,driftZ+Math.sin(b)*.065),bark)}
+   for(let i=0;i<3;i++){const a=i*Math.PI*2/3,b=(i+1)*Math.PI*2/3;quad(pt(driftX+Math.cos(a)*.065,h*.45,driftZ+Math.sin(a)*.065),pt(ex+Math.cos(a)*.025,ey,ez+Math.sin(a)*.025),pt(ex+Math.cos(b)*.025,ey,ez+Math.sin(b)*.025),pt(driftX+Math.cos(b)*.065,h*.45,driftZ+Math.sin(b)*.065),bark,0)}
   }
   // Rounded multi-ring ellipsoid lobes: variable silhouette, intermediate
   // equator and two narrower rings. Source-sized trees use 10 angles; small
@@ -206,7 +212,7 @@ function createEnvironment108(T,raw,height){
     C.push(pt(cx+Math.cos(a+.1)*rx*.75*wig,cy+ry*.65,cz+Math.sin(a+.1)*rz*.75*wig));
    }
    const bottom=pt(cx,cy-ry,cz),top=pt(cx,cy+ry,cz),lo=color(leafBase,.71+hash(id^Math.imul(idx+1,313))*.15),mid=color(leafBase,.90+hash(id^Math.imul(idx+1,271))*.15),hi=color(leafBase,1.03+hash(id^Math.imul(idx+1,191))*.12);
-   for(let i=0;i<n;i++){const j=(i+1)%n;tri(bottom,A[i],A[j],lo);quad(A[i],B[i],B[j],A[j],mid);quad(B[i],C[i],C[j],B[j],mid);tri(C[j],C[i],top,hi)}
+   for(let i=0;i<n;i++){const j=(i+1)%n;tri(bottom,A[i],A[j],lo,6);quad(A[i],B[i],B[j],A[j],mid,6);quad(B[i],C[i],C[j],B[j],mid,6);tri(C[j],C[i],top,hi,6)}
   }
   // 3 rounded side lobes + crown, all within visual clearance radius.
   for(let j=0;j<3;j++){const a=seed*Math.PI*2+j*Math.PI*2/3,dx=Math.cos(a)*radius*.43,dz=Math.sin(a)*radius*.43;
@@ -230,12 +236,12 @@ function createEnvironment108(T,raw,height){
  }
  function addTile(group,tx,tz){
   const q=env.tiles.get(key(tx,tz));if(!q)return {buildings:0,trees:0,waterwayParts:0};
-  const positions=[],colors=[];
-  const result={buildings:0,mlBuildings:0,illustrativeBuildings:0,trees:0,waterwayParts:0,vertices:0,illustrativeRoofs:0,patternedRoofs:0};
+  const positions=[],colors=[],kinds=[];
+  const result={buildings:0,mlBuildings:0,illustrativeBuildings:0,trees:0,waterwayParts:0,vertices:0,illustrativeRoofs:0,patternedRoofs:0,sourceTaggedRoofs:0,sourceTaggedWalls:0};
   const available=n=>positions.length/3+n<=MAX_TILE_VERTICES;
-  function tri(a,b,c,col){positions.push(...a,...b,...c);for(let i=0;i<3;i++)colors.push(col.r,col.g,col.b)}
-  function triColors(a,b,c,C){positions.push(...a,...b,...c);for(const col of C)colors.push(col.r,col.g,col.b)}
-  function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col)}
+  function tri(a,b,c,col,kind=11){positions.push(...a,...b,...c);for(let i=0;i<3;i++){colors.push(col.r,col.g,col.b);kinds.push(kind)}}
+  function triColors(a,b,c,C,kind=11){positions.push(...a,...b,...c);for(const col of C){colors.push(col.r,col.g,col.b);kinds.push(kind)}}
+  function quad(a,b,c,d,col,kind=11){tri(a,b,c,col,kind);tri(a,c,d,col,kind)}
   for(const b of q.buildings){
    // Source footprint conflicts with legal driveable road centerline: never
    // render an opaque obstacle across the tested graph. Retain source record.
@@ -251,7 +257,8 @@ function createEnvironment108(T,raw,height){
    if(!base.every(Number.isFinite)){env.stats.badTerrainBuildings++;continue}
    // Height cap remains exactly the source/estimated conservative top.
    const top=Math.max(...base)+b.h,eave=top-(style?.rise||0),cf=facadeHex(b),seed=hash(b.id);
-   const tone=.92+seed*.08,roofBase=style?(style.variant==='terrace'?0x99998f:style.finish==='tile'?(seed<.30?0xa56b4b:0x8d5846):(seed<.76?0x7d8986:0x83969a)):['industrial','warehouse','commercial'].includes(kindKey(b.kind))?0x7c898d:['school','apartments'].includes(kindKey(b.kind))?0x989382:0x847e74,roofColor=color(roofBase,.93+seed*.13);
+   const taggedRoof=sourceMaterial1010(b)?.roofMaterial||null;
+   const tone=.92+seed*.08,roofBase=roofMaterialHex1010(b)??(style?(style.variant==='terrace'?0x99998f:style.finish==='tile'?(seed<.30?0xa56b4b:0x8d5846):(seed<.76?0x7d8986:0x83969a)):['industrial','warehouse','commercial'].includes(kindKey(b.kind))?0x7c898d:['school','apartments'].includes(kindKey(b.kind))?0x989382:0x847e74),roofColor=color(roofBase,.93+seed*.13);
    for(let i=0;i<n;i++){const j=(i+1)%n,a=p[i],c=p[j],side=.93+.07*Math.sin(Math.atan2(c[1]-a[1],c[0]-a[0])+1.4),low=color(cf,tone*side*.78),high=color(cf,tone*side);
     const A=[a[0],base[i]-.10,a[1]],B=[a[0],eave,a[1]],C=[c[0],eave,c[1]],D=[c[0],base[j]-.10,c[1]];
     if(wallStyle==='plinth'){
@@ -269,11 +276,11 @@ function createEnvironment108(T,raw,height){
    if(style){
     const [a,b0,c,d]=style.ring,mid=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
     const P=(q,y)=>[q[0],y,q[1]],A=P(a,eave),B=P(b0,eave),C=P(c,eave),D=P(d,eave);
-    const roofTri=(a,b,c,col)=>{if((b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])>0)[b,c]=[c,b];tri(a,b,c,col)};
+    const roofTri=(a,b,c,col)=>{if((b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])>0)[b,c]=[c,b];tri(a,b,c,col,7)};
     // Shaded nonoverlapping strips partition the original roof triangles.
     // No plates at epsilon height: no z-fight or altered roof/collision cap.
     // Dense tiles keep the previous silhouette/vertex cost.
-    const patterned=q.buildings.length<=160&&result.patternedRoofs<64&&available(90);
+    const patterned=taggedRoof!=='concrete'&&q.buildings.length<=160&&result.patternedRoofs<64&&available(90);
     const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
     const slope=(a,b,c,d,shade)=>{
      if(!patterned){roofTri(a,b,c,color(roofBase,shade));roofTri(a,c,d,color(roofBase,shade));return}
@@ -281,7 +288,7 @@ function createEnvironment108(T,raw,height){
      // Partition original triangles along the same diagonal, even on imperfect
      // rectangles, preserving original triangle surface area and exact cap.
      for(let k=0;k<N;k++){
-      const t=k/N,u=(k+1)/N,band=style.finish==='metal'?(k%2?.92:1.05):(k%2?.87:1.04),C=color(roofBase,shade*band);
+      const t=k/N,u=(k+1)/N,band=(taggedRoof?taggedRoof!=='tile':style.finish==='metal')?(k%2?.92:1.05):(k%2?.87:1.04),C=color(roofBase,shade*band);
       const A=blend(a,c,t),B=blend(b,c,t),X=blend(a,c,u),Y=blend(b,c,u);
       roofTri(A,B,Y,C);if(k<N-1)roofTri(A,Y,X,C);
       const D=blend(a,d,t),E=blend(a,d,u);
@@ -305,8 +312,9 @@ function createEnvironment108(T,raw,height){
     }
     result.illustrativeRoofs++;
    }else{
-    for(const ijk of roof){let [a,b,c]=ijk.map(i=>p[i]);if(orient(a,b,c)>0)[b,c]=[c,b];tri([a[0],top,a[1]],[b[0],top,b[1]],[c[0],top,c[1]],roofColor)}
+    for(const ijk of roof){let [a,b,c]=ijk.map(i=>p[i]);if(orient(a,b,c)>0)[b,c]=[c,b];tri([a[0],top,a[1]],[b[0],top,b[1]],[c[0],top,c[1]],roofColor,7)}
    }
+   if(taggedRoof)result.sourceTaggedRoofs++;if(sourceMaterial1010(b)?.wallColor!=null)result.sourceTaggedWalls++;
    result.buildings++;if(b.flags&16)result.mlBuildings++;if(b.illustrative||(b.flags&32))result.illustrativeBuildings++;
   }
   // Waterway centerlines: source geometry; illustrative widths only
@@ -323,7 +331,7 @@ function createEnvironment108(T,raw,height){
    if(!available(count*6)){env.stats.droppedWaterwayParts++;continue}
    const pt=(x,z)=>[x,height(x,z)+.06,z];
    for(let i=0;i<count;i++){const t=i/count,u=(i+1)/count,x=a[0]+dx*t,z=a[1]+dz*t,X=a[0]+dx*u,Z=a[1]+dz*u;
-    quad(pt(x+nx,z+nz),pt(X+nx,Z+nz),pt(X-nx,Z-nz),pt(x-nx,z-nz),waterColor);
+    quad(pt(x+nx,z+nz),pt(X+nx,Z+nz),pt(X-nx,Z-nz),pt(x-nx,z-nz),waterColor,2);
    }result.waterwayParts++;
   }
   // Mapped tree points only. Rounded canopy form, dimensions illustrative.
@@ -333,7 +341,7 @@ function createEnvironment108(T,raw,height){
    roundedTree(t.x,t.z,ground,t.id,tri,quad);
    result.trees++;
   }
-  if(positions.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();const mesh=new T.Mesh(g,material);mesh.name='osm-environment:'+tx+':'+tz;group.add(mesh)}
+  if(positions.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setAttribute('surfaceKind1010',new T.Float32BufferAttribute(kinds,1));g.computeVertexNormals();const mesh=new T.Mesh(g,material);mesh.name='osm-environment:'+tx+':'+tz;group.add(mesh)}
   result.vertices=positions.length/3;env.stats.tilesGenerated++;return result;
  }
 
@@ -343,13 +351,13 @@ function createEnvironment108(T,raw,height){
  // (e.g. ~12m threshold, at most near tiles). Forest decorations require the
  // caller's explicit road-clearance callback; no callback means no new trees.
  function addNearDetail(group,tx,tz,x,z,isClear,profileNearestRoad=null){
-  const q=env.tiles.get(key(tx,tz)),pbuf=[],cbuf=[],LIMIT=15000,R=50;
+  const q=env.tiles.get(key(tx,tz)),pbuf=[],cbuf=[],kbuf=[],LIMIT=15000,R=50;
   const result={buildings:0,windows:0,doors:0,shutters:0,facadeBands:0,forestDecorations:0,vertices:0};
   if(!Number.isFinite(x+z)||Math.hypot(clamp(x,tx*SIZE,(tx+1)*SIZE)-x,clamp(z,tz*SIZE,(tz+1)*SIZE)-z)>R+2)return result;
   const distBBox=b=>Math.hypot(clamp(x,b[0],b[2])-x,clamp(z,b[1],b[3])-z);
   const enough=n=>pbuf.length/3+n<=LIMIT;
-  const tri=(a,b,c,C)=>{pbuf.push(...a,...b,...c);for(let i=0;i<3;i++)cbuf.push(C.r,C.g,C.b)};
-  const quad=(a,b,c,d,C)=>{tri(a,b,c,C);tri(a,c,d,C)};
+  const tri=(a,b,c,C,kind=0)=>{pbuf.push(...a,...b,...c);for(let i=0;i<3;i++){cbuf.push(C.r,C.g,C.b);kbuf.push(kind)}};
+  const quad=(a,b,c,d,C,kind=0)=>{tri(a,b,c,C,kind);tri(a,c,d,C,kind)};
   // Palette is restrained, varied by source building ID and kind.
   for(const b of (q?.buildings||[]).filter(b=>!(b.flags&8)&&distBBox(b.b)<=R).sort((a,b)=>distBBox(a.b)-distBBox(b.b)||a.id-b.id)){
    if(!enough(18))break;
@@ -490,7 +498,7 @@ function createEnvironment108(T,raw,height){
    }
   }
   if(pbuf.length){
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pbuf,3));g.setAttribute('color',new T.Float32BufferAttribute(cbuf,3));g.computeVertexNormals();
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pbuf,3));g.setAttribute('color',new T.Float32BufferAttribute(cbuf,3));g.setAttribute('surfaceKind1010',new T.Float32BufferAttribute(kbuf,1));g.computeVertexNormals();
    const mesh=new T.Mesh(g,detailMaterial);mesh.name='osm-near-styling:'+tx+':'+tz;group.add(mesh);
   }
   result.vertices=pbuf.length/3;return result;
@@ -512,7 +520,7 @@ async function loadEnvironment108(path='data108/environment.json.gz'){
  const raw=JSON.parse(new TextDecoder().decode(buf));if(raw.format!=='padurenan-environment-v1')throw Error('Format lingkungan OSM tidak valid');
  return raw;
 }
-const API={loadEnvironment108,createEnvironment108,parseEnvironment108:parse,polygon108:polygon,clipLine108:clipLine,roofStyle108,wallStyle108};
+const API={loadEnvironment108,createEnvironment108,parseEnvironment108:parse,polygon108:polygon,clipLine108:clipLine,roofStyle108,wallStyle108,sourceMaterial1010,roofMaterialHex1010};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 Object.assign(root,API);
 })(typeof globalThis!=='undefined'?globalThis:this);
