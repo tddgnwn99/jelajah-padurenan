@@ -140,7 +140,7 @@
  // Optional, confidence-screened ML roofprints. Original OSM remains
  // authoritative, and roads/DSM are never replaced. The overlay is only
  // admitted in the two reviewed pockets with conservative collision/clearance.
- const ML_POCKETS=[{name:'Vida',x:-360,z:-138},{name:'Pangkalan2',x:3210.8,z:1647}];
+ const ML_POCKETS=[{name:'Vida',x:-360,z:-138,r:900},{name:'Pangkalan2',x:3210.8,z:1647,r:900},{name:'GangArjuna',x:-3060.4,z:2313.66,r:230},{name:'RawaTengah',x:637.46,z:1319.86,r:230}];
  function segmentGap108(a,b,c,d){
   const cross=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
   const u=cross(a,b,c),v=cross(a,b,d),s=cross(c,d,a),t=cross(c,d,b);
@@ -168,7 +168,7 @@
  function buildSupplement108(net,base,baseIndex,raw,parseEnv){
   if(!raw||raw.format!=='padurenan-environment-v1'||!Array.isArray(raw.buildings)||raw.buildings.length<1||raw.buildings.length>600||raw.scale!==10)throw Error('ML roofprint pack invalid');
   const parsed=parseEnv(raw),all=[],seen=new Set(),acceptedTiles=new Map(),
-    counts={input:raw.buildings.length,parsed:parsed.stats.validBuildings,accepted:0,Vida:0,Pangkalan2:0,rejectedGeometry:0,rejectedPocket:0,rejectedRoad:0,rejectedBuilding:0,rejectedWater:0,rejectedBudget:0};
+    counts={input:raw.buildings.length,parsed:parsed.stats.validBuildings,accepted:0,Vida:0,Pangkalan2:0,GangArjuna:0,RawaTengah:0,rejectedGeometry:0,rejectedPocket:0,rejectedRoad:0,rejectedBuilding:0,rejectedWater:0,rejectedBudget:0};
   const water=[],ws=base.raw.scale;
   for(const row of base.raw.areas||[]){if(!/(water|wetland|riverbank)/i.test(row[1]))continue;const p=buildingRing108(row[2],ws,row[0]);if(p)water.push(p)}
   const streams=[];for(const row of base.raw.waterways||[]){const p=buildingRing108(row[2],ws,row[0]);if(p)streams.push(p);else if(Array.isArray(row[2])&&row[2].length>=4)streams.push({p:Array.from({length:row[2].length/2},(_,i)=>[row[2][i*2]/ws,row[2][i*2+1]/ws])})}
@@ -177,7 +177,7 @@
    if(seen.has(b.id)||!(b.id<0)||b.flags!==17||b.h<2.8||b.h>4||!within(b.cx,b.cz)||b.p.length>80){counts.rejectedGeometry++;continue}
    seen.add(b.id);
    if(root.THREE?.ShapeUtils){let roof;try{roof=root.THREE.ShapeUtils.triangulateShape(b.p.map(a=>new root.THREE.Vector2(a[0]-b.cx,a[1]-b.cz)),[])}catch{}if(!roof||roof.length!==b.p.length-2){counts.rejectedGeometry++;continue}}
-   const pocket=ML_POCKETS.find(p=>b.p.every(a=>hypot(a[0]-p.x,a[1]-p.z)<900));
+   const pocket=ML_POCKETS.find(p=>b.p.every(a=>hypot(a[0]-p.x,a[1]-p.z)<p.r));
    if(!pocket||b.p.some(a=>!within(a[0],a[1])||hypot(a[0]-5.75,a[1]+1.2)<80)){counts.rejectedPocket++;continue}
    const roadRange=Math.max(b.b[2]-b.b[0],b.b[3]-b.b[1])+22;
    let blocked=false;

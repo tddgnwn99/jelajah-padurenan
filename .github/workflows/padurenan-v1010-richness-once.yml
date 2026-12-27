@@ -1,4 +1,4 @@
-name: One-off V10.10 source-safe visual richness comparison retry with HTTP URL diagnostics
+name: One-off V10.10 source-safe richness and new screened roofprints actual QA
 on:
   push:
     branches: [v10.9-visual-refinement]
