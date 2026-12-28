@@ -88,22 +88,32 @@ function draw101(v,active,d,traffic=false){
   else{at(v.x,v.z,-v.yaw);platform=surface5(v.x,v.z,v.deck);motorist(v.job==='ojek'?0x148356:0x344b69)}
  }else if(active&&bike){
   rider8(matrix,rig,first);
-  if(passenger101&&!first)passengerDraw101(matrix,rig[0])
+  if(passenger101&&!first&&!(reborn1012&&crew15?.passengers(window.mabar109Client?.own).length))passengerDraw101(matrix,rig[0])
  }else if(active&&mount8<1)door9(v)
+ if(reborn1012&&crew15?.active&&(active||v.peer15)&&!first){
+  for(const a of crew15.passengers(v.peer15||window.mabar109Client.own)){
+   if(bike)passengerDraw101(matrix,rig[0],id,a.color);
+   else{
+    const x=a.i===3?.36:-.36,z=a.i===1?(id===5?-1.6:id===2?-.89:-.35):.51,y=id===5?1.52:id===4?1.04:1.21;
+    const p=h=>new THREE.Vector3(x,h,z).applyMatrix4(matrix).toArray();
+    at();platform=0;rod(p(y-.45),p(y-.1),.143,.164,a.color,6);oval(...p(y+.04),.11,.14,.117,0xb67456,6);oval(...p(y+.13),.116,.075,.12,0x372820,6);at()
+   }
+  }
+ }
 }
-function passengerDraw101(matrix,body){
+function passengerDraw101(matrix,body,type=vehicle.type,shirt=0xb25135){
  const old=crowd;crowd=[];at();platform=0;
- const m=matrix.clone().multiply(body),h=vehicle.type===1?1.018:.92;
+ const m=matrix.clone().multiply(body),h=type===1?1.018:.92;
  const p=(x,y,z)=>new THREE.Vector3(x,h+y,z).applyMatrix4(m).toArray();
  const a=p(0,0,.543),b=p(0,.436,.475);
- rod(a,b,.157,.187,0xb25135,8);
+ rod(a,b,.157,.187,shirt,8);
  for(const k of [-1,1]){
   const knee=p(k*.21,-.241,.306),foot=p(k*.218,.397-h,.33);
   rod(p(.095*k,-.012,.53),knee,.094,.077,0x293448);
   rod(knee,foot,.074,.048,0x293448);
   rod(foot,p(k*.218,.394-h,.216),.054,.063,0xeedebf);
   const elbow=p(.24*k,.208,.393);
-  rod(p(k*.144,.406,.464),elbow,.069,.06,0xb25135);
+  rod(p(k*.144,.406,.464),elbow,.069,.06,shirt);
   rod(elbow,p(.172*k,.137,.23),.063,.051,0xb25135)
  }
  rod(b,p(0,.577,.455),.074,.067,0xaa724c);

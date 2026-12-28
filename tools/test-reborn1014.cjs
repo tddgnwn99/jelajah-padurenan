@@ -15,7 +15,7 @@ const {chromium}=require('playwright-core'),{createServer109}=require('./mabar10
  }
  const a=await player(),b=await player();console.log('two Reborn maps loaded');
  await a.getByText('Buat ruang',{exact:true}).tap();await a.waitForFunction(()=>mabar109Client.phase==='joined');
- const input='#mabar109 input',code=await a.locator(input).inputValue();assert.match(code,/^R-.{6}$/);
+ const input='#mabar109 input[aria-label="Kode ruang mabar"]',code=await a.locator(input).inputValue();assert.match(code,/^R-.{6}$/);
  await b.locator(input).fill(code);await b.locator('#mabar109').getByText('Gabung',{exact:true}).tap();
  await b.waitForFunction(()=>mabar109Client.count===2);console.log('joined');
  await a.evaluate(()=>{pos.z+=6;fly()});

@@ -4,11 +4,16 @@
 
 Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.7 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
 
-## V10.14 Reborn · Dunia utama
+## V10.15 Reborn · Bekasi Open World
 
-[Mulai Reborn](https://tddgnwn99.github.io/jelajah-padurenan/docs/?release=1014r1) · [Klasik V10.7](https://tddgnwn99.github.io/jelajah-padurenan/docs/?classic=1) · [Geografis V10.11 dan Mabar](https://tddgnwn99.github.io/jelajah-padurenan/docs/?fusion=1)
+[Mulai Reborn](https://tddgnwn99.github.io/jelajah-padurenan/docs/?release=1015r1) · [Klasik V10.7](https://tddgnwn99.github.io/jelajah-padurenan/docs/?classic=1) · [Geografis V10.11 dan Mabar](https://tddgnwn99.github.io/jelajah-padurenan/docs/?fusion=1)
 
-**Mabar Reborn** tersedia dari dalam game. Buka **Mabar beta → Buat ruang**, lalu kirim kode lengkap **R-XXXXXX** ke teman. Teman membuka Reborn, memasukkan kode dan mengetuk **Gabung**. Tombol **Tutup** menyembunyikan panel tanpa memutus koneksi. Gunakan **Keluar** untuk meninggalkan ruang. Awalan R- merupakan penanda di antarmuka. Server beta V10.9 meneruskan posisi, arah, terbang dan jenis kendaraan. Pemain lain tidak memiliki collision. Traffic, warga, cuaca dan simpanan berjalan lokal. Gunakan versi Reborn yang sama.
+**Main bersama** membuka Mabar dari halaman awal. Gunakan nama panggilan hingga 8 karakter dan pilih warna. Ketuk **Buat ruang** lalu bagikan kode R-XXXXXX hanya ke teman di versi yang sama. Teman memilih **Gabung**. **Tutup** menyembunyikan panel dan **Keluar** memutus koneksi. Jika koneksi internet hilang sebentar, klien mencoba menyambung kembali ketika sesi masih berlaku.
+
+- Untuk ikut kendaraan, berdiri dalam jarak 6 m dari pengemudi yang berhenti. Buka panel Mabar, pilih **Bonceng** atau **Naik mobil**, lalu pengemudi menekan **Terima**. Geser layar untuk melihat sekeliling. Tekan **Turun** saat kendaraan berhenti. Brio, Avanza dan angkot mendukung hingga tiga penumpang. Kendaraan lain menyediakan satu kursi.
+- Host dapat memilih jam dan cuaca. Pemain dapat mengirim sapaan, meminta izin teleport, memilih GPS teman dan membagikan pin. **Balap ke pin** menjalankan tantangan waktu dari posisi masing-masing, dengan pengukur waktu lokal. Belum ada papan peringkat bersama. Lalu lintas, NPC, pekerjaan dan simpanan masih lokal.
+- R- menandai Reborn di UI. Relay V10.9 tetap menerapkan batas ruang, kecepatan kirim dan validasi posisi yang sama. Klien Reborn V10.15 mengemas status tambahan dalam pecahan koordinat, arah dan kecepatan menggunakan format fixed point dengan unit 1/2048. Posisi berubah kurang dari 1 mm. Hanya nama panggilan alfanumerik, spasi dan tanda hubung yang didukung. Hindari data pribadi. Persetujuan dan kursi diatur oleh klien, tanpa otoritas server atau jaminan anti-cheat. Gunakan bersama teman yang dikenal. Klien lama tidak menampilkan fitur V10.15.
+- Di peta, cari **Ruang kelas**, **Mini Mart**, **Garasi**, **Kedai** atau **Pom Mini** untuk menemukan pintu masuk. Interior dan penempatan toko adalah ilustrasi. Lokasi ini juga tersedia di aplikasi Peta pada ponsel dalam game. Gunakan dua jari untuk zoom dan pilih **Pekerjaan → Uji waktu ke pin** untuk tantangan solo.
 
 **Tampilan** mempertahankan warna V10.7 dengan noise prosedural, variasi kekasaran, bayangan searah dan oklusi kontak, simulasi cahaya menembus daun, kilau Fresnel, kabut jarak dan kurva filmik ACES parsial. Mode ringan menyederhanakan relief jalan. High dan Ultra menambahkan bloom saat malam. Ultra juga memantulkan pemandangan di genangan dekat pemain dengan proyeksi bidang lokal. Pada lereng, pantulan memudar di luar bidang tersebut.
 
@@ -24,7 +29,7 @@ Bentuk dasar dimuat per petak 256 m. Detail teras, kanopi, etalase, pot, jemuran
 
 Reborn membutuhkan WebGL dan memiliki slot simpanan sendiri. Pilih **Eco** jika HP terasa berat. Unduhan data peta pertama memerlukan koneksi. Untuk mengakses simpanan versi lain, gunakan tautan mode masing-masing di atas. [Sumber dan atribusi data](REFERENCES-1011.md).
 
-Uji dari direktori utama dengan `node tools/check.cjs` untuk regresi klasik dan `node tools/test-reborn1012.cjs` untuk Reborn. Uji dua pemain lokal dengan `node tools/test-reborn1014.cjs`. Kedua uji browser menggunakan playwright-core serta Chromium melalui CHROME_PATH. Pemeriksaan mencakup kecocokan koordinat V10.7, kontur Vida, sepuluh sambungan dua arah, pemeriksaan tabrakan dan atap pada setiap petak tambahan, kendaraan, mode terbang, dan pemuatan ulang petak luar. Pengujian browser emulasi layar sentuh tidak mengukur kemampuan GPU HP fisik.
+Uji dari direktori utama dengan `node tools/check.cjs` untuk regresi klasik dan `node tools/test-reborn1012.cjs` untuk Reborn. Uji dua pemain lokal dengan `node tools/test-reborn1015.cjs`. Kedua uji browser menggunakan playwright-core serta Chromium melalui CHROME_PATH. Pemeriksaan mencakup kecocokan koordinat V10.7, kontur Vida, sepuluh sambungan dua arah, pemeriksaan tabrakan dan atap pada setiap petak tambahan, kendaraan, mode terbang, dan pemuatan ulang petak luar. Pengujian browser emulasi layar sentuh tidak mengukur kemampuan GPU HP fisik.
 
 ## V10.11 · Peta 5 km
 

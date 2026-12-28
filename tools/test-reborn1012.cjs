@@ -32,7 +32,7 @@ async function main(){
    }
    return route.fulfill({body,contentType:mime[path.extname(f)]})
   });
-  await page.goto(base+'?release=1014r1');
+  await page.goto(base+'?release=1015r1');
   await page.locator('#startGame').click();
   await page.waitForFunction(()=>!onHome&&loadedWorld);
   const check=await page.evaluate(()=>{
@@ -41,6 +41,13 @@ async function main(){
     count:lots.length,edges:Fusion108.network.edges.length,source:Fusion108.fullSupplementCount1011,
     preset:quality6,renderer:!!gl,drop:level(-122,-480)-level(-122,-360),
     bounds:open81(4999,0,.25)&&!open81(5001,0,.25),save:saveKey108('jp105-1')};
+   result.interiors=doors15.map(([label,X,Z,r])=>{
+    for(let i=0;i<4.8;i+=.16){
+     const x=X-i*Math.sin(r),z=Z-i*Math.cos(r);
+     if(!Number.isFinite(x+z+floor81(x,z))||!free81(x,z,.27))throw Error('Door blocked '+label)
+    }
+    return label
+   });
    const start={...pos};useVehicle();result.stylo=vehicle?.type;mount8=1;
    for(let i=0;i<170;i++)drive(1/60,1,0);
    result.travel=Math.hypot(pos.x-start.x,pos.z-start.z);park(false);
@@ -95,6 +102,7 @@ async function main(){
   assert.equal(digest(check.roads),'455002c1b9712cc932e1ebe4e10cc6984c766c0d73e96eaaf7104546995a3d80');
   assert.equal(digest(check.lots),'4f0d114d365c70ab03f60d46d6e808be964c73dabc2547f95d421c4ec12f639a');
   delete check.roads;delete check.lots;console.log(JSON.stringify(check));
+  assert.equal(check.interiors.length,5);
   assert(check.flight&&check.returned&&check.renderer&&check.bounds&&check.stops===52);
   assert(check.save==='jp1012-1'&&check.stylo===0&&check.travel>6);
   assert(check.edges===76590&&check.source===51104&&Math.abs(check.drop-5.86)<.15);

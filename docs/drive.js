@@ -3,6 +3,7 @@ const deltaAngle=t=>Math.atan2(sin(t),cos(t));
 function closestVehicle(){
  let best=null,d=4.15;
  for(let v of fleet){
+ if(reborn1012&&crew15?.hideParked(v))continue;
  let dist=Math.hypot(pos.x-v.x,pos.z-v.z);
  if(dist<d&&Math.abs(here5()-surface5(v.x,v.z,v.deck))<1.85){d=dist;best=v}
  }
@@ -150,6 +151,7 @@ function fitsVehicle9(type,x,z,a){
  return true
 }
 function spawn(type){
+ if(reborn1012&&crew15?.riding)return notice("Turun dulu");
  let m=laneMatch(pos.x,pos.z);
  if(wide1012()&&!m)m={x:pos.x+9999,z:pos.z,yaw:pos.yaw,width:0};
  const indoor=!fusionActive108()&&inside9(pos.x,pos.z);
@@ -195,6 +197,7 @@ function park(findSide=true){
  resetInput();resetFeet81();vehicle=null;chaseYaw=null;speed=0;lean=steerValue=0;pilot=false;driverAim=0;stride=0;pos.pitch=tps?-.17:0;dirty=true
 }
 function useVehicle(){
+ if(reborn1012&&crew15?.riding)return crew15.leave();
  if(flying||orbit||auto||dropping8)return;
  stop();
  if(vehicle&&abs(speed)>.4){pilot=false;notice('Berhenti dulu untuk turun');return}
@@ -323,6 +326,7 @@ function gradeView81(c){
  return Math.atan2(surface5(pos.x+a,pos.z+b,pos.deck)-surface5(pos.x-a,pos.z-b,pos.deck),4.4)*.82
 }
 function chase(c){
+ if(reborn1012&&crew15?.riding){const car=!isBike9(crew15.riding.last.vehicle),d=car?6.7:4.2;armDistance=d;c.x-=d*sin(c.yaw)*cos(c.pitch);c.z+=d*cos(c.yaw)*cos(c.pitch);c.y+=.38-d*sin(c.pitch);return c}
  if(orbit||flying||auto)return c;
  if(!tps){
  if(vehicle){

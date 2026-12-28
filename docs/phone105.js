@@ -69,6 +69,7 @@ function phone105(app=-1){
  button('‹  Ponsel',()=>phone105()).className='back105';
  switch(app){
  case 0:
+  if(reborn1012)for(const [label,x,z] of doors15)button(label,()=>goto({x,z}));
   button('Buka peta & pasang pin',open('#openMap9'));
   if(mark9){line(guidance105());button('Hapus tujuan',()=>{setPin105(null);again()})}
   button('Suara GPS · '+(voice105?'aktif':'mati'),()=>{
@@ -109,6 +110,7 @@ function phone105(app=-1){
   button(j?'Lacak tujuan':'Lihat pekerjaan',()=>{if(!j)return phone105(5);track105();hide()});
   line('Warga yang disapa · '+(villagers7.filter(v=>v.met104).map(v=>v.name).join(', ')||'Belum ada'));break;
  case 5:
+  if(reborn1012)button('Uji waktu ke pin',()=>world15.start('Uji waktu',mark9));
   if(j){
    line(jobText+' · '+places[step105()[0]][0]);line('Berhenti di dekat pin, lalu ketuk tombol tugas.');
    button('Lacak ulang',()=>{track105();hide()});button('Batalkan pekerjaan',()=>{cancel105();again()})

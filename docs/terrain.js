@@ -85,7 +85,7 @@ function block(x,z,w,d,r){lots.push([x,z,w,d,r])}
 let lotIndex10;
 function indexLots10(){
  lotIndex10=new Map();
- for(const b of lots){
+ for(const b of reborn1012?lots.flatMap(b=>rooms15.get(b)||[b]):lots){
   const [x,z,w,d,r]=b,u=abs(cos(r)),v=abs(sin(r));
   const a=(w/2+2)*u+(d/2+2)*v,h=(w/2+2)*v+(d/2+2)*u;
   for(let i=Math.floor((x-a)/16);i<=Math.floor((x+a)/16);i++)

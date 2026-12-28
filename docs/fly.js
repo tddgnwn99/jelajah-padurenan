@@ -92,6 +92,7 @@ function land(){
  dirty=true
 }
 function fly(){
+ if(reborn1012&&crew15?.riding)return notice("Turun dulu");
  const y=here5();
  park(false);stop();resetInput();
  if(flying)land();else{

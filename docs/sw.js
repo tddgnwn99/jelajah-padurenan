@@ -1,7 +1,7 @@
 'use strict';
 // Cache only this walkthrough and same-scope assets actually used by the player.
 // Online requests always see the latest Pages response.
-const root=self.registration.scope,key='jelajah-padurenan-v1014r1-'+root;
+const root=self.registration.scope,key='jelajah-padurenan-v1015r1-'+root;
 const knownSource={
  'data108/network.json.gz':'83a01e63c5533ed2f213741f3e0abe853f161e09ee9e56ef6aa381ed6daa4ed9',
  'data108/terrain.json.gz':'de7b1010e973bd4d7e8b3d591ee726b61f8f2c40d1110c61e1f76fe620e7583a',
@@ -60,4 +60,4 @@ self.addEventListener('fetch',ev=>{
 });
 
 // Diagnostic version response; never changes storage or gameplay state.
-self.addEventListener('message',ev=>{if(ev.data==='PADURENAN_VERSION'&&ev.ports?.[0])ev.ports[0].postMessage({build:'v1014r1',key})});
+self.addEventListener('message',ev=>{if(ev.data==='PADURENAN_VERSION'&&ev.ports?.[0])ev.ports[0].postMessage({build:'v1015r1',key})});

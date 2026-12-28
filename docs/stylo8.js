@@ -83,6 +83,9 @@ uniform float night,reach,clock,mud105;
 ${rainShader9}
 uniform vec3 mist,tint;
 uniform sampler2D sh;
+#ifdef LIVING14
+uniform sampler2D cloudArt;
+#endif
 void main(){
  if(depth104>.5){gl_FragColor=vec4(gl_FragCoord.w,0.,0.,1.);return;}
  #ifdef LIVING14
@@ -109,6 +112,14 @@ void main(){
  float shine=pow(max(0.,dot(n,normalize(v+s))),32.);
  float ry=reflect(-v,n).y;
  vec3 sky=mix(vec3(.46,.34,.23),vec3(.62,.85,1.),smoothstep(-.09,.26,ry));
+ #ifdef LIVING14
+ if(gloss>.3&&gl_FragCoord.w>.053){
+  vec3 ref=reflect(-v,n);
+  vec3 env=texture2D(cloudArt,vec2(.5+.44*ref.x,clamp(.92-1.31*ref.y,.02,.98))).rgb;
+  sky=mix(sky,env,(.34+.42*metal)*smoothstep(-.08,.12,ref.y)*(1.-cloud9*.69));
+  sky*=1.-.38*night;
+ }
+ #endif
  sky+=.43*exp(-abs(ry-.26)*14.);
  vec3 c=b8*(.72+.18*n.y+.28*max(dot(n,s),0.));
  c=mix(c,sky,(.05+rim*.21+.33*metal)*gloss);
@@ -187,7 +198,7 @@ function bikeScene8(scene,shared){
    item.visible=true;u.joint8.value=rig;u.flash8.value.fromArray(lights);
    u.paint8.value.fromArray(color8(color));
    u.cabin103.value.set(driver&&!isBike9(b.type)?[0,0,1.51,1.47,1.194,1.829,0,0,1.34][b.type]:0,
-    driver&&(b.type===3||driver.uid%3===0)?1:0,driver?.handle??(active?steerValue:0),rain104>.035?.87+.61*sin(townTime*5):0);
+    driver&&(reborn1012&&crew15?.active&&(active||driver.peer15)?crew15.passengers(driver.peer15||window.mabar109Client.own).length>0:b.type===3||driver.uid%3===0)?1:0,driver?.handle??(active?steerValue:0),rain104>.035?.87+.61*sin(townTime*5):0);
    if(active){item.matrix.copy(matrix);item.matrixWorldNeedsUpdate=true}
    else{item.setMatrixAt(item.count++,matrix);item.instanceMatrix.needsUpdate=true}
   }
@@ -261,7 +272,7 @@ function rider8(base,rig,first,npc=null){
  at();platform=0;crowd=[];
  const v=npc||vehicle,mount=npc?mount103(npc):mount8,side=npc?-1:mountSide8;
  const seat=rig[0],hand=rig[1],u=mount*mount*(3-2*mount),shift=side*(1-u)*.48;
- const coat=rain103()?0xead05b:npc?(npc.job==='ojek'?0x15805b:[0x215983,0x983c37,0x444056,0xb4724c][npc.uid%4]):jackets10[jacket10],jeans=0x273b50;
+ const coat=rain103()?0xead05b:npc?npc.shirt15??(npc.job==='ojek'?0x15805b:[0x215983,0x983c37,0x444056,0xb4724c][npc.uid%4]):reborn1012&&crew15?.active?crew15.color:jackets10[jacket10],jeans=0x273b50;
  const point=(x,y,z,j=seat)=>new THREE.Vector3(x,y,z).applyMatrix4(j).toArray();
  const sport=v.type===1;
  const hip=(sport?.882:v.type===7?.859:.842)+.094*(1-u)+.057*sin(u*PI)-.41*(npc?.bounce??bump8);

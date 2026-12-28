@@ -57,7 +57,9 @@ function campus(){
  at();
  function wing(x,z,r,w,d,floors){
  at(x,z,r);block(x,z,w,d,r);let f=d/2;
- box(0,0,0,w,3.32*floors,d,ivory);
+ const room=reborn1012&&x===-601&&z===309;
+ if(room)roomShell15('Ruang kelas',8,d,3.32*floors,ivory,-12);
+ else box(0,0,0,w,3.32*floors,d,ivory);
  for(let i=0;i<=floors;i++){
  let y=3.32*i;
  box(0,y,1,w+.69,i?.53:.21,d+2.66,teal);
@@ -66,6 +68,7 @@ function campus(){
  box(X,y,f+1.9,.27,3.4,.27,0x237f9e);
  box(X,y,-f,.27,3.4,.18,teal);
  if(X>=w/2)break;
+ if(room&&!i&&X< -8)continue;
  box(X+1,y+.35,f,.98,2.24,.11,0x753d2c);
  box(X+2.8,y+1.24,f,1.66,1.36,.13,0x364753);
  box(X+2.8,y+1.23,f+.08,.064,1.43,.07,cream);
@@ -89,9 +92,13 @@ function mosqueSite81(x,z){return x< -635&&x> -674&&z>299&&z<338}
 function west(){
  campus();
  const colors=[0xf4dbb1,0xe6ac77,0xb0cfa3,0x81cabe,0xe8bc99,0xd3ccc0,0xb7b4ab,0xffda8f];
+ let ordinal15=0;
  function shop(x,z,r,w,h){
  let f=3.6,c=pick(colors),roofCol=pick([0x924f37,0xaa583b,0x876a54,0x8d9691]);
- at(x,z,r);block(x,z,w,7.2,r);box(0,-.47,0,w,h+.47,7.2,c);
+ at(x,z,r);block(x,z,w,7.2,r);
+ const site=reborn1012&&[3,12,21,27].indexOf(++ordinal15);
+ if(site!==false&&site>=0)roomShell15(['MINI MART','GARASI','KEDAI','POM MINI'][site],w,7.2,h,c);
+ else box(0,-.47,0,w,h+.47,7.2,c);
  for(let s of [-1,1]){
  let u=w*.54;quad(P(-u,h,s*4),P(u,h,s*4),P(u,h+1.38,0),P(-u,h+1.38,0),roofCol,s===1?1.08:.86);
  tri(P(s*w*.5,h,-3.6),P(s*w*.5,h,3.6),P(s*w*.5,h+1.38,0),c);
@@ -99,6 +106,11 @@ function west(){
  if(h>5)for(let s of [-1,1])box(w*s*.221,h-2.05,f,1.6,1.29,.1,glass);
  let sale=rand()<.48,accent=pick([0xe05032,0x37858c,0xf2b546,0x3871a4,0x44835c]);
  box(0,.01,f+.58,w,.22,1.29,0xb2a08c);
+ if(site!==false&&site>=0){
+  // Retain the original seeded sequence for every subsequent lot.
+  if(sale)for(let i=0;i<6;i++){rn(.12,.48);pick(colors)}
+  at();return
+ }
  if(sale){
  box(0,.22,f,w*.82,2.35,.14,0x463e33);box(0,.23,f+.38,w*.58,.81,.52,accent);
  for(let i=0;i<6;i++)box(w*(i-2.5)*.085,1.07,f+.4,.31,rn(.12,.48),.31,pick(colors));

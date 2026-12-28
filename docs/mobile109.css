@@ -147,3 +147,30 @@ body.reborn #mabar109 .mabar109-pane input{font-size:16px;max-width:135px;text-t
 body.reborn #mabar109 .mabar109-pane button{min-height:40px}
 body.reborn #mabar109 [role=status]{color:#ffdc93;font-weight:bold;margin-top:8px}
 body.focus #mabar109{display:none}
+body.reborn .actions #together15{grid-row:2;background:#135648ed}
+body.reborn #mabar109 .mabar109-pane{width:min(402px,93vw);padding:16px;border:1px solid #61897b;background:#0b302bed;border-radius:20px;line-height:1.42;box-shadow:0 18px 66px #08141288;overscroll-behavior:contain;touch-action:pan-y}
+body.reborn #mabar109 .mabar109-pane>button:first-child{float:right}
+body.reborn #mabar109 .mabar109-pane p{margin:6px 0 10px;font-size:12px}
+body.reborn #mabar109 .mabar109-pane button{padding:7px 11px;border-radius:11px;margin:2px;background:#23584d;color:#fff}
+body.reborn #mabar109 .mabar109-pane button:disabled{display:none}
+body.reborn #mabar109 .mabar109-pane select,body.reborn #mabar109 .mabar109-pane input{min-width:0;background:#08221f;color:#ffe8ba;border:1px solid #567861;padding:8px;border-radius:9px;text-transform:none}
+.p15,.row15{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:8px 0}
+.row15,.crew15{border-top:1px solid #ffffff25;padding-top:9px}
+.row15 strong{width:100%}
+.p15 select{flex:1}
+.ride15,.tag15,.place15{pointer-events:none;position:fixed;z-index:17;top:15%;left:50%;transform:translateX(-50%);border:1px solid #ffffff33;background:#103a32ee;color:#fff;border-radius:16px;padding:6px 10px;font:700 12px system-ui}
+.tag15{background:#332957cd;white-space:nowrap;transform:translate(-50%,-100%)}
+.ride15{pointer-events:auto;top:calc(env(safe-area-inset-top) + 58px);min-height:42px;color:#ffdc89}
+@media (orientation:landscape) and (max-height:520px){
+ body.reborn .actions{gap:6px;margin-top:3vh}
+ body.reborn .actions button{min-height:clamp(33px,10vh,51px);font-size:15px}
+ body.reborn .actions .sunbutton{min-height:12vh}
+ body.reborn #mabar109 .mabar109-pane{max-height:90dvh}
+}
+#search15{min-width:0;width:46%;margin:0 10px;font:500 16px system-ui;background:#0c302b;color:white;border:1px solid #4c8776;border-radius:11px;padding:8px}
+#search15::placeholder{color:#c7ddd1}
+.place15,.trial15{position:fixed;top:22%;left:50%;transform:translateX(-50%);border-radius:18px;background:#0a302cca;color:#ffedb6;padding:8px 15px;pointer-events:none;font:700 14px system-ui;white-space:nowrap}
+.trial15{z-index:14;pointer-events:auto}
+.atHome :is(.tag15,.ride15,.place15,.trial15),body.focus :is(.tag15,.ride15,.place15,.trial15){display:none}
+body.reborn #mabar109 input[aria-label="Kode ruang mabar"]{width:125px;text-transform:uppercase}
+body.seated15 :is(#ride,#stick,#steps9,#tour,#fly,#air,#garage,#greet7,#near104,#jump9){display:none!important}

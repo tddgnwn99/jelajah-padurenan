@@ -135,7 +135,7 @@ function outerMap1012(g,x,z,range,k){
 }
 function rebornMenu1012(){
  document.body.classList.add('reborn');
- document.querySelector('.version').textContent='V10.14 Reborn · 5 km';
+ document.querySelector('.version').textContent='V10.15 Reborn · 5 km';
  document.querySelector('#startGame span').textContent='Mulai Reborn';
  document.querySelector('#ring102').textContent='5 km';
  const attribution=document.getElementById('fusionAttribution108');
@@ -208,5 +208,5 @@ function streets1012(){
    else plant(x,z,rn(.71,1.45))
   }
  }
- at();aprons1013();landmarks1014();detail=oldDetail;seed=oldSeed
+ at();aprons1013();landmarks1014();details15();detail=oldDetail;seed=oldSeed
 }

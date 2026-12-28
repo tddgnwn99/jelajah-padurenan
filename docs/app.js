@@ -89,12 +89,12 @@ function updateUI(){lastMap=-100;hud();
  if(typeof Mobile109!=='undefined')Mobile109.sync();
 }
 function stop(){if(auto||paused){auto=paused=false;updateUI()}$('#hint').hidden=true;hide()}
-function go(i){if(fusionActive108()){const p=places[i];return sourceStart108(p?.[2]??0,p?.[3]??0)}heading9=null;impact9=air9=run9=0;park(false);resetInput();resetFeet81();armDistance=0;
+function go(i){if(reborn1012&&crew15?.riding)return notice("Turun dulu");if(fusionActive108()){const p=places[i];return sourceStart108(p?.[2]??0,p?.[3]??0)}heading9=null;impact9=air9=run9=0;park(false);resetInput();resetFeet81();armDistance=0;
  walking6=[0,0];flying=false;lift=0;let p=places[i];pos={x:p[2],z:p[3],deck:layer5(p[2],p[3],i===25),yaw:p[4],pitch:i===28?(tps?.222:.289):tps?-.17:i===29?-.207:i===31?-.119:i===33?-.078:i===30?-.054:i===0?(innerWidth>innerHeight*1.84?-.16:-.074):i===8?.113:i===18?-.074:.015};auto=paused=orbit=false;selected=i;bob=stride=gait=0;hide();dirty=true;updateUI()
 }
 places.push(...stops102);
 [0,40,41,42,43,44,45,46,47,48,49,50,51,34,35,36,37,38,39,30,27,29,31,32,33,8,28,16,17,18,19,20,21,22,23,24,25,26,1,2,7,5,11,12,10,13,14,15,9,6,3,4].forEach(i=>{let p=places[i],b=document.createElement('button');b.className='spot';b.innerHTML=icon(p[5])+'<span>'+p[0]+'<small>'+p[1]+'</small></span>';b.onclick=()=>{go(i);$('#hint').hidden=true};$('#places').append(b);b.dataset.idx=i});
-function aerial(){resetInput();speed=0;pilot=false;stop();land();orbit=!orbit;az=.25;el=.87;radius=innerWidth<innerHeight?98:78;dirty=true;updateUI()}
+function aerial(){if(reborn1012&&crew15?.riding)return notice("Turun dulu");resetInput();speed=0;pilot=false;stop();land();orbit=!orbit;az=.25;el=.87;radius=innerWidth<innerHeight?98:78;dirty=true;updateUI()}
 $('#air').onclick=aerial;
 $('#compass').onclick=()=>{stop();if(orbit)az=-.262;else if(vehicle)driverAim=0;else{pos.yaw=-.262;pos.pitch=0}dirty=true};
 function zoom(n){radius=clamp(radius*n,19,118);dirty=true}
@@ -104,7 +104,7 @@ function follow(){
  let k=route.findIndex(q=>q[0]>seconds);if(k===-1){auto=paused=false;selected=3;updateUI();notice('Tur selesai. Kamu bisa lanjut berjalan.');return}
  let a=route[k-1],b=route[k],t=(seconds-a[0])/(b[0]-a[0]);selected=-1;pos.x=mix(a[1],b[1],t);pos.z=mix(a[2],b[2],t);t=t*t*(3-2*t);pos.yaw=mix(a[3],b[3],t);if(innerWidth<innerHeight)pos.yaw-=.2*clamp((pos.yaw-2.2)/.78,0,1);pos.pitch=mix(a[4],b[4],t);dirty=true
 }
-function toggleTour(){if(fusionActive108()){notice('Tur lokal V10.7 masih di mode lama · jelajah bebas sumber');return}park(false);hide();$('#hint').hidden=true;if(auto){auto=false;paused=true}else{land();resetFeet81();pos.deck=false;orbit=false;if(!paused)seconds=0;paused=false;auto=true;follow()}updateUI();dirty=true}
+function toggleTour(){if(reborn1012&&crew15?.riding)return notice("Turun dulu");if(fusionActive108()){notice('Tur lokal V10.7 masih di mode lama · jelajah bebas sumber');return}park(false);hide();$('#hint').hidden=true;if(auto){auto=false;paused=true}else{land();resetFeet81();pos.deck=false;orbit=false;if(!paused)seconds=0;paused=false;auto=true;follow()}updateUI();dirty=true}
 $('#tour').onclick=toggleTour;
 const map=$('#map').getContext('2d');
 function minimap(){
@@ -120,7 +120,7 @@ function minimap(){
  }
  for(let v of fleet){if(v===vehicle)continue;g.fillStyle='#ffbc46';g.strokeStyle='#583623';g.lineWidth=2/sc;g.beginPath();g.arc(v.x,v.z,8/sc,0,7);g.fill();g.stroke()}
  if(!fusionActive108()){g.fillStyle='#d45142';g.fillRect(-624,307,36,25)}
- pin9(g,sc);g.translate(pos.x,pos.z);g.scale(1/sc,1/sc);g.rotate(orbit?az:pos.yaw);g.fillStyle='#17675840';g.beginPath();g.moveTo(0,0);g.arc(0,0,74,-2.17,-.97);g.fill();g.beginPath();g.moveTo(0,-26);g.lineTo(19,18);g.lineTo(0,10);g.lineTo(-19,18);g.closePath();g.fillStyle='#126259';g.fill();g.strokeStyle='white';g.lineWidth=5;g.stroke();
+ if(reborn1012)crew15?.map(g,sc,true);pin9(g,sc);g.translate(pos.x,pos.z);g.scale(1/sc,1/sc);g.rotate(orbit?az:pos.yaw);g.fillStyle='#17675840';g.beginPath();g.moveTo(0,0);g.arc(0,0,74,-2.17,-.97);g.fill();g.beginPath();g.moveTo(0,-26);g.lineTo(19,18);g.lineTo(0,10);g.lineTo(-19,18);g.closePath();g.fillStyle='#126259';g.fill();g.strokeStyle='white';g.lineWidth=5;g.stroke();
  $('#needle').style.transform='rotate('+(-(orbit?az:pos.yaw)-.262)+'rad)'
 }
 const waypoints=places.map((p,i)=>{
@@ -179,7 +179,9 @@ function frame(now){
 
  if(auto&&!document.hidden){seconds+=dt;follow()}
  let turn=(held.ArrowRight?1:0)-(held.ArrowLeft?1:0),f=(held.KeyW||held.ArrowUp?1:0)-(held.KeyS||held.ArrowDown?1:0)-joy[1],s=(held.KeyD?1:0)-(held.KeyA?1:0)+joy[0];
- if(vehicle&&!orbit){
+ const seated15=reborn1012&&crew15?.follow();
+ if(seated15){s=f=0;pos.yaw+=turn*dt*1.43}
+ else if(vehicle&&!orbit){
  if(split81&&fingers81.size){let [gas,turnPad]=readPads81();if(gas)f=gas;s+=turnPad}
  let steps=Math.max(1,Math.ceil(dt/.032));for(let i=0;i<steps&&vehicle;i++)drive(dt/steps,f,s+turn)}
  else{
@@ -189,7 +191,7 @@ function frame(now){
  if(!orbit)[s,f]=walking6;else walking6=[0,0];
  if(s||f){if(orbit){az+=s*dt;zoom(Math.exp(-f*dt))}else{let d=dt*(flying?(held.KeyX?32:9.8):held.ShiftLeft||boost9?5.7:2.64)/Math.max(1,Math.hypot(s,f));move((s*cos(pos.yaw)+f*sin(pos.yaw))*d,(s*sin(pos.yaw)-f*cos(pos.yaw))*d)}}
  }
- const landing103=fall81;tickFeet81(dt);if(landing103>3&&!fall81)lastLand103=townTime;
+ const landing103=fall81;if(!seated15)tickFeet81(dt);if(landing103>3&&!fall81)lastLand103=townTime;
  if(!vehicle){
  let stepping=!orbit&&!flying&&!auto&&!fall81&&bob!==stride,old=gait;
  gait+=((stepping?1:0)-gait)*(1-Math.exp(-dt*(stepping?17:12)));
@@ -211,7 +213,7 @@ function frame(now){
  lastMove=moving?now:0;lastFrame=now;dirty=false;
  let c=orbit?{x:pos.x-sin(az)*cos(el)*radius,y:here5()+1.6+sin(el)*radius,z:pos.z+cos(az)*cos(el)*radius,yaw:az,pitch:-el,zoom:1.14}:{...pos,y:here5()+1.716,zoom:innerWidth<innerHeight?.715:innerWidth>innerHeight*1.84?.87:1};
  cameraRecovery=1-Math.exp(-cameraDt*5.6);
- let eye9=focus103?watchEye103(cameraDt):survey9===null?chase(c):observation9(survey9);draw(lens104(eye9,cameraDt),moving);monitor106(now);after9(now,eye9);if(vehicle&&!tps)syncSpeed8();if(now-lastMap>(moving?90:248)){hud();minimap();lastMap=now}marker();if(flying)$('#height').textContent=Math.round(here5()-level(pos.z,pos.x))+' m'
+ let eye9=focus103?watchEye103(cameraDt):survey9===null?chase(c):observation9(survey9);draw(lens104(eye9,cameraDt),moving);monitor106(now);after9(now,eye9);if(vehicle&&!tps)syncSpeed8();if(now-lastMap>(moving?90:248)){hud();minimap();lastMap=now}marker();if(reborn1012){crew15?.badges();world15.tick(now)}if(flying)$('#height').textContent=Math.round(here5()-level(pos.z,pos.x))+' m'
  }
  loopId=requestAnimationFrame(frame)
 }

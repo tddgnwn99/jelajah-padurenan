@@ -89,6 +89,11 @@ void main(){
  sky=mix(sky,vec3(.11,.5,.77),smoothstep(.44,.635,p.y));
  float sun=max(0.,dot(p,normalize(sun104)));
  sky+=vec3(.52,.32,.14)*pow(sun,16.)*(.42+sunset);
+ #ifdef LIVING14
+ float duskBand=(1.-smoothstep(.01,.42,abs(p.y-.07)))*sunset*(1.-night);
+ sky=mix(sky,vec3(1.,.60,.35),duskBand*(.09+.18*sun));
+ sky+=vec3(1.,.88,.59)*(1.-night)*(1.-cloud9)*.43*smoothstep(.9991,.99989,sun);
+ #endif
  sky=mix(sky*tint,sky*vec3(.057,.12,.24),night);
  if(night>.1&&p.y>.04){
   vec3 luna=normalize(vec3(-.59,.45,-.63));
@@ -285,6 +290,7 @@ void main(){
  vec3 lightDir=normalize(sun104);
  float grazing=1.-min(1.,abs(ray.y));
  if(leaf){
+  paint*=mix(vec3(.92,1.,1.04),vec3(1.05,1.015,.88),clamp(.49+wash+.09*world.y,0.,1.));
   float through=pow(max(0.,dot(ray,lightDir)),3.)*(1.-night)*(1.-cloud9);
   paint+=vec3(.16,.17,.034)*through*(1.-.52*shade);
  }
@@ -315,6 +321,14 @@ void main(){
   #endif
   float spec=pow(max(0.,dot(normal14,normalize(lightDir-ray))),mix(62.,7.,rough));
   paint+=vec3(.41,.37,.31)*spec*(1.-rough)*(1.-shade)*(1.-night);
+  #ifndef RB_LIGHT
+  if(rain9>.1&&d<15.){
+   vec2 cell15=world.xz*3.8;
+   float age15=fract(clock*2.74+rng(floor(cell15)*.013)*17.);
+   float ring15=abs(length(fract(cell15)-.5)-age15*.37);
+   paint+=vec3(.16,.19,.21)*wet*rain9*(1.-age15)*(1.-smoothstep(.004,.055,ring15))*(1.-smoothstep(4.,13.,d));
+  }
+  #endif
   float pool14=wet*smoothstep(.06,.29,patch14+wash*.58);
   if(mirrorMode>.5&&pool14>.025&&abs(world.y-waterLevel)<.42){
    vec4 uv14=waterVP*vec4(world,1.);
@@ -328,6 +342,12 @@ void main(){
  vec3 sun=vec3(1.15,1.10,1.02)+vec3(.13,.046,-.039)*sunset;
  vec3 cool=vec3(.64,.75,.82);
  vec3 c=paint*l*mix(sun,cool,shade)*tint;
+ #ifdef LIVING14
+ if(abs(kind-19.)<.2){
+  vec3 fluorescent=vec3(.90,.91,.84);
+  c=paint*mix(vec3(1.,.94,.85),fluorescent,night)*(.89+.092*grit+.057*wash);
+ }
+ #endif
  if(d<19.&&abs(kind-11.)<.2&&canopy>.22){
   float base=1.-smoothstep(2.18,2.73,world.y+.13*grit+.27*wash);
   c*=mix(vec3(1.),vec3(.74,.66,.56),base*canopy);
@@ -552,7 +572,7 @@ function initThree7(gl){
   uniforms.clipLeaves9.value=rearPass101?.22:leafClip9();
   uniforms.sun104.value.fromArray(solar104());uniforms.cloud9.value=cloud104;uniforms.wetness9.value=wet104;
   const covered=floor81(c.x,c.z)>c.y;
-  uniforms.wind105.value=wind105;uniforms.rain9.value=covered?0:rain104;
+  uniforms.wind105.value=wind105*(reborn1012?1.+rain104*.59:1.);uniforms.rain9.value=covered?0:rain104;
   if(!rearPass101)shade104=mix(shade104,covered?1.065:1,.12);
   uniforms.flash107.value=photo9?0:flash107;uniforms.house107.value=play105.lamp?1:0;
   uniforms.clock.value=townTime;uniforms.night.value=m.night;uniforms.sunset.value=m.sun;

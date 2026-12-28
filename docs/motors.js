@@ -61,10 +61,11 @@ function motorist(coat=0x0e776a){
 }
 function traffic(c){
  queue8.length=0;
- if(!focus103&&survey9===null&&tps&&armDistance>.82&&!vehicle&&!orbit&&!flying&&!auto){
+ if(!(reborn1012&&crew15?.riding)&&!focus103&&survey9===null&&tps&&armDistance>.82&&!vehicle&&!orbit&&!flying&&!auto){
  seed=401;if(actor9)person9(pos.x,pos.z,here5(),photo9&&pose104?Math.atan2(c.x-pos.x,c.z-pos.z):PI-(heading9??pos.yaw));else walker(4,pos.x,pos.z,PI-pos.yaw,stride,0x0c8478,0x213650,3,false)
  }
  for(let [i,v] of fleet.entries()){
+ if(reborn1012&&v!==vehicle&&crew15?.hideParked(v))continue;
  if(rearPass101&&v===vehicle)continue;
  if(survey9!==null&&(v===spawned||v===vehicle))continue;
  let active=vehicle===v,dx=v.x-c.x,dz=v.z-c.z,d=Math.hypot(dx,dz),front=dx*sx-dz*cz;

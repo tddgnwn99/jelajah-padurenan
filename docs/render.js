@@ -23,6 +23,7 @@ function staticTri(a,b,c,col,light){
  else if(groundPass&&[0x757575,0xc2b7a3,0x84817c,0x616368,0xb9ad99,0xc1ab93,0xb5a695,0xcfb799].includes(col))mat=1;
  else if(groundPass&&[0xab7353,0xb67e57,0xb99a6d,0xa88a61,0xbca074,0xb89668,0xae845f,0xb88d69,0xb38866,0xb6936f].includes(col))mat=4;
  else if((col>>8&255)>(col>>16)*1.13&&(col>>8&255)>(col&255)*1.35&&a[1]>(reborn1012?level(a[2],a[0])+1:3))mat=6;
+ if(reborn1012&&[0x115849,0x285947,0x217563,0x21735f,0x234339].includes(col))mat=11;
  if(surfaceKind7)mat=surfaceKind7;
  else if(col===0x374747||col===0x293f40||col===0x354955)mat=9;
  else if(col===0x98623b||col===0x765237||col===0x89563b||col===0x956e4c)mat=8;

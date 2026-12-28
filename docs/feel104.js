@@ -136,7 +136,7 @@ function stopSound104(id){
 // AABB rejection followed by a circle against each nearby parked vehicle in local space.
 function parkedHit104(v,x,z,r){
  for(const o of fleet){
-  if(o===v||abs(o.x-x)>4+r||abs(o.z-z)>4+r||!!o.deck!==!!v.deck)continue;
+  if(o===v||reborn1012&&crew15?.hideParked(o)||abs(o.x-x)>4+r||abs(o.z-z)>4+r||!!o.deck!==!!v.deck)continue;
   const [,,,,,f,b,w]=spec101[o.type],dx=x-o.x,dz=z-o.z,s=sin(o.yaw),c=cos(o.yaw);
   const lateral=Math.max(0,abs(dx*c+dz*s)-w*.92),along=dx*s-dz*c;
   if(lateral*lateral+(along-clamp(along,-b,f))**2<r*r)return true

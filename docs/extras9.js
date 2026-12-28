@@ -35,6 +35,7 @@ function setupChart9(){
   return {ok:true,x:X,z:Z,y:floor+(air?3:0),air,elevated}
  }
  teleport.onclick=()=>{
+  if(reborn1012&&crew15?.riding)return notice("Turun dulu");
   if(!mark9||onHome)return;
   const geo=fusionActive108();
   const q=geo?MapRefine109.landing(Fusion108,mark9.x,mark9.z,extraBlocked):exactLanding(mark9.x,mark9.z);
@@ -79,6 +80,7 @@ function setupChart9(){
   if(k>.7)for(let v of fleet)point(v.x,v.z,4,'#cb8325');
   drawGPS105(g,4/k);
   if(mark9){g.strokeStyle='#b63e2a';g.lineWidth=2/k;g.setLineDash([5/k,5/k]);g.beginPath();g.moveTo(...(route105.at(-1)||[pos.x,pos.z]));g.lineTo(mark9.x,mark9.z);g.stroke();g.setLineDash([]);point(mark9.x,mark9.z,7,'#bf3e29')}
+  if(reborn1012)crew15?.map(g,k,false);
   point(pos.x,pos.z,7,'#1164ab');g.restore();
   g.font='bold 12px system-ui';g.lineWidth=3;g.strokeStyle='#fffdf3';g.fillStyle='#194334';
   const used=[];
@@ -105,7 +107,7 @@ function setupChart9(){
    'Ketuk peta untuk pasang pin, lalu pilih Teleport ke pin.');
   $('#favorite105').disabled=$('#gps105').disabled=$('#clear9').disabled=!mark9;lastMap=-100;dirty=true
  }
- const center=()=>{mapMessage='';x=pos.x;z=pos.z;render()};
+ const center=()=>{if(reborn1012)window.populateDoors15?.();mapMessage='';x=pos.x;z=pos.z;render()};
  $('#openMap9').onclick=$('#mini').onclick=()=>{menu('#mapPane9');center()};
  $('#ring102').onclick=()=>{x=fusionActive108()?0:5.75;z=fusionActive108()?0:-1.2;k=Math.min(chart.clientWidth,chart.clientHeight)/(wide1012()?10500:1100);render()};
  $('#less9').onclick=()=>{k=Math.max(wide1012()?.025:.25,k/1.65);render()};
@@ -113,13 +115,40 @@ function setupChart9(){
  $('#center9').onclick=center;$('#clear9').onclick=()=>{mapMessage='';setPin105(null);render()};
  addEventListener('resize',render);
  function local(u,v){return [(u*cos(.262)+v*sin(.262))/k,(v*cos(.262)-u*sin(.262))/k]}
- chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,z,e.pointerId]};
+ const fingers15=new Map();let pinch15=null;
+ if(reborn1012){
+  const h=pane.querySelector('h2'),search=document.createElement('input'),list=document.createElement('datalist');
+  h.textContent='Bekasi';list.id='landmarks15';search.setAttribute('list',list.id);search.placeholder='Cari lokasi';search.setAttribute('aria-label','Cari lokasi');search.id='search15';
+  const data=places.map(a=>[a[0],a[2],a[3]]).concat(world15.districts.slice(-3));
+  const extra15=new Set();
+  for(const [label] of data){const o=document.createElement('option');o.value=label;list.append(o)}
+  h.after(search,list);
+  window.populateDoors15=()=>{for(const a of doors15)if(!extra15.has(a[0])){
+   extra15.add(a[0]);data.push(a);const o=document.createElement('option');o.value=a[0];list.append(o)
+  }};
+  search.onchange=()=>{const term=search.value.trim().toLowerCase(),a=term&&data.find(v=>v[0].toLowerCase().includes(term));if(!a)return;
+   x=a[1];z=a[2];k=2.5;setPin105({x,z});mapMessage=a[0];render()};
+  search.onkeydown=e=>{if(e.key==='Enter'){search.onchange();search.blur()}};
+  setInterval(()=>{if(!pane.hidden&&crew15?.active&&!drag&&!pinch15)render()},600)
+ }
+ chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);
+ if(reborn1012){
+  fingers15.set(e.pointerId,[e.clientX,e.clientY]);
+  if(fingers15.size>=2){
+   const [a,b]=fingers15.values();pinch15=[k,Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))];drag=null;return
+  }
+ }
+ drag=[e.clientX,e.clientY,x,z,e.pointerId]};
  chart.onpointermove=e=>{
+  if(pinch15){
+   fingers15.set(e.pointerId,[e.clientX,e.clientY]);const [a,b]=fingers15.values();
+   if(b){k=clamp(pinch15[0]*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch15[1],.025,12);render()}return
+  }
   if(drag?.[4]!==e.pointerId)return;
   const [u,v]=local(e.clientX-drag[0],e.clientY-drag[1]);x=drag[2]-u;z=drag[3]-v;render()
  };
- chart.onpointercancel=()=>drag=null;
- chart.onpointerup=e=>{
+ chart.onpointercancel=()=>{drag=pinch15=null;fingers15.clear()};
+ chart.onpointerup=e=>{fingers15.delete(e.pointerId);if(fingers15.size<2)pinch15=null;
   if(drag?.[4]!==e.pointerId)return;
   if(Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6){
    const rect=chart.getBoundingClientRect();x=drag[2];z=drag[3];
@@ -182,6 +211,7 @@ function after9(now,c){
  if(now-start9>=800){
   const r=gpu?.renderer.info.render;
   $('#stats9').textContent=Math.round(frames9*1000/(now-start9))+' fps · '+W+'×'+H+(r?' · '+Math.round(r.triangles/1000)+'k △ · '+r.calls+' calls':' · Canvas')+' · '+actors102+' warga · '+(cars7?drawCars103.length:0)+' kendaraan'+meter106();
+  if(reborn1012&&gpu?.outer108)$('#stats9').textContent+=' · '+gpu.outer108.stats.districtCells+' petak · '+Math.round(pos.x)+', '+Math.round(pos.z)+' · '+(window.mabar109Client?.count||1)+' pemain';
   start9=now;frames9=0
  }
 }

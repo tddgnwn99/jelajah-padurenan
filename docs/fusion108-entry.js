@@ -217,6 +217,7 @@ function composedArrival108(x,z,ride=false){
  return best||nearest;
 }
 function sourceStart108(x=0,z=0,ride=false){
+ if(reborn1012&&crew15?.riding){notice("Turun dulu");return false}
  if(!fusionActive108()&&!outside1012(x,z))return false;
  const yard=!ride&&retained108&&((x===-.88&&z===-16.58)||(x===-2.758&&z===-20.211));
  const q=yard&&!occupied(x,z,.35)&&!hit9(x,z,.3,level(z,x))?{x,z,yaw:2.478}:composedArrival108(x,z,ride);

@@ -145,7 +145,7 @@ function create(fusion,options={}){
   // and actual mapped road/terrain are never changed.
   if(Number.isFinite(last.x)&&hypot(ctx.player.x-last.x,ctx.player.z-last.z)>80)reset();
   last={x:ctx.player.x,z:ctx.player.z};
-  const eco=!!ctx.eco,nb=ctx.traffic?eco?3:5:0,nf=ctx.people?eco?3:5:0;stats.cap=nb+nf;
+  const eco=!!ctx.eco,nb=ctx.traffic?eco?3:5:0,nf=ctx.people?ctx.late?1:ctx.rain>.45?2:eco?3:5:0;stats.cap=nb+nf;
   for(let i=actors.length-1;i>=0;i--){const a=actors[i],d=hypot(a.x-last.x,a.z-last.z);
    if(!ctx.people&&a.kind==='foot'||!ctx.traffic&&isMotor(a)||d>100||a.stalled>8&&d>12&&ctx.visible&&!ctx.visible(a)||d>60&&ctx.visible&&!ctx.visible(a)){
     if(a.stalled>8||d>60)stats.recycled++;actors.splice(i,1);stats.removed++}
@@ -166,6 +166,8 @@ function create(fusion,options={}){
   for(const a of actors){
    const foot=a.kind==='foot',car=a.kind==='car',r=actorRadius(a),oldVel=a.vel;
    let wanted=foot?.72+(a.uid%5)*.13:car?3.5+(a.uid%4)*.5:2.65+(a.uid%5)*.46;
+   if(!foot&&ctx.rain)wanted*=1-ctx.rain*.28;
+   if(foot&&ctx.rain)wanted*=1+ctx.rain*.19;
    if(foot&&a.turn){const target=vergePose(a.e,a.t,a.turn,a.side).yaw,delta=angle(target,a.yaw);a.vel=0;a.pace=Math.max(0,(a.pace||0)-dt*4);if(a.wait>0){a.wait-=dt;continue}a.yaw+=clamp(delta,-2.9*dt,2.9*dt);if(Math.abs(delta)<=2.9*dt){a.dir=a.turn;a.turn=0;stats.turns++}continue}
    if(car)wanted=Math.min(wanted,1.0+.42*(a.dir===1?1-a.t:a.t)*a.e.length);
    // Ease off before tight curves. Steering interpolation is visual
@@ -219,7 +221,7 @@ function tickSourceLife108(dt){
  if(!wide1012())return;
  if(!sourceLife108)sourceLife108=makeSourceLife108(Fusion108,{retained:(x,z,r)=>reborn1012?inside1012(x,z,-r):retainedNear108(x,z,r)||districtHit1011(x,z,r)});
  const old=sourceLife108.actors.length;
- sourceLife108.update(dt,{player:{x:pos.x,z:pos.z,radius:vehicle?(isBike9(vehicle.type)?1.08:vehicle.type===5?3.25:2.4):.35},fleet:fleet.filter(v=>v!==vehicle),traffic:!!cars7&&prefs103.traffic>0,people:!!peopleOn&&prefs103.people>0,eco:economy107()||saving107(),visible:sourceLifeView1010});
+ sourceLife108.update(dt,{rain:reborn1012?rain104:0,late:reborn1012&&time6===6,player:{x:pos.x,z:pos.z,radius:vehicle?(isBike9(vehicle.type)?1.08:vehicle.type===5?3.25:2.4):.35},fleet:fleet.filter(v=>v!==vehicle),traffic:!!cars7&&prefs103.traffic>0,people:!!peopleOn&&prefs103.people>0,eco:economy107()||saving107(),visible:sourceLifeView1010});
  if(old||sourceLife108.actors.length)dirty=true;
 }
 function sourceLifeHit108(x,z,r){return !!sourceLife108?.hit(x,z,r)}

@@ -201,6 +201,22 @@ function frontage1013(b,low,residents){
    }
   }
  }
+ if(!low&&shop&&W>3.8&&depth>1.22){
+  const a=half-.54;
+  if(b.id%2===0){
+   for(let i=0;i<2;i++){
+    const z=depth*(.34+.27*i);
+    rod(P(a,.17,z),P(a,.56,z),.146,.14,0x528a9f,6);
+    rod(P(a,.56,z),P(a,.67,z),.14,.049,0x99c1bf,6);
+    rod(P(a,.67,z),P(a,.72,z),.048,.044,0x34527a,5)
+   }
+  }else{
+   for(let i=0;i<3;i++){
+    box(-a,.17+i*.21,depth*.56,.34,.208,.38,0xb88a54);
+    box(-a,.17+i*.21,depth*.56+.193,.058,.208,.012,0xe8c990)
+   }
+  }
+ }
  const d=Math.max(.28,depth);
  awning(half+.08,h-.05,d,shop?accent:rand()<.74?0xa55c3a:0x748782);
  // Recesses are shaded in the same cell batch as the facade.
@@ -340,7 +356,24 @@ function roadside1013(x0,z0,low,env){
   if(low&&!dense){
    rod(P(x,0,z),P(x,H*.77,z),.19,.083,0x73533f,4);
    blob(x,H*.8,z,r,H*.31,r,0x59853c,5)
-  }else if(rand()<.14&&dense)banana(x,z,3.32);else tree(x,z,H,r);
+  }else{
+   const variant=hash103(Math.floor(x*139+z*47));
+   if(rand()<.14&&dense)banana(x,z,3.32);
+   else if(variant<.22&&dense){
+    // Slender, leaning palms and paired fronds share the leaf shader.
+    const X=x+variant*2.2,Z=z-.32;
+    rod(P(x,-.11,z),P(X,H,Z),.154,.086,0x816248,5);
+    surfaceKind7=6;
+    for(let l=0;l<10;l++){
+     const a=l*2.4+x,dx=sin(a),dz=cos(a),len=r*(.58+.19*(l%3)),h=H+(l%2)*.28;
+     const mid=P(X+dx*len*.53,h+.41,Z+dz*len*.53);
+     const A=[mid[0]+.32*dz,mid[1],mid[2]-.32*dx],B=[mid[0]-.32*dz,mid[1],mid[2]+.32*dx];
+     const col=[0x547530,0x789b42,0x437630][l%3];
+     tri(P(X,H-.06,Z),A,B,col);tri(A,P(X+dx*len,h-.79,Z+dz*len),B,tone(col,.87))
+    }
+    surfaceKind7=0
+   }else tree(x,z,H,variant>.73?r*.84:r)
+  }
   if(dense&&(!low||hash103(i*131+j)<.52)){plant(x+.64,z-.48,1.22);if(!low)plant(x-.57,z+.81,.96)}
   trees++
  }

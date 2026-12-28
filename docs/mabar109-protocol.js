@@ -24,7 +24,7 @@
   return {...b,x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,y:a.y+(b.y-a.y)*t,yaw:normalize(a.yaw+normalize(b.yaw-a.yaw)*t),speed:a.speed+(b.speed-a.speed)*t};
  }
  /* Transport adapter contract: createTransport(url) returns WebSocket-compatible instance. */
- function makeClient({createTransport,now=()=>Date.now(),onChange=()=>{},delay=100,hosted=false,coldStart={windowMs:90000,attemptMs:20000,retryMs:2500},roomContract=null}={}){
+ function makeClient({createTransport,now=()=>Date.now(),onChange=()=>{},delay=100,hosted=false,coldStart={windowMs:90000,attemptMs:20000,retryMs:2500},extension=null,roomContract=null}={}){
   const contract=roomContract===null?Object.freeze({version:VERSION,map:MAP}):enhancedContract(roomContract.map);
   if(roomContract!==null&&roomContract.version!==contract.version)throw Error('Versi ruang baru tidak valid');
   const roomVersion=contract.version,roomMap=contract.map,roomCodeValid=roomVersion===ENHANCED_VERSION?enhancedCodeValid:codeValid;
@@ -63,6 +63,7 @@
      const alive=new Set(),at=now();
      for(const v of m.players){if(!idValid(v.id)||v.id===own||!Number.isSafeInteger(v.seq))continue;alive.add(v.id);
       const b=pose(v.pose);if(!b)continue;
+      if(extension)b.m=extension.decode(b);
       const prev=peers.get(v.id);if(prev&&v.seq<=prev.seq){prev.tSeen=at;continue;}
       const snap=!prev||v.relocate||Math.hypot(b.x-prev.b.x,b.z-prev.b.z)>45;
       const a=snap?b:lerpPose(prev.a,prev.b,(at-prev.at)/delay);
@@ -77,10 +78,10 @@
    }
    launch();
   }
-  function update(input){
+  function update(input,changedExtension=false){
    if(phase!=='joined')return false;
    const p=pose(input);const t=now();if(!p||t-lastSend<95)return false;
-   if(hosted&&lastPose&&Math.hypot(p.x-lastPose.x,p.z-lastPose.z)<.035&&Math.abs(p.y-lastPose.y)<.035&&Math.abs(normalize(p.yaw-lastPose.yaw))<.015&&Math.abs(p.speed-lastPose.speed)<.05&&(p.speed===0)===(lastPose.speed===0)&&p.vehicle===lastPose.vehicle&&p.deck===lastPose.deck&&p.fly===lastPose.fly)return false;
+   if(hosted&&!(extension&&changedExtension)&&lastPose&&Math.hypot(p.x-lastPose.x,p.z-lastPose.z)<.035&&Math.abs(p.y-lastPose.y)<.035&&Math.abs(normalize(p.yaw-lastPose.yaw))<.015&&Math.abs(p.speed-lastPose.speed)<.05&&(p.speed===0)===(lastPose.speed===0)&&p.vehicle===lastPose.vehicle&&p.deck===lastPose.deck&&p.fly===lastPose.fly)return false;
    const relocate=!!lastPose&&Math.hypot(p.x-lastPose.x,p.z-lastPose.z)>45;
    if(!send({type:relocate?'relocate':'pose',seq:++seq,pose:p}))return false;
    lastSend=t;lastPose=p;return true;
