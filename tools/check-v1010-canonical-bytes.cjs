@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const root='https://tddgnwn99.github.io/jelajah-padurenan/docs/',sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const files=['index.html','sw.js','app.js','fusion108-network.js','fusion108-entry.js','fusion108-render.js','environment108.js','infill108.js','vida112.js','infra1011-data.js','infra1011.js','fusion108-life.js','mabar109-host-config.js','mabar1010-host-config.js','mabar109-protocol.js','mabar109-ui.js','performance105.js','phone105.js','data108/network.json.gz','data108/terrain.json.gz','data108/environment.json.gz','data108/supplement-ml.json.gz','data108/supplement-full1011.json.gz','data108/supplement-kt-guard1011.json.gz'];
+async function bytes(p){const url=root+p+(p.endsWith('.js')&&p!=='sw.js'?'?v=1010r8':p==='index.html'||p==='sw.js'?'?release=v1010r8':'');const r=await fetch(url,{cache:'no-store',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(p+' HTTP '+r.status);return Buffer.from(await r.arrayBuffer())}
+async function main(){const end=Date.now()+12*60*1000;let last='';while(Date.now()<end){try{const b=await bytes('index.html'),s=await bytes('sw.js');if(!b.toString().includes('content="v1010r8"')||sha(b)!==sha(fs.readFileSync('docs/index.html'))||sha(s)!==sha(fs.readFileSync('docs/sw.js')))throw Error('previous or cached HTML/SW');
+ const report=[];for(const p of files){const b=await bytes(p),local=fs.readFileSync('docs/'+p),a=sha(b),l=sha(local);assert.equal(a,l,p+' served bytes mismatch');report.push({path:p,bytes:b.length,sha256:a})}fs.mkdirSync('_qa',{recursive:true});fs.writeFileSync('_qa/served-bytes.json',JSON.stringify({root,build:'v1010r8',report,time:new Date().toISOString()},null,2));console.log('PASS actual canonical served HTML/SW/JS/source bytes',report.length);return;
+ }catch(e){last=String(e);console.log('Wait for actual Pages deployment:',last.slice(0,300));await new Promise(r=>setTimeout(r,15000))}}
+ throw Error('Canonical live verification timeout: '+last)}
+main().catch(e=>{console.error(e);process.exitCode=1});

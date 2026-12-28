@@ -1,0 +1,35 @@
+name: V10.10 canonical live before-after verification
+on:
+  push:
+    branches: [v1010-release-verify]
+    paths: ['.github/workflows/padurenan-v1010-live-verify-once.yml']
+permissions:
+  contents: read
+jobs:
+  real-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
+      - name: Actual old v1092 warm browser profile and isolated synthetic saves
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node tools/test-v1010-canonical-warm.cjs warm
+      - name: Wait actual published canonical bytes after authorized main push
+        run: node tools/check-v1010-canonical-bytes.cjs
+      - name: Actual same profile service-worker migration and offline check
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node tools/test-v1010-canonical-warm.cjs after
+      - name: Actual native canonical two-browser public WSS and original-default check
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          export AUTHORIZED_MABAR_WSS=wss://padurenan-mabar-beta.tddgnwn99.workers.dev/room109
+          node tools/test-v1010-canonical-wss.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canonical-live-proof
+          path: _qa
+          retention-days: 1
