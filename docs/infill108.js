@@ -31,6 +31,9 @@ function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnable
   const enough=n=>P.length/3+n<=LIMIT;
   const tri=(a,b,c,col)=>{P.push(...a,...b,...c);for(let i=0;i<3;i++)K.push(col.r,col.g,col.b)};
   const quad=(a,b,c,d,col)=>{tri(a,b,c,col);tri(a,c,d,col)};
+  // Original V10.7 plant language: two folded facets either side of a
+  // central ridge, narrower base and tapered tip. No long flat triangle.
+  const foldedLeaf=(A,L,M,R,T,hex,s=1)=>{tri(A,L,M,C(hex,s*.70));tri(A,M,R,C(hex,s*.88));tri(T,M,L,C(hex,s*1.10));tri(T,R,M,C(hex,s*.97))};
   const source=[],mappedTrees=[];
   for(let tx=Math.floor((x-R-16)/SIZE);tx<=Math.floor((x+R+16)/SIZE);tx++)for(let tz=Math.floor((z-R-16)/SIZE);tz<=Math.floor((z+R+16)/SIZE);tz++){
    const q=env.tiles.get(key(tx,tz));if(q){for(const b of q.buildings||[])source.push(b.b);for(const t of q.trees||[])mappedTrees.push(t)}
@@ -135,32 +138,32 @@ function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnable
    const land=env.colorAt(X,Z);
    // Do not fabricate a plant on a mapped industrial/commercial surface.
    const fan=p.verge==='landscape'&&(GREEN.has(land)||land===null)&&stat.auditShrubs110<9&&seed>.25;
-   const num=fan?54:18;
+   const num=fan?48:18;
    if(!enough(num)||P.length/3-lowStart+num>1400||!safe(X,Z,r,.25))continue;
    const y=ground(X,Z);
    const around=[ground(X+r,Z),ground(X-r,Z),ground(X,Z+r),ground(X,Z-r)];
    if(![y,...around].every(Number.isFinite)||Math.max(...around.map(v=>Math.abs(v-y)))>.24)continue;
    if(fan){
     // Broad curved low foliage: restrained shape variations and leaf shades.
-    for(let k=0;k<6;k++){
-     const a=(k+hash(i,j,11030))*Math.PI/3,h=.23+hash(i,j,11040+k)*.2,d=.43+hash(i,j,11050+k)*.17;
+    for(let k=0;k<4;k++){
+     const a=(k+hash(i,j,11030))*Math.PI/2,h=.23+hash(i,j,11040+k)*.2,d=.43+hash(i,j,11050+k)*.17;
      const dx=Math.cos(a),dz=Math.sin(a),nx=-dz,nz=dx,w=.055+seed*.035;
-     const base=[X,y+.02,Z],L=[X+dx*d*.46+nx*w,y+h*.69,Z+dz*d*.46+nz*w],
-       R=[X+dx*d*.46-nx*w,y+h*.69,Z+dz*d*.46-nz*w],M=[X+dx*d*.31,y+h*.3,Z+dz*d*.31],
+     const base=[X,y-.025,Z],L=[X+dx*d*.50+nx*w,y+h*.67,Z+dz*d*.50+nz*w],
+       R=[X+dx*d*.50-nx*w,y+h*.67,Z+dz*d*.50-nz*w],M=[X+dx*d*.49,y+h*.86,Z+dz*d*.49],
        tip=[X+dx*d,y+h*.56,Z+dz*d];
-     tri(base,L,M,C(0x668b48,.82+seed*.17));tri(base,M,R,C(0x527d3f,.94+seed*.18));tri(L,R,tip,C(0x8ca45b,.88+seed*.15));
+     foldedLeaf(base,L,M,R,tip,[0x60823d,0x709247,0x4e743c,0x789854][k%4],.93+seed*.13);
     }
     stat.auditShrubs110++;
    } else {
-    // Six small flat leaf/gravel facets, conforming to each triangle vertex;
+    // Three small folded leaf/gravel slivers, conforming to each vertex;
     // avoid painted road entirely, collision-free height <=.04m.
     const chip=p.surface==='dirt'&&seed>.63;
-    for(let k=0;k<6;k++){
+    for(let k=0;k<3;k++){
      const a=hash(i,j,11060+k)*Math.PI*2,d=hash(i,j,11080+k)*r*.62,
        px=X+Math.cos(a)*d,pz=Z+Math.sin(a)*d,b=hash(i,j,11100+k)*Math.PI*2,w=.037+hash(i,j,11120+k)*.045;
-     const points=[[px+Math.cos(b)*w,pz+Math.sin(b)*w],[px-Math.sin(b)*w*.5,pz+Math.cos(b)*w*.5],[px-Math.cos(b)*w,pz-Math.sin(b)*w]];
+     const points=[[px+Math.cos(b)*w,pz+Math.sin(b)*w],[px-Math.sin(b)*w*.34,pz+Math.cos(b)*w*.34],[px-Math.cos(b)*w,pz-Math.sin(b)*w],[px+Math.sin(b)*w*.34,pz-Math.cos(b)*w*.34]];
      const H=points.map(([a0,b0])=>ground(a0,b0));if(!H.every(Number.isFinite))continue;
-     tri(...points.map(([a0,b0],n)=>[a0,H[n]+.032,b0]),C(chip?0xb5aa97:[0x917144,0x8c593a,0xb1935d,0x6c7740][k%4],.84+seed*.18));
+     quad(...points.map(([a0,b0],n)=>[a0,H[n]+.029+(n%2)*.005,b0]),C(chip?0x9c988b:[0x796146,0x795943,0x98845f,0x66734b][k%4],.9+seed*.13));
     }
     if(chip)stat.auditLowProps110++;else stat.auditLeafPatches110++;
    }
@@ -207,27 +210,25 @@ function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnable
       const w=bamboo?.025:.045,A=[cx-w,y0+.01,cz],B=[cx+w,y0+.01,cz],U=[cx-w*.5,y0+h,cz],V=[cx+w*.5,y0+h,cz];
       quad(A,B,V,U,C(bamboo?0x8f9b5b:0x749751,.88+seed*.18));
       quad([cx,y0+.01,cz-w],[cx,y0+.01,cz+w],[cx,y0+h,cz+w*.5],[cx,y0+h,cz-w*.5],C(0x73844e,.8+seed*.15));
-      for(let l=0;l<4;l++){
-       const angle=a+l*Math.PI*.5+hash(i,j,11180+l)*.4,dx=Math.cos(angle),dz=Math.sin(angle),nx=-dz,nz=dx;
+      for(let l=0;l<3;l++){
+       const angle=a+l*Math.PI*2/3+hash(i,j,11180+l)*.4,dx=Math.cos(angle),dz=Math.sin(angle),nx=-dz,nz=dx;
        const d=bamboo?.37+.18*seed:.50+.15*seed,ww=bamboo?.044:.13,h0=y0+h*(.48+l*.14),arch=bamboo?.19:.24;
-       const root0=[cx,h0,cz],mid=[cx+dx*d*.47,h0+arch,cz+dz*d*.47],tip=[cx+dx*d,h0+arch*.2,cz+dz*d];
-       const L=[mid[0]+nx*ww,mid[1]-.043,mid[2]+nz*ww],R=[mid[0]-nx*ww,mid[1]-.043,mid[2]-nz*ww];
-       const col=C([0x547a45,0x71974d,0x839e54,0x4e7f39][(k+l)%4],.84+seed*.22);
-       tri(root0,L,mid,col);tri(root0,mid,R,col);tri(mid,L,tip,C(0x789b49,.92+seed*.14));
-       // 9 vertices/leaf x 4 + 12 stem = 48 per stem; 144 per group.
+       const root0=[cx,h0,cz],mid=[cx+dx*d*.49,h0+arch,cz+dz*d*.49],tip=[cx+dx*d,h0+arch*.2,cz+dz*d];
+       const L=[mid[0]+nx*ww,mid[1]-.065,mid[2]+nz*ww],R=[mid[0]-nx*ww,mid[1]-.065,mid[2]-nz*ww];
+       foldedLeaf(root0,L,mid,R,tip,[0x52763e,0x698c47,0x7b9351,0x476f37][(k+l)%4],.88+seed*.16);
+       // 12 vertices/leaf x 3 + 12 stem = 48 per stem; 144 per group.
       }
      }
      stat.understory110++;
     }else if(kind==='green'){
      // Staggered low grass tufts with a curved broad leaf; larger silhouette
      // than scatter dots, but no physical object or road overlap.
-     for(let k=0;k<8;k++){
+     for(let k=0;k<6;k++){
       const a=hash(i,j,11200+k)*Math.PI*2,d=.18+.43*hash(i,j,11220+k),dx=Math.cos(a),dz=Math.sin(a),nx=-dz,nz=dx;
       const cx=X+dx*d,cz=Z+dz*d,y0=ground(cx,cz),h=.19+.26*hash(i,j,11240+k),w=.04+.035*seed;
       if(!Number.isFinite(y0))continue;
-      const A=[cx-nx*w,y0+.02,cz-nz*w],B=[cx+nx*w,y0+.02,cz+nz*w],L=[cx+dx*.12-nx*w*.48,y0+h*.59,cz+dz*.12-nz*w*.48],Q=[cx+dx*.12+nx*w*.48,y0+h*.59,cz+dz*.12+nz*w*.48];
-      quad(A,B,Q,L,C(0x668c4a,.79+seed*.21));
-      tri(L,Q,[cx+dx*.25,y0+h,cz+dz*.25],C(0x95ab61,.83+seed*.17));
+      const A=[cx,y0-.025,cz],L=[cx+dx*.12-nx*w*.72,y0+h*.62,cz+dz*.12-nz*w*.72],Q=[cx+dx*.12+nx*w*.72,y0+h*.62,cz+dz*.12+nz*w*.72],M=[cx+dx*.12,y0+h*.75,cz+dz*.12];
+      foldedLeaf(A,L,M,Q,[cx+dx*.25,y0+h,cz+dz*.25],[0x587b3d,0x6a8a44,0x7a9450][k%3],.88+seed*.15);
      }
      stat.understory110++;
     }else if(kind==='drain'){
@@ -548,21 +549,20 @@ function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnable
     }
     stat.bushes++;
    }else{
-    const base=verge?0x7e9c57:[0x87a45b,0x698b43,0x9fa662,0x74984d][Math.min(3,Math.floor(seed*4))];
-    // Four bent, tapered blades: lower quad + pointed top triangle each.
+    const base=verge?0x6d8a48:[0x77944e,0x60803d,0x8c9657,0x69894a][Math.min(3,Math.floor(seed*4))];
+    // Three folded tapered leaves from the V10.7 plant form, each 12 vertices.
     // Stronger base/top color separation matches the source stylized foliage.
     // The 36-vertex budget buys silhouette instead of making a dense field
     // of identical upright triangles. World-grid seed retains stable shape.
-    for(let v=0;v<4;v++){
+    for(let v=0;v<3;v++){
      const a=hash(i,j,20900+v)*Math.PI*2,s=hash(i,j,20910+v);
      const dx=Math.cos(a),dz=Math.sin(a),nx=-dz,nz=dx;
      const cx=X+dx*radius*.38*s,cz=Z+dz*radius*.38*s;
      const by=height(cx,cz);if(!Number.isFinite(by))continue;
      const w=(verge?.045:.065)*(1+s*.6),h=(verge?.22:.36)+s*(verge?.14:.31),lean=radius*(.21+s*.14);
-     const A=[cx+nx*w,by+.022,cz+nz*w],B=[cx-nx*w,by+.022,cz-nz*w];
-     const L=[cx+dx*lean*.36+nx*w*.58,by+h*.51,cz+dz*lean*.36+nz*w*.58],R=[cx+dx*lean*.36-nx*w*.58,by+h*.51,cz+dz*lean*.36-nz*w*.58];
-     quad(A,B,R,L,C(base,.65+s*.26));
-     tri(L,R,[cx+dx*lean,by+h,cz+dz*lean],C(base,.94+s*.26));
+     const A=[cx,by-.028,cz];
+     const L=[cx+dx*lean*.46+nx*w*.74,by+h*.54,cz+dz*lean*.46+nz*w*.74],R=[cx+dx*lean*.46-nx*w*.74,by+h*.54,cz+dz*lean*.46-nz*w*.74],M=[cx+dx*lean*.46,by+h*.69,cz+dz*lean*.46];
+     foldedLeaf(A,L,M,R,[cx+dx*lean,by+h*.83,cz+dz*lean],base,.88+s*.15);
     }
     stat.grassClumps++;if(verge){stat.vergeClumps++;if(q.profileVerge)stat.streetProfileVerges109++}
    }

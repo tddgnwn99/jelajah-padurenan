@@ -1,0 +1,22 @@
+{
+  "name": "padurenan-mabar1010-local-staging",
+  "main": "worker-enhanced.mjs",
+  "compatibility_date": "2026-12-27",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ROOMS1010",
+        "class_name": "EnhancedRoomCoordinator"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "EnhancedRoomCoordinator"
+      ]
+    }
+  ],
+  "workers_dev": false
+}

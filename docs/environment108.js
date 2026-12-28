@@ -178,7 +178,12 @@ function roofStyle108(b){
  }
  const first=lengths[0]>=lengths[1]?0:1,ring=Array.from({length:4},(_,i)=>p[(first+i)%4]),short=Math.min(lengths[first+1],lengths[(first+3)%4]),rise=Math.min(b.h*(industrial?.15:.23),short*.29,industrial?1.65:1.45);
  if(rise<.25)return null;
- const seed=hash(b.id);
+ const seed=hash(b.id),tagged=sourceMaterial1010(b)?.roofMaterial;
+ // Only roof material is sourced, not roof shape. Prefer plausible morphology
+ // from the recorded material while keeping the existing measured/estimated top cap.
+ if(tagged==='concrete')return {variant:'terrace',ring,rise:0,finish:'concrete'};
+ if(tagged==='tin'||tagged==='asbestos')return {variant:'gable',ring,rise,finish:'metal'};
+ if(tagged==='tile')return {variant:industrial||seed<.60?'gable':'hip',ring,rise,finish:'tile'};
  // A few illustrative flat terrace caps diversify rows of generic houses.
  // Roof paint and morphology are not asserted as actual surveyed architecture.
  return industrial?{variant:'gable',ring,rise,finish:'metal'}:{variant:seed<.13?'terrace':seed<.57?'gable':'hip',ring,rise:seed<.13?0:rise,finish:seed<.62?'tile':'metal'};
@@ -223,7 +228,10 @@ function createEnvironment108(T,raw,height){
     C.push(pt(cx+Math.cos(a+.1)*rx*.75*wig,cy+ry*.65,cz+Math.sin(a+.1)*rz*.75*wig));
    }
    const bottom=pt(cx,cy-ry,cz),top=pt(cx,cy+ry,cz),lo=color(leafBase,.71+hash(id^Math.imul(idx+1,313))*.15),mid=color(leafBase,.90+hash(id^Math.imul(idx+1,271))*.15),hi=color(leafBase,1.03+hash(id^Math.imul(idx+1,191))*.12);
-   for(let i=0;i<n;i++){const j=(i+1)%n;tri(bottom,A[i],A[j],lo,6);quad(A[i],B[i],B[j],A[j],mid,6);quad(B[i],C[i],C[j],B[j],mid,6);tri(C[j],C[i],top,hi,6)}
+   // Same crown mesh budget and envelope; mild directional pigmentation
+   // breaks overly uniform spherical leaves without extra geometry or textures.
+   const shade=color(leafBase,.80+hash(id^Math.imul(idx+1,977))*.08),sun=color(leafBase,1.06+hash(id^Math.imul(idx+1,1171))*.08);
+   for(let i=0;i<n;i++){const j=(i+1)%n,sector=(i+(id%3)+idx)%3;tri(bottom,A[i],A[j],lo,6);quad(A[i],B[i],B[j],A[j],sector===0?shade:mid,6);quad(B[i],C[i],C[j],B[j],sector===1?sun:mid,6);tri(C[j],C[i],top,hi,6)}
   }
   // 3 rounded side lobes + crown, all within visual clearance radius.
   for(let j=0;j<3;j++){const a=seed*Math.PI*2+j*Math.PI*2/3,dx=Math.cos(a)*radius*.43,dz=Math.sin(a)*radius*.43;
@@ -248,7 +256,7 @@ function createEnvironment108(T,raw,height){
  function addTile(group,tx,tz){
   const q=env.tiles.get(key(tx,tz));if(!q)return {buildings:0,trees:0,waterwayParts:0};
   const positions=[],colors=[],kinds=[];
-  const result={buildings:0,mlBuildings:0,illustrativeBuildings:0,trees:0,waterwayParts:0,vertices:0,illustrativeRoofs:0,patternedRoofs:0,sourceTaggedRoofs:0,sourceTaggedWalls:0,sourceTaggedUses:0,sourceNamedBuildings:0,sourceTaggedAmenities:0};
+  const result={buildings:0,mlBuildings:0,illustrativeBuildings:0,trees:0,waterwayParts:0,vertices:0,illustrativeRoofs:0,patternedRoofs:0,sourceTaggedRoofs:0,sourceTaggedWalls:0,sourceTaggedUses:0,sourceNamedBuildings:0,sourceTaggedAmenities:0,facadeEaves112:0};
   const available=n=>positions.length/3+n<=MAX_TILE_VERTICES;
   function tri(a,b,c,col,kind=11){positions.push(...a,...b,...c);for(let i=0;i<3;i++){colors.push(col.r,col.g,col.b);kinds.push(kind)}}
   function triColors(a,b,c,C,kind=11){positions.push(...a,...b,...c);for(const col of C){colors.push(col.r,col.g,col.b);kinds.push(kind)}}
@@ -263,7 +271,11 @@ function createEnvironment108(T,raw,height){
     try{roof=T.ShapeUtils.triangulateShape(p.map(v=>new T.Vector2(v[0]-b.cx,v[1]-b.cz)),[])}catch(e){env.stats.triangulationFailures++;continue}
     if(!Array.isArray(roof)||roof.length!==n-2||roof.some(t=>t.length!==3||t.some(i=>!Number.isInteger(i)||i<0||i>=n))){env.stats.triangulationFailures++;continue}
    }
-   if(!available((wallStyle==='plain'?6:12)*n+(style?(style.variant==='terrace'?30:18):3*roof.length))){env.stats.droppedBuildings++;continue}
+   const needed=(wallStyle==='plain'?6:12)*n+(style?(style.variant==='terrace'?30:18):3*roof.length);
+   if(!available(needed)){env.stats.droppedBuildings++;continue}
+   // Reserve the base building budget; small integrated wall-head fascia
+   // first on modest source rectangles, not at the cost of a dropped building.
+   const trimEave=n<=8&&b.h>=2.3&&b.h<=14&&q.buildings.length<=170&&result.facadeEaves112<95&&available(needed+6*n);
    const base=p.map(v=>height(v[0],v[1]));
    if(!base.every(Number.isFinite)){env.stats.badTerrainBuildings++;continue}
    // Height cap remains exactly the source/estimated conservative top.
@@ -275,16 +287,23 @@ function createEnvironment108(T,raw,height){
    const roofKind=taggedRoof?(taggedRoof==='tile'?7:0):style?(style.variant==='terrace'||style.finish==='metal'?0:7):(['industrial','warehouse','commercial','school','apartments'].includes(kindKey(b.kind))?0:7);
    const tone=.92+seed*.08,roofBase=roofMaterialHex1010(b)??(style?(style.variant==='terrace'?0x99998f:style.finish==='tile'?(seed<.30?0xa56b4b:0x8d5846):(seed<.76?0x7d8986:0x83969a)):['industrial','warehouse','commercial'].includes(kindKey(b.kind))?0x7c898d:['school','apartments'].includes(kindKey(b.kind))?0x989382:0x847e74),roofColor=color(roofBase,.93+seed*.13);
    for(let i=0;i<n;i++){const j=(i+1)%n,a=p[i],c=p[j],side=.93+.07*Math.sin(Math.atan2(c[1]-a[1],c[0]-a[0])+1.4),low=color(cf,tone*side*.78),high=color(cf,tone*side);
-    const A=[a[0],base[i]-.10,a[1]],B=[a[0],eave,a[1]],C=[c[0],eave,c[1]],D=[c[0],base[j]-.10,c[1]];
+    const useBand=trimEave&&eave-Math.max(base[i],base[j])>1.5,wallTop=useBand?eave-clamp(b.h*.035,.095,.22):eave;
+    const A=[a[0],base[i]-.10,a[1]],B=[a[0],wallTop,a[1]],C=[c[0],wallTop,c[1]],D=[c[0],base[j]-.10,c[1]];
+    if(useBand){
+     // Integrated fascia/soffit shade, partitioning the original wall
+     // surface rather than laying a z-fighting extra panel over it.
+     const T0=[a[0],eave,a[1]],T1=[c[0],eave,c[1]],shade=color(cf,tone*side*.54),rim=color(cf,tone*side*.78);
+     triColors(B,T0,T1,[shade,rim,rim]);triColors(B,T1,C,[shade,rim,shade]);result.facadeEaves112++;
+    }
     if(wallStyle==='plinth'){
      // Integrated two-tone plaster base; contiguous triangles, no z fight.
-     const h0=Math.min(eave-.2,base[i]+clamp(b.h*.13,.24,.42)),h1=Math.min(eave-.2,base[j]+clamp(b.h*.13,.24,.42)),E=[a[0],h0,a[1]],F=[c[0],h1,c[1]],foundation=color(cf,tone*side*.60);
+     const h0=Math.min(wallTop-.2,base[i]+clamp(b.h*.13,.24,.42)),h1=Math.min(wallTop-.2,base[j]+clamp(b.h*.13,.24,.42)),E=[a[0],h0,a[1]],F=[c[0],h1,c[1]],foundation=color(cf,tone*side*.60);
      tri(A,E,F,foundation);tri(A,F,D,foundation);
      triColors(E,B,C,[low,high,high]);triColors(E,C,F,[low,high,low]);
     }else if(wallStyle==='corner'){
      // Narrow corner pilaster paint band, on the original wall plane.
      // An actual mapped building boundary becomes legible without an overhang.
-     const L=Math.hypot(c[0]-a[0],c[1]-a[1]),t=clamp(.15/L,.012,.08),x=a[0]+(c[0]-a[0])*t,z=a[1]+(c[1]-a[1])*t,bot=base[i]+(base[j]-base[i])*t-.10,E=[x,bot,z],F=[x,eave,z],trim=color(cf,tone*side*.69);
+     const L=Math.hypot(c[0]-a[0],c[1]-a[1]),t=clamp(.15/L,.012,.08),x=a[0]+(c[0]-a[0])*t,z=a[1]+(c[1]-a[1])*t,bot=base[i]+(base[j]-base[i])*t-.10,E=[x,bot,z],F=[x,wallTop,z],trim=color(cf,tone*side*.69);
      tri(A,B,F,trim);tri(A,F,E,trim);triColors(E,F,C,[low,high,high]);triColors(E,C,D,[low,high,low]);
     }else{triColors(A,B,C,[low,high,high]);triColors(A,C,D,[low,high,low])}
    }
@@ -367,7 +386,7 @@ function createEnvironment108(T,raw,height){
  // caller's explicit road-clearance callback; no callback means no new trees.
  function addNearDetail(group,tx,tz,x,z,isClear,profileNearestRoad=null,signBudget=0){
   const q=env.tiles.get(key(tx,tz)),pbuf=[],cbuf=[],kbuf=[],LIMIT=15000,R=50;
-  const result={buildings:0,windows:0,doors:0,shutters:0,facadeBands:0,forestDecorations:0,vertices:0,sourceSigns111:0};
+  const result={buildings:0,windows:0,doors:0,shutters:0,facadeBands:0,forestDecorations:0,vertices:0,sourceSigns111:0,facadeProjections112:0,roadFacing112:0};
   const maxSigns=Math.min(2,Math.max(0,Math.floor(Number(signBudget)||0)));
   // Label the verified source name, not an alleged recreation of a real sign.
   // Separate disposable mesh; the renderer owns texture/material cleanup.
@@ -417,6 +436,20 @@ function createEnvironment108(T,raw,height){
    const accent=color([0x647872,0x765846,0xa48457,0x536d76,0x806c66][Math.floor(hash(b.id^0x5521)*5)%5]);
    const dark=color(fc,.52),light=color(fc,1.12);
    let longest=0;for(let i=1;i<p.length;i++)if(Math.hypot(p[(i+1)%p.length][0]-p[i][0],p[(i+1)%p.length][1]-p[i][1])>Math.hypot(p[(longest+1)%p.length][0]-p[longest][0],p[(longest+1)%p.length][1]-p[longest][1]))longest=i;
+   // Select the side actually facing the local OSM road when its position is
+   // available. Longest edge is only an explicit generic fallback.
+   let frontIndex=longest;
+   if(hit&&[hit.x,hit.z].every(Number.isFinite)&&hit.d<=30){
+    let score=-Infinity;
+    for(let k=0;k<p.length;k++){
+     const a=p[k],u=p[(k+1)%p.length],dx=u[0]-a[0],dz=u[1]-a[1],L=Math.hypot(dx,dz);if(L<2.5)continue;
+     const MX=(a[0]+u[0])*.5,MZ=(a[1]+u[1])*.5,X=hit.x-MX,Z=hit.z-MZ,d=Math.hypot(X,Z),front=(X*dz-Z*dx)/Math.max(.01,L*d);
+     if(front<.25)continue;
+     const s=front*6+Math.min(L,12)*.26-d*.09;
+     if(s>score){score=s;frontIndex=k}
+    }
+    if(Number.isFinite(score))result.roadFacing112++;
+   }
    let did=false;
    for(let i=0;i<p.length;i++){
     const j=(i+1)%p.length,a=p[i],c=p[j],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz);
@@ -436,7 +469,7 @@ function createEnvironment108(T,raw,height){
     };
     // The selected long facade gets one distinct ground-level treatment.
     // No geometry is moved between footprints and no surveyed facade is implied.
-    const front=i===longest,shopfront=front&&typ==='shop'&&L>=4.2&&H>=3.2,
+    const front=i===frontIndex,shopfront=front&&typ==='shop'&&L>=4.2&&H>=3.2,
      shedfront=front&&typ==='shed'&&L>=4&&H>=3.2,
      residential=front&&typ==='house'&&L>=3.2&&H>2.45;
     const institutional=front&&typ==='institution'&&L>=4.2&&H>=3.1, worship=front&&typ==='worship'&&L>=4&&H>=3.2;
@@ -494,6 +527,34 @@ function createEnvironment108(T,raw,height){
      // Two-tier fascia creates an awning silhouette without projection.
      panel(l,r,hi+.03,hi+.10,dark);panel(l,r,hi+.10,hi+.30,accent);
      result.facadeBands++;did=true;
+    }
+    // A real shallow, high architectural lip adds depth/shadow to the
+    // rendering but is not a claimed surveyed overhang. Only near existing
+    // road-facing source facade, no new footprint or solid gameplay collider.
+    // Every exterior sample must clear actual roads and neighboring footprints.
+    // Skip on unknown road clearance, adjacent rowhouses, low buildings, or cap.
+    if(front&&hit?.e&&H>=3.05&&L>=3.5&&L<=20&&result.facadeProjections112<12&&enough(30)&&typeof isClear==='function'&&['house','shop','shed'].includes(typ)){
+     const l=.25,r=L-.25,depth=typ==='shop'?.24:.16,yy=top-.18,outer=OFF+depth;
+     const projection=(s,y,o)=>[a[0]+ux*s+nx*o,y,a[1]+uz*s+nz*o];
+     const neighbors=[];
+     const bx=b.b;for(let tx0=Math.floor((bx[0]-1)/SIZE)-1;tx0<=Math.floor((bx[2]+1)/SIZE)+1;tx0++)for(let tz0=Math.floor((bx[1]-1)/SIZE)-1;tz0<=Math.floor((bx[3]+1)/SIZE)+1;tz0++)for(const other of env.tiles.get(key(tx0,tz0))?.buildings||[]){const B=other.b;if(other.id!==b.id&&!(other.flags&8)&&B[0]<=bx[2]+1&&B[2]>=bx[0]-1&&B[1]<=bx[3]+1&&B[3]>=bx[1]-1)neighbors.push(B)}
+     const clear=(s,o)=>{
+      const P=projection(s,yy,o),X=P[0],Z=P[2],margin=.13;
+      if(!isClear(X,Z,margin))return false;
+      for(const B of neighbors)if(X>=B[0]-margin&&X<=B[2]+margin&&Z>=B[1]-margin&&Z<=B[3]+margin)return false;
+      return true;
+     };
+     const count=Math.ceil((r-l)/.50);let ok=true;
+     for(let k=0;k<=count&&ok;k++){const s=l+(r-l)*k/count;ok=clear(s,OFF+.04)&&clear(s,outer)}
+     if(ok){
+      const topInk=color(fc,.81),edgeInk=color(fc,.66),underInk=color(fc,.43),Hlip=.075;
+      quad(projection(l,yy,OFF),projection(r,yy,OFF),projection(r,yy-.02,outer),projection(l,yy-.02,outer),topInk);
+      quad(projection(l,yy-Hlip,OFF),projection(l,yy-Hlip-.02,outer),projection(r,yy-Hlip-.02,outer),projection(r,yy-Hlip,OFF),underInk);
+      quad(projection(l,yy-.02,outer),projection(r,yy-.02,outer),projection(r,yy-Hlip-.02,outer),projection(l,yy-Hlip-.02,outer),edgeInk);
+      quad(projection(l,yy,OFF),projection(l,yy-.02,outer),projection(l,yy-Hlip-.02,outer),projection(l,yy-Hlip,OFF),underInk);
+      quad(projection(r,yy,OFF),projection(r,yy-Hlip,OFF),projection(r,yy-Hlip-.02,outer),projection(r,yy-.02,outer),edgeInk);
+      result.facadeProjections112++;
+     }
     }
     if(willDoor&&enough(72)){
      const l=dc-.52,r=dc+.52,lo=wallBase+.03,hi=wallBase+2.18;

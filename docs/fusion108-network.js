@@ -224,13 +224,33 @@
 // Layer composition uses the same accepted footprint objects for rendering
 // and collision; raw source provenance remains untouched.
 function composeMass1010(base,index,rows,extraStats={}){
- const tiles=new Map(base.tiles),ci=new Map(index),per=new Map();
+ const tiles=new Map(base.tiles),ci=new Map(index),per=new Map(),byCell=new Map();
  for(const b of rows){const k=key(Math.floor(b.cx/SIZE),Math.floor(b.cz/SIZE));if(!per.has(k))per.set(k,[]);per.get(k).push(b);
-  for(let i=Math.floor(b.b[0]/64);i<=Math.floor(b.b[2]/64);i++)for(let j=Math.floor(b.b[1]/64);j<=Math.floor(b.b[3]/64);j++){const k2=key(i,j);ci.set(k2,[...(ci.get(k2)||[]),b])}
+  for(let i=Math.floor(b.b[0]/64);i<=Math.floor(b.b[2]/64);i++)for(let j=Math.floor(b.b[1]/64);j<=Math.floor(b.b[3]/64);j++){const k2=key(i,j);if(!byCell.has(k2))byCell.set(k2,[]);byCell.get(k2).push(b)}
  }
+ for(const [k,bs] of byCell)ci.set(k,[...(ci.get(k)||[]),...bs]);
  for(const [k,bs] of per){const q=tiles.get(k)||{buildings:[],areas:[],waterways:[],trees:[],pois:[]};tiles.set(k,{...q,buildings:[...q.buildings,...bs]})}
  return {env:{...base,tiles,stats:{...base.stats,validBuildings:base.stats.validBuildings+rows.length,...extraStats}},index:ci}
 }
+// Full-map, source-only supplement is built offline against immutable base
+// road/building/water/retained geometry and audited vertex budgets. Runtime
+// admits only the exact pinned digest + row count, then all parsed rows share
+// the SAME polygon instances in visual and collision indices.
+function mergeFullSupplement1011(base,index,earlier,raw,parseEnv,verification){
+ if(verification!=='verified'||!raw||raw.format!=='padurenan-environment-v1'||raw.scale!==10||!Array.isArray(raw.buildings)||raw.buildings.length!==51087||['areas','waterways','trees','pois'].some(k=>!Array.isArray(raw[k])||raw[k].length))throw Error('Full-map roofprint digest/format mismatch');
+ const parsed=parseEnv(raw);if(parsed.stats.validBuildings!==raw.buildings.length||parsed.stats.invalidBuildings)throw Error('Full-map roofprint parse counts mismatch');
+ const previous=earlier?.all||[],all=[...previous],ids=new Set([...base.tiles.values()].flatMap(q=>q.buildings.map(b=>b.id)).concat(previous.map(b=>b.id)));
+ for(const q of parsed.tiles.values())for(const b of q.buildings){
+  if(ids.has(b.id)||b.id>=0||!(b.flags&16)||(b.flags&~17)||b.h<2||b.h>100||b.p.length>80||!within(b.cx,b.cz)||b.p.some(p=>!within(...p)||hypot(p[0]-5.75,p[1]+1.2)<80))throw Error('Full-map roofprint row/guard mismatch');
+  // Exact geometry was screened offline and pinned. Triangulation is verified
+  // by full-map QA before release; no changed row is admitted via network load.
+  ids.add(b.id);b.mlProvider='Overture source (screened full-map)';all.push(b)
+ }
+ if(all.length!==previous.length+51087)throw Error('Full-map source counts mismatch');
+ const supIndex=new Map();for(const b of all)for(let i=Math.floor(b.b[0]/64);i<=Math.floor(b.b[2]/64);i++)for(let j=Math.floor(b.b[1]/64);j<=Math.floor(b.b[3]/64);j++){const k=key(i,j);if(!supIndex.has(k))supIndex.set(k,[]);supIndex.get(k).push(b)}
+ const composed=composeMass1010(base,index,all,{mlBuildings:all.length,fullMLBuildings:51087});return {...composed,all,supIndex,counts:{...earlier.counts,full:51087,accepted:all.length}};
+}
+
 function rebuildMass1010(f){
  let env=f.baseEnvironment,index=f.baseCollisionTiles;
  const ml=f.supplementEnabled?(f.mabarCompatibility1010?f.legacySupplement1010:f.supplement):null;
@@ -239,7 +259,7 @@ function rebuildMass1010(f){
  f.environment=env;f.collisionTiles=index;
 }
 
- const Fusion108={enabled:false,ready:false,sourceEverywhere:false,error:null,network:null,environment:null,terrain:null,roadTiles:null,collisionTiles:null,baseEnvironment:null,baseCollisionTiles:null,supplement:null,supplementEnabled:false,supplementError:null,illustrative:null,illustrativeEnabled:false,illustrativeError:null,mabarCompatibility1010:false,mabarRestoreBlocked1010:false,illustrativeBeforeMabar1010:false,legacySupplement1010:null,
+ const Fusion108={enabled:false,ready:false,sourceEverywhere:false,error:null,network:null,environment:null,terrain:null,roadTiles:null,collisionTiles:null,baseEnvironment:null,baseCollisionTiles:null,supplement:null,supplementEnabled:false,supplementError:null,illustrative:null,illustrativeEnabled:false,illustrativeError:null,mabarCompatibility1010:false,mabarRestoreBlocked1010:false,illustrativeBeforeMabar1010:false,legacySupplement1010:null,fullSupplementError1011:null,fullSupplementCount1011:0,
   insideCore(x,z){return !this.sourceEverywhere&&insideCore(x,z)},bounds:Object.freeze({...BOUND}),radius:RADIUS,tileSize:SIZE,
   sampleDSM(x,z){return sampleDSM(this.terrain,x,z)},
   height(x,z,legacyFn){
@@ -279,9 +299,9 @@ function rebuildMass1010(f){
   setMabarCompatibility1010(on,blockers=[]){
    on=!!on;if(on===this.mabarCompatibility1010)return {ok:true,active:on,restoreBlocked:this.mabarRestoreBlocked1010,illustrativeEnabled:this.illustrativeEnabled,supplementEnabled:this.supplementEnabled};
    this.mabarRestoreBlocked1010=false;
-   if(on){this.illustrativeBeforeMabar1010=this.illustrativeEnabled;this.illustrativeEnabled=false;this.mabarCompatibility1010=true}
+   if(on){if(!this.legacySupplement1010||this.legacySupplement1010.all.length!==424||blockers.some(p=>obstructed(this.legacySupplement1010.supIndex,p.x,p.z,Math.max(0,p.r||0),true)))return {ok:false,reason:'legacy collision at current position or missing map'};this.supplementBeforeMabar1011=this.supplementEnabled;this.illustrativeBeforeMabar1010=this.illustrativeEnabled;this.illustrativeEnabled=false;this.mabarCompatibility1010=true;this.supplementEnabled=true}
    else{
-    this.mabarCompatibility1010=false;
+    this.mabarCompatibility1010=false;this.supplementEnabled=this.supplementBeforeMabar1011!==false;this.supplementBeforeMabar1011=null;
     if(this.supplementEnabled&&blockers.some(p=>this.supplementCollision(p.x,p.z,p.r||0))){this.supplementEnabled=false;this.mabarRestoreBlocked1010=true}
     if(this.illustrativeBeforeMabar1010){if(blockers.some(p=>this.illustrativeCollision(p.x,p.z,p.r||0)))this.mabarRestoreBlocked1010=true;else this.illustrativeEnabled=!!this.illustrative?.all.length}
     this.illustrativeBeforeMabar1010=false
@@ -290,22 +310,28 @@ function rebuildMass1010(f){
    return {ok:true,active:on,restoreBlocked:this.mabarRestoreBlocked1010,illustrativeEnabled:this.illustrativeEnabled,supplementEnabled:this.supplementEnabled}
   },
   setSupplementEnabled(on,blockers=[]){
-   on=!!on;if(on&&(!this.supplement?.all.length||!this.sourceEverywhere))return false;
+   on=!!on;if(this.mabarCompatibility1010||this.enhancedRoom1011)return false;if(on&&(!this.supplement?.all.length||!this.sourceEverywhere))return false;
    if(on&&blockers.some(p=>this.supplementCollision(p.x,p.z,p.r||0)))return false;
    this.supplementEnabled=on;rebuildMass1010(this);return true
   },
   // Test-only pure initialization also useful for explicit caller-provided sources.
-  setSources(net,dem,envRaw,parseEnv=root.parseEnvironment108,supRaw=null,sourceVerification='unavailable'){
+  setSources(net,dem,envRaw,parseEnv=root.parseEnvironment108,supRaw=null,sourceVerification='unavailable',fullRaw=null,fullVerification='unavailable'){
    if(typeof parseEnv!=='function')throw Error('Fusion108: load environment108.js first');
    const n=parseNetwork(net),d=validateDEM(dem),env=parseEnv(envRaw),ci=collisionIndex(env);
-   this.network=n;this.roadTiles=n.tiles;this.terrain=d;this.environment=this.baseEnvironment=env;this.collisionTiles=this.baseCollisionTiles=ci;this.supplementEnabled=false;this.supplement=null;this.supplementError=null;this.illustrative=null;this.illustrativeEnabled=false;this.illustrativeError=null;this.legacySupplement1010=null;this.mabarCompatibility1010=false;this.mabarRestoreBlocked1010=false;
+   this.network=n;this.roadTiles=n.tiles;this.terrain=d;this.environment=this.baseEnvironment=env;this.collisionTiles=this.baseCollisionTiles=ci;this.supplementEnabled=false;this.supplement=null;this.supplementError=null;this.illustrative=null;this.illustrativeEnabled=false;this.illustrativeError=null;this.legacySupplement1010=null;this.mabarCompatibility1010=false;this.mabarRestoreBlocked1010=false;this.fullSupplementError1011=null;this.fullSupplementCount1011=0;
    if(supRaw){try{this.supplement=buildSupplement108(n,env,ci,supRaw,parseEnv);if(this.sourceEverywhere)this.setSupplementEnabled(true)}catch(e){this.supplementError=String(e)}}
    if(this.supplement){
     const all=this.supplement.all.filter(b=>LEGACY_IDS1010.has(b.id)),part=composeMass1010(env,ci,all,{mlBuildings:all.length});
     const rawIndex=new Map();for(const b of all)for(let i=Math.floor(b.b[0]/64);i<=Math.floor(b.b[2]/64);i++)for(let j=Math.floor(b.b[1]/64);j<=Math.floor(b.b[3]/64);j++){const k=key(i,j);if(!rawIndex.has(k))rawIndex.set(k,[]);rawIndex.get(k).push(b)}
     this.legacySupplement1010={...part,all,supIndex:rawIndex}
    }
-   if(typeof root.buildIllustrative1010==='function'&&Array.isArray(root.STREET_PROFILE109_DATA))try{
+   if(fullRaw&&this.supplement?.all.length===664)try{
+    this.supplement=mergeFullSupplement1011(env,ci,this.supplement,fullRaw,parseEnv,fullVerification);this.fullSupplementCount1011=51087;if(this.sourceEverywhere)this.setSupplementEnabled(true);
+   }catch(e){this.fullSupplementError1011=String(e)}
+   else if(fullRaw===null)this.fullSupplementError1011='Full-map source pack unavailable';
+   // The older approximate layer may overlap real new source polygons.
+   // Only keep it when full source data is unavailable (fallback, OFF).
+   if(!this.fullSupplementCount1011&&typeof root.buildIllustrative1010==='function'&&Array.isArray(root.STREET_PROFILE109_DATA))try{
     if(sourceVerification==='mismatch')throw Error('Illustrative layer disabled: source fingerprint changed');
     if(sourceVerification==='verified'){if(typeof root.loadVerifiedIllustrative1010!=='function'||this.supplement?.all.length!==664||env.stats.validBuildings!==63010)throw Error('Verified source parse counts changed');this.illustrative=root.loadVerifiedIllustrative1010({parseEnv,collisionIndex,pre:root.ILLUSTRATIVE1010_DATA,profiles:root.STREET_PROFILE109_DATA})}
     else this.illustrative=root.buildIllustrative1010({net:n,dem:d,base:env,baseIndex:ci,supplement:this.supplement,parseEnv,profiles:root.STREET_PROFILE109_DATA,helpers:{localRoads,project,polygonGap108,segmentGap108,contains,indexCandidates108,buildingRing108,sampleDSM,collisionIndex}})
@@ -317,9 +343,9 @@ function rebuildMass1010(f){
    this.loading=(async()=>{
     try{
      const expected={"data108/network.json.gz":"83a01e63c5533ed2f213741f3e0abe853f161e09ee9e56ef6aa381ed6daa4ed9","data108/terrain.json.gz":"de7b1010e973bd4d7e8b3d591ee726b61f8f2c40d1110c61e1f76fe620e7583a","data108/environment.json.gz":"babf08c8764d7b97abd685a3f227e4ecdeaa4ffa4eb646a5a1d293d8d39974f3","data108/supplement-ml.json.gz":"29edb227dd70331eba588493a0825029e6c02fccc7afe06b30f6d18f6b80ec9f"},fingerprints={};
-     const [n,d,e,s]=await Promise.all([...['data108/network.json.gz','data108/terrain.json.gz','data108/environment.json.gz'].map(p=>readGzip(p,fingerprints)),readGzip('data108/supplement-ml.json.gz',fingerprints).catch(()=>null)]);
+     const [n,d,e,s,full]=await Promise.all([...['data108/network.json.gz','data108/terrain.json.gz','data108/environment.json.gz'].map(p=>readGzip(p,fingerprints)),readGzip('data108/supplement-ml.json.gz',fingerprints).catch(()=>null),readGzip('data108/supplement-full1011.json.gz',fingerprints).catch(()=>null)]);
      const keys=Object.keys(expected),state=keys.some(p=>fingerprints[p]!==null&&fingerprints[p]!==expected[p])?'mismatch':keys.every(p=>fingerprints[p]===expected[p])?'verified':'unavailable';
-     return this.setSources(n,d,e,root.parseEnvironment108,s,state);
+     const fullState=state==='verified'&&fingerprints['data108/supplement-full1011.json.gz']==='1dcd8294466d4ff284f5db9b100e0be1e95e907796f701464db0f0e7b36d9720'?'verified':'mismatch';return this.setSources(n,d,e,root.parseEnvironment108,s,state,full,fullState);
     }catch(error){this.ready=false;this.enabled=false;this.error=error;throw error}finally{this.loading=null}
    })();return this.loading;
   }
@@ -331,7 +357,7 @@ function rebuildMass1010(f){
   if(a[0]===31&&a[1]===139){if(typeof DecompressionStream==='undefined')throw Error('Fusion108: dekompresi gzip tidak tersedia');b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
   return JSON.parse(new TextDecoder().decode(b));
  }
- const API={Fusion108,parseNetwork,localRoads,nearest,clip,project,routeGraph,collisionIndex,obstructed,lineBlocked,sampleDSM,insideCore,radiusHitsRoad,buildSupplement108,polygonGap108,segmentGap108};
+ const API={Fusion108,parseNetwork,localRoads,nearest,clip,project,routeGraph,collisionIndex,obstructed,lineBlocked,sampleDSM,insideCore,radiusHitsRoad,buildSupplement108,mergeFullSupplement1011,polygonGap108,segmentGap108};
  if(typeof module!=='undefined'&&module.exports)module.exports=API;
  root.Fusion108=Fusion108;
 })(typeof globalThis!=='undefined'?globalThis:this);
