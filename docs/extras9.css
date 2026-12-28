@@ -67,3 +67,9 @@ body.watch103>:not(#watch103,#view,#rain9){display:none!important}
 #watch103 #stopWatch103{background:#ffcf66;color:#13372d}
 #watch103[hidden],#watch103 button[hidden],#empty103[hidden]{display:none!important}
 @media(max-width:400px){#who103 button{padding:6px;gap:5px;font-size:13px}#who103 span{width:24px;height:24px;border-width:1px}#watch103 button{padding:0 7px}}
+
+#mapPane9 #teleport109{background:#116550;color:white;font-weight:750;min-height:42px}
+#mapPane9 #teleport109:disabled{background:#dde5df;color:#637068}
+#mapPane9 #pinCompare{align-self:center;border:0;background:transparent;color:#14614e;text-decoration:underline;min-height:28px;padding:0 8px;font-size:12px}
+#mapPane9 #teleport109[hidden],#mapPane9 #pinCompare[hidden]{display:none}
+@media(max-height:430px){#mapPane9 .row9{margin:3px 0}#mapPane9 header{padding:3px 0;margin:0}#mapPane9 .row9 button{min-height:35px}}

@@ -18,11 +18,36 @@ function setupChart9(){
  let x,z,k=3,drag=null,mapMessage='';
  const teleport=document.createElement('button');teleport.id='teleport109';teleport.type='button';teleport.textContent='Teleport ke pin';teleport.hidden=true;$('#favorite105').after(teleport);
  const extraBlocked=(X,Z,r)=>retainedNear108(X,Z,r)||fleet.some(v=>Math.hypot(v.x-X,v.z-Z)<r+(isBike9(v.type)?1.1:2.8));
- teleport.onclick=()=>{if(!wide1012()||!mark9||onHome||reborn1012&&inside1012(mark9.x,mark9.z))return;const q=MapRefine109.landing(Fusion108,mark9.x,mark9.z,extraBlocked);
+ const compare=document.createElement('button');
+ compare.type='button';compare.id='pinCompare';compare.textContent='Bandingkan';compare.hidden=true;
+ $('#reading9').after(compare);
+ let surveyPin=null;
+ compare.onclick=()=>{if(surveyPin?.pin===mark9)surveyMode9(surveyPin.index)};
+ function exactLanding(X,Z){
+  if(!Number.isFinite(X+Z)||!open81(X,Z,.35))return {ok:false,reason:'Pin di luar batas peta'};
+  const floor=floor81(X,Z),ground=level(Z,X);
+  if(!Number.isFinite(floor))return {ok:false,reason:'Permukaan belum siap. Coba lagi.'};
+  const elevated=floor-ground>1.5;
+  const blocked=!elevated&&(occupied(X,Z,.26)||hit9(X,Z,.26,floor)||
+   fleet.some(v=>Math.hypot(v.x-X,v.z-Z)<(isBike9(v.type)?1.15:2.7))||
+   outside1012(X,Z)&&MapRefine109.waterBlocked108(Fusion108.environment.raw,X,Z,.22));
+  const air=flying||blocked;
+  return {ok:true,x:X,z:Z,y:floor+(air?3:0),air,elevated}
+ }
+ teleport.onclick=()=>{
+  if(!mark9||onHome)return;
+  const geo=fusionActive108();
+  const q=geo?MapRefine109.landing(Fusion108,mark9.x,mark9.z,extraBlocked):exactLanding(mark9.x,mark9.z);
   if(!q.ok){mapMessage=q.reason;render();return}
-  if(vehicle)park(false);stop();resetSourceLife108();resetInput();setPin105(null);resetFeet81();selected=-1;orbit=false;flying=false;auto=false;speed=0;pilot=false;
-  Object.assign(pos,{x:q.x,z:q.z,yaw:q.yaw??pos.yaw,pitch:tps?-.17:0,deck:false});feet81=level(pos.z,pos.x);mapBase106=null;cached106=null;dirty=true;updateUI();
-  notice(q.distance>.05?'Teleport · digeser '+Math.round(q.distance)+' m ke '+q.name:q.road?'Teleport · '+q.name:'Teleport · tanah peta, akses belum terverifikasi');mapMessage='';
+  if(vehicle)park(false);
+  stop();resetSourceLife108();resetInput();setPin105(null);resetFeet81();
+  selected=-1;orbit=auto=paused=pilot=false;speed=armDistance=bob=stride=gait=impact9=air9=run9=0;
+  heading9=null;walking6=[0,0];flying=!!q.air;
+  Object.assign(pos,{x:q.x,z:q.z,yaw:q.yaw??pos.yaw,pitch:tps?-.17:0,deck:false});
+  feet81=q.y??level(q.z,q.x);mapBase106=null;cached106=null;lastMap=-100;dirty=true;updateUI();
+  notice(geo?(q.distance>.05?'Teleport · digeser '+Math.round(q.distance)+' m ke '+q.name:'Teleport ke pin'):
+   q.air?'Di atas pin · mode terbang':q.elevated?'Tiba di permukaan atas':'Tiba di pin');
+  mapMessage='';surveyPin=null
  };
  function render(){
   if(pane.hidden)return;
@@ -73,7 +98,11 @@ function setupChart9(){
   const length=k>3?20:k>.85?50:k>.2?100:k>.07?500:1000;
   g.strokeStyle='#244e40';g.lineWidth=2;g.strokeRect(13,h-13,k*length,2);
   g.fillText(length+' m',13,h-19);
-  teleport.hidden=!wide1012()||onHome||reborn1012&&(!mark9||inside1012(mark9.x,mark9.z));teleport.disabled=!mark9;$('#reading9').textContent=mapMessage|| (mark9?'Jarak lurus ke pin · '+Math.round(Math.hypot(mark9.x-pos.x,mark9.z-pos.z))+' m':(fusionActive108()?'OSM · radius 5 km. Ketuk untuk pin, lalu GPS atau Teleport.':'Titik hijau membuka perbandingan. Ketuk area lain untuk pin.'));
+  teleport.hidden=onHome;teleport.disabled=!mark9;
+  compare.hidden=!mark9||surveyPin?.pin!==mark9;
+  $('#reading9').textContent=mapMessage||(mark9?
+   Math.round(Math.hypot(mark9.x-pos.x,mark9.z-pos.z))+' m ke pin'+(vehicle?' · Kendaraan akan diparkir':''):
+   'Ketuk peta untuk pasang pin, lalu pilih Teleport ke pin.');
   $('#favorite105').disabled=$('#gps105').disabled=$('#clear9').disabled=!mark9;lastMap=-100;dirty=true
  }
  const center=()=>{mapMessage='';x=pos.x;z=pos.z;render()};
@@ -93,14 +122,18 @@ function setupChart9(){
  chart.onpointerup=e=>{
   if(drag?.[4]!==e.pointerId)return;
   if(Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6){
-   const [a,b]=local(e.offsetX-chart.clientWidth/2,e.offsetY-chart.clientHeight/2);
+   const rect=chart.getBoundingClientRect();x=drag[2];z=drag[3];
+   const [a,b]=local(e.clientX-rect.left-rect.width/2,e.clientY-rect.top-rect.height/2);
    let chosen=-1,best=10;
    if(!fusionActive108()&&(!reborn1012||k>.55))for(let i=0;i<61;i++){
     const c=observation9(i),d=k*Math.hypot(c.x-x-a,c.z-z-b);
     if(d<best){chosen=i;best=d}
    }
-   if(chosen>=0){drag=null;surveyMode9(chosen);return}
-   mapMessage='';if(open81(x+a,z+b,wide1012() ? .65 : 0))setPin105({x:x+a,z:z+b});else if(wide1012()){setPin105(null);mapMessage='Titik di luar radius 5 km'};
+   if(chosen>=0&&onHome){drag=null;surveyMode9(chosen);return}
+   mapMessage='';if(open81(x+a,z+b,.35)){
+    setPin105({x:x+a,z:z+b});
+    surveyPin=chosen>=0?{pin:mark9,index:chosen}:null
+   }else{setPin105(null);mapMessage=wide1012()?'Titik di luar radius 5 km':'Titik di luar peta'}
    render()
   }
   drag=null

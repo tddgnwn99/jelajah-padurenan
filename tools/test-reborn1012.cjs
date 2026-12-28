@@ -32,7 +32,7 @@ async function main(){
    }
    return route.fulfill({body,contentType:mime[path.extname(f)]})
   });
-  await page.goto(base+'?release=1013r1');
+  await page.goto(base+'?release=1013r2');
   await page.locator('#startGame').click();
   await page.waitForFunction(()=>!onHome&&loadedWorld);
   const check=await page.evaluate(()=>{
@@ -79,6 +79,14 @@ async function main(){
     result.outer.push({arrived,bike,tiles:outer.stats.activeTiles,roads:outer.stats.roadVertices,ground:outer.stats.terrainVertices,details:outer.stats.nearBuildings,cells:outer.stats.districtCells,trees:outer.stats.trees1013,pending:outer.stats.pendingDetails,tri:gpu.renderer.info.render.triangles,calls:gpu.renderer.info.render.calls});
     park(false)
    }
+   result.pinChecks=[];
+   const roof=Fusion108.parcels1013('12:6')[0];
+   for(const [x,z] of [[0,0],[63,0],[3211,1647],[roof.cx,roof.cz]]){
+    go(0);$('#mini').click();setPin105({x,z});$('#center9').click();
+    const btn=$('#teleport109');if(btn.hidden||btn.disabled)throw Error('Missing teleport');
+    btn.click();
+    result.pinChecks.push(pos.x===x&&pos.z===z&&here5()>=floor81(x,z)-.01&&!mark9&&$('#mapPane9').hidden)
+   }
    go(0);fly();move(0,-5);tickFeet81(.03);result.flight=flying&&Number.isFinite(here5());
    go(0);draw({...pos,y:here5()+1.72,zoom:1},false);result.returned=gpu.outer108.stats.activeTiles===0;
    return result
@@ -91,6 +99,7 @@ async function main(){
   assert(check.save==='jp1012-1'&&check.stylo===0&&check.travel>6);
   assert(check.edges===76590&&check.source===51104&&Math.abs(check.drop-5.86)<.15);
   assert(check.links.length===10&&check.links.every(a=>a.crossed&&a.back&&a.clear&&a.maxGrade<.12&&a.gap<.01));
+  assert(check.pinChecks.every(Boolean));
   assert(check.parcels===69744);
   assert(check.outer.every(a=>a.arrived&&a.bike&&a.tiles>0&&a.tiles<=9&&a.roads&&a.ground&&a.cells>0&&a.trees&&a.details&&a.pending===0));
   assert.deepEqual(errors,[])
