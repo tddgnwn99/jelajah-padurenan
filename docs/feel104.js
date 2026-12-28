@@ -51,7 +51,7 @@ function groundType104(x,z){
  return abs(x)<4&&z<110||abs(x-139)<8||abs(x-83)<6?2:0
 }
 function contactHeight104(x,z,deck){
- if(typeof Handling109!=='undefined'&&fusionActive108())return Handling109.visualGround(Fusion108.network,x,z,(a,b)=>surface5(a,b,deck));
+ if(typeof Handling109!=='undefined'&&(fusionActive108()||outside1012(x,z)))return Handling109.visualGround(Fusion108.network,x,z,(a,b)=>surface5(a,b,deck));
  return surface5(x,z,deck)+height102(x,z)+dip104(x,z)
 }
 // Vertical residual at each wheel relative to the rigid plane through the axles.

@@ -43,7 +43,9 @@ function enterGame(action){
    if(!loadedWorld){
     loadActor9();
     if(fusionSelected108){Fusion108.enabled=true;Fusion108.sourceEverywhere=true;Fusion108.legacyLevel=legacyLevel108;Fusion108.inferred=true;prepareSupplement108()}
+    if(reborn1012)prepare1012();
     const stages=fusionActive108()?fusionStages108():stages102(),label=$('#loading b');
+    if(reborn1012)stages.splice(stages.indexOf(indexLots10),0,connect1012,streets1012);
     let next=performance.now()+33;
     for(const [i,stage] of stages.entries()){
      stage();
@@ -54,7 +56,7 @@ function enterGame(action){
      }
     }
     setup();
-    if(fusionSelected108&&!gl){Fusion108.enabled=false;throw Error('Mode sumber 5 km memerlukan WebGL')}
+    if((reborn1012||fusionSelected108)&&!gl){Fusion108.enabled=false;throw Error('Mode sumber 5 km memerlukan WebGL')}
     controls();if(fusionActive108())initializeFleet108();go(0)
    }
    onHome=false;$('#home').hidden=true;
@@ -72,15 +74,15 @@ function enterGame(action){
    document.activeElement?.blur();
    frame(performance.now());
   }catch(error){
-   if(fusionSelected108){Fusion108.enabled=false;ready105=false;document.querySelector('#loading b').textContent='Mode 5 km gagal memuat. Ketuk untuk kembali ke V10.7.';$('#loading').onclick=()=>location.assign('index.html')}else{document.querySelector('#loading b').textContent='Gagal memuat. Ketuk untuk mencoba lagi.';$('#loading').onclick=()=>location.reload()}
+   if(reborn1012||fusionSelected108){Fusion108.enabled=false;ready105=false;document.querySelector('#loading b').textContent='Mode 5 km gagal memuat. Ketuk untuk kembali ke V10.7.';$('#loading').onclick=()=>location.assign('index.html?classic=1')}else{document.querySelector('#loading b').textContent='Gagal memuat. Ketuk untuk mencoba lagi.';$('#loading').onclick=()=>location.reload()}
    $('#loading').hidden=false;console.error(error)
   }finally{preparing=false}
  }
  if(loadedWorld)run();else {
-  if(fusionSelected108)$('#loading b').textContent='Memuat jaringan jalan OSM, medan DSM & lingkungan 5 km…';
-  Promise.all([loadArt7(),loadBike8(),fusionSelected108?Fusion108.load():Promise.resolve(null)]).then(([images])=>{
+  if(reborn1012||fusionSelected108)$('#loading b').textContent='Memuat jaringan jalan OSM, medan DSM & lingkungan 5 km…';
+  Promise.all([loadArt7(),loadBike8(),reborn1012||fusionSelected108?Fusion108.load():Promise.resolve(null)]).then(([images])=>{
    art7=images;requestAnimationFrame(()=>requestAnimationFrame(run))
-  }).catch(error=>{preparing=false;Fusion108.enabled=false;$('#loading b').textContent='Data 5 km gagal dimuat. Ketuk untuk kembali ke V10.7.';$('#loading').onclick=()=>location.assign('index.html');console.error(error)})
+  }).catch(error=>{preparing=false;Fusion108.enabled=false;$('#loading b').textContent='Data 5 km gagal dimuat. Ketuk untuk kembali ke V10.7.';$('#loading').onclick=()=>location.assign('index.html?classic=1');console.error(error)})
  }
 }
 function syncHome(){

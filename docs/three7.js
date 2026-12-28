@@ -136,9 +136,13 @@ void main(){
  float shade=0.;
  if(min(uv.x,uv.y)>0.&&max(uv.x,uv.y)<1.){
   uv.y=(uv.y+(west?1.:0.))*.5;
+  #ifdef RB_LIGHT
+  shade=step(world.y*7.5+96.+eps*.625,texture2D(sh,uv).r*255.);
+  #else
   for(int i=0;i<2;i++)for(int j=0;j<2;j++){
-   shade+=.25*step(world.y*12.+eps,texture2D(sh,uv+vec2(float(i)-.5,(float(j)-.5)*.5)/2048.).r*255.);
+   shade+=.25*step(${reborn1012?"world.y*7.5+96.+eps*.625":"world.y*12.+eps"},texture2D(sh,uv+vec2(float(i)-.5,(float(j)-.5)*.5)/2048.).r*255.);
   }
+  #endif
  }
  vec2 p=world.xz+vec2(.63,.41)*world.y;
  float grit=rng(p*.187),wash=rng(p*.009);
@@ -150,9 +154,33 @@ void main(){
  }
  vec3 paint=col;
  float l=1.+(.073*grit+.093*wash)*detailFactor;
+ #ifndef RB_LIGHT
  float passingShade=rng(world.xz*.00165+vec2(clock*.0006,clock*.00028));
  l*=1.-.17*smoothstep(.025,.39,passingShade)*(.46+cloud9)*(1.-night);
+ #endif
  bool leaf=abs(kind-6.)<.2, roof=abs(kind-7.)<.2||abs(kind-10.)<.2;
+ #ifdef RB_LIGHT
+ if(leaf){
+  if(d<clipLeaves9)discard;
+  vec2 q=vec2(world.x*.29+world.z*.17,-world.y*.32+world.z*.19-world.x*.08);
+  paint=mix(col,art(q,vec2(0.))*(.29+col.g*1.17),.45+.42*detailFactor);
+  shade*=.65;
+ }else if(roof){
+  vec2 q=vec2(kind<8.?world.x:world.z,-world.y*1.5)*.33;
+  paint=mix(col,art(q,vec2(1.,0.))*(.26+col.r*.82),.88*detailFactor);
+  l+=detailFactor*(.11*sin(q.x*89.6)-.2*smoothstep(.78,.98,fract(q.y*10.91)));
+ }else if(abs(kind-4.)<.2){
+  paint=mix(col,art(world.xz*.185,vec2(0.,1.))*.91,.36*detailFactor);
+  l+=detailFactor*(.13*wash-.08);
+ }else if(abs(kind-1.)<.2){
+  l+=detailFactor*(.27*grit+.14*wash-.14*step(.993,fract(world.z/3.9))*step(.55,col.r));
+ }else if(abs(kind-8.)<.2){
+  paint=mix(col,art(vec2((world.x+world.z)*.55,-world.y*.5),vec2(1.))*.87,.55*detailFactor);
+ }else if(abs(kind-9.)<.2||abs(kind-2.)<.2){
+  paint=mix(col,texture2D(cloudArt,vec2(.46+ray.x*.39,clamp(.85+ray.y*1.5,0.,1.))).rgb,.24);
+ }
+ if(wetness9>.01&&(abs(kind-1.)<.2||abs(kind-4.)<.2))paint*=1.-.19*wetness9;
+ #else
  if(abs(kind-11.)<.2){
   vec2 wall=vec2(world.x+world.z,world.y);
   float patina=rng(wall*vec2(.058,.009));
@@ -222,6 +250,7 @@ void main(){
    paint=mix(paint,water,.59*pool*detailFactor*(1.-abs(ray.y)));
   }
  }
+ #endif
  float dazzle=max(0.,dot(ray,normalize(sun104)));
  vec3 sun=vec3(1.15,1.10,1.02)+vec3(.13,.046,-.039)*sunset;
  vec3 cool=vec3(.64,.75,.82);
@@ -287,7 +316,10 @@ function buildTiles7(material,source=cells){
  const group=new THREE.Group(),bins=new Map();
  group.name='Padurenan';
  for(const g of source.values()){
-  const x=Math.floor(g.x/24)*24+12,z=Math.floor(g.z/24)*24+12,id=x+z*4096+g.d*1e8;
+  // Keep dense small objects in their native 10 m cells. A 24 m
+  // tile can cover several blocks of porches behind the camera.
+  const step=reborn1012&&g.d>0&&Math.abs(g.x)<40&&Math.abs(g.z)<60?10:24;
+  const x=Math.floor(g.x/step)*step+step/2,z=Math.floor(g.z/step)*step+step/2,id=x+z*4096+g.d*1e8;
   if(!bins.has(id))bins.set(id,{x,z,d:g.d,parts:[],count:0,r:0});
   const t=bins.get(id);t.parts.push(g);t.count+=g.used*3;t.r=Math.max(t.r,Math.hypot(x-g.x,z-g.z)+g.r)
  }
@@ -332,17 +364,27 @@ function cluster10(tiles){
  }
  for(const b of bins.values())cache.push(b);
  return (c,low,range,tier=low?0:1)=>{
-  const near=rearPass101?7:saving107()?9:close106[tier];active106=0;
+  const near=rearPass101?7:saving107()?(reborn1012?7:9):close106[tier];active106=0;
+  const eyeY=reborn1012?c.y-level(c.z,c.x)+2:c.y;
   for(const b of cache){
-   const reach=b.tier===2?near:b.tier===1?near*2.1:range+c.y*.64;
-   const active=(b.tier!==2||c.y<35)&&(c.x-b.x)**2+(c.z-b.z)**2<(reach+b.r)**2;
+   const reach=b.tier===2?near:b.tier===1?near*2.1:range+eyeY*.64;
+   const active=(b.tier!==2||eyeY<35)&&(c.x-b.x)**2+(c.z-b.z)**2<(reach+b.r)**2;
    if(!active){if(b.group.parent)tiles.remove(b.group);continue}
    if(!b.group.parent)tiles.add(b.group);
    for(const t of b.group.children){
     const dx=c.x-t.position.x,dz=c.z-t.position.z;
     const sq=dx*dx+dz*dz;
-    t.visible=sq<(reach+t.userData.r)**2&&!behind107(c,t);
-    if(t.visible){active106++;lod106(t,Math.max(0,Math.sqrt(sq)-8),near)}
+    const r=t.userData.r;
+    t.visible=sq<(reach+r)**2&&!behind107(c,t);
+    if(reborn1012&&t.visible&&t.userData.tier>0&&Math.abs(c.pitch)<.48){
+     // Reject only fully rearward cells, independent of screen aspect.
+     if(dx*sx-dz*cz>r+6)t.visible=false
+    }
+    if(t.visible){
+     active106++;
+     const tight=reborn1012&&t.userData.tier>0&&tier===0;
+     lod106(t,Math.max(0,Math.sqrt(sq)-(tight?3:8)),near)
+    }
    }
   }
  }
@@ -366,6 +408,8 @@ function initThree7(gl){
   flash107:0,house107:0,wind105:1,depth104:0,sun104:new T.Vector3(),clipLeaves9:0,cloud9:0,rain9:0,wetness9:0,clock:0,sunset:0,night:0,mist:new T.Vector3(),tint:new T.Vector3(),reach:112,lamps:points,beam:new T.Vector3(),beamGrade:new T.Vector3()
  }))uniforms[key]={value};
  const material=new T.ShaderMaterial({uniforms,vertexShader:vertex7,fragmentShader:fragment7,side:T.DoubleSide});
+ const lightMode=()=>reborn1012&&(quality6==='eco'||quality6==='auto'&&matchMedia('(pointer: coarse)').matches);
+ if(lightMode())material.defines.RB_LIGHT=1;
  const skybox=new T.Mesh(new T.BoxGeometry(2,2,2),new T.ShaderMaterial({
   uniforms,vertexShader:skyVertex7,fragmentShader:skyFragment7,side:T.BackSide,depthWrite:false
  }));
@@ -375,7 +419,7 @@ function initThree7(gl){
  const trafficMesh=new T.Mesh(new T.BufferGeometry(),material);
  trafficMesh.frustumCulled=false;trafficMesh.name='Aktivitas';scene.add(trafficMesh);
  const tiles=buildTiles7(material);prep106(tiles);const select10=cluster10(tiles);scene.add(tiles);
- const outer108=fusionActive108()?(Fusion108.legacyMaterial=material,createFusionRenderer108(T,scene,Fusion108)):null;
+ const outer108=wide1012()?(Fusion108.legacyMaterial=material,createFusionRenderer108(T,scene,Fusion108)):null;
  let max=0,xyz,color;
  function fill(a){
   const count=a.length/10*3;trafficMesh.visible=count>0;if(!count)return;
@@ -414,6 +458,10 @@ function initThree7(gl){
   return (x,y)=>buffer[4*((h-1-Math.floor(y*h/H))*w+Math.floor(x*w/W))]/255
  },
  render(c,a){
+  if(reborn1012&&!!material.defines.RB_LIGHT!==lightMode()){
+   if(lightMode())material.defines.RB_LIGHT=1;else delete material.defines.RB_LIGHT;
+   material.needsUpdate=true
+  }
   const m=light6(),tier=rearPass101?0:tier103(),range=rearPass101?41:saving107()?50:ranges106[tier];
   camera.position.set(c.x,c.y,c.z);camera.rotation.set(c.pitch,-c.yaw,0,'YXZ');
   camera.aspect=W/H;camera.fov=Math.atan(CY/fx)*360/PI;
@@ -442,6 +490,6 @@ function initThree7(gl){
    uniforms.beam.value.set(beam?.x??0,beam?.z??0,beam?.yaw??0);
    uniforms.beamGrade.value.set(beam?.y??0,beam?.slope??0,beam?.reach??0)
   }
-  if(outer108&&fusionActive108())outer108.update(c,tier,{range,fog:m.fog,night:m.night,tint:m.rgb,sun:m.sun,sunDirection:solar104(),rearPass:rearPass101,player:{x:pos.x,z:pos.z}});else stream102(c,scene,material);sync8();syncContact();fill(a);renderer.render(scene,camera)
+  if(outer108)outer108.update(c,tier,{range,fog:m.fog,night:m.night,tint:m.rgb,sun:m.sun,sunDirection:solar104(),rearPass:rearPass101,player:{x:pos.x,z:pos.z}});if(!fusionActive108())stream102(c,scene,material);sync8();syncContact();fill(a);renderer.render(scene,camera)
  }}
 }

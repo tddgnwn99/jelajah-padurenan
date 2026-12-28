@@ -36,7 +36,7 @@ function indexFloors81(){
 }
 function floor81(x,z,ceiling=Infinity){
  const a=faces81,bin=surfaces81.get(Math.floor(x/4)+4096*Math.floor(z/4));
- let y=Math.max(level(z,x),fusionActive108()?roofSource108(x,z,ceiling):-Infinity);
+ let y=Math.max(level(z,x),wide1012()?roofSource108(x,z,ceiling):-Infinity);
  if(!bin)return y;
  for(let j of bin){
   let X=x-a[j],Z=z-a[j+2],s=X*a[j+3]+Z*a[j+4],t=X*a[j+6]+Z*a[j+7];
@@ -51,11 +51,11 @@ function resetFeet81(){
  feet81=null;fall81=climb81=lift=0;lastJump81=-Infinity
 }
 function open81(x,z,r){
- return fusionActive108()?Math.hypot(x,z)+Math.max(0,r)<=5000:x>=-960+r&&x<=640-r&&z>=-640+r&&z<=760-r
+ return wide1012()?Math.hypot(x,z)+Math.max(0,r)<=5000:x>=-960+r&&x<=640-r&&z>=-640+r&&z<=760-r
 }
 function free81(x,z,r){
  if(!open81(x,z,r)||occupied(x,z,r)||(!fusionActive108()||(retainedNear108(x,z,r)||Math.hypot(x,z)<40))&&hit9(x,z,r,vehicle?surface5(x,z,pos.deck):here5()))return false;
- if(fusionActive108())return !fusionLayerBlocked108(x,z,r)&&!sourceLifeHit108(x,z,r);
+ if(fusionActive108()||outside1012(x,z))return !fusionLayerBlocked108(x,z,r)&&!sourceLifeHit108(x,z,r);
  if(!pos.deck&&x> -30-r&&x< -18+r&&abs(z+239.35)<.48+r)return false;
  return true
 }

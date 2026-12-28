@@ -70,7 +70,7 @@ function traffic(c){
  let active=vehicle===v,dx=v.x-c.x,dz=v.z-c.z,d=Math.hypot(dx,dz),front=dx*sx-dz*cz;
  if(d>(fast105?28:85)||front< -c.y-1||abs(dx*cz+dz*sx)>Math.max(front,0)*CX/fx+c.y+4)continue;
  seed=295+i;let two=isBike9(v.type),col=models[v.type][2];
- at(v.x,v.z,-v.yaw);platform=fusionActive108()?contactHeight104(v.x,v.z,v.deck):surface5(v.x,v.z,v.deck);
+ at(v.x,v.z,-v.yaw);platform=fusionActive108()||outside1012(v.x,v.z)?contactHeight104(v.x,v.z,v.deck):surface5(v.x,v.z,v.deck);
  contact101(v,d);
  if(active||d<32)fetch101(v.type);
  if(library101[v.type][0]&&typeof THREE!=='undefined'){

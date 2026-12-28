@@ -108,7 +108,7 @@ function toggleTour(){if(fusionActive108()){notice('Tur lokal V10.7 masih di mod
 $('#tour').onclick=toggleTour;
 const map=$('#map').getContext('2d');
 function minimap(){
- let g=map;g.setTransform(1,0,0,1,0,0);g.fillStyle='#a2c4aa';g.fillRect(0,0,320,320);g.translate(160,160);g.rotate(.262);let sc=orbit||flying?1.45:vehicle?1.93:3.4;g.scale(sc,sc);g.translate(-pos.x,-pos.z);map106(g,sc,g=>{if(fusionActive108()){drawFusionMap108(g,pos.x,pos.z,304/sc+36,sc);return}g.fillStyle='#9cbd83';g.fillRect(42,-61,42,64);
+ let g=map;g.setTransform(1,0,0,1,0,0);g.fillStyle='#a2c4aa';g.fillRect(0,0,320,320);g.translate(160,160);g.rotate(.262);let sc=orbit||flying?1.45:vehicle?1.93:3.4;g.scale(sc,sc);g.translate(-pos.x,-pos.z);map106(g,sc,g=>{outerMap1012(g,pos.x,pos.z,304/sc+36,sc);if(fusionActive108()){drawFusionMap108(g,pos.x,pos.z,304/sc+36,sc);return}g.fillStyle='#9cbd83';g.fillRect(42,-61,42,64);
  g.fillStyle='#559ea2';g.beginPath();for(let [x,z] of water5)g.lineTo(x,z);g.closePath();g.fill();
  g.beginPath();for(let p of pond10)g.lineTo(...p);g.closePath();g.fill();
  g.fillStyle='#d8cfaf';for(const [x,z,w,d,r] of lots){if(abs(x-pos.x)>185||abs(z-pos.z)>185)continue;g.save();g.translate(x,z);g.rotate(-r);g.fillRect(-w/2,-d/2,w,d);g.restore()}
@@ -173,7 +173,8 @@ function frame(now){
  {
   townTime+=dt;advance10(dt);climate104(dt);tickLocal104(dt);tick105(dt);
   if(focus103?.target&&!active103(focus103.target))endWatch103();
-  if(!fusionActive108()){tickTraffic7(dt);environmentAudio7()}else tickSourceLife108(dt);
+  if(!fusionActive108()){tickTraffic7(dt);environmentAudio7()}
+  if(fusionActive108()||reborn1012&&!inside1012(pos.x,pos.z,65))tickSourceLife108(dt);else if(sourceLife108?.actors.length)resetSourceLife108();
  }
 
  if(auto&&!document.hidden){seconds+=dt;follow()}
@@ -198,7 +199,7 @@ function frame(now){
  }
  animate9(dt,s,f);
  let moving=!!fall81||!!climb81||pilot||abs(speed)>.02||auto||!!drag||!!s||!!f||!!turn||!!joystick||!!lift||!!held.KeyE||!!held.KeyQ;
- if(!document.hidden&&gl&&(now-lastFrame>85||fusionActive108()&&gpu?.outer108&&(gpu.outer108.stats.pendingTiles||gpu.outer108.stats.pendingDetails)))dirty=true;
+ if(!document.hidden&&gl&&(now-lastFrame>85||wide1012()&&gpu?.outer108&&(gpu.outer108.stats.pendingTiles||gpu.outer108.stats.pendingDetails)))dirty=true;
  // Cap low-tier drawing only. Physics and input still run every animation tick.
  idle106=moving||focus103||gait>.01||survey9!==null?0:idle106+dt;
  if(skip105(now)){

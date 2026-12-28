@@ -9,7 +9,7 @@ function lateral(x){
  let [a,u]=relief[i-1],[b,v]=relief[i];return mix(u,v,clamp((x-a)/(b-a),0,1))}
  return .18
 }
-function level(z,x=0){return fusionActive108()?Fusion108.height(x,z,legacyLevel108):legacyLevel108(z,x)}
+function level(z,x=0){return reborn1012?height1012(x,z):fusionActive108()?Fusion108.height(x,z,legacyLevel108):legacyLevel108(z,x)}
 function legacyLevel108(z,x=0){
  let h=elevation(z);
  // Low banks around Tirta Utama, higher ground on the Padurenan side.
@@ -28,6 +28,7 @@ function elevation(z){
 }
 let groundPass=false,platform=null;
 function liftTriangle(a,b,c,color,f){
+ if(reborn1012)return conform1012(a,b,c,color,f);
  let leftX=Math.min(a[0],b[0],c[0]),rightX=Math.max(a[0],b[0],c[0]);
  for(let i=1;i<relief.length-1;i++){
  let x=relief[i][0];if(x<=leftX+.00001||x>=rightX-.00001)continue;
@@ -96,6 +97,6 @@ function indexLots10(){
  }
 }
 function occupied(x,z,e=0){
- if(fusionActive108()&&Fusion108.occupied(x,z,e))return true;
+ if(wide1012()&&Fusion108.occupied(x,z,e))return true;
  const list=lotIndex10&&e<=2?lotIndex10.get(Math.floor(x/16)*4096+Math.floor(z/16)):lots;
  return !!list&&list.some(([a,b,w,d,r])=>abs((x-a)*cos(r)-(z-b)*sin(r))<w/2+e&&abs((x-a)*sin(r)+(z-b)*cos(r))<d/2+e)}

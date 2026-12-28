@@ -5,7 +5,7 @@
  * Optional legacy pigment shader preserves the core atlas/weather/lighting.
  */
 (function(root){
-const SIZE=256,RADIUS=5000,CORE={x0:-960,x1:640,z0:-640,z1:760},EPS=1e-7;
+const SIZE=256,RADIUS=5000,CORE=typeof reborn1012!=='undefined'&&reborn1012?core1012:{x0:-960,x1:640,z0:-640,z1:760},EPS=1e-7;
 const key=(x,z)=>x+':'+z,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const inCore=(x,z)=>x>CORE.x0&&x<CORE.x1&&z>CORE.z0&&z<CORE.z1;
 const coreDistance=(x,z)=>Math.hypot(clamp(x,CORE.x0,CORE.x1)-x,clamp(z,CORE.z0,CORE.z1)-z);
@@ -386,7 +386,7 @@ function createFusionRenderer108(T,scene,fusion){
   stats.withheldCoreBuildings=mask?filtered.withheld.buildings:0;stats.withheldCoreTrees=mask?filtered.withheld.trees:0;stats.withheldLandmarkBuildings=everywhere?filtered.withheld.buildings:0;stats.withheldLandmarkTrees=everywhere?filtered.withheld.trees:0;
   env=root.createEnvironment108(T,ready?ready.parsed:filtered.raw,H);
   if(originalSurfaceShader){env.fusionContactWide=[];for(const q of env.tiles.values())for(const b of q.buildings||[])if(b.b&&(b.b[2]-b.b[0]>SIZE||b.b[3]-b.b[1]>SIZE))env.fusionContactWide.push(b)}
-  if(typeof root.createInfill108==='function'&&typeof fusion.roadClear==='function'&&typeof fusion.nearestRoad==='function')infill=root.createInfill108(T,env,H,sceneryClear1011,nearestRoad,everywhere,everywhere?fusion.network:null);
+  if(typeof root.createInfill108==='function'&&typeof fusion.roadClear==='function'&&typeof fusion.nearestRoad==='function')infill=root.createInfill108(T,env,H,sceneryClear1011,nearestRoad,true,fusion.network);
  }
  function disposeGroup(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.userData?.sourceSignMaterial111&&o.material){o.material.map?.dispose();o.material.dispose();o.userData.sourceSignMaterial111=false}if(o.userData?.ktTemporaryMaterial1010){o.userData.ktTemporaryMaterial1010.dispose();o.userData.ktTemporaryMaterial1010=null}});if(g.userData?.fusionSurface){g.userData.fusionSurface.material.dispose();g.userData.fusionSurface.texture.dispose();g.userData.fusionSurface=null}outer.remove(g)}
  function restoreInferredContacts(){for(const o of installed.values()){const a=o.group.userData?.fusionSurface;if(a?.sourcePixels){a.texture.image.data.set(a.sourcePixels);a.texture.needsUpdate=true;a.sourcePixels=null}}stats.inferredContactTrees=0}
@@ -422,7 +422,7 @@ function createFusionRenderer108(T,scene,fusion){
   }};
  }
  function terrain(group,rects,low){
-  const v=batch(),step=low?16:8,points=new Map(),pt=(x,z)=>{const k=x+':'+z;if(!points.has(k))points.set(k,[x,H(x,z)-.035,z]);return points.get(k)};
+  const v=batch(),step=low?16:8,points=new Map(),pt=(x,z)=>{const k=x+':'+z;if(!points.has(k))points.set(k,[x,H(x,z)-(mask?.03:.035),z]);return points.get(k)};
   for(const r of rects)for(let x=r.x0;x<r.x1-EPS;x+=step)for(let z=r.z0;z<r.z1-EPS;z+=step){
    const X=Math.min(r.x1,x+step),Z=Math.min(r.z1,z+step),cx=(x+X)*.5,cz=(z+Z)*.5;
    if(Math.hypot(clamp(0,x,X),clamp(0,z,Z))>RADIUS)continue;
@@ -494,7 +494,7 @@ function createFusionRenderer108(T,scene,fusion){
     out.setAttribute('pigment',new T.Uint8BufferAttribute(bytes,4,true));child.material=legacy;
     // Pigment is the complete render input after conversion. Normals and
     // linear light colors were only needed by the conversion pass.
-    if(everywhere&&!nearStyle&&typeof out.deleteAttribute==='function'){
+    if(!nearStyle&&typeof out.deleteAttribute==='function'){
      out.deleteAttribute('color');out.deleteAttribute('normal');out.deleteAttribute('surfaceKind1010')
     }
    }
@@ -573,7 +573,7 @@ function createFusionRenderer108(T,scene,fusion){
  }
  let infraSource1011=null,infraMaterial1011=null;
  function appendInfraTile1011(g,tx,tz){
-  if(!everywhere||typeof root.createInfra1011!=='function')return {count:0,vertices:0};
+  if(typeof root.createInfra1011!=='function')return {count:0,vertices:0};
   const infra=infraSource1011||(infraSource1011=root.createInfra1011());if(!infra)return {count:0,vertices:0};
   const positions=[],colors=[],kinds=[];let count=0;
   const tri=(a,b,c,col,kind=0)=>{positions.push(...a,...b,...c);for(let i=0;i<3;i++){colors.push(col.r,col.g,col.b);kinds.push(kind)}};
@@ -591,7 +591,11 @@ function createFusionRenderer108(T,scene,fusion){
  function installEnv(tx,tz){
   const o=installed.get(key(tx,tz));if(!o||o.objectsReady)return;
   const objects=new T.Group(),result=env?env.addTile(objects,tx,tz):null;o.mlObjects=Number(result?.mlBuildings)||0;o.illustrativeObjects=Number(result?.illustrativeBuildings)||0;o.patternedRoofs=Number(result?.patternedRoofs)||0;o.sourceTaggedRoofs=Number(result?.sourceTaggedRoofs)||0;o.sourceTaggedWalls=Number(result?.sourceTaggedWalls)||0;o.sourceTaggedUses=Number(result?.sourceTaggedUses)||0;o.sourceNamedBuildings=Number(result?.sourceNamedBuildings)||0;o.sourceTaggedAmenities=Number(result?.sourceTaggedAmenities)||0;o.sourceObjects=Math.max(0,(Number(result?.buildings)||0)-o.mlObjects-o.illustrativeObjects);
-  const infra=appendInfraTile1011(objects,tx,tz);o.infraCount1011=infra.count;o.infraVertices1011=infra.vertices;o.objectsN=adaptGroup(objects);if(objects.children.length)o.group.add(objects);o.objectsReady=true;
+  const infra=appendInfraTile1011(objects,tx,tz);o.infraCount1011=infra.count;o.infraVertices1011=infra.vertices;o.objectsN=adaptGroup(objects);
+  if(mask&&typeof verges1012==='function'&&reborn1012){
+   o.objectsN+=verges1012(T,objects,legacy,tx,tz,env);o.verges=objects.userData.verges1012
+  }
+  if(objects.children.length)o.group.add(objects);o.objectsReady=true;
  }
  function updateNear(x,z,low,signMax=1){
   const inferred=fusion.inferred!==false,parkedRevision=fusion.cosmeticRevision1011?.(x,z)||'',unchanged=lastNear&&lastNear.parkedRevision===parkedRevision&&Math.hypot(x-lastNear.x,z-lastNear.z)<(low?16:12)&&inferred===lastNear.inferred&&low===lastNear.low&&signMax===lastNear.signMax;
@@ -606,7 +610,7 @@ function createFusionRenderer108(T,scene,fusion){
   }
   // Build at most one near batch per frame; inferred/door styling is optional.
   if(nearPending.length){const task=nearPending.shift(),g=new T.Group();
-   if(task.tile){const o=task.tile,d=env.addNearDetail(g,o.tx,o.tz,lastNear.x,lastNear.z,roadClear,everywhere&&lastNear.inferred?nearestRoad:null,everywhere?Math.max(0,lastNear.signMax-(stats.sourceSigns111||0)):0,task.budget);stats.sourceSigns111+=(d.sourceSigns111||0);stats.nearBuildings+=d.buildings||0;stats.facadeDoors110+=(d.doors||0);stats.facadeShutters110+=(d.shutters||0);stats.facadeBands110+=(d.facadeBands||0);stats.facadeProjections112=(stats.facadeProjections112||0)+(d.facadeProjections112||0);stats.roadFacing112=(stats.roadFacing112||0)+(d.roadFacing112||0)}
+   if(task.tile){const o=task.tile,d=env.addNearDetail(g,o.tx,o.tz,lastNear.x,lastNear.z,roadClear,lastNear.inferred?nearestRoad:null,Math.max(0,lastNear.signMax-(stats.sourceSigns111||0)),task.budget);stats.sourceSigns111+=(d.sourceSigns111||0);stats.nearBuildings+=d.buildings||0;stats.facadeDoors110+=(d.doors||0);stats.facadeShutters110+=(d.shutters||0);stats.facadeBands110+=(d.facadeBands||0);stats.facadeProjections112=(stats.facadeProjections112||0)+(d.facadeProjections112||0);stats.roadFacing112=(stats.roadFacing112||0)+(d.roadFacing112||0)}
    else{const q=infill.add(g,lastNear.x,lastNear.z);stats.shoulders1011=q.shoulders1011||0;stats.drainage1011=q.drainage1011||0;stats.inferredHouses=q.houses||0;stats.kteknikTrees109=q.kteknikTrees109||0;stats.streetProfileTrees109=q.streetProfileTrees109||0;stats.streetProfileVerges109=q.streetProfileVerges109||0;for(const k of ['auditClusters110','auditShrubs110','auditLeafPatches110','auditLowProps110','auditVertices110','understory110','vergeBands110','utilityPairs110','stallAccents110','ambienceVertices110','streetGardenPockets111','frontageAprons111','streetLifeVertices111','vidaWalkPanels112','vidaHedges112','vidaPalms112','vidaVertices112'])stats[k]=q[k]||0;if(everywhere&&typeof root.kteknikDetail1010==='function'&&typeof fusion.sourceBuildingCollision==='function'){const kt=root.kteknikDetail1010(T,g,env,H,sceneryClear1011,nearestRoad,(X,Z,r)=>fusion.sourceBuildingCollision(X,Z,r),lastNear.x,lastNear.z,low);stats.kt1010Plants=kt.plants;stats.kt1010Leaves=kt.leaves;stats.kt1010SoilPatches=kt.soilPatches;stats.kt1010Vertices=kt.vertices;stats.kt1010Cap=kt.cap;stats.kt1010BroadLeafClumps=kt.broadLeafClumps||0;stats.kt1010Hedges=kt.hedges||0}}
    stats.nearVertices+=adaptGroup(g,true);if(task.infill)addInferredContacts(g);if(g.children.length)near.add(g);
   }
@@ -630,7 +634,7 @@ function createFusionRenderer108(T,scene,fusion){
   {
    // Distance to nearest core boundary while camera is inside.
    const deep=inCore(x,z)?Math.min(x-CORE.x0,CORE.x1-x,z-CORE.z0,CORE.z1-z):0,range=clamp(Number(L.range)||180,50,420);
-   if(mask&&deep>range+70){outer.visible=false;if(installed.size)clearTiles();if(!legacy)scene.fog=oldFog;return stats}
+   if(mask&&deep>range+70){outer.visible=false;stats.activeTiles=stats.pendingDetails=stats.pendingTiles=0;if(installed.size)clearTiles();if(!legacy)scene.fog=oldFog;return stats}
   }
   outer.visible=true;lighting(L,x,z);setupEnv();
   const tx=Math.floor(x/SIZE),tz=Math.floor(z/SIZE),low=qualityTier<=1,cap=low?9:16,range=clamp(Number(L.range)||180,50,420),enhanced=useEnhancedSurface(low),style=enhanced?'contact':'legacy',sig=tx+':'+tz+':'+low+':'+Math.ceil(range/64)+':'+style+':'+Math.floor(x/64)+':'+Math.floor(z/64);
@@ -665,9 +669,13 @@ function createFusionRenderer108(T,scene,fusion){
   // Keep data and collision resident, including the rear camera.
   for(const o of installed.values()){
    const d=Math.hypot(clamp(x,o.tx*SIZE,(o.tx+1)*SIZE)-x,clamp(z,o.tz*SIZE,(o.tz+1)*SIZE)-z);
-   o.group.visible=!everywhere||d<=Math.max(range,Math.min(225,range*1.75))+50
+   o.group.visible=d<=Math.max(range,Math.min(225,range*1.75))+50;
+   if(o.group.visible&&o.verges)for(const mesh of o.verges){
+    const b=mesh.geometry.boundingSphere;
+    mesh.visible=(x-b.center.x)**2+(z-b.center.z)**2<=(range+Math.max(0,c.y||0)*.64+b.radius+6)**2
+   }
   }
-  if(pending.length&&(!everywhere||pending[0].d<51))return stats;
+  if(pending.length&&pending[0].d<51)return stats;
   updateNear(Number.isFinite(L.player?.x)?L.player.x:x,Number.isFinite(L.player?.z)?L.player.z:z,low,qualityTier<=0?1:2);
   return stats;
  }

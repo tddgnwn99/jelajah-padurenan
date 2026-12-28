@@ -29,7 +29,7 @@ const glbs101=['sport','carry','angkot','brio','canter','beat','nmax','avanza'].
  const data=readFileSync(path.join(folder,name+'101.glb.gz'));
  assert(data.length<125000);return new Uint8Array(require('node:zlib').gunzipSync(data)).buffer
 });
-const scope={location:new URL('http://localhost/index.html'),files8,actorFile9,glbs101,
+const scope={location:new URL('http://localhost/index.html?classic=1'),files8,actorFile9,glbs101,
   console,assert,innerWidth:1363,innerHeight:936,devicePixelRatio:1,
   requestAnimationFrame(){},addEventListener(){},
   document:{readyState:'loading',getElementById:()=>null,addEventListener(){},querySelectorAll:()=>[],body:element,querySelector:()=>element,createElement:()=>element}

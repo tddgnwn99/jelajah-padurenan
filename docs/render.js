@@ -22,11 +22,11 @@ function staticTri(a,b,c,col,light){
  else if(col===0xffecaf||col===0xfff1ac)mat=5;
  else if(groundPass&&[0x757575,0xc2b7a3,0x84817c,0x616368,0xb9ad99,0xc1ab93,0xb5a695,0xcfb799].includes(col))mat=1;
  else if(groundPass&&[0xab7353,0xb67e57,0xb99a6d,0xa88a61,0xbca074,0xb89668,0xae845f,0xb88d69,0xb38866,0xb6936f].includes(col))mat=4;
- else if((col>>8&255)>(col>>16)*1.13&&(col>>8&255)>(col&255)*1.35&&a[1]>3)mat=6;
+ else if((col>>8&255)>(col>>16)*1.13&&(col>>8&255)>(col&255)*1.35&&a[1]>(reborn1012?level(a[2],a[0])+1:3))mat=6;
  if(surfaceKind7)mat=surfaceKind7;
  else if(col===0x374747||col===0x293f40||col===0x354955)mat=9;
  else if(col===0x98623b||col===0x765237||col===0x89563b||col===0x956e4c)mat=8;
- else if(!mat&&!groundPass&&(col>>8&255)>(col>>16)*1.12&&(col>>8&255)>(col&255)*1.46&&a[1]>.2)mat=6;
+ else if(!mat&&!groundPass&&(col>>8&255)>(col>>16)*1.12&&(col>>8&255)>(col&255)*1.46&&a[1]>(reborn1012?level(a[2],a[0])+.12:.2))mat=6;
  let ofs=batch.used*10;
  if(ofs===batch.data.length){
  let cap=Math.ceil(batch.used*1.4),data=new Float32Array(cap*10),meta=new Uint8Array(cap);
@@ -35,7 +35,7 @@ function staticTri(a,b,c,col,light){
  let g=batch.data;
  g[ofs]=a[0];g[ofs+1]=a[1];g[ofs+2]=a[2];g[ofs+3]=b[0];g[ofs+4]=b[1];g[ofs+5]=b[2];g[ofs+6]=c[0];g[ofs+7]=c[1];g[ofs+8]=c[2];
  g[ofs+9]=tone(col,light);batch.mat[batch.used++]=mat;
- if(shadow&&Math.max(a[1],b[1],c[1])>.15){
+ if(shadow&&(reborn1012||Math.max(a[1],b[1],c[1])>.15)){
  if(x< -51||z>71||z< -67||x>83)raster((a[0]+a[1]*.53+748)*1.58,(a[2]-.32*a[1]+560)*1.58,a[1]*12,(b[0]+b[1]*.53+748)*1.58,(b[2]-.32*b[1]+560)*1.58,b[1]*12,(c[0]+c[1]*.53+748)*1.58,(c[2]-.32*c[1]+560)*1.58,c[1]*12,0,S,S,westShade,true);
  if(x> -80&&z<98)raster((a[0]+a[1]*.53+TX)*K,(a[2]-.32*a[1]+TZ)*K,a[1]*12,(b[0]+b[1]*.53+TX)*K,(b[2]-.32*b[1]+TZ)*K,b[1]*12,(c[0]+c[1]*.53+TX)*K,(c[2]-.32*c[1]+TZ)*K,c[1]*12,0,S,S,shade,true)}
 }
@@ -54,7 +54,7 @@ function raster(x0,y0,v0,x1,y1,v1,x2,y2,v2,col,w,h,buf,bake){
  let a=x0+dx*(y-y0),b=y<y1?x0+left*(y-y0):x1+right*(y-y1);
  let start=Math.max(0,Math.ceil(Math.min(a,b))),end=Math.min(w,Math.ceil(Math.max(a,b)));
  let v=v0+dv*(y-y0)+dd*(start-a),i=y*w+start;
- if(bake){for(let x=start;x<end;x++,i++,v+=dd)if(v>buf[i])buf[i]=Math.min(255,v+.5)}
+ if(bake){if(reborn1012){v=v*.625+96;dv*=.625}for(let x=start;x<end;x++,i++,v+=dd)if(v>buf[i])buf[i]=Math.min(255,v+.5)}
  else if((col>>>24)===12){
   const a=1-(col&255)/255;
   for(let x=start;x<end;x++,i++,v+=dd){

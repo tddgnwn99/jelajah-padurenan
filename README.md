@@ -4,11 +4,23 @@
 
 Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.7 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
 
+## V10.12 Reborn · Dunia utama
+
+[Mulai Reborn](https://tddgnwn99.github.io/jelajah-padurenan/docs/?release=1012r1) · [Klasik V10.7](https://tddgnwn99.github.io/jelajah-padurenan/docs/?classic=1) · [Geografis V10.11 dan Mabar](https://tddgnwn99.github.io/jelajah-padurenan/docs/?fusion=1)
+
+Pilih **Mulai Reborn** untuk menjelajah kampung dengan susunan V10.7. Mode ini menggunakan seluruh rangkaian pembangun V10.7. Kontur mengikuti data Copernicus V10.11 pada kisi lokal 16 m dengan perataan di teras, lapangan dan halaman sekolah. Resolusi data asli sekitar 30 m. Detail dan tinggi tanah merupakan perkiraan.
+
+Sepuluh jalan penghubung ilustratif menyambungkan kampung ke jaringan luar sampai radius 5 km dari titik awal. Gunakan kemudi manual di perbatasan dan di luar kampung. GPS lokal dan rute luar terpisah. Buka peta lalu pilih **5 km** atau gunakan menu Lokasi untuk menuju Pangkalan 2 dan Mirah 4. Area perluasan mengikuti data geografis dengan tingkat detail yang bervariasi.
+
+Reborn membutuhkan WebGL dan memiliki slot simpanan sendiri. Pilih **Eco** jika HP terasa berat. Unduhan data peta pertama memerlukan koneksi. Untuk mengakses simpanan versi lain, gunakan tautan mode masing-masing di atas. [Sumber dan atribusi data](REFERENCES-1011.md).
+
+Uji dari direktori utama dengan `node tools/check.cjs` untuk regresi klasik dan `node tools/test-reborn1012.cjs` untuk Reborn. Uji kedua menggunakan playwright-core serta Chromium melalui CHROME_PATH. Pemeriksaan mencakup kecocokan koordinat V10.7, kontur Vida, sepuluh sambungan, kendaraan, mode terbang, dan pemuatan ulang petak luar. Pengujian browser emulasi layar sentuh tidak mengukur kemampuan GPU HP fisik.
+
 ## V10.11 · Peta 5 km
 
 **[Buka V10.11 langsung](https://tddgnwn99.github.io/jelajah-padurenan/docs/?fusion=1)** · [Sumber, cara uji dan keterbatasan](REFERENCES-1011.md)
 
-Pemain baru mulai di Rumah Hijau dengan Stylo krem. Pilih Lokasi untuk pergi ke Al-Muhtadin, masjid atau Vida. Untuk HP, coba preset Eco terlebih dahulu. Dunia klasik dan simpanannya tetap tersedia di halaman depan. Cakupan sumber dipertahankan, sedangkan detail lingkungan diperbarui bertahap sesuai bukti yang tersedia.
+Pemain baru mulai di Rumah Hijau dengan Stylo krem. Pilih Lokasi untuk pergi ke Al-Muhtadin, masjid atau Vida. Untuk HP, coba preset Eco terlebih dahulu. Dunia klasik dan simpanannya tetap tersedia melalui tautan Klasik. Cakupan sumber dipertahankan, sedangkan detail lingkungan diperbarui bertahap sesuai bukti yang tersedia.
 
 ## Arsip V10.10 • Jelajah 5 km (opsional)
 

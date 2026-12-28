@@ -3,7 +3,7 @@
  * Exact authored core remains authoritative. OSM road alignment, estimated widths and
  * coarse DSM outside are not a survey. No automatic invented route connectors. */
 (function(root){
- const SIZE=256,RADIUS=5000,BOUND={x0:-960,x1:640,z0:-640,z1:760},BLEND=40;
+ const SIZE=256,RADIUS=5000,BOUND=typeof reborn1012!=='undefined'&&reborn1012?core1012:{x0:-960,x1:640,z0:-640,z1:760},BLEND=40;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hypot=Math.hypot,key=(x,z)=>x+':'+z;
  const insideCore=(x,z)=>x>=BOUND.x0&&x<=BOUND.x1&&z>=BOUND.z0&&z<=BOUND.z1;
  const within=(x,z,r=0)=>Number.isFinite(x+z+r)&&r>=0&&hypot(x,z)+r<=RADIUS;

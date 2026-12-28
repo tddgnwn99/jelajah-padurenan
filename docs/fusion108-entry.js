@@ -4,13 +4,14 @@
 const fusionSelected108=new URLSearchParams(location.search).get('fusion')==='1';
 const fusionActive108=()=>fusionSelected108&&Fusion108.enabled&&Fusion108.ready;
 function saveKey108(key){
+ if(reborn1012)return key==='position9'?'position1012':key.replace(/^jp105-/,'jp1012-');
  if(!fusionSelected108)return key;
  if(key==='position9')return 'position108';
  if(key.startsWith('jp105-'))return 'jp108-'+key.slice(6);
  return key;
 }
 function saveBounds108(x,z,r=0){
- return Number.isFinite(x)&&Number.isFinite(z)&&(fusionSelected108?Math.hypot(x,z)+Math.max(0,r)<=5000:x>=-960+r&&x<=640-r&&z>=-640+r&&z<=760-r);
+ return Number.isFinite(x)&&Number.isFinite(z)&&((reborn1012||fusionSelected108)?Math.hypot(x,z)+Math.max(0,r)<=5000:x>=-960+r&&x<=640-r&&z>=-640+r&&z<=760-r);
 }
 let retained108=null,overview108=null,retainedYardStats1010={plants:0,leaves:0};
 const retainedNear108=(x,z,r=0)=>!!retained108&&Math.hypot(x-retained108.x,z-retained108.z)<=retained108.r+r;
@@ -103,7 +104,7 @@ function buildRetainedYard1010(cx,cz,r){
 }
 function fusionStages108(){return [buildRetained108,buildDistrict1011,indexLots10,indexFloors81];}
 function roofSource108(x,z,ceiling=Infinity){
- if(!fusionActive108())return -Infinity;
+ if(!fusionActive108()&&!outside1012(x,z))return -Infinity;
  let y=-Infinity;
  const list=Fusion108.collisionTiles?.get(Math.floor(x/64)+':'+Math.floor(z/64))||[];
  for(const b of list){
@@ -130,7 +131,7 @@ function sourceRoadEdges108(x,z,range){
  return out;
 }
 function fusionLayerBlocked108(x,z,r){
- if(!fusionActive108()||!vehicle)return false;
+ if(!fusionActive108()&&!outside1012(x,z)||!vehicle)return false;
  // Check the very small unresolved-layer index first. Regular driving
  // should not spend CPU scanning all road strips at every swept footprint sample.
  const net=Fusion108.network;
@@ -142,7 +143,7 @@ function fusionLayerBlocked108(x,z,r){
  return !sourceRoadEdges108(x,z,18+r).some(e=>!(e.flags&12)&&hits(e));
 }
 function drawFusionMap108(g,x,z,range,scale){
- if(!fusionActive108())return;
+ if(!wide1012())return;
  const net=Fusion108.network;
  if(scale<.16){
   if(!overview108){
@@ -216,7 +217,7 @@ function composedArrival108(x,z,ride=false){
  return best||nearest;
 }
 function sourceStart108(x=0,z=0,ride=false){
- if(!fusionActive108())return false;
+ if(!fusionActive108()&&!outside1012(x,z))return false;
  const yard=!ride&&retained108&&((x===-.88&&z===-16.58)||(x===-2.758&&z===-20.211));
  const q=yard&&!occupied(x,z,.35)&&!hit9(x,z,.3,level(z,x))?{x,z,yaw:2.478}:composedArrival108(x,z,ride);
  if(!ride&&q&&x===-633&&z===324)q.yaw=1.665;
@@ -279,8 +280,9 @@ function setupFusionMenus108(){
  const b=document.getElementById('expanded108');
  if(b){
   b.onclick=()=>location.assign(fusionSelected108?'index.html':'index.html?fusion=1');
-  if(fusionSelected108)b.lastChild.textContent='Kembali ke V10.7';
-  else b.lastChild.textContent='Jelajah 5 km · V10.11';
+  b.lastChild.textContent=fusionSelected108?'Kembali ke Reborn':'Peta geografis · V10.11';
+  if(reborn1012)rebornMenu1012();
+  else if(!fusionSelected108)document.querySelector('.version').textContent='V10.7 · Klasik';
  }
  if(!fusionSelected108)return;
  document.body.classList.add('fusion108-mode');

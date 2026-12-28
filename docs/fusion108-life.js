@@ -216,8 +216,8 @@ root.SourceLife108Pure={roadPose,vergePose,motor,allowed,localEdges,carMotor,car
 let sourceLife108=null,sourceLifeView1010=null;
 function resetSourceLife108(){sourceLife108?.reset();sourceLifeView1010=null}
 function tickSourceLife108(dt){
- if(!fusionActive108())return;
- if(!sourceLife108)sourceLife108=makeSourceLife108(Fusion108,{retained:(x,z,r)=>retainedNear108(x,z,r)||districtHit1011(x,z,r)});
+ if(!wide1012())return;
+ if(!sourceLife108)sourceLife108=makeSourceLife108(Fusion108,{retained:(x,z,r)=>reborn1012?inside1012(x,z,-r):retainedNear108(x,z,r)||districtHit1011(x,z,r)});
  const old=sourceLife108.actors.length;
  sourceLife108.update(dt,{player:{x:pos.x,z:pos.z,radius:vehicle?(isBike9(vehicle.type)?1.08:vehicle.type===5?3.25:2.4):.35},fleet:fleet.filter(v=>v!==vehicle),traffic:!!cars7&&prefs103.traffic>0,people:!!peopleOn&&prefs103.people>0,eco:economy107()||saving107(),visible:sourceLifeView1010});
  if(old||sourceLife108.actors.length)dirty=true;

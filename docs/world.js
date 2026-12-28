@@ -5,6 +5,9 @@ function at(x=0,z=0,r=0){ox=x;oz=z;co=cos(r);si=sin(r);platform=arguments.length
 function P(x,y,z){x*=mirror;let Z=oz+z*co-x*si,X=ox+x*co+z*si;return [X,y+(platform??level(Z,X)),Z]}
 function box(x,y,z,w,h,d,c){
  let a=x-w*.5,b=x+w*.5,k=z-d*.5,l=z+d*.5,u=y+h,A=P(a,y,k),B=P(b,y,k),C=P(b,y,l),D=P(a,y,l),E=P(a,u,k),F=P(b,u,k),G=P(b,u,l),I=P(a,u,l);
+ if(reborn1012&&platform!==null&&!crowd&&y<=0&&u>.05&&w*d>.02){
+  for(const p of [A,B,C,D])p[1]=Math.min(p[1],height1012(p[0],p[2])-.04)
+ }
  quad(A,B,F,E,c,.87-.08*si-.08*co);quad(B,C,G,F,c,.87-.13*co-.08*si);quad(C,D,I,G,c,.87+.08*co+.08*si);quad(D,A,E,I,c,.87+.13*co+.08*si);quad(E,F,G,I,c,1.07);if(y>.18)quad(A,B,C,D,c,.55)
 }
 function rod(a,b,r,t,c,n=6){
@@ -32,7 +35,7 @@ let segments=[];
 function line(a,b,w,y,c){let dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),u=w*dz/l,v=-w*dx/l;
  quad(P(a[0]-u,y,a[1]-v),P(a[0]+u,y,a[1]+v),P(b[0]+u,y,b[1]+v),P(b[0]-u,y,b[1]-v),c)}
 function ground(){groundPass=true;
- for(let x=-960;x<640;x+=40)for(let z=-640;z<760;z+=40)quad(P(x,0,z),P(x+40,0,z),P(x+40,0,z+40),P(x,0,z+40),0x929c58);
+ if(reborn1012)base1012();else for(let x=-960;x<640;x+=40)for(let z=-640;z<760;z+=40)quad(P(x,0,z),P(x+40,0,z),P(x+40,0,z+40),P(x,0,z+40),0x929c58);
  for(let i=0;i<540;i++)spot(rn(-76,110),rn(-97,126),rn(2,10),rn(1,12),pick([0x8f9952,0x9ca459,0x919754,0xa6a05c]),.003+i*.00001,7);
  for(let [x,z,w,d] of [[0,7,20,44],[0,29,13,15],[-3,-14,14,22],[4,40,12,8],[-6,0,13,11],[12,-26,16,11]])spot(x,z,w,d,0xab7353,.013,18);
  for(let i=0;i<430;i++){let x=rn(-16,16),z=rn(-38,46);spot(x,z,rn(.22,2.8),rn(.2,1.1),pick([0xb99a6d,0xa88a61,0xbca074,0xb89668,0xa39458]),.014+i*.00001,6)}
