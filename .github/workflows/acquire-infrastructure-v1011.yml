@@ -32,13 +32,13 @@ jobs:
           );
           out geom;
           EOF
-          curl --silent --show-error --fail --max-time 95 --max-filesize 20000000 --data-urlencode "data@out/query.txt" https://overpass-api.de/api/interpreter -o out/infrastructure.json
+          curl -G -A 'JelajahPadurenan/1.0 (https://tddgnwn99.github.io/jelajah-padurenan/docs/)' --silent --show-error --fail --max-time 95 --max-filesize 20000000 --data-urlencode "data@out/query.txt" https://overpass.private.coffee/api/interpreter -o out/infrastructure.json
           python - <<'PY'
           import json,hashlib,datetime
           from pathlib import Path
           p=Path('out/infrastructure.json');d=json.loads(p.read_bytes())
           assert isinstance(d.get('elements'),list) and 'remark' not in d and d['elements'], d.get('remark')
-          m={'endpoint':'https://overpass-api.de/api/interpreter','receivedUTC':datetime.datetime.now(datetime.timezone.utc).isoformat(),'timestamp_osm_base':d['osm3s']['timestamp_osm_base'],'raw_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'count':len(d['elements']),'source':'OpenStreetMap contributors','license':'ODbL-1.0','query':Path('out/query.txt').read_text()}
+          m={'endpoint':'https://overpass.private.coffee/api/interpreter','receivedUTC':datetime.datetime.now(datetime.timezone.utc).isoformat(),'timestamp_osm_base':d['osm3s']['timestamp_osm_base'],'raw_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'count':len(d['elements']),'source':'OpenStreetMap contributors','license':'ODbL-1.0','query':Path('out/query.txt').read_text()}
           Path('out/provenance.json').write_text(json.dumps(m,indent=2));print(m)
           PY
           gzip -n out/infrastructure.json
