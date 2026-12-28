@@ -48,7 +48,7 @@ function base101(v,active){
  const h=z=>contactHeight104(v.x-a*z,v.z+b*z,v.deck);
  const slope=(h(rear)-h(front))/(rear-front);
  const bank=track?(active&&v===vehicle?bank104:0):v.sample?v.bank:active?(v===vehicle?lean:0):-.068;
- return new THREE.Matrix4().makeTranslation(v.x,h(front)-front*slope+.046,v.z)
+ return new THREE.Matrix4().makeTranslation(v.x,h(front)-front*slope+(fusionActive108()?.012:.046),v.z)
   .multiply(new THREE.Matrix4().makeRotationY(-v.yaw))
   .multiply(new THREE.Matrix4().makeRotationX(-Math.atan(slope)))
   .multiply(new THREE.Matrix4().makeRotationZ(-bank))
@@ -116,7 +116,7 @@ function passengerDraw101(matrix,body){
 function cockpit101(v){
  const id=v.type,truck=id===5,w=truck?1:.84;
  const h=truck?1.78:id===4?1.265:1.398;
- at(v.x,v.z,-v.yaw);platform=here5()+bump8*.64;
+ at(v.x,v.z,-v.yaw);platform=here5()+bump8*.64+(fusionActive108()?contactHeight104(v.x,v.z,v.deck)-surface5(v.x,v.z,v.deck):0);
  const leather=0x212a33,trim=0x899396;
  box(0,h-.524,-.949,2*w,.241,.766,leather);
  box(0,h-.451,-1.29,2*w,.131,.195,0x384149);
@@ -187,7 +187,7 @@ function contact101(v,d){
  function ellipse(X,Z,W,D,strength){
   const point=(u,k)=>{
    const x=v.x+u*c-k*s,z=v.z+u*s+k*c;
-   return [x,contactHeight104(x,z,v.deck)+(v.deck?.079:.064),z]
+   return [x,contactHeight104(x,z,v.deck)+(fusionActive108()?.032:v.deck?.079:.064),z]
   };
   const center=point(X,Z),n=d>19?8:12,alpha=Math.round(strength*fade*255);
   let last=point(X+W,Z);

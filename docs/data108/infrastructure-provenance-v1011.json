@@ -1,0 +1,10 @@
+{
+  "endpoint": "https://overpass.private.coffee/api/interpreter",
+  "receivedUTC": "2026-12-28T01:54:17.050134+00:00",
+  "timestamp_osm_base": "2026-12-28T01:53:01Z",
+  "raw_sha256": "88a20979fd98c09a567a8cbed35a9076cc32e760b2fc4082cfd5366d50800baa",
+  "count": 2574,
+  "source": "OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "query": "[out:json][timeout:70][maxsize:134217728];\n(\n  node[highway=street_lamp](around:5200,-6.3252614,106.9882698);\n  node[power~\"^(pole|tower)$\"](around:5200,-6.3252614,106.9882698);\n  node[traffic_calming](around:5200,-6.3252614,106.9882698);\n  node[natural=tree](around:5200,-6.3252614,106.9882698);\n  node[barrier](around:5200,-6.3252614,106.9882698);\n  way[barrier~\"^(fence|wall|hedge|retaining_wall)$\"](around:5200,-6.3252614,106.9882698);\n  way[waterway~\"^(ditch|drain|stream|canal)$\"](around:5200,-6.3252614,106.9882698);\n  way[highway=footway][footway=sidewalk](around:5200,-6.3252614,106.9882698);\n  way[traffic_calming](around:5200,-6.3252614,106.9882698);\n  nwr[amenity~\"^(parking|bicycle_parking|bus_station|shelter|security_post|school|marketplace|place_of_worship|clinic|hospital|fuel)$\"](around:5200,-6.3252614,106.9882698);\n  node[highway=bus_stop](around:5200,-6.3252614,106.9882698);\n);\nout geom;\n"
+}

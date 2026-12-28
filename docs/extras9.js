@@ -15,7 +15,15 @@ function pin9(g,sc){
 }
 function setupChart9(){
  const chart=$('#chart9'),g=chart.getContext('2d'),pane=$('#mapPane9');
- let x,z,k=3,drag=null;
+ let x,z,k=3,drag=null,mapMessage='';
+ const teleport=document.createElement('button');teleport.id='teleport109';teleport.type='button';teleport.textContent='Teleport ke pin';teleport.hidden=true;$('#favorite105').after(teleport);
+ const extraBlocked=(X,Z,r)=>retainedNear108(X,Z,r)||fleet.some(v=>Math.hypot(v.x-X,v.z-Z)<r+(isBike9(v.type)?1.1:2.8));
+ teleport.onclick=()=>{if(!fusionActive108()||!mark9||onHome)return;const q=MapRefine109.landing(Fusion108,mark9.x,mark9.z,extraBlocked);
+  if(!q.ok){mapMessage=q.reason;render();return}
+  if(vehicle)park(false);stop();resetSourceLife108();resetInput();setPin105(null);resetFeet81();selected=-1;orbit=false;flying=false;auto=false;speed=0;pilot=false;
+  Object.assign(pos,{x:q.x,z:q.z,yaw:q.yaw??pos.yaw,pitch:tps?-.17:0,deck:false});feet81=level(pos.z,pos.x);mapBase106=null;cached106=null;dirty=true;updateUI();
+  notice(q.distance>.05?'Teleport · digeser '+Math.round(q.distance)+' m ke '+q.name:q.road?'Teleport · '+q.name:'Teleport · tanah peta, akses belum terverifikasi');mapMessage='';
+ };
  function render(){
   if(pane.hidden)return;
   const w=chart.clientWidth,h=chart.clientHeight,d=Math.min(2,devicePixelRatio);
@@ -55,19 +63,23 @@ function setupChart9(){
    if(used.some(([a,b,l])=>u<a+l+10&&u+tw+10>a&&abs(b-v)<23))continue;
    used.push([u,v,tw]);g.strokeText(name,u,v);g.fillText(name,u,v)
   }
+  if(fusionActive108()){
+   g.font='600 11px system-ui';g.strokeStyle='#fffdf3';g.fillStyle='#345952';g.lineWidth=3;g.lineJoin='round';
+   for(const p of MapRefine109.labels(Fusion108,x,z,k,w,h,t=>g.measureText(t).width)){g.strokeText(p.name,p.u,p.v);g.fillText(p.name,p.u,p.v)}
+  }
   g.fillText('↑ U',12,22);
   const length=k>3?20:k>.85?50:k>.2?100:k>.07?500:1000;
   g.strokeStyle='#244e40';g.lineWidth=2;g.strokeRect(13,h-13,k*length,2);
   g.fillText(length+' m',13,h-19);
-  $('#reading9').textContent=mark9?'Jarak lurus ke pin · '+Math.round(Math.hypot(mark9.x-pos.x,mark9.z-pos.z))+' m':(fusionActive108()?'OSM · radius 5 km. Ketuk untuk pin rute manual.':'Titik hijau membuka perbandingan. Ketuk area lain untuk pin.');
+  teleport.hidden=!fusionActive108()||onHome;teleport.disabled=!mark9;$('#reading9').textContent=mapMessage|| (mark9?'Jarak lurus ke pin · '+Math.round(Math.hypot(mark9.x-pos.x,mark9.z-pos.z))+' m':(fusionActive108()?'OSM · radius 5 km. Ketuk untuk pin, lalu GPS atau Teleport.':'Titik hijau membuka perbandingan. Ketuk area lain untuk pin.'));
   $('#favorite105').disabled=$('#gps105').disabled=$('#clear9').disabled=!mark9;lastMap=-100;dirty=true
  }
- const center=()=>{x=pos.x;z=pos.z;render()};
+ const center=()=>{mapMessage='';x=pos.x;z=pos.z;render()};
  $('#openMap9').onclick=$('#mini').onclick=()=>{menu('#mapPane9');center()};
  $('#ring102').onclick=()=>{x=fusionActive108()?0:5.75;z=fusionActive108()?0:-1.2;k=Math.min(chart.clientWidth,chart.clientHeight)/(fusionActive108()?10500:1100);render()};
  $('#less9').onclick=()=>{k=Math.max(fusionActive108()?.025:.25,k/1.65);render()};
  $('#more9').onclick=()=>{k=Math.min(12,k*1.65);render()};
- $('#center9').onclick=center;$('#clear9').onclick=()=>{setPin105(null);render()};
+ $('#center9').onclick=center;$('#clear9').onclick=()=>{mapMessage='';setPin105(null);render()};
  addEventListener('resize',render);
  function local(u,v){return [(u*cos(.262)+v*sin(.262))/k,(v*cos(.262)-u*sin(.262))/k]}
  chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,z,e.pointerId]};
@@ -86,7 +98,7 @@ function setupChart9(){
     if(d<best){chosen=i;best=d}
    }
    if(chosen>=0){drag=null;surveyMode9(chosen);return}
-   if(open81(x+a,z+b,0))setPin105({x:x+a,z:z+b});
+   mapMessage='';if(open81(x+a,z+b,fusionActive108() ? .65 : 0))setPin105({x:x+a,z:z+b});else if(fusionActive108()){setPin105(null);mapMessage='Titik di luar radius 5 km'};
    render()
   }
   drag=null

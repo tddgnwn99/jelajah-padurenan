@@ -1,0 +1,7 @@
+'use strict';
+const fs=require('node:fs'),zlib=require('node:zlib'),assert=require('node:assert/strict');
+const tags=require('../docs/roadtags1010-data.js'),paint=require('../docs/roadtags1010.js');const raw=JSON.parse(zlib.gunzipSync(fs.readFileSync('docs/data108/network.json.gz')));
+const ids=new Set(raw.edges.map(e=>e[5])),matched=[...ids].filter(id=>tags.lookup(id));assert.equal(ids.size,15744);assert.equal(matched.length,1358);assert.equal(matched.filter(id=>tags.lookup(id).surface).length,867);
+const eligible=new Set(),widths=new Set(),counts={};for(const e of raw.edges){const a={flags:e[4],way:e[5],kind:raw.kinds[e[3]]},t=tags.lookup(a.way);if(t?.width!=null){assert.equal(e[2],Math.round(Number(t.width)*10));assert.equal(e[4]&16,0);widths.add(a.way)}const base={rank:2,color:0x62696a,kind:1};const p=paint.sourceRoadPaint1010(a,base);if(p.sourceSurfaceLocked){assert.equal(p.rank,base.rank);assert.equal(p.sourceSurface,t.surface);assert.ok(!(a.flags&12));eligible.add(a.way)}else assert.equal(p,base)}
+for(const id of eligible){const k=tags.lookup(id).surface;counts[k]=(counts[k]||0)+1}assert.equal(eligible.size,696);assert.equal(widths.size,59);assert.deepEqual(counts,tags.meta.paintEligibleWays);
+console.log('PASS exact source road tags and 59 explicit width ways unchanged',JSON.stringify({ways:ids.size,matched:matched.length,surfaceTags:867,paintEligible:696,widthWays:59,counts}));

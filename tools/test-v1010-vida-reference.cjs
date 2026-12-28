@@ -1,0 +1,17 @@
+'use strict';
+// Matched camera for the lawful. dated KartaView photo 1357206309.
+// No photo is served by the game; render original scene only.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{chromium}=require('/tmp/padurenan-qa/node_modules/playwright-core');
+const url='http://127.0.0.1:8765/index.html?fusion=1',mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.gz':'application/octet-stream'};
+(async()=>{let b;const out=[];fs.mkdirSync('_qa',{recursive:true});
+ try{b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});for(const [name,root] of [['before',path.resolve('baseline/docs')],['after',path.resolve('docs')]]){const c=await b.newContext({viewport:{width:1060,height:650},deviceScaleFactor:1,serviceWorkers:'block'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+  await c.addInitScript(()=>{localStorage.setItem('padurenan-v6',JSON.stringify({t:3,q:'mid',phase:0}));localStorage.setItem('padurenan-mobile109','classic')});
+  await c.route('**/*',async route=>{const u=new URL(route.request().url());if(u.origin!=='http://127.0.0.1:8765')return route.abort();const rel=decodeURIComponent(u.pathname.slice(1))||'index.html',f=path.resolve(root,rel);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.fulfill({status:404,body:'missing'});return route.fulfill({status:200,contentType:mime[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)})});
+  await p.goto(url);await p.locator('#startGame').click();await p.waitForFunction(()=>!onHome&&loadedWorld&&Fusion108.ready,{},{timeout:180000});
+  const arrival=await p.evaluate(()=>{const x=-350.64162076487133,z=-139.86152856002985,ok=sourceStart108(x,z,false);if(!ok)return null;tps=false;pos.yaw=1.1548843660446477;pos.pitch=-.08;dirty=true;return{x:pos.x,z:pos.z,yaw:pos.yaw,pitch:pos.pitch,nearestWay:String(Fusion108.nearestRoad(pos.x,pos.z,20)?.e.way),sourceRoad:!!Fusion108.usableRoad(pos.x,pos.z,.2),deltaM:Math.hypot(pos.x-x,pos.z-z)}});
+  assert.ok(arrival&&arrival.deltaM<=15&&arrival.sourceRoad);
+  await p.evaluate(async()=>{dirty=true;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});await p.waitForFunction(()=>gpu?.outer108?.stats.activeTiles>0&&gpu.outer108.stats.pendingTiles===0&&gpu.outer108.stats.pendingDetails===0,{},{timeout:180000});await p.waitForTimeout(2500);
+  await p.screenshot({path:'_qa/vida-reference-'+name+'.jpg',quality:92,type:'jpeg'});out.push({name,arrival,metrics:await p.evaluate(()=>({...gpu.outer108.stats}))});assert.deepEqual(errors,[]);await c.close();}
+ const [a,z]=out;assert.ok(Math.hypot(a.arrival.x-z.arrival.x,a.arrival.z-z.arrival.z)<.03&&a.arrival.yaw===z.arrival.yaw);console.log('PASS historical matched-camera independent before/after render',JSON.stringify(out.map(x=>({name:x.name,arrival:x.arrival}))));
+ }finally{fs.writeFileSync('_qa/vida-reference.json',JSON.stringify({source:{date:'2019-03-20',photo:1357206309,lat:-6.323219,lon:106.985536,heading:81.17,license:'CC-BY-SA4.0, © Grab and KartaView Contributors'},out},null,2));await b?.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

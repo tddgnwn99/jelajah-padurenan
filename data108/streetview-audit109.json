@@ -1,0 +1,2142 @@
+{
+  "center": [
+    -6.3252614,
+    106.9882698
+  ],
+  "radiusM": 5000,
+  "gridM": 1000,
+  "method": "One representative actual OSM road point per road-bearing grid cell, center-distance with named/class priority, excludes private/no motor/bridges/tunnels; points not street survey; actual interactive Google Maps Street View, newest available history individually inspected if offered. No downloaded imagery; observations local and approximate, not whole-way survey.",
+  "points": [
+    {
+      "cell": [
+        -5,
+        -3
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.3037804,
+        106.9490686
+      ],
+      "way": "901433076",
+      "roadClass": "residential",
+      "osmName": "Gang Kuta",
+      "status": "exact",
+      "actual": [
+        -6.3038819,
+        106.9492063
+      ],
+      "date": "2022-08",
+      "latest": "only-offered",
+      "surface": "tan concrete",
+      "width": "2–3m",
+      "cues": "dirt/gravel verge, weathered white/orange residences, corrugated awnings, mature tree; visually level"
+    },
+    {
+      "cell": [
+        -5,
+        -2
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.3117254,
+        106.9476202
+      ],
+      "way": "900715018",
+      "roadClass": "living_street",
+      "osmName": "Jalan Benda",
+      "status": "exact",
+      "actual": [
+        -6.311699,
+        106.9476324
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "cracked pale gray concrete/asphalt ambiguous",
+      "width": "narrow",
+      "cues": "gated homes, large gray garage, slab drain, tree canopy, earth shoulder, wires; visually flat"
+    },
+    {
+      "cell": [
+        -5,
+        -1
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.3210685,
+        106.9483824
+      ],
+      "way": "166670746",
+      "roadClass": "secondary",
+      "osmName": "Jalan Wibawa Mukti II",
+      "status": "exact",
+      "actual": [
+        -6.3210609,
+        106.9483898
+      ],
+      "date": "2025-04",
+      "latest": "yes (selected newer than Aug2024)",
+      "surface": "gray paved",
+      "width": "4–6m",
+      "cues": "shops, industrial blue/gray wall, motor/van traffic, slab drain, poles/wires, sparse trees; flat"
+    },
+    {
+      "cell": [
+        -5,
+        0
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3293951,
+        106.9458418
+      ],
+      "way": "166670746",
+      "roadClass": "secondary",
+      "osmName": "Jalan Wibawa Mukti II",
+      "status": "exact",
+      "actual": [
+        -6.3293692,
+        106.9458758
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "asphalt",
+      "width": "5–6m",
+      "cues": "Banana plants and shade canopy, rough shoulders, low shop/workshop frontage, block wall, wires"
+    },
+    {
+      "cell": [
+        -5,
+        1
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3376436,
+        106.9453058
+      ],
+      "way": "166670746",
+      "roadClass": "secondary",
+      "osmName": "Jalan Wibawa Mukti II",
+      "status": "exact",
+      "actual": [
+        -6.3376551,
+        106.9452744
+      ],
+      "date": "2024-07",
+      "latest": "yes",
+      "surface": "worn paved material uncertain",
+      "width": "5–6m",
+      "cues": "Tall wall dense mature shade uncurbed green verge cars"
+    },
+    {
+      "cell": [
+        -5,
+        2
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3476966,
+        106.9497059
+      ],
+      "way": "476014158",
+      "roadClass": "residential",
+      "osmName": "Adi Sucipto",
+      "status": "exact",
+      "actual": [
+        -6.3477192,
+        106.9497038
+      ],
+      "date": "2024-01",
+      "latest": "yes",
+      "surface": "dusty pavement patched gravel",
+      "width": "3–4m",
+      "cues": "Red tile homes close to road dense potted plants cables"
+    },
+    {
+      "cell": [
+        -4,
+        -4
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.293738,
+        106.9567048
+      ],
+      "way": "564514008",
+      "roadClass": "residential",
+      "osmName": "Jalan Durian",
+      "status": "exact",
+      "actual": [
+        -6.2937454,
+        106.9567271
+      ],
+      "date": "2025-01",
+      "latest": "yes (explicitly selected newer than 2024-05)",
+      "surface": "weathered tan/brown concrete",
+      "width": "~2–3m",
+      "cues": "narrow textured concrete lane level-looking open grassy/soil shoulder small drain rough plaster/exposed brick homes corrugated awnings dense overhead utility lines low potted plants mature tree further ahead mixed residential/commercial edge"
+    },
+    {
+      "cell": [
+        -4,
+        -3
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.3026732,
+        106.9567845
+      ],
+      "way": "752827284",
+      "roadClass": "secondary",
+      "osmName": "Jalan Wibawa Mukti II",
+      "status": "exact",
+      "actual": [
+        -6.3026296,
+        106.9567515
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "weathered gray paved",
+      "width": "4–6m",
+      "cues": "green open verge/tree, low buildings, wall, commercial signs, poles/wires, distant minaret unidentified; flat"
+    },
+    {
+      "cell": [
+        -4,
+        -2
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.3117302,
+        106.9549575
+      ],
+      "way": "166670773",
+      "roadClass": "secondary",
+      "osmName": "Jalan Raya Parpostel",
+      "status": "exact",
+      "actual": null,
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "gray cracked paving",
+      "width": "4–5m",
+      "cues": "concrete forecourts, low workshops/awnings, brick wall, utility wires; flat"
+    },
+    {
+      "cell": [
+        -4,
+        -1
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.3205988,
+        106.9564481
+      ],
+      "way": "565222758",
+      "roadClass": "residential",
+      "osmName": null,
+      "status": "exact",
+      "actual": null,
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "weathered brown/tan concrete",
+      "width": "very narrow",
+      "cues": "taro/banana canopy, raised stone verge/retaining edge, tall wall, tight bend; verge elevated"
+    },
+    {
+      "cell": [
+        -4,
+        0
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3296643,
+        106.9563806
+      ],
+      "way": "258710969",
+      "roadClass": "residential",
+      "osmName": "Jalan Indonesia Raya",
+      "status": "exact",
+      "actual": [
+        -6.329716,
+        106.9563777
+      ],
+      "date": "2023-12",
+      "latest": "yes",
+      "surface": "concrete",
+      "width": "3–4m",
+      "cues": "Residential junction drain crossing bright two-storey facade red tile homes gates covered parking"
+    },
+    {
+      "cell": [
+        -4,
+        1
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3383044,
+        106.9561436
+      ],
+      "way": "592629385",
+      "roadClass": "residential",
+      "osmName": "Gang Arjuna",
+      "status": "exact; Google Bulak Jawa/Gang Arjuna sign",
+      "actual": [
+        -6.3383109,
+        106.9560891
+      ],
+      "date": "2024-01",
+      "latest": "yes",
+      "surface": "reddish interlocking brick",
+      "width": "2.5–3m",
+      "cues": "Dense tropical trees modest homes carports"
+    },
+    {
+      "cell": [
+        -4,
+        2
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3494901,
+        106.9590592
+      ],
+      "way": "1317805862",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Raya Kota Wisata",
+      "status": "exact, sidewalk ~11m offset",
+      "actual": [
+        -6.3494214,
+        106.9591368
+      ],
+      "date": "2026-06",
+      "latest": "only-offered",
+      "surface": "dark asphalt",
+      "width": "~7m visible carriageway",
+      "cues": "New boulevard dashed white/edge marks landscaped grass berms staked trees brick/tactile sidewalk construction fence"
+    },
+    {
+      "cell": [
+        -4,
+        3
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3564559,
+        106.9587808
+      ],
+      "way": "591759497",
+      "roadClass": "secondary",
+      "osmName": "Jalan Raya Ciangsana",
+      "status": "exact; Google Gn Putri",
+      "actual": [
+        -6.3564484,
+        106.9587852
+      ],
+      "date": "2024-07",
+      "latest": "yes",
+      "surface": "pale concrete slabs",
+      "width": "5–6m",
+      "cues": "Dense two-storey shops kiosks dusty shoulders wires no visible center markings"
+    },
+    {
+      "cell": [
+        -3,
+        -5
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.2857128,
+        106.9683357
+      ],
+      "way": "590025090",
+      "roadClass": "primary",
+      "osmName": "Jalan Pekayon Raya",
+      "status": "exact",
+      "actual": null,
+      "date": "2025-06",
+      "latest": "yes",
+      "surface": "dark pavement/concrete seam",
+      "width": "5–6m",
+      "cues": "commercial two-way, retail forecourt, large shaded trees/vines, wall; level"
+    },
+    {
+      "cell": [
+        -3,
+        -4
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.2937911,
+        106.965429
+      ],
+      "way": "216509995",
+      "roadClass": "primary",
+      "osmName": "Jalan Swatantra-Jatiasih",
+      "status": "exact",
+      "actual": null,
+      "date": "2025-06",
+      "latest": "yes",
+      "surface": "brown-gray paving with joint",
+      "width": "5–7m",
+      "cues": "mixed traffic, raised curb/drain, blue rail, trees, retail/warehouse; level"
+    },
+    {
+      "cell": [
+        -3,
+        -3
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.3028395,
+        106.9656535
+      ],
+      "way": "573055202",
+      "roadClass": "residential",
+      "osmName": null,
+      "status": "alternate 10 Jl Wijaya Kusuma IX (~132m)",
+      "actual": [
+        -6.303327,
+        106.9667394
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "unknown",
+      "width": "unknown",
+      "cues": "dense bamboo/banana, mossy low stone retaining wall, green grass, timber corrugated shelter; alternative cell only"
+    },
+    {
+      "cell": [
+        -3,
+        -2
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.312258,
+        106.9654321
+      ],
+      "way": "573772041",
+      "roadClass": "unclassified",
+      "osmName": null,
+      "status": "exact",
+      "actual": null,
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "dark paved",
+      "width": "~2m",
+      "cues": "tall plaster walls/gates, blue shutter, wires, broad tree and raised verge, low homes; level"
+    },
+    {
+      "cell": [
+        -3,
+        -1
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.3193142,
+        106.9660383
+      ],
+      "way": "258604026",
+      "roadClass": "secondary",
+      "osmName": "Jalan Raya Parpostel",
+      "status": "exact",
+      "actual": null,
+      "date": "2025-05",
+      "latest": "only-offered",
+      "surface": "dusty gray paving",
+      "width": "5–6m",
+      "cues": "shops/workshops, concrete/block forecourts, signs and poles, dense low buildings/sparse vegetation; level"
+    },
+    {
+      "cell": [
+        -3,
+        0
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.331099,
+        106.9676647
+      ],
+      "way": "575424172",
+      "roadClass": "secondary",
+      "osmName": "Jalan Raya Bojong Kulur",
+      "status": "exact; Google Letda Natsir",
+      "actual": [
+        -6.3311198,
+        106.9676854
+      ],
+      "date": "2025-06",
+      "latest": "yes",
+      "surface": "concrete slabs",
+      "width": "6–7m",
+      "cues": "Mature trees carts mixed storefronts partial sidewalks wires no centerline"
+    },
+    {
+      "cell": [
+        -3,
+        1
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3387178,
+        106.9658292
+      ],
+      "way": "575424172",
+      "roadClass": "secondary",
+      "osmName": "Jalan Raya Bojong Kulur",
+      "status": "exact; Google Raya Ciangsana",
+      "actual": [
+        -6.3387084,
+        106.9658135
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "concrete",
+      "width": "~6m",
+      "cues": "Open grassy drainage channel bollards black rail stone pillars warehouse and homes"
+    },
+    {
+      "cell": [
+        -3,
+        2
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3475973,
+        106.9658169
+      ],
+      "way": "749352137",
+      "roadClass": "residential",
+      "osmName": null,
+      "status": "exact",
+      "actual": [
+        -6.3476048,
+        106.9657777
+      ],
+      "date": "2025-03",
+      "latest": "yes",
+      "surface": "concrete",
+      "width": "1.5–2m",
+      "cues": "Foot/moto lane dense trees/banana gravel verge adjacent open grass/red-soil sports field, do not fill houses"
+    },
+    {
+      "cell": [
+        -3,
+        3
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3564851,
+        106.9647073
+      ],
+      "way": "258873270",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Raya Kota Wisata",
+      "status": "exact",
+      "actual": [
+        -6.3564997,
+        106.964713
+      ],
+      "date": "2025-03",
+      "latest": "yes",
+      "surface": "asphalt",
+      "width": "6–7m per carriageway",
+      "cues": "Divided boulevard white dashed and edge marks central grass median mature trees landscaped verge large residential/commercial buildings"
+    },
+    {
+      "cell": [
+        -3,
+        4
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3638486,
+        106.9664833
+      ],
+      "way": "361671152",
+      "roadClass": "residential",
+      "osmName": "Jalan Florida Selatan Raya",
+      "status": "alternate Canadian Broadway (~248m)",
+      "actual": [
+        -6.365699,
+        106.9652209
+      ],
+      "date": "2024-10",
+      "latest": "yes",
+      "surface": "asphalt",
+      "width": "uncertain",
+      "cues": "Target Florida unavailable; broad parking apron and colorful 2-storey shops, no override"
+    },
+    {
+      "cell": [
+        -2,
+        -5
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.2848002,
+        106.9747946
+      ],
+      "way": "571602789",
+      "roadClass": "residential",
+      "osmName": "Jalan Asri Lestari Raya",
+      "status": "exact",
+      "actual": null,
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "pale concrete",
+      "width": "3–4m",
+      "cues": "white compound wall/banana plants, modern gated two-story terraces/metal awnings, shrubs, poles; flat"
+    },
+    {
+      "cell": [
+        -2,
+        -4
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.2937494,
+        106.9748036
+      ],
+      "way": "571852249",
+      "roadClass": "living_street",
+      "osmName": null,
+      "status": "exact",
+      "actual": null,
+      "date": "2025-02",
+      "latest": "yes",
+      "surface": "dark uneven asphalt/dirt ambiguous",
+      "width": "1–2m",
+      "cues": "white block wall, low weathered shops, overhead wires, sparse vegetation; flat"
+    },
+    {
+      "cell": [
+        -2,
+        -3
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.3028207,
+        106.9747291
+      ],
+      "way": "215818861",
+      "roadClass": "residential",
+      "osmName": "Lingkar Pgp",
+      "status": "exact",
+      "actual": null,
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "pale concrete",
+      "width": "~2m",
+      "cues": "curved lane, large angled concrete retaining wall/steps, lush foliage/drain, constrained embankment; no exact grade"
+    },
+    {
+      "cell": [
+        -2,
+        -2
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.3118865,
+        106.9725951
+      ],
+      "way": "330618679",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Nusa Indah Utama",
+      "status": "exact",
+      "actual": [
+        -6.311919,
+        106.9726005
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "concrete",
+      "width": "3–4m",
+      "cues": "deep open stone-lined drainage channel, parallel road, cream/red tiled homes, decorative lamps/wires; road visually level"
+    },
+    {
+      "cell": [
+        -2,
+        -1
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.3224434,
+        106.9739203
+      ],
+      "way": "374632666",
+      "roadClass": "secondary",
+      "osmName": "Villa Nusa Indah 2",
+      "status": "exact",
+      "actual": null,
+      "date": "2025-06",
+      "latest": "yes",
+      "surface": "concrete",
+      "width": "two carriageways (width unknown)",
+      "cues": "thin curb/slab drain/grass divider, dense stalls/warungs, shutters, wires; flat; split appearance only if geometry supports"
+    },
+    {
+      "cell": [
+        -2,
+        0
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3296824,
+        106.9746924
+      ],
+      "way": "568053759",
+      "roadClass": "residential",
+      "osmName": null,
+      "status": "exact; Google Bumi Raya 12",
+      "actual": [
+        -6.3297062,
+        106.9747101
+      ],
+      "date": "2024-01",
+      "latest": "yes",
+      "surface": "pale concrete slabs",
+      "width": "3–4m",
+      "cues": "Curving residential lane gates corrugated awnings red tile roofs greenery/cables"
+    },
+    {
+      "cell": [
+        -2,
+        1
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.338449,
+        106.9747634
+      ],
+      "way": "568053739",
+      "roadClass": "service",
+      "osmName": "Jalan Pangkalan 4",
+      "status": "exact",
+      "actual": [
+        -6.3384284,
+        106.9747533
+      ],
+      "date": "2024-01",
+      "latest": "yes",
+      "surface": "rough gravel/earth",
+      "width": "~3m",
+      "cues": "Pangkalan 4 winding lane no asphalt concrete panel walls both sides bamboo/dense trees grassy edge short wall posts slight descent uncertain"
+    },
+    {
+      "cell": [
+        -2,
+        2
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.348375,
+        106.9773293
+      ],
+      "way": "439090947",
+      "roadClass": "primary",
+      "osmName": "Jalan Raya Narogong",
+      "status": "exact",
+      "actual": [
+        -6.3483957,
+        106.9772917
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "worn dark asphalt",
+      "width": "7–8m",
+      "cues": "Narogong no visible centerline shops workshops trees walls dusty shoulders streetlights wires motorcycles"
+    },
+    {
+      "cell": [
+        -2,
+        3
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3564161,
+        106.9759149
+      ],
+      "way": "439090947",
+      "roadClass": "primary",
+      "osmName": "Jalan Raya Narogong",
+      "status": "exact",
+      "actual": [
+        -6.3563838,
+        106.9758774
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "asphalt",
+      "width": "7–8m",
+      "cues": "Narogong no center mark uneven gravel/parking apron colored 2-storey commercial blocks tile/corrugated stalls"
+    },
+    {
+      "cell": [
+        -2,
+        4
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3655695,
+        106.9749118
+      ],
+      "way": "439090947",
+      "roadClass": "primary",
+      "osmName": "Jalan Raya Narogong",
+      "status": "exact",
+      "actual": [
+        -6.3655933,
+        106.9749219
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "asphalt",
+      "width": "7–8m",
+      "cues": "Narogong white center/yellow edge zigzags brick pavement gray cream wall sheet-metal shops heavy mixed traffic wires"
+    },
+    {
+      "cell": [
+        -1,
+        -5
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.2851643,
+        106.9841515
+      ],
+      "way": "571908524",
+      "roadClass": "residential",
+      "osmName": null,
+      "status": "exact",
+      "actual": null,
+      "date": "2025-06",
+      "latest": "yes",
+      "surface": "gray paved",
+      "width": "2–3m",
+      "cues": "tiled homes/gates, kiosk, distant green minaret/dome unidentified, wires; level"
+    },
+    {
+      "cell": [
+        -1,
+        -4
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.2938819,
+        106.9845909
+      ],
+      "way": "772453019",
+      "roadClass": "primary",
+      "osmName": "Jalan Raya Narogong",
+      "status": "exact",
+      "actual": null,
+      "date": "2025-06",
+      "latest": "yes",
+      "surface": "dark asphalt",
+      "width": "wide arterial",
+      "cues": "commercial/industrial workshops and warehouse, security booth, cars/trucks/motors, mature tree, gravel shoulder, utility wires; flat"
+    },
+    {
+      "cell": [
+        -1,
+        -3
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.3027673,
+        106.9834016
+      ],
+      "way": "1319775034",
+      "roadClass": "primary",
+      "osmName": "Jalan Raya Narogong",
+      "status": "exact",
+      "actual": null,
+      "date": "2025-06",
+      "latest": "yes",
+      "surface": "asphalt",
+      "width": "wide",
+      "cues": "mature trees/shade, sidewalk/planting one side, food carts/dirt shoulder other side, buses/trucks/motors; flat"
+    },
+    {
+      "cell": [
+        -1,
+        -2
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.3108301,
+        106.9851611
+      ],
+      "way": "1338922604",
+      "roadClass": "primary",
+      "osmName": "Jalan Raya Narogong",
+      "status": "exact",
+      "actual": [
+        -6.310767,
+        106.9851792
+      ],
+      "date": "2026-07",
+      "latest": "yes (selected newer than Jun2025)",
+      "surface": "gray asphalt",
+      "width": "broad arterial",
+      "cues": "signalized junction/turn arrow, dusty concrete forecourts, retail, parked motorcycles, poles/wires, tall tree and cream/green mosque/dome unidentified; flat"
+    },
+    {
+      "cell": [
+        -1,
+        -1
+      ],
+      "quadrant": "NW",
+      "requested": [
+        -6.3210513,
+        106.9829216
+      ],
+      "way": "264713261",
+      "roadClass": "secondary",
+      "osmName": "Jalan Pangkalan 1",
+      "status": "exact",
+      "actual": null,
+      "date": "2025-06",
+      "latest": "yes",
+      "surface": "gray paved",
+      "width": "narrow two-way",
+      "cues": "bend, blue industrial fence, low clay-tiled homes/gated walls, wires, some trees, motor/pickup; visually level"
+    },
+    {
+      "cell": [
+        -1,
+        0
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3310825,
+        106.9837659
+      ],
+      "way": "568859492",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Pangkalan 2",
+      "status": "exact",
+      "actual": [
+        -6.331098,
+        106.9837441
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "dusty gray asphalt",
+      "width": "6–7m",
+      "cues": "Pangkalan 2 curved carriageway white center/edges low tiled houses/shops drain cover slab shoulder distinct dirt side alley, grade not measured"
+    },
+    {
+      "cell": [
+        -1,
+        1
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3386273,
+        106.982667
+      ],
+      "way": "568053593",
+      "roadClass": "residential",
+      "osmName": null,
+      "status": "exact",
+      "actual": [
+        -6.3385843,
+        106.9826432
+      ],
+      "date": "2025-03",
+      "latest": "yes",
+      "surface": "asphalt",
+      "width": "7–9m incl parking",
+      "cues": "Industrial service road yellow parking stalls corrugated warehouse concrete fence sparse roadside trees"
+    },
+    {
+      "cell": [
+        -1,
+        2
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3480143,
+        106.9835197
+      ],
+      "way": "726069501",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Pangkalan V",
+      "status": "exact",
+      "actual": [
+        -6.348063,
+        106.9835669
+      ],
+      "date": "2025-03",
+      "latest": "yes",
+      "surface": "worn patched asphalt",
+      "width": "5–6m",
+      "cues": "Pangkalan V truck/industrial corridor unmarked rough dirt lot entrance brick/metal wall curb sidewalk large shade tree cables"
+    },
+    {
+      "cell": [
+        -1,
+        3
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.3564029,
+        106.984251
+      ],
+      "way": "567708286",
+      "roadClass": "residential",
+      "osmName": "Jalan Pangkalan VI",
+      "status": "exact",
+      "actual": [
+        -6.3564334,
+        106.9842584
+      ],
+      "date": "2025-03",
+      "latest": "yes",
+      "surface": "smooth asphalt",
+      "width": "5–6m",
+      "cues": "Pangkalan VI dashed white center/edge brick parking frontage white stalls modern low shop strip warehouse drain covers utility poles"
+    },
+    {
+      "cell": [
+        -1,
+        4
+      ],
+      "quadrant": "SW",
+      "requested": [
+        -6.365421,
+        106.9855973
+      ],
+      "way": "567708021",
+      "roadClass": "tertiary",
+      "osmName": "Perumahan Griya Alam Sentosa",
+      "status": "exact",
+      "actual": [
+        -6.3654459,
+        106.9855757
+      ],
+      "date": "2025-03",
+      "latest": "yes",
+      "surface": "cracked gray pavement",
+      "width": "5–6m",
+      "cues": "Griya Alam Sentosa no visible centerline lush palm/planting strip open drain opposite carts/simple low shops"
+    },
+    {
+      "cell": [
+        0,
+        -5
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.2851511,
+        106.9932677
+      ],
+      "way": "928809352",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Lumbu Barat Raya",
+      "status": "exact",
+      "actual": [
+        -6.2851779,
+        106.9932607
+      ],
+      "date": "2025-05",
+      "latest": "yes (default Aug2024 replaced)",
+      "surface": "Gray paving; asphalt side lane",
+      "width": "4–6m",
+      "cues": "Cream 2-storey balcony house, shutters, Al-Qaari mosque entrance canopy, wires, mature trees; near level"
+    },
+    {
+      "cell": [
+        0,
+        -4
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.2946909,
+        106.9928435
+      ],
+      "way": "264713262",
+      "roadClass": "secondary",
+      "osmName": "Jalan Caringin",
+      "status": "exact",
+      "actual": [
+        -6.29469,
+        106.9928051
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "Gray asphalt",
+      "width": "unknown",
+      "cues": "Cracked concrete shop aprons, open drainage, one/two-storey shops, rust-red shutters, warteg, sparse trees"
+    },
+    {
+      "cell": [
+        0,
+        -3
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.3025538,
+        106.991247
+      ],
+      "way": "590648752",
+      "roadClass": "secondary",
+      "osmName": "Jalan Prapatan",
+      "status": "exact; Google Kemuning Raya name differs",
+      "actual": [
+        -6.302568,
+        106.9912271
+      ],
+      "date": "2025-06",
+      "latest": "yes",
+      "surface": "Gray unmarked paved road",
+      "width": "5–6m",
+      "cues": "Open drain and shade trees left, shop awnings right, cables"
+    },
+    {
+      "cell": [
+        0,
+        -2
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.3140056,
+        106.992987
+      ],
+      "way": "264713250",
+      "roadClass": "secondary",
+      "osmName": "Jalan Haji Jole",
+      "status": "exact; Google Setu Raya name differs",
+      "actual": [
+        -6.3140114,
+        106.9930016
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "gray paved, chipped concrete apron",
+      "width": "unknown",
+      "cues": "Blue Mega Baja warehouse/gate, parked vans, few trees, wires"
+    },
+    {
+      "cell": [
+        0,
+        -1
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.3207557,
+        106.9926921
+      ],
+      "way": "573373612",
+      "roadClass": "living_street",
+      "osmName": "Jalan Jambon",
+      "status": "exact",
+      "actual": [
+        -6.3207705,
+        106.9926978
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "narrow paved lane",
+      "width": "2.5–3m",
+      "cues": "Bananas, grass, low residences, metal carport/fence, wires"
+    },
+    {
+      "cell": [
+        0,
+        0
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3296719,
+        106.9921978
+      ],
+      "way": "264713252",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Benda",
+      "status": "exact",
+      "actual": [
+        -6.329704,
+        106.9921708
+      ],
+      "date": "2025-03",
+      "latest": "yes",
+      "surface": "gray paving unclear asphalt/concrete",
+      "width": "3–4m",
+      "cues": "Industrial compound gates/corrugated roof opposite close clay-roof homes with drains"
+    },
+    {
+      "cell": [
+        0,
+        1
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3383224,
+        106.9907391
+      ],
+      "way": "1293696222",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Rawa Tengah",
+      "status": "exact",
+      "actual": [
+        -6.3382781,
+        106.9907254
+      ],
+      "date": "2025-03",
+      "latest": "yes",
+      "surface": "cracked concrete",
+      "width": "3–4m",
+      "cues": "Small shops, motorcycles, dirt shoulder, trees and overhead cables"
+    },
+    {
+      "cell": [
+        0,
+        2
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3488941,
+        106.993121
+      ],
+      "way": "567708439",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Pangkalan V",
+      "status": "exact",
+      "actual": [
+        -6.3489141,
+        106.9931358
+      ],
+      "date": "2024-10",
+      "latest": "yes",
+      "surface": "dark worn paving",
+      "width": "unknown side-on",
+      "cues": "Rough sheds, scattered waste, scrub, massive landfill mound behind road; not roadway grade"
+    },
+    {
+      "cell": [
+        0,
+        3
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3572108,
+        106.9930574
+      ],
+      "way": "567708228",
+      "roadClass": "residential",
+      "osmName": null,
+      "status": "exact",
+      "actual": [
+        -6.3572155,
+        106.9930498
+      ],
+      "date": "2025-03",
+      "latest": "yes",
+      "surface": "scored concrete",
+      "width": "narrow uncertain",
+      "cues": "Low gated compound/corrugated roof rusty fence vacant grassy parcel banana plants"
+    },
+    {
+      "cell": [
+        0,
+        4
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3657954,
+        106.9927646
+      ],
+      "way": "487093928",
+      "roadClass": "residential",
+      "osmName": null,
+      "status": "exact",
+      "actual": [
+        -6.3658035,
+        106.9927466
+      ],
+      "date": "2025-03",
+      "latest": "yes",
+      "surface": "weathered concrete",
+      "width": "2.5–3m",
+      "cues": "Low homes, open masonry drains dense trees tarpaulin/benches"
+    },
+    {
+      "cell": [
+        1,
+        -5
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.2848102,
+        107.0024119
+      ],
+      "way": "319119373",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Makrik",
+      "status": "exact",
+      "actual": [
+        -6.2847672,
+        107.0023894
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "worn patchy asphalt",
+      "width": "3–4m",
+      "cues": "Concrete slab shoulders, shops/homes, gates, dense shade canopy, wires"
+    },
+    {
+      "cell": [
+        1,
+        -4
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.2938126,
+        107.0018916
+      ],
+      "way": "264713265",
+      "roadClass": "secondary",
+      "osmName": "Jalan Raya Mustikasari",
+      "status": "exact",
+      "actual": [
+        -6.2937954,
+        107.001915
+      ],
+      "date": "2025-06",
+      "latest": "yes",
+      "surface": "gray paved with joints/cracks",
+      "width": "5–6m",
+      "cues": "Fence and drain, banana & palms, mixed low homes/shops and poles"
+    },
+    {
+      "cell": [
+        1,
+        -3
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.3032405,
+        107.0018434
+      ],
+      "way": "675154919",
+      "roadClass": "residential",
+      "osmName": "Jalan Kamboja",
+      "status": "exact; Google Kober name differs",
+      "actual": [
+        -6.3032536,
+        107.0018572
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "pale dusty concrete strip; dirt/gravel shoulders",
+      "width": "~3m",
+      "cues": "Blue/rusty corrugated fence, rough sheds, open lots/banana, wires"
+    },
+    {
+      "cell": [
+        1,
+        -2
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.3113064,
+        107.001041
+      ],
+      "way": "387263472",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Mawar",
+      "status": "exact",
+      "actual": [
+        -6.3113381,
+        107.0010105
+      ],
+      "date": "2025-06",
+      "latest": "yes",
+      "surface": "coarse light concrete longitudinal joint",
+      "width": "4–5m",
+      "cues": "Turquoise/white industrial fence/warehouse, bushes, sheet-metal homes, poles"
+    },
+    {
+      "cell": [
+        1,
+        -1
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.3207615,
+        107.001749
+      ],
+      "way": "476495161",
+      "roadClass": "residential",
+      "osmName": null,
+      "status": "adjacent Durian Raya (~49m)",
+      "actual": [
+        -6.3206404,
+        107.0013252
+      ],
+      "date": "2018-11",
+      "latest": "yes",
+      "surface": "dusty brown paved-looking",
+      "width": "unknown",
+      "cues": "Curbs, greens, streetlights, palms, modern white row houses; low relevance, no target-way override"
+    },
+    {
+      "cell": [
+        1,
+        0
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3292253,
+        107.0020957
+      ],
+      "way": "568859496",
+      "roadClass": "residential",
+      "osmName": "Jalan Ampak",
+      "status": "exact",
+      "actual": [
+        -6.3292706,
+        107.0020806
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "tan scored concrete",
+      "width": "2–2.7m",
+      "cues": "Bamboo fence, banana groves/mature trees, low clay-roof house, dirt verges"
+    },
+    {
+      "cell": [
+        1,
+        1
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3409319,
+        107.000618
+      ],
+      "way": "568859492",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Pangkalan 2",
+      "status": "exact",
+      "actual": [
+        -6.3409283,
+        107.000575
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "gray paved surface unclear",
+      "width": "4.5–5.5m",
+      "cues": "Industrial compound walls slab-covered drains dirt verges wires cars/motorcycles"
+    },
+    {
+      "cell": [
+        1,
+        2
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3490981,
+        107.0022085
+      ],
+      "way": "917760773",
+      "roadClass": "residential",
+      "osmName": null,
+      "status": "alternate Gg Lurah (~109m)",
+      "actual": [
+        -6.3499402,
+        107.0027205
+      ],
+      "date": "2025-03",
+      "latest": "yes",
+      "surface": "unpaved gravel/dirt side access",
+      "width": "unknown target",
+      "cues": "Low gable houses, mixed corrugated/clay roofs, banana plants, patchy grass; exact unavailable, no override"
+    },
+    {
+      "cell": [
+        1,
+        3
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3567475,
+        107.0017451
+      ],
+      "way": "568896954",
+      "roadClass": "residential",
+      "osmName": null,
+      "status": "exact",
+      "actual": [
+        -6.3567702,
+        107.0017186
+      ],
+      "date": "2025-03",
+      "latest": "yes",
+      "surface": "worn pale rough paving or compacted ambiguous",
+      "width": "2–2.7m",
+      "cues": "Rough corrugated/wood frontage, precast wall coconut palm close homes dirt/debris shoulder"
+    },
+    {
+      "cell": [
+        1,
+        4
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3659881,
+        107.0023322
+      ],
+      "way": "781984860",
+      "roadClass": "living_street",
+      "osmName": null,
+      "status": "exact",
+      "actual": [
+        -6.3659637,
+        107.0023516
+      ],
+      "date": "2021-01",
+      "latest": "only-offered",
+      "surface": "scored concrete",
+      "width": "1.5–2m",
+      "cues": "Dense bamboo banana canopy/leaf litter bamboo fence sparse houses; stale and foot/motor path"
+    },
+    {
+      "cell": [
+        2,
+        -5
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.2849332,
+        107.007075
+      ],
+      "way": "264713265",
+      "roadClass": "secondary",
+      "osmName": "Jalan Raya Mustikasari",
+      "status": "exact",
+      "actual": [
+        -6.2849588,
+        107.0071282
+      ],
+      "date": "2025-06",
+      "latest": "yes",
+      "surface": "gray asphalt faded center marking/cracks",
+      "width": "5–6m",
+      "cues": "White 2-storey commercial/industrial, turquoise gate, parking/trucks, open drain, sparse trees, dense wires"
+    },
+    {
+      "cell": [
+        2,
+        -4
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.293814,
+        107.0106501
+      ],
+      "way": "572238122",
+      "roadClass": "residential",
+      "osmName": null,
+      "status": "exact; Google Gg Kecapi",
+      "actual": [
+        -6.2938469,
+        107.0106391
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "pale concrete with dirt/gravel side",
+      "width": "~2.5m",
+      "cues": "Pale-green low house, black/white fence, orange gate, lush bananas, wires"
+    },
+    {
+      "cell": [
+        2,
+        -3
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.3032499,
+        107.0106911
+      ],
+      "way": "387240881",
+      "roadClass": "secondary",
+      "osmName": "Jalan Mandor Demong",
+      "status": "exact",
+      "actual": [
+        -6.3032933,
+        107.0107053
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "gray paved and patchy, concrete aprons",
+      "width": "unknown",
+      "cues": "Gray/green shops orange shutters, awnings, cart, bamboo hut, large trees/open lot"
+    },
+    {
+      "cell": [
+        2,
+        -2
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.3130052,
+        107.0111561
+      ],
+      "way": "590303830",
+      "roadClass": "secondary",
+      "osmName": "Jalan Kelapa Dua",
+      "status": "exact",
+      "actual": [
+        -6.3130362,
+        107.0111808
+      ],
+      "date": "2025-05",
+      "latest": "yes (default May2021 replaced)",
+      "surface": "narrow gray asphalt",
+      "width": "3–4m",
+      "cues": "Orange corrugated workshops/material shop, stalls, mature trees, grass/dirt, overhead cables"
+    },
+    {
+      "cell": [
+        2,
+        -1
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.3208221,
+        107.0112707
+      ],
+      "way": "511839754",
+      "roadClass": "living_street",
+      "osmName": "Jalan Masjid Nurul Amal",
+      "status": "exact",
+      "actual": [
+        -6.3207861,
+        107.0112884
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "cracked pale concrete lane",
+      "width": "~2.5m",
+      "cues": "Gray wall, tile-roof gardens, dense shrubs/trees, rocky verge, wires"
+    },
+    {
+      "cell": [
+        2,
+        0
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3301606,
+        107.0109427
+      ],
+      "way": "568859839",
+      "roadClass": "residential",
+      "osmName": null,
+      "status": "exact",
+      "actual": [
+        -6.3301583,
+        107.0109477
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "gray jointed concrete",
+      "width": "4–5m",
+      "cues": "Modern row homes/gray tile roofs, black gates carports potted plants narrow curb/grass wires"
+    },
+    {
+      "cell": [
+        2,
+        1
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3388069,
+        107.0109377
+      ],
+      "way": "716660295",
+      "roadClass": "living_street",
+      "osmName": null,
+      "status": "adjacent Jasmine 05 auto snap (~28m)",
+      "actual": [
+        -6.3385566,
+        107.010958
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "gray herringbone interlock",
+      "width": "2.5–3.5m",
+      "cues": "Low houses, carports/tiled terraces, dense trees/bamboo, wall and ditch; only observed lane"
+    },
+    {
+      "cell": [
+        2,
+        2
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3467112,
+        107.011515
+      ],
+      "way": "264713255",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Pangkalan 2",
+      "status": "exact",
+      "actual": [
+        -6.346688,
+        107.011485
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "gray jointed paving likely concrete, uncertain",
+      "width": "5–6m",
+      "cues": "Trucks/motos, open rough grass behind precast wall industrial shed weeds narrow shoulder poles/wires"
+    },
+    {
+      "cell": [
+        2,
+        3
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3570746,
+        107.0110789
+      ],
+      "way": "970657067",
+      "roadClass": "residential",
+      "osmName": "Jalan Cipta Karya 4",
+      "status": "exact",
+      "actual": [
+        -6.3571007,
+        107.0110516
+      ],
+      "date": "2025-03",
+      "latest": "yes",
+      "surface": "red brown herringbone interlock",
+      "width": "2.5–3m",
+      "cues": "Pastel single-storey close homes corrugated awnings tiled terraces shallow drains trees/wires"
+    },
+    {
+      "cell": [
+        2,
+        4
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3634997,
+        107.0110795
+      ],
+      "way": "593565056",
+      "roadClass": "residential",
+      "osmName": "Gang Haji Wirjo",
+      "status": "exact",
+      "actual": [
+        -6.3634945,
+        107.0110662
+      ],
+      "date": "2021-01",
+      "latest": "only-offered",
+      "surface": "compacted brown dirt",
+      "width": "2.5–3.5m",
+      "cues": "Cultivated red-earth plot low clay-roof homes walls/posts dense trees banana; stale"
+    },
+    {
+      "cell": [
+        3,
+        -4
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.2959306,
+        107.0197117
+      ],
+      "way": "387461604",
+      "roadClass": "secondary",
+      "osmName": "Jalan Raya Mustikajaya",
+      "status": "exact; Google Raya Ciketing Asem",
+      "actual": [
+        -6.2959487,
+        107.0197243
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "gray unmarked asphalt",
+      "width": "4–5m",
+      "cues": "Rough concrete aprons, white/cream 2-storey aluminum shop balcony, tile-roof house/fence, mature tree, wires"
+    },
+    {
+      "cell": [
+        3,
+        -3
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.3025992,
+        107.0196059
+      ],
+      "way": "1318467268",
+      "roadClass": "secondary",
+      "osmName": "Jalan Asem Jaya",
+      "status": "exact",
+      "actual": [
+        -6.3025926,
+        107.0196019
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "smooth gray unmarked paving",
+      "width": "4–5m",
+      "cues": "Leaf litter dirt/grass verge, open drain, mature shade/banana, low buildings/material stacks"
+    },
+    {
+      "cell": [
+        3,
+        -2
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.3116513,
+        107.0219666
+      ],
+      "way": "387462786",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Zamrud Utara",
+      "status": "exact",
+      "actual": [
+        -6.3116296,
+        107.02195
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "divided paved avenue",
+      "width": "unknown",
+      "cues": "Landscaped median with mature trees/shrubs, brick sidewalk/open drain, tile-roof homes/shops; median only if source layout supports"
+    },
+    {
+      "cell": [
+        3,
+        -1
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.3205433,
+        107.0197452
+      ],
+      "way": "387217752",
+      "roadClass": "secondary",
+      "osmName": "Jalan Setu - Bantar Gebang",
+      "status": "exact; junction heading name differs",
+      "actual": [
+        -6.3205844,
+        107.0197405
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "gray marked asphalt two lanes",
+      "width": "5–6m",
+      "cues": "Narrow shoulders/drain, industrial gate/wall, white-gray buildings, wires"
+    },
+    {
+      "cell": [
+        3,
+        0
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3297176,
+        107.0195502
+      ],
+      "way": "713006613",
+      "roadClass": "tertiary",
+      "osmName": "Jalan PU",
+      "status": "exact; Maps Cinyosog",
+      "actual": [
+        -6.3297211,
+        107.019554
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "dark asphalt",
+      "width": "4–5m",
+      "cues": "Concrete shoulder, tall grass/mature canopy and open green land few rooftops/wires"
+    },
+    {
+      "cell": [
+        3,
+        1
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.338383,
+        107.0188901
+      ],
+      "way": "713006613",
+      "roadClass": "tertiary",
+      "osmName": "Jalan PU",
+      "status": "exact; Maps Cinyosog",
+      "actual": [
+        -6.3384076,
+        107.0188686
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "dark asphalt",
+      "width": "4–5m",
+      "cues": "Vine-covered wall/low houses grass verges mature trees cables"
+    },
+    {
+      "cell": [
+        3,
+        2
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3461778,
+        107.0194567
+      ],
+      "way": "476405562",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Mustikajaya",
+      "status": "exact; Maps Setu",
+      "actual": [
+        -6.3461872,
+        107.0194207
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "light jointed concrete",
+      "width": "5–6m",
+      "cues": "Open grass trees beside elevated concrete viaduct on columns; grade/clearance unmeasured"
+    },
+    {
+      "cell": [
+        3,
+        3
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3563545,
+        107.0202355
+      ],
+      "way": "1004702616",
+      "roadClass": "residential",
+      "osmName": null,
+      "status": "exact",
+      "actual": [
+        -6.3563622,
+        107.0202513
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "tan scored concrete entrance",
+      "width": "5–6m",
+      "cues": "Estate T-junction low boundary walls grass trees/wires, steep grade not apparent"
+    },
+    {
+      "cell": [
+        4,
+        -3
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.3071117,
+        107.0290658
+      ],
+      "way": "713006614",
+      "roadClass": "secondary",
+      "osmName": "Jalan Mustikajaya",
+      "status": "exact",
+      "actual": [
+        -6.3071649,
+        107.0290711
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "smooth gray unmarked paved",
+      "width": "5–6m",
+      "cues": "Concrete aprons, white wall, shops/stalls, poles/wires, grass and trees"
+    },
+    {
+      "cell": [
+        4,
+        -2
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.3113423,
+        107.0276216
+      ],
+      "way": "713006614",
+      "roadClass": "secondary",
+      "osmName": "Jalan Mustikajaya",
+      "status": "exact; Google WR Supratman",
+      "actual": [
+        -6.3113532,
+        107.0276845
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "gray unmarked asphalt",
+      "width": "5–6m",
+      "cues": "Concrete shop aprons, wire-screened material shop, pickups, low stalls, grass/dirt and wires"
+    },
+    {
+      "cell": [
+        4,
+        -1
+      ],
+      "quadrant": "NE",
+      "requested": [
+        -6.3195835,
+        107.0291344
+      ],
+      "way": "713006615",
+      "roadClass": "secondary",
+      "osmName": "Jalan Setu - Bantar Gebang",
+      "status": "exact; junction naming ambiguous",
+      "actual": [
+        -6.3195977,
+        107.029147
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "surface": "gray unmarked asphalt",
+      "width": "5–6m",
+      "cues": "Open drain/covers, weathered wall/flowering overgrowth, transformer/lamp, green lot/banana, low warehouses/houses"
+    },
+    {
+      "cell": [
+        4,
+        0
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.329613,
+        107.02894
+      ],
+      "way": "1312136842",
+      "roadClass": "residential",
+      "osmName": null,
+      "status": "adjacent auto snap (~56m)",
+      "actual": [
+        -6.3292459,
+        107.0285925
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "scored concrete",
+      "width": "~3m",
+      "cues": "Curved lane open drains both sides vacant green parcels sparse cream houses; no exact-way claim"
+    },
+    {
+      "cell": [
+        4,
+        1
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3374104,
+        107.02885
+      ],
+      "way": "476405496",
+      "roadClass": "unclassified",
+      "osmName": "Jalan Istana Yatim",
+      "status": "exact; Maps name differs",
+      "actual": [
+        -6.3373997,
+        107.0288428
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "cracked gray concrete",
+      "width": "4–5m",
+      "cues": "Open deep ditch/temporary boards, unfinished low block clay-roof house cleared soil vegetation wires"
+    },
+    {
+      "cell": [
+        4,
+        2
+      ],
+      "quadrant": "SE",
+      "requested": [
+        -6.3471345,
+        107.027018
+      ],
+      "way": "1004702626",
+      "roadClass": "tertiary",
+      "osmName": "Jalan Mustikajaya",
+      "status": "exact; Maps name differs",
+      "actual": [
+        -6.3471261,
+        107.0270135
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "surface": "weathered light concrete",
+      "width": "4–5m",
+      "cues": "Concrete road underpass, raised overgrown embankment/precast fence red soil scrub; clearance unmeasured"
+    }
+  ],
+  "source": "Google Maps Street View manually inspected 2026-12-28 WIB, actual capture dates as recorded. OSM way IDs from archived source geometry; preserve names/widths/DSM.",
+  "counts": {
+    "grid": 88,
+    "exact": 82,
+    "adjacentOrAlternate": 6,
+    "latestConfirmedOrOnlyOffered": 88,
+    "latestUnconfirmed": 0,
+    "actualCoordsKnown": 74
+  },
+  "anchors": [
+    {
+      "id": "K Teknik",
+      "requested": [
+        -6.3252614,
+        106.9882698
+      ],
+      "actual": null,
+      "date": "2019-01",
+      "latest": "only-offered (explicit recheck, no date picker)",
+      "surface": "dark reddish compacted dirt/leaf litter/gravel",
+      "width": "narrow",
+      "cues": "large mature canopy, lush understory, timber piles on verge, pale-green cracked wall and tiled roof; no claim current tree positions or exact offset alignment. User confirms dirt/trees.",
+      "status": "exact"
+    },
+    {
+      "id": "Vida",
+      "requested": [
+        -6.323213356770982,
+        106.98544995120433
+      ],
+      "actual": [
+        -6.3232434,
+        106.9854736
+      ],
+      "date": "2025-05",
+      "latest": "yes",
+      "way": "573343610",
+      "surface": "asphalt through-road; block-paved entry court",
+      "width": "6–7m",
+      "cues": "Vista Utama signage, contemporary white cantilever canopy/columns, dark directory, guard shelter/barrier, curved curb, dense shade trees and ornamental plants, sidewalk/grass verge, crossing signage. Preserve source grade, no numeric height inferred.",
+      "status": "exact"
+    },
+    {
+      "id": "Pangkalan 2",
+      "requested": [
+        -6.3471631546,
+        107.0124462092
+      ],
+      "actual": [
+        -6.3471575,
+        107.0124544
+      ],
+      "date": "2025-04",
+      "latest": "yes",
+      "way": "264713255",
+      "surface": "light jointed concrete",
+      "width": "5–6m",
+      "cues": "shops/corrugated awnings and clay roofs facing paved open plaza, overhead cables, leafy groves; no conspicuous grade at exact point",
+      "status": "exact"
+    }
+  ]
+}

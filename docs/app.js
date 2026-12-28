@@ -186,7 +186,7 @@ function frame(now){
  let wants=!!(s||f),ease=1-Math.exp(-dt*(wants?19:29));
  for(let i=0;i<2;i++){walking6[i]=mix(walking6[i],i?f:s,ease);if(abs(walking6[i])<.016)walking6[i]=0}
  if(!orbit)[s,f]=walking6;else walking6=[0,0];
- if(s||f){if(orbit){az+=s*dt;zoom(Math.exp(-f*dt))}else{let d=dt*(flying?(held.ControlLeft?32:9.8):held.ShiftLeft||boost9?5.7:2.64)/Math.max(1,Math.hypot(s,f));move((s*cos(pos.yaw)+f*sin(pos.yaw))*d,(s*sin(pos.yaw)-f*cos(pos.yaw))*d)}}
+ if(s||f){if(orbit){az+=s*dt;zoom(Math.exp(-f*dt))}else{let d=dt*(flying?(held.KeyX?32:9.8):held.ShiftLeft||boost9?5.7:2.64)/Math.max(1,Math.hypot(s,f));move((s*cos(pos.yaw)+f*sin(pos.yaw))*d,(s*sin(pos.yaw)-f*cos(pos.yaw))*d)}}
  }
  const landing103=fall81;tickFeet81(dt);if(landing103>3&&!fall81)lastLand103=townTime;
  if(!vehicle){
@@ -234,9 +234,9 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyR'&&vehicle)pilotToggle()
  }
  if(e.code==='KeyF' &&!e.repeat)fly();
- if(e.code==='ControlLeft'&&!flying)return;
+ if(e.code==='KeyX'&&!flying)return;
 
- if(['Space','KeyE','KeyQ','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','ControlLeft'].includes(e.code)){stop();held[e.code]=true;e.preventDefault()}
+ if(['Space','KeyE','KeyQ','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','KeyX'].includes(e.code)){stop();held[e.code]=true;e.preventDefault()}
 });
 addEventListener('keyup',e=>{held[e.code]=false;if(e.code==='KeyS'||e.code==='ArrowDown')brakeLatch81=false});addEventListener('blur',()=>{resetInput();speed=0;pilot=false});
 function controls(){

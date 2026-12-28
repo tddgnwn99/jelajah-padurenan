@@ -138,10 +138,7 @@ function phone105(app=-1){
   });
   button('Azan lokal · '+(azan107?'Matikan':'Pilih audio'),()=>audioPicker107(again));
   line('Opsional selama sesi ini. Diputar di dekat masjid pada jam simulasi.');
-  button('Uji 60 dtk · gang rumah hijau',()=>beginBench105('gang'));
-  button('Uji 60 dtk · Siliwangi–Vida',()=>beginBench105('vida'));
-  button('Uji 60 dtk · jalan sekolah timur',()=>beginBench105('timur'));
-  line(result105||'Kamera menyusuri gang yang sama selama satu menit. Posisi pemain tetap.');
+  if(fusionActive108()){button('Uji HP 60 dtk · jalan bebas',()=>beginBench105());line(result105||'Berkendara terus selama 60 detik pada preset yang sama. Hasil mengukur gambar yang benar-benar dirender pada perangkat ini; jangan ubah preset, minimalkan aplikasi atau teleport selama uji.');}else{button('Uji 60 dtk · gang rumah hijau',()=>beginBench105('gang'));button('Uji 60 dtk · Siliwangi–Vida',()=>beginBench105('vida'));button('Uji 60 dtk · jalan sekolah timur',()=>beginBench105('timur'));line(result105||'Kamera menyusuri gang yang sama selama satu menit. Posisi pemain tetap.');}
   break;
  case 10:
   line('Slot '+slot105+' · Otomatis tiap 25 detik. Foto disimpan terpisah.');
