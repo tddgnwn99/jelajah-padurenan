@@ -33,7 +33,7 @@
  const dist=Math.hypot;
  function buildReimagined1012({net,dem,base,supplement,parseEnv,helpers,districtClear,parked=[]}){
   const {localRoads,polygonGap108,segmentGap108,contains,buildingRing108,sampleDSM,collisionIndex}=helpers;
-  const geom=[],own=[],areas=[],streams=[],props=[],rows=[],meta=[],counts={requested:motifs.length,accepted:0,keptPosition:0,shifted:0,rejected:{},frontage:0,wallPanels:0,source:'V10.7 authored ordinary-lot and perimeter motifs; source-oriented art only'};
+  const geom=[],own=[],areas=[],streams=[],props=[],rows=[],meta=[],counts={requested:motifs.length,accepted:0,keptPosition:0,shifted:0,rejected:{},frontage:0,wallPanels:0,nearAuthored:0,source:'V10.7 authored ordinary-lot and perimeter motifs; source-oriented art only'};
   const near=(b,pad=0)=>b[0]<center[0]+radius+pad&&b[2]>center[0]-radius-pad&&b[1]<center[1]+radius+pad&&b[3]>center[1]-radius-pad;
   const reject=k=>{counts.rejected[k]=(counts.rejected[k]||0)+1;return false};
   const mark=(list,b)=>{if(near(b.b,20))list.push(b)};
@@ -44,11 +44,18 @@
   for(const a of base.raw.trees||[])props.push([a[1]/base.raw.scale,a[2]/base.raw.scale,1.2]);
   for(const a of base.raw.pois||[])if(Number.isFinite(a[3]+a[4]))props.push([a[3]/base.raw.scale,a[4]/base.raw.scale,3.5]);
   const offsets=[[0,0],[2.5,0],[-2.5,0],[0,2.5],[0,-2.5],[3.5,3.5],[-3.5,3.5],[3.5,-3.5],[-3.5,-3.5],[6,0],[-6,0],[0,6],[0,-6]];
-  function clear(b,w,d,r,x,z){
+  function clear(b,w,d,r,x,z,nearAuthored=false){
    const ring=b.p;
    if(ring.some(q=>dist(q[0]-center[0],q[1]-center[1])>radius))return reject('slice');
    // Keep the reviewed timber/house yard and the open approach intact.
-   if(b.b[0]<22&&b.b[2]>-18&&b.b[1]<31&&b.b[3]>-36)return reject('reviewed-yard');
+   if(!nearAuthored&&b.b[0]<22&&b.b[2]>-18&&b.b[1]<31&&b.b[3]>-36)return reject('reviewed-yard');
+   // Explicit adjacent V10.7 authored ordinary lots may approach the
+   // retained landmark, but never its reviewed house, timber opening,
+   // parking/porch or the existing local pedestrian access.
+   if(nearAuthored){
+    const overlap=(x0,z0,x1,z1)=>b.b[0]<x1&&b.b[2]>x0&&b.b[1]<z1&&b.b[3]>z0;
+    if(overlap(1.35,-13.2,10.55,6.25)||overlap(-13,-22,1.35,7.4)||overlap(-2.45,-33,2.45,43))return reject('retained-house-yard-passage');
+   }
    if(b.b[0]<9&&b.b[2]>-12&&b.b[1]<54&&b.b[3]>31)return reject('saung-open');
    if(geom.some(a=>polygonGap108(a,b,1.1))||own.some(a=>polygonGap108(a,b,1.3)))return reject('source-or-own');
    for(const e of localRoads(net,x,z,30)){
@@ -80,6 +87,26 @@
    }
   }
 
+  // Recognizable close-in neighbors explicitly present in authored V10.7
+  // world.js buildings(). A reviewed house/yard no longer masks the entire
+  // 18m circle for these artist lots; exact solid and protected openings
+  // still win and each candidate shifts at most 4m.
+  const localNeighbors=[
+   [6,7.76,4.36,7.2,-Math.PI/2,0xab6341],
+   [8.7,21.85,7.12,9.6,-Math.PI/2,0xd69e89],
+   [8.43,30.17,9.32,9.4,-Math.PI/2,0x689d94],
+   [-14,8.3,9,8,Math.PI/2,0xedb453],
+   [-9.9,28,10,9.3,Math.PI/2,0xd1c2b1],
+   [11,48.8,11,9,Math.PI,0xa8cd84]
+  ];
+  for(const [i,[x0,z0,w0,d0,r,paint]] of localNeighbors.entries()){
+   let ok=false;for(const scale of [1,.82])for(const [dx,dz] of [[0,0],[0,2],[0,-2],[2,0],[-2,0],[0,4],[0,-4],[4,0],[-4,0]]){
+    if(ok)break;const w=w0*scale,d=d0*scale,x=x0+dx,z=z0+dz,ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[Math.round((x+Math.cos(r)*w*a*.5+Math.sin(r)*d*b*.5)*10)/10,Math.round((z-Math.sin(r)*w*a*.5+Math.cos(r)*d*b*.5)*10)/10]);
+    const id=ID+2000+i,b={id,p:ring,b:bounds(ring),cx:x,cz:z};
+    if(!clear(b,w,d,r,x,z,true))continue;
+    rows.push([id,44+i%3*3,33,'house',ring.flat().map(v=>Math.round(v*10))]);meta.push({id,anchor:[x0,z0],center:[x,z],rotation:r,dimensions:[w,d],paint,shift:dist(dx,dz),scale,nearAnchor:true,source:'explicit adjacent authored V10.7 model motif, artistic not mapped identity'});own.push(b);counts.accepted++;counts.nearAuthored++;ok=true;
+   }
+  }
   // Second artistic pass: face the *actual* source road, rather than
   // blindly placing the old world coordinates far behind the road camera.
   // The open Rumah Hijau yard, mapped water/land and the planned loop east
@@ -126,7 +153,7 @@
   }
   const raw={format:'padurenan-environment-v1',scale:10,buildings:rows,areas:[],waterways:[],trees:[],pois:[],source:{type:'artistic-v107-local-lot',radius,center},stats:{illustrative:rows.length}};
   const parsed=parseEnv(raw),all=[],byId=new Map(meta.map(m=>[m.id,m]));
-  for(const tile of parsed.tiles.values())for(const b of tile.buildings){b.illustrative=true;b.reimagined1012=true;b.reimaginedPaint1012=byId.get(b.id)?.paint;all.push(b)}
+  for(const tile of parsed.tiles.values())for(const b of tile.buildings){b.illustrative=true;b.reimagined1012=true;b.reimaginedPaint1012=byId.get(b.id)?.paint;b.reimaginedNear1012=byId.get(b.id)?.nearAnchor===true;all.push(b)}
   if(all.length!==rows.length)throw Error('Reimagined lot parser changed row count');
   return {all,parsed,index:collisionIndex(parsed),counts,meta};
  }

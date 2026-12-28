@@ -16,6 +16,7 @@ let retained108=null,overview108=null,retainedYardStats1010={plants:0,leaves:0};
 const retainedNear108=(x,z,r=0)=>!!retained108&&Math.hypot(x-retained108.x,z-retained108.z)<=retained108.r+r;
 function retainedConflict108(feature){
  if(!retained108)return false;
+ if(feature.type==='building'&&feature.reimaginedNear1012===true)return false; // runtime-screened explicit neighbor, not arbitrary OSM overlay
  if(feature.type==='infill'&&districtHit1011(feature.x,feature.z,feature.radius||0))return true;
  const {x,z,r}=retained108;
  if(feature.b){const b=feature.b;return Math.hypot(Math.max(0,b[0]-x,x-b[2]),Math.max(0,b[1]-z,z-b[3]))<r;}
@@ -102,12 +103,22 @@ function buildRetainedYard1010(cx,cz,r){
  return stats
 }
 function buildReimaginedStage1012(){
- const has=Fusion108.installReimagined1012?.((x,z,r)=>!retainedNear108(x,z,r)&&!districtHit1011(x,z,r)&&!occupied(x,z,r),[]);
+ const has=Fusion108.installReimagined1012?.((x,z,r)=>!districtHit1011(x,z,r)&&!occupied(x,z,r)&&!hit9(x,z,r,level(z,x)),[]);
  if(!has?.all.length)return;
  let enabled=true;try{enabled=localStorage.getItem('jp1012-reimagined')!=='off'}catch{}
  Fusion108.setIllustrativeEnabled(enabled,[]);refreshSupplement108();
 }
-function fusionStages108(){return [buildRetained108,buildDistrict1011,buildReimaginedStage1012,indexLots10,indexFloors81];}
+let yardGreens1012=0;
+function buildYardGreens1012(){
+ yardGreens1012=0;if(!retained108)return;
+ const before=detail,prev=seed;detail=0;seed=44112;at();
+ const candidates=[[-5.2,-23.1,1],[-6.4,-21.7,1.3],[-8.3,-22.4,.87],[-6.8,-25.2,.92],[-4.9,-26.4,.7],[-8.9,-18.1,.85],[-7.3,-16.2,.62],[-5.7,-17.9,.72],[-3.8,-25,.54],[-11.7,-23.5,.96],[-12.2,-13.5,1.12],[2.8,-24.2,.92],[4.2,-22.8,.86],[5.4,-25.7,.78],[7.3,-23.7,1.2],[9.7,-24.9,.86],[11.9,-20.8,.72],[-10.6,18.1,.78],[-8.3,21.8,1],[-6.4,23,.66]];
+ try{for(const [x,z,h] of candidates){const r=h*.65+.12;
+  if(Math.abs(x)<2.6+r||Math.hypot(x-1.28,z+13.42)<2.8+r||occupied(x,z,r)||districtHit1011(x,z,r)||hit9(x,z,r,level(z,x))||!Fusion108.roadClear(x,z,r)||Fusion108.sourceBuildingCollision(x,z,r))continue;
+  plant(x,z,h);yardGreens1012++;
+ }}finally{at();seed=prev;detail=before}
+}
+function fusionStages108(){return [buildRetained108,buildDistrict1011,buildReimaginedStage1012,buildYardGreens1012,indexLots10,indexFloors81];}
 function roofSource108(x,z,ceiling=Infinity){
  if(!fusionActive108())return -Infinity;
  let y=-Infinity;

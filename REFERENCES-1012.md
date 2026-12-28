@@ -15,3 +15,7 @@ Source provenance and licences: unchanged from REFERENCES-1011.md and data108/V1
 ## R2 frontage refinement
 
 Fixed local source-oriented frontage (ordinary artistic lot motifs) and a few thin boundary segments recall the V10.7 feeder wall and narrower residential visual corridors, with unchanged mapped roads/terrain. Each footprint is screened against actual source and existing authored geometry, protected spaces and collision. Additional fictional courtyard residents use existing rig/animation, only when the actual static paths and entity spacing are clear; legacy Mabar disables the local residents and opaque artistic overlay. Dense source triangle batches may be partitioned into 128m frustum-culled groups, preserving every vertex, pigment, and source collider exactly; actual software and device performance are separately evaluated.
+
+## R3 authored adjacency
+
+Only explicit adjacent ordinary houses present in V10.7's world.js are allowed closer to the retained radius, with exact runtime static barriers and source geometry checked. The green house envelope, timber opening, parking access and local pedestrian passage remain protected. Added bounded V10.7-style garden clusters at safe edges, not inside the road or timber area. These are artistic estimates, never new mapped identities.

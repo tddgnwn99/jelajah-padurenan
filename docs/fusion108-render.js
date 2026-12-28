@@ -172,7 +172,7 @@ function parsedOutside(p,mask=true,conflict=null){
  for(const [k,q] of p.tiles){
   let changed=false;
   const buildings=(q.buildings||[]).filter(b=>{
-   if(mask&&b.b[2]>=CORE.x0&&b.b[0]<=CORE.x1&&b.b[3]>=CORE.z0&&b.b[1]<=CORE.z1||typeof conflict==='function'&&conflict({type:'building',id:b.id,kind:b.kind,b:b.b,p:b.p})===true){withheld.buildings++;changed=true;return false}return true
+   if(mask&&b.b[2]>=CORE.x0&&b.b[0]<=CORE.x1&&b.b[3]>=CORE.z0&&b.b[1]<=CORE.z1||typeof conflict==='function'&&conflict({type:'building',id:b.id,kind:b.kind,b:b.b,p:b.p,reimaginedNear1012:b.reimaginedNear1012===true})===true){withheld.buildings++;changed=true;return false}return true
   });
   const trees=(q.trees||[]).filter(t=>{if(mask&&coreDistance(t.x,t.z)<2||typeof conflict==='function'&&conflict({type:'tree',id:t.id,x:t.x,z:t.z,radius:2})===true){withheld.trees++;changed=true;return false}return true});
   tiles.set(k,changed?{...q,buildings,trees}:q);
@@ -591,7 +591,7 @@ function createFusionRenderer108(T,scene,fusion){
  function installEnv(tx,tz){
   const o=installed.get(key(tx,tz));if(!o||o.objectsReady)return;
   const objects=new T.Group(),result=env?env.addTile(objects,tx,tz):null;o.mlObjects=Number(result?.mlBuildings)||0;o.illustrativeObjects=Number(result?.illustrativeBuildings)||0;o.patternedRoofs=Number(result?.patternedRoofs)||0;o.sourceTaggedRoofs=Number(result?.sourceTaggedRoofs)||0;o.sourceTaggedWalls=Number(result?.sourceTaggedWalls)||0;o.sourceTaggedUses=Number(result?.sourceTaggedUses)||0;o.sourceNamedBuildings=Number(result?.sourceNamedBuildings)||0;o.sourceTaggedAmenities=Number(result?.sourceTaggedAmenities)||0;o.sourceObjects=Math.max(0,(Number(result?.buildings)||0)-o.mlObjects-o.illustrativeObjects);
-  const infra=appendInfraTile1011(objects,tx,tz);o.infraCount1011=infra.count;o.infraVertices1011=infra.vertices;o.objectsN=adaptGroup(objects);o.sourceSubMeshes1012=0;if(everywhere&&typeof root.splitSourceMesh1012==='function')for(const m of objects.children.slice())o.sourceSubMeshes1012+=root.splitSourceMesh1012(T,objects,m);if(objects.children.length)o.group.add(objects);o.objectsReady=true;
+  const infra=appendInfraTile1011(objects,tx,tz);o.infraCount1011=infra.count;o.infraVertices1011=infra.vertices;o.objectsN=adaptGroup(objects);o.sourceSubMeshes1012=0;if(everywhere&&fusion.sourceCulling1012!==false&&typeof root.splitSourceMesh1012==='function')for(const m of objects.children.slice())o.sourceSubMeshes1012+=root.splitSourceMesh1012(T,objects,m);if(objects.children.length)o.group.add(objects);o.objectsReady=true;
  }
  function updateNear(x,z,low,signMax=1){
   const inferred=fusion.inferred!==false,parkedRevision=fusion.cosmeticRevision1011?.(x,z)||'',unchanged=lastNear&&lastNear.parkedRevision===parkedRevision&&Math.hypot(x-lastNear.x,z-lastNear.z)<(low?16:12)&&inferred===lastNear.inferred&&low===lastNear.low&&signMax===lastNear.signMax;

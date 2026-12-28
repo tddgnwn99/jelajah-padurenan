@@ -18,6 +18,8 @@ P.add_argument('--stages',default='baseline,classic,candidate')
 P.add_argument('--quality',default='eco,mid')
 P.add_argument('--bench',action='store_true');P.add_argument('--bench-seconds',type=int,default=60)
 P.add_argument('--touch',action='store_true')
+P.add_argument('--fixed',action='store_true')
+P.add_argument('--fixed-only',action='store_true')
 P.add_argument('--migration',action='store_true')
 P.add_argument('--mabar',action='store_true')
 P.add_argument('--browser',default='/usr/bin/chromium')
@@ -40,7 +42,7 @@ VIEWS=[
  {'id':'teras-jemuran','label':'Teras Jemuran · eastern local corridor','x':217.85,'z':135.39,'yaw':-2.08,'pitch':-.13,'legacy':39,'authoredPoint':[217,145],'way':'1287547671'},
  {'id':'vida-control','label':'Vida approach / terrain and outside-slice control','x':-360,'z':-138,'yaw':1.63,'pitch':-.13,'legacy':18,'way':'573343610'},
 ]
-report={'baselineExpected':'v1011r1','archiveCommit':'f43d16dff9835abed01f50874ed01e35f5cc4a7a','scope':'actual Chromium software rendering, not physical phone; local archive unless baseline-url is provided','views':[],'benchmarks':[],'touch':[],'errors':[]}
+report={'baselineExpected':'v1011r1','archiveCommit':'f43d16dff9835abed01f50874ed01e35f5cc4a7a','scope':'actual Chromium software rendering, not physical phone; local archive unless baseline-url is provided','views':[],'benchmarks':[],'fixed':[],'touch':[],'errors':[]}
 ARGS=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']
 SAVE='()=>({old:localStorage.getItem("jp105-1"),source:localStorage.getItem("jp108-1")})'
 def dump(): (A.output/'report.json').write_text(json.dumps(report,indent=2),encoding='utf8')
@@ -78,13 +80,13 @@ def capture(p,stage,q,r,source):
  v=camera(p,r,source)
  # Force a consistent stationary frame only for still captures, not benchmark.
  p.wait_for_timeout(3200 if stage=='candidate' and r['id']=='rumah-hijau' else 1400)
- stat=p.evaluate("""async source=>{const samples=[],f=gpu.render;gpu.render=function(...a){const t=performance.now(),res=f.apply(this,a),i=this.renderer.info.render;if(samples.length<9)samples.push({ms:performance.now()-t,tri:i.triangles,calls:i.calls});return res};try{let t=performance.now();while(samples.length<7&&performance.now()-t<12000){dirty=true;await new Promise(r=>requestAnimationFrame(r));}}finally{gpu.render=f};return {samples,quality:quality6,stats:source?{...gpu.outer108.stats}:null,edges:source?Fusion108.network.edges.length:null,ml:source?Fusion108.environment.stats.mlBuildings??0:null,illustrativeEnabled:source?Fusion108.illustrativeEnabled:null,illustrativeAvailable:source?Fusion108.illustrative?.all.length??0:null,illustrativeActive:source?Fusion108.environment.stats.illustrativeBuildings??0:null,full:source?Fusion108.fullSupplementCount1011:null,legacy:segments.length,life:source&&typeof sourceLife108!=='undefined'?{...sourceLife108.stats}:null,yard:source&&typeof yardLife1012!=='undefined'?{actors:yardLife1012.actors.length,visible:yardLife1012.visible,steps:yardLife1012.steps,spawned:yardLife1012.spawned,blocked:yardLife1012.blocked,clear:yardLife1012.actors.every(a=>yardStaticClear1012(a.x,a.z,.29))}:null}}""",source)
+ stat=p.evaluate("""async source=>{const samples=[],f=gpu.render;gpu.render=function(...a){const t=performance.now(),res=f.apply(this,a),i=this.renderer.info.render;if(samples.length<9)samples.push({ms:performance.now()-t,tri:i.triangles,calls:i.calls});return res};try{let t=performance.now();while(samples.length<7&&performance.now()-t<12000){dirty=true;await new Promise(r=>requestAnimationFrame(r));}}finally{gpu.render=f};return {samples,quality:quality6,stats:source?{...gpu.outer108.stats}:null,edges:source?Fusion108.network.edges.length:null,ml:source?Fusion108.environment.stats.mlBuildings??0:null,illustrativeEnabled:source?Fusion108.illustrativeEnabled:null,illustrativeAvailable:source?Fusion108.illustrative?.all.length??0:null,illustrativeActive:source?Fusion108.environment.stats.illustrativeBuildings??0:null,full:source?Fusion108.fullSupplementCount1011:null,legacy:segments.length,life:source&&typeof sourceLife108!=='undefined'?{...sourceLife108.stats}:null,yard:source&&typeof yardLife1012!=='undefined'?{actors:yardLife1012.actors.length,visible:yardLife1012.visible,steps:yardLife1012.steps,spawned:yardLife1012.spawned,blocked:yardLife1012.blocked,clear:yardLife1012.actors.every(a=>yardStaticClear1012(a.x,a.z,.29)),greens:yardGreens1012,counts:Fusion108.illustrative?.counts,nearSafe:Fusion108.illustrative?.all.filter(b=>b.reimaginedNear1012).every(b=>!retainedConflict108({type:'building',id:b.id,b:b.b,reimaginedNear1012:true})&&Fusion108.sourceBuildingCollision(b.cx,b.cz,.1))}:null}}""",source)
  assert stat['quality']==q and len(stat['samples'])>=3,stat
  if source:
   assert stat['edges']==76590 and stat['legacy']==0 and stat['full']==51104,stat
   if stage=='candidate':assert stat['illustrativeEnabled'] and stat['illustrativeAvailable']>0 and stat['illustrativeActive']==stat['illustrativeAvailable'],stat
   else:assert not stat['illustrativeEnabled'],stat
-  if stage=='candidate' and r['id']=='rumah-hijau':assert stat['yard'] and stat['yard']['actors']>0 and stat['yard']['clear'],stat
+  if stage=='candidate' and r['id']=='rumah-hijau':assert stat['yard'] and stat['yard']['actors']>0 and stat['yard']['clear'] and stat['yard']['nearSafe'] and stat['yard']['counts']['nearAuthored']>0 and stat['yard']['greens']>0,stat
  p.screenshot(path=str(A.output/f'{stage}-{q}-{r["id"]}.jpg'),type='jpeg',quality=92,timeout=90000)
  stat['medianTriangles']=statistics.median(s['tri'] for s in stat['samples'][1:]);stat['medianCalls']=statistics.median(s['calls'] for s in stat['samples'][1:])
  stat['medianSubmitMs']=statistics.median(s['ms'] for s in stat['samples'][1:])
@@ -136,6 +138,47 @@ def benchmark(p,stage,q,which):
  assert result['n']>=3 and travel>3,('not moving',e)
  assert not any(s['blocked'] for s in samples),('collision penetration',which)
  if which=='kteknik' and A.bench_seconds==60:assert len(tiles)>1,('no actual tile crossing; benchmark not passing',e)
+def fixed_renderer(p,stage,q):
+ # Controlled CAMERA sequence on the same exact OSM route positions,
+ # NOT a keyboard travel benchmark. Ambient actors disabled only for this
+ # comparative diagnostic; full real input tests run separately.
+ p.evaluate('()=>{cars7=false;peopleOn=false;cycle10=0;resetSourceLife108();dirty=true;}')
+ for which in ('kteknik','vida'):
+  plan=route_paths(p,which);assert plan
+  points=[];raw=plan['route'];spacing=3.5 if which=='kteknik' else 14
+  for a,b in zip(raw,raw[1:]):
+   length=math.dist(a,b)
+   if length<.05:continue
+   n=max(1,math.ceil(length/spacing));yaw=math.atan2(b[0]-a[0],a[1]-b[1])
+   for i in range(n):
+    t=i/n;points.append([round(a[0]+(b[0]-a[0])*t,5),round(a[1]+(b[1]-a[1])*t,5),yaw])
+  points.append([raw[-1][0],raw[-1][1],points[-1][2]])
+  # Cap samples fairly at both stages for the same arrays.
+  if len(points)>22:
+   points=[points[round(i*(len(points)-1)/21)] for i in range(22)]
+  for cull in ([True,False] if stage=='candidate' else [None]):
+   if stage=='candidate':
+    p.evaluate('(v)=>{Fusion108.sourceCulling1012=v;gpu.outer108.invalidateEnvironment();dirty=true}',cull);settle(p)
+   results=[];lasttile=None
+   for v in points:
+    t0=time.monotonic()
+    out=p.evaluate('''async ([x,z,yaw])=>{
+     if(!Fusion108.usableRoad(x,z,.2)||Fusion108.sourceBuildingCollision(x,z,.3))throw Error('fixture road clearance '+x+','+z);
+     pos.x=x;pos.z=z;pos.yaw=yaw;pos.pitch=-.13;resetFeet81();tps=false;dirty=true;
+     const frames=[],draws=[],f=gpu.render;let prev=performance.now(),deadline=prev+15000;
+     gpu.render=function(...args){const begin=performance.now(),ret=f.apply(this,args),r=gpu.renderer.info.render;draws.push({submit:performance.now()-begin,tri:r.triangles,calls:r.calls,queue:gpu.outer108.stats.pendingTiles+gpu.outer108.stats.pendingDetails});return ret};
+     try{
+      do{dirty=true;await new Promise(r=>requestAnimationFrame(ts=>{frames.push(ts-prev);prev=ts;r()}))}while((gpu.outer108.stats.pendingTiles||gpu.outer108.stats.pendingDetails||draws.length<3)&&performance.now()<deadline);
+      const transitionFrames=frames.slice(),transitionDraws=draws.slice();frames.length=draws.length=0;
+      for(let k=0;k<7;k++){dirty=true;await new Promise(r=>requestAnimationFrame(ts=>{frames.push(ts-prev);prev=ts;r()}))}
+      return {settled:gpu.outer108.stats.pendingTiles===0&&gpu.outer108.stats.pendingDetails===0,transitionFrames,transitionDraws,steadyFrames:frames,steadyDraws:draws,stats:{subMeshes:gpu.outer108.stats.sourceSubMeshes1012??0}}
+     }finally{gpu.render=f}
+    }''',v)
+    assert out['settled'] and len(out['steadyDraws'])>=3,out
+    tile=[math.floor(v[0]/256),math.floor(v[1]/256)];out.update({'pose':v,'tile':tile,'crossed':lasttile is not None and tile!=lasttile,'wallSeconds':time.monotonic()-t0});lasttile=tile;results.append(out)
+   fixed={'stage':stage,'q':q,'route':which,'cull':cull,'points':points,'samples':results}
+   report['fixed'].append(fixed);dump();print('FIXED',stage,q,which,cull,'points',len(points),'seams',sum(v['crossed'] for v in results),flush=True)
+  if stage=='candidate':p.evaluate('()=>{Fusion108.sourceCulling1012=true;gpu.outer108.invalidateEnvironment();dirty=true}');settle(p)
 def native_touch(browser,url,stage):
  ctx=browser.new_context(viewport={'width':844,'height':390},device_scale_factor=1,is_mobile=True,has_touch=True,service_workers='block');init(ctx,'eco',True);p=ctx.new_page();errors(p,stage+'-touch');boot(p,url,True)
  # Original walking joystick actual browser dispatchTouchEvent (not JS synthetic).
@@ -167,7 +210,9 @@ def run():
      if source:report.setdefault('fingerprints',{})[stage]=fingerprint(p);dump()
      for q in A.quality.split(','):
       quality(p,q,source)
-      for r in VIEWS:capture(p,stage,q,r,source)
+      if not A.fixed_only:
+       for r in VIEWS:capture(p,stage,q,r,source)
+      if A.fixed and source:fixed_renderer(p,stage,q)
       if A.bench and source:
        for which in ('kteknik','vida'):benchmark(p,stage,q,which)
      ctx.close()
@@ -181,6 +226,11 @@ def run():
       if r['stage']!='candidate':continue
       q=next(v for v in report['views'] if v['stage']=='baseline' and v['q']==r['q'] and v['id']==r['id'])
       assert all(abs(q[k]-r[k])<.03 for k in ['x','z','yaw','pitch','y']),('unmatched source view',q,r)
+    if A.fixed:
+     for r in report['fixed']:
+      if r['stage']!='candidate':continue
+      prior=next(v for v in report['fixed'] if v['stage']=='baseline' and v['q']==r['q'] and v['route']==r['route'])
+      assert r['points']==prior['points'],('controlled source poses changed',prior['points'],r['points'])
     assert not report['errors'],report['errors']
     report['pass']=True;dump()
    finally:b.close();dump()
