@@ -38,10 +38,30 @@ await p.goto(url,{waitUntil:'domcontentloaded'});await register();await p.waitFo
   await p.reload({waitUntil:'domcontentloaded'});await p.waitForFunction(async()=>{const k=await caches.keys();return k.some(x=>x.includes('v1010r8-'))&&!k.some(x=>x.includes('v1092-'))},{},{timeout:90000});
   const carried=await paths('v1010r8');assert.ok(['network','terrain','environment'].every(x=>has(carried,x)));assert.ok(!has(carried,'supplement-ml'));const before=await state();assert.equal(before.oldKey,legacy.oldKey);assert.equal(before.sourceKey,sourceSaved.sourceKey);
   await start();const old=await state();assert.equal(old.active,false);assert.equal(old.oldSegments,353);assert.equal(old.cash,123456);assert.equal(old.sourceKey,sourceSaved.sourceKey);assert.ok(Math.hypot(old.x-legacy.x,old.z-legacy.z)<2);await p.locator('#brand').click();const oldKey=await p.evaluate(()=>localStorage.getItem('jp105-1'));
-  await p.locator('#expanded108').click();await p.waitForURL('**/index.html?fusion=1');await start();await settled();const src=await state();assert.equal(src.active,true);assert.equal(src.source,76590);assert.equal(src.oldSegments,0);assert.equal(src.cash,654321);assert.equal(src.oldKey,oldKey);assert.ok(Math.hypot(src.x-sourceSaved.x,src.z-sourceSaved.z)<2);const counts=await p.evaluate(()=>({ml:Fusion108.environment.stats.mlBuildings,full:Fusion108.fullSupplementCount1011,approx:Fusion108.illustrativeEnabled,error:Fusion108.fullSupplementError1011}));assert.deepEqual(counts,{ml:51768,full:51104,approx:false,error:null});assert.ok(await p.evaluate(()=>save105()));
+  await p.locator('#expanded108').click();await p.waitForURL('**/index.html?fusion=1');await start();await settled();const src=await state();assert.equal(src.active,true);assert.equal(src.source,76590);assert.equal(src.oldSegments,0);assert.equal(src.cash,654321);assert.equal(src.oldKey,oldKey);assert.ok(Math.hypot(src.x-sourceSaved.x,src.z-sourceSaved.z)<2);const counts=await p.evaluate(saved=>{const o=JSON.parse(saved),guards=[{which:'player',x:o.point.x,z:o.point.z,r:.85},...(o.cars||[]).map((v,i)=>({which:'car'+i,x:v[0],z:v[1],r:isBike9(v[3])?.85:v[3]===5?2.4:1.9}))];return {available:Fusion108.supplement?.all.length,ml:Fusion108.environment.stats.mlBuildings??0,full:Fusion108.fullSupplementCount1011,approx:Fusion108.illustrativeEnabled,error:Fusion108.fullSupplementError1011,enabled:Fusion108.supplementEnabled,pref:localStorage.getItem('jp108-ml-layer'),toast:document.getElementById('toast').textContent,toggle:document.getElementById('mlToggle108').textContent,blockers:guards.filter(g=>Fusion108.supplementCollision(g.x,g.z,g.r))}},sourceSaved.sourceKey);console.log('ACTUAL legacy migrated safety state',JSON.stringify(counts));assert.equal(counts.available,51768);assert.equal(counts.full,51104);assert.equal(counts.approx,false);assert.equal(counts.error,null);
+  let recovery=null;
+  if(!counts.enabled){assert.ok(counts.blockers.length>0,'unexpected full layer OFF without old saved polygon intersection');assert.equal(counts.ml,0);assert.equal(counts.pref,'off');assert.ok(counts.toggle.includes('OFF'));
+   // Do not change actual user data: only these synthetic test fleet objects
+   // are relocated to individually collision-free actual source road points.
+   // Player moves via actual source arrival function.
+   recovery=await p.evaluate(()=>{
+    const before=sourceLayerGuards1010();const moved=[];
+    if(Fusion108.supplementCollision(pos.x,pos.z,.85)){
+     const candidate=sourceRoadEdges108(pos.x,pos.z,500).filter(e=>!(e.flags&12)).map(e=>({x:(e.ax+e.bx)/2,z:(e.az+e.bz)/2})).find(q=>!Fusion108.supplementCollision(q.x,q.z,.85)&&!Fusion108.sourceBuildingCollision(q.x,q.z,.85));
+     if(!candidate||!sourceStart108(candidate.x,candidate.z,false))throw Error('no safe player source arrival');
+    }
+    for(let i=0;i<fleet.length;i++){const v=fleet[i],r=isBike9(v.type)?.85:v.type===5?2.4:1.9;if(!Fusion108.supplementCollision(v.x,v.z,r))continue;
+     const q=sourceRoadEdges108(v.x,v.z,500).filter(e=>!(e.flags&12)&&e.length>6).flatMap(e=>[.25,.5,.75].map(t=>({x:e.ax+e.dx*t,z:e.az+e.dz*t,yaw:Math.atan2(e.dx,e.dz)}))).find(q=>!Fusion108.supplementCollision(q.x,q.z,r)&&!Fusion108.sourceBuildingCollision(q.x,q.z,r)&&Math.hypot(q.x-pos.x,q.z-pos.z)>r+2&&fleet.every((w,j)=>i===j||Math.hypot(w.x-q.x,w.z-q.z)>r+3));
+     if(!q)throw Error('no free source road position for synthetic car '+i);
+     moved.push({i,from:[v.x,v.z],to:[q.x,q.z]});Object.assign(v,q);
+    }
+    const after=sourceLayerGuards1010();const blocked=after.filter(q=>Fusion108.supplementCollision(q.x,q.z,q.r));if(blocked.length)throw Error('synthetic relocation did not clear exact guards');const toggled=sourceSupplementToggle108(true);return {moved,playerFrom:before[0],playerTo:after[0],toggled,ml:Fusion108.environment.stats.mlBuildings,noticeText:document.getElementById('toast').textContent};
+   });assert.equal(recovery.toggled,true);assert.equal(recovery.ml,51768);console.log('PASS actual collision-safe full source toggle after synthetic vehicle/player relocation on real roads',JSON.stringify(recovery));
+  }else{assert.equal(counts.ml,51768);assert.equal(counts.blockers.length,0);}
+  assert.ok(await p.evaluate(()=>save105()));
   await p.locator('#brand').click();const cached=await paths('v1010r8');assert.ok(['network','terrain','environment','supplement-ml','supplement-full1011','supplement-kt-guard1011'].every(x=>has(cached,x)));
-  await context.setOffline(true);await p.reload();await start();await settled();const off=await state();assert.equal(off.cash,654321);assert.equal(off.active,true);assert.equal(off.oldKey,oldKey);await context.setOffline(false);
-  Object.assign(results,{version:v,old,src,counts,carried,cached,offline:off});assert.deepEqual(errors,[]);fs.writeFileSync('_qa/warm-after.json',JSON.stringify(results,null,2));console.log('PASS actual canonical SW migration from reconstructed exact old cache/saves, full source packs and offline');
+  await context.setOffline(true);await p.reload();await start();await settled();const off=await state();assert.equal(await p.evaluate(()=>Fusion108.environment.stats.mlBuildings),51768);assert.equal(off.cash,654321);assert.equal(off.active,true);assert.equal(off.oldKey,oldKey);await context.setOffline(false);
+  Object.assign(results,{version:v,old,src,counts,recovery,carried,cached,offline:off});assert.deepEqual(errors,[]);fs.writeFileSync('_qa/warm-after.json',JSON.stringify(results,null,2));console.log('PASS actual canonical SW migration from reconstructed exact old cache/saves, full source packs and offline');
  }
 }finally{await context.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

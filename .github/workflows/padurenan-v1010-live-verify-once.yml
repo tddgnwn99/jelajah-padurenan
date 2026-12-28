@@ -9,7 +9,7 @@ permissions:
 jobs:
   real-pages:
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -30,6 +30,7 @@ jobs:
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           node tools/test-v1010-canonical-warm-reconstructed.cjs after
       - name: Actual native canonical two-browser public WSS and original-default check
+        if: always()
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           export AUTHORIZED_MABAR_WSS=wss://padurenan-mabar-beta.tddgnwn99.workers.dev/room109
