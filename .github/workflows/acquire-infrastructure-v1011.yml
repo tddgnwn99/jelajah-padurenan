@@ -1,0 +1,49 @@
+name: Bounded OSM infrastructure source acquisition
+on:
+  push:
+    branches: [infra-source-v1011]
+    paths: [.github/workflows/acquire-infrastructure-v1011.yml]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Fetch only selected public infrastructure around K Teknik
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir out
+          cat > out/query.txt <<'EOF'
+          [out:json][timeout:70][maxsize:134217728];
+          (
+            node[highway=street_lamp](around:5200,-6.3252614,106.9882698);
+            node[power~"^(pole|tower)$"](around:5200,-6.3252614,106.9882698);
+            node[traffic_calming](around:5200,-6.3252614,106.9882698);
+            node[natural=tree](around:5200,-6.3252614,106.9882698);
+            node[barrier](around:5200,-6.3252614,106.9882698);
+            way[barrier~"^(fence|wall|hedge|retaining_wall)$"](around:5200,-6.3252614,106.9882698);
+            way[waterway~"^(ditch|drain|stream|canal)$"](around:5200,-6.3252614,106.9882698);
+            way[highway=footway][footway=sidewalk](around:5200,-6.3252614,106.9882698);
+            way[traffic_calming](around:5200,-6.3252614,106.9882698);
+            nwr[amenity~"^(parking|bicycle_parking|bus_station|shelter|security_post|school|marketplace|place_of_worship|clinic|hospital|fuel)$"](around:5200,-6.3252614,106.9882698);
+            node[highway=bus_stop](around:5200,-6.3252614,106.9882698);
+          );
+          out geom;
+          EOF
+          curl --silent --show-error --fail --max-time 95 --max-filesize 20000000 --data-urlencode "data@out/query.txt" https://overpass-api.de/api/interpreter -o out/infrastructure.json
+          python - <<'PY'
+          import json,hashlib,datetime
+          from pathlib import Path
+          p=Path('out/infrastructure.json');d=json.loads(p.read_bytes())
+          assert isinstance(d.get('elements'),list) and 'remark' not in d and d['elements'], d.get('remark')
+          m={'endpoint':'https://overpass-api.de/api/interpreter','receivedUTC':datetime.datetime.now(datetime.timezone.utc).isoformat(),'timestamp_osm_base':d['osm3s']['timestamp_osm_base'],'raw_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'count':len(d['elements']),'source':'OpenStreetMap contributors','license':'ODbL-1.0','query':Path('out/query.txt').read_text()}
+          Path('out/provenance.json').write_text(json.dumps(m,indent=2));print(m)
+          PY
+          gzip -n out/infrastructure.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: padurenan-infrastructure-v1011
+          path: out/
+          retention-days: 1
