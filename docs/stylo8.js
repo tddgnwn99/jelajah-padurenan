@@ -85,13 +85,22 @@ uniform vec3 mist,tint;
 uniform sampler2D sh;
 void main(){
  if(depth104>.5){gl_FragColor=vec4(gl_FragCoord.w,0.,0.,1.);return;}
+ #ifdef LIVING14
+ if(mirrorMode<-.5&&p8.y<waterLevel+.055)discard;
+ #endif
  vec3 n=normalize(n8),v=normalize(cameraPosition-p8);
  vec3 s=normalize(sun104);
  vec2 uv=(p8.xz+vec2(.53,-.32)*p8.y+vec2(67.,86.))*12./2048.;
  bool west=min(uv.x,uv.y)<.001||max(uv.x,uv.y)>.999;
  if(west)uv=(p8.xz+vec2(.53,-.32)*p8.y+vec2(748.,560.))*1.58/2048.;
  uv.y=.5*(uv.y+(west?1.:0.));
+ #ifdef LIVING14
+ float shadow=0.;
+ if(uv.x>0.&&uv.x<1.&&uv.y>(west?.5:0.)&&uv.y<(west?1.:.5))
+  shadow=step(96.+p8.y*7.5+(west?3.8:1.3),texture2D(sh,uv).r*255.);
+ #else
  float shadow=step(p8.y*12.+(west?5.:2.),texture2D(sh,uv).r*255.);
+ #endif
  float f=finish8;
  float grime=mud105*(1.-smoothstep(.11,.61,local103.y+.054*sin(local103.x*114.+local103.z*83.)));
  float gloss=(f>.5&&f<4.5?1.:.18)*(1.-.68*grime);
@@ -103,6 +112,10 @@ void main(){
  sky+=.43*exp(-abs(ry-.26)*14.);
  vec3 c=b8*(.72+.18*n.y+.28*max(dot(n,s),0.));
  c=mix(c,sky,(.05+rim*.21+.33*metal)*gloss);
+ #ifdef LIVING14
+ c+=vec3(.078,.095,.11)*rim*gloss*(1.-.65*night);
+ c*=1.-.15*(1.-smoothstep(.025,.23,local103.y))*(1.-max(0.,n.y));
+ #endif
  c+=gloss*(shine*(.48+wetness9*.2)+rim*.09);
  if(f<3.5){
   c=mix(c,vec3(.38,.26,.17),grime*.58);

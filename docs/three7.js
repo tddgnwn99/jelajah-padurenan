@@ -47,10 +47,24 @@ void main(){
  gl_Position=p.xyww;
 }`;
 const rainShader9=`
+${reborn1012?'#define LIVING14':''}
+#ifdef LIVING14
+uniform float mirrorMode,waterLevel;
+// Fitted ACES curve in linear light. Mix conservatively with the original
+// display-referred art so the pastel village retains its palette.
+vec3 film14(vec3 v){
+ vec3 x=max(vec3(0.),v);x=x*x*.83;
+ vec3 fit=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);
+ return mix(v,sqrt(max(vec3(0.),fit)),.32);
+}
+#endif
 uniform float cloud9,rain9,wetness9,wind105;
 uniform vec3 sun104;
 uniform float depth104,flash107,house107;
 vec3 weatherLight9(vec3 color,float depth){
+ #ifdef LIVING14
+ color=film14(color);
+ #endif
  color+=flash107*vec3(.68,.79,1.)*smoothstep(.5,32.,depth);
  if(rain9<.01)return color;
  vec2 q=gl_FragCoord.xy/vec2(17.,89.);
@@ -116,6 +130,10 @@ uniform vec3 mist,tint;
 uniform float clock,night,sunset,reach,clipLeaves9;
 ${rainShader9}
 uniform sampler2D sh,atlas,grain,cloudArt;
+#ifdef LIVING14
+uniform sampler2D waterView;
+uniform mat4 waterVP;
+#endif
 ${reborn1012?'uniform sampler2D blockShade; uniform vec2 blockOrigin;':''}
 uniform vec3 lamps[4];
 uniform vec3 beam,beamGrade;
@@ -126,6 +144,9 @@ void main(){
   if(abs(kind-6.)<.2&&1./gl_FragCoord.w<clipLeaves9)discard;
   gl_FragColor=vec4(gl_FragCoord.w,0.,0.,1.);return;
  }
+ #ifdef LIVING14
+ if(mirrorMode<-.5&&world.y<waterLevel+.055)discard;
+ #endif
  vec3 v=world-cameraPosition;
  float d=1./gl_FragCoord.w;
  vec3 ray=normalize(v);
@@ -260,6 +281,49 @@ void main(){
   }
  }
  #endif
+ #ifdef LIVING14
+ vec3 lightDir=normalize(sun104);
+ float grazing=1.-min(1.,abs(ray.y));
+ if(leaf){
+  float through=pow(max(0.,dot(ray,lightDir)),3.)*(1.-night)*(1.-cloud9);
+  paint+=vec3(.16,.17,.034)*through*(1.-.52*shade);
+ }
+ if(abs(kind-9.)<.2){
+  float rim=pow(1.-max(abs(ray.x),abs(ray.z)),2.);
+  paint+=vec3(.15,.19,.24)*rim;
+ }
+ if(abs(kind-8.)<.2||abs(kind-11.)<.2){
+  float grain14=rng(vec2((world.x+world.z)*.04,world.y*.24));
+  l+=detailFactor*(.13*grain14+.055*wash);
+ }
+ bool paving=abs(kind-1.)<.2||abs(kind-18.)<.2||abs(kind-3.)<.2;
+ if(paving&&d<40.){
+  #ifdef RB_LIGHT
+  float patch14=wash*.53+grit*.35;
+  #else
+  float patch14=rng(world.xz*.031);
+  #endif
+  float wet=wetness9*smoothstep(-.32,.32,wash+patch14*.34);
+  float rough=clamp(.85+.16*grit-.63*wet,.18,1.);
+  vec3 normal14=normalize(vec3(.09*grit,1.,.09*wash));
+  #ifndef RB_LIGHT
+  // World-space finite differences in the bump height, fading before aliasing.
+  vec2 tex=p*.187;
+  vec2 grad=vec2(rng(tex+vec2(.004,0.)),rng(tex+vec2(0.,.004)))-grit;
+  normal14=normalize(normal14-vec3(grad.x,0.,grad.y)*.19*(1.-smoothstep(4.,24.,d)));
+  l+=.22*dot(normal14.xz,lightDir.xz);
+  #endif
+  float spec=pow(max(0.,dot(normal14,normalize(lightDir-ray))),mix(62.,7.,rough));
+  paint+=vec3(.41,.37,.31)*spec*(1.-rough)*(1.-shade)*(1.-night);
+  float pool14=wet*smoothstep(.06,.29,patch14+wash*.58);
+  if(mirrorMode>.5&&pool14>.025&&abs(world.y-waterLevel)<.42){
+   vec4 uv14=waterVP*vec4(world,1.);
+   vec2 q14=uv14.xy/max(.001,uv14.w)*.5+.5+vec2(grit,wash)*.009;
+   float border=min(min(q14.x,q14.y),min(1.-q14.x,1.-q14.y));
+   paint=mix(paint,texture2D(waterView,q14).rgb,pool14*(.2+.58*grazing)*smoothstep(0.,.08,border)*(1.-smoothstep(8.,23.,d)));
+  }
+ }
+ #endif
  float dazzle=max(0.,dot(ray,normalize(sun104)));
  vec3 sun=vec3(1.15,1.10,1.02)+vec3(.13,.046,-.039)*sunset;
  vec3 cool=vec3(.64,.75,.82);
@@ -288,6 +352,10 @@ void main(){
  }
  if(abs(kind-13.)<.2)c=col;
  float haze=smoothstep(7.,reach+cameraPosition.y*.64,d);
+ #ifdef LIVING14
+ float depthHaze=smoothstep(15.,max(48.,reach),length(v.xz));
+ haze+=(1.-haze)*depthHaze*(.08+.19*rain9+.08*sunset);
+ #endif
  float air=.19*cloud9*smoothstep(14.,85.,d);
  c=mix(c,mist,haze+(1.-haze)*air);
  c+=vec3(.25,.142,.06)*pow(dazzle,7.)*(1.-night)*(.4+sunset)*smoothstep(1.,17.,d);
@@ -427,6 +495,7 @@ function initThree7(gl){
   uniforms,vertexShader:skyVertex7,fragmentShader:skyFragment7,side:T.BackSide,depthWrite:false
  }));
  skybox.frustumCulled=false;skybox.renderOrder=5;scene.add(skybox);
+ const effects=reborn1012?effects1014(T,renderer,scene,camera,uniforms,skybox):null;
  let shaderError;
  renderer.debug.onShaderError=(gl,prog,v,f)=>{shaderError=new Error([gl.getShaderInfoLog(v),gl.getShaderInfoLog(f),gl.getProgramInfoLog(prog)].join(' '))};
  const trafficMesh=new T.Mesh(new T.BufferGeometry(),material);
@@ -460,7 +529,7 @@ function initThree7(gl){
  if(shaderError)throw shaderError;
  const sync8=bikeScene8(scene,uniforms),syncContact=contactMesh101(scene);
  const nearby=[];
- return {webgl2,renderer,scene,camera,outer108,resize(w,h){renderer.setSize(w,h,false)},
+ return {webgl2,renderer,scene,camera,outer108,effects,resize(w,h){renderer.setSize(w,h,false)},
  focus104(){
   const w=Math.min(W,320),h=Math.round(w*H/W),buffer=new Uint8Array(w*h*4);
   const target=new T.WebGLRenderTarget(w,h),old=renderer.getRenderTarget();
@@ -497,12 +566,13 @@ function initThree7(gl){
    for(const l of streetLights7){
     l.d=(c.x-l[0])**2+(c.z-l[2])**2;if(l.d<1800)nearby.push(l)
    }
+   if(reborn1012)for(const l of lamps1014){l.d=(c.x-l[0])**2+(c.z-l[2])**2;if(l.d<1800)nearby.push(l)}
    nearby.sort((a,b)=>a.d-b.d);
    for(let i=0;i<4;i++)points[i].fromArray(nearby[i]||[0,-999,0]);
    const beam=beam101();
    uniforms.beam.value.set(beam?.x??0,beam?.z??0,beam?.yaw??0);
    uniforms.beamGrade.value.set(beam?.y??0,beam?.slope??0,beam?.reach??0)
   }
-  if(outer108)outer108.update(c,tier,{range,fog:m.fog,night:m.night,tint:m.rgb,sun:m.sun,sunDirection:solar104(),rearPass:rearPass101,player:{x:pos.x,z:pos.z}});if(!fusionActive108())stream102(c,scene,material);sync8();syncContact();fill(a);renderer.render(scene,camera)
+  if(outer108)outer108.update(c,tier,{range,fog:m.fog,night:m.night,tint:m.rgb,sun:m.sun,sunDirection:solar104(),rearPass:rearPass101,player:{x:pos.x,z:pos.z}});if(!fusionActive108())stream102(c,scene,material);sync8();syncContact();fill(a);if(effects)effects.frame(tier,m.night,wet104);else renderer.render(scene,camera)
  }}
 }

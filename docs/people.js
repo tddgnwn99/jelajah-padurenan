@@ -32,12 +32,12 @@ function walkAt(route,t){
  return [q.a+u*q.dx-side*q.dz,q.b+u*q.dz+side*q.dx]
 }
 function walker(i,x,z,r,phase,shirt,pants,style,far,state=null){
- at(x,z,r);if(style===3)platform=here5();const skin=[0xb87950,0xd29569,0x9e6744,0xd19868][i%4],hair=[0x352c26,0x231f20,0x3f322e,0x251e1b][i%4],shoe=[0x492e25,0x262934,0x322d29,0x282620][i%4],h=.94+.05*(i%3);
+ at(x,z,r);if(style===3)platform=here5();else if(Number.isFinite(state?.remoteY))platform=state.remoteY;const skin=[0xb87950,0xd29569,0x9e6744,0xd19868][i%4],hair=[0x352c26,0x231f20,0x3f322e,0x251e1b][i%4],shoe=[0x492e25,0x262934,0x322d29,0x282620][i%4],h=.94+.05*(i%3);
  let weight=style===3?gait:Math.min(1,state?.pace??1),breathe=.016*cos(2*phase)*weight+.006*sin(townTime*2.6+i)*(1-weight),hip=.91+breathe,coat=style===1,steps=far?4:7;
  const limb=(a,b,u,v,col)=>rod(a,b,u*h,v*h,col,steps),pt=(x,y,z)=>P(x*h,.048+y*h,z*h);
  // Contact shadow and a soft, offset body silhouette on the sloping road.
  const stand=platform;
- if(style!==3||!fall81){
+ if(!state?.air&&(style!==3||!fall81)){
   at();platform=stand;
   const sun=solar104(),fade=1-.43*cloud104;
   for(let j=0;j<2;j++){
@@ -54,7 +54,7 @@ function walker(i,x,z,r,phase,shirt,pants,style,far,state=null){
  if(coat)limb(pt(0,hip+.21,.01),pt(0,hip+.65,0),.223,.133,0xf0c9a6);
  if(!far)limb(pt(0,hip+.014,0),pt(0,hip+.061,0),.185,.183,tone(shirt,.8));
  const head=hip+.705;
- const wet=state&&rain103()&&i%3!==0;
+ const wet=state&&!state.shelter&&rain103()&&i%3!==0;
  if(state){at(x,z,r+state.glance*.72);platform=stand}
  blob(0,.048+h*head,.035,.144*h,.179*h,.149*h,skin,steps);
  blob(0,.048+h*(head+.063),-.012,.165*h,.158*h,.161*h,coat?0xf2d1ae:hair,steps);
@@ -98,7 +98,8 @@ function walkers(c){
  actors102=0;const data=batch9;contacts101.length=0;data.length=0;walkersVisible=false;queue8.length=0;if(c.y>57)return data;
  const prev=seed;crowd=data;traffic(c);at();seed=1247;
  if(fusionActive108()){drawSourceLife108(c);if(typeof window.drawMabar109==='function')window.drawMabar109(c);if(retainedNear108(c.x,c.z,35)){localScene104(c);flutter7();walkersVisible=true}seed=prev;crowd=null;at();return data}
- if(reborn1012&&sourceLife108)drawSourceLife108(c);
+ if(reborn1012&&typeof window.drawMabar109==='function')window.drawMabar109(c);
+ if(reborn1012&&sourceLife108){drawSourceLife108(c);market1014(c)}
  localScene104(c);
  if(Math.hypot(c.x-5,c.z+12)<38){flutter7();walkersVisible=true}
  if(peopleOn&&survey9===null)life7(c);
