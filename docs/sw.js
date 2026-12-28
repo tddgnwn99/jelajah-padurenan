@@ -1,7 +1,7 @@
 'use strict';
 // Cache only this walkthrough and same-scope assets actually used by the player.
 // Online requests always see the latest Pages response.
-const root=self.registration.scope,key='jelajah-padurenan-v1010r7-'+root;
+const root=self.registration.scope,key='jelajah-padurenan-v1010r8-'+root;
 const knownSource={
  'data108/network.json.gz':'83a01e63c5533ed2f213741f3e0abe853f161e09ee9e56ef6aa381ed6daa4ed9',
  'data108/terrain.json.gz':'de7b1010e973bd4d7e8b3d591ee726b61f8f2c40d1110c61e1f76fe620e7583a',
@@ -10,7 +10,7 @@ const knownSource={
  'data108/supplement-full1011.json.gz':'1dcd8294466d4ff284f5db9b100e0be1e95e907796f701464db0f0e7b36d9720',
  'data108/supplement-kt-guard1011.json.gz':'5e352a212ca1ef1ce0da3085ff1f96fb51626efd49c087da4d170e6d9e4d24ca'
 };
-const prior=k=>[10,101,102,103,104,105,106,107,108,1081,1090,1091,1092,'109r1','109r2','1010r1','1010r2','1010r3','1010r4','1010r5','1010r6'].some(n=>k==='jelajah-padurenan-v'+n+'-'+root);
+const prior=k=>[10,101,102,103,104,105,106,107,108,1081,1090,1091,1092,'109r1','109r2','1010r1','1010r2','1010r3','1010r4','1010r5','1010r6','1010r7'].some(n=>k==='jelajah-padurenan-v'+n+'-'+root);
 async function retirePrior(){for(const k of await caches.keys())if(prior(k))await caches.delete(k)}
 async function migrateKnownPacks(dst){
  const old=(await caches.keys()).filter(prior).reverse();
@@ -60,4 +60,4 @@ self.addEventListener('fetch',ev=>{
 });
 
 // Diagnostic version response; never changes storage or gameplay state.
-self.addEventListener('message',ev=>{if(ev.data==='PADURENAN_VERSION'&&ev.ports?.[0])ev.ports[0].postMessage({build:'v1010r7',key})});
+self.addEventListener('message',ev=>{if(ev.data==='PADURENAN_VERSION'&&ev.ports?.[0])ev.ports[0].postMessage({build:'v1010r8',key})});

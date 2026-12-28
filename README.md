@@ -4,6 +4,10 @@
 
 Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.7 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
 
+## Kandidat V10.10 (review lokal, belum live)
+
+Branch `v10.10-full-map-review` adalah kandidat terpisah: data sumber peta 5 km ditambah 51.104 tapak ML baru (51.768 total ML), infrastruktur OSM, detail lingkungan dan kontrol teruji. **Link di atas tetap versi live V10.9**. Unduh ZIP commit kandidat, ekstrak seluruh isi, lalu klik dua kali `Start-Padurenan-V1010.cmd` di Windows (memerlukan Python 3.8+ atau Node.js 16+ yang sudah terpasang; tidak menginstal/mengunduh apa pun). Pilih Jelajah 5 km dari menu; mode V10.7 tetap tersedia. Penyimpanan lokal origin berbeda tidak menghapus save browser produksi. Mabar publik hanya pada origin GitHub Pages resmi; uji lokal tetap solo. Lihat [matrik sumber, QA, batas akurasi dan petunjuk uji HP](data108/V1010-FULL-MASTER-SCOPE.md).
+
 ## V10.9 • Jelajah 5 km (opsional)
 
 - **Mulai Jelajah** tetap membuka dunia detail V10.7 dan simpanan aslinya. **Jelajah 5 km · V10.9 (opsional)** membuka jaringan jalan sumber OpenStreetMap dengan elevasi perkiraan DSM, simpanan terpisah, dan perbaikan kontrol Modern/Classic, kemudi, rem, suspensi, traffic sumber, 219 tujuan, serta label jalan digital.

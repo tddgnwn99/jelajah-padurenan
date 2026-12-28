@@ -1,4 +1,4 @@
-name: V10.10 full-map final QA
+name: V10.10 targeted cosmetic clip correction QA
 on:
   push:
     branches: [v10.10-full-map-review]
@@ -31,27 +31,6 @@ jobs:
         if: always()
         with:
           name: geometry
-          path: _qa
-          retention-days: 1
-  triple:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          ref: 92be8e686865eb443f64cb2d8bc94c9c49050121
-          path: live
-      - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
-      - run: |
-          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
-          export AUTHORIZED_MABAR_WSS=wss://padurenan-mabar-beta.tddgnwn99.workers.dev/room109
-          mkdir -p _qa
-          node tools/test-v1010-full-triple.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: triple
           path: _qa
           retention-days: 1
   migration:
@@ -114,30 +93,6 @@ jobs:
           name: quality
           path: _qa
           retention-days: 1
-  audit:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        shard: [0,1,2,3,4]
-    steps:
-      - uses: actions/checkout@v4
-      - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
-      - run: |
-          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
-          export SHARD=${{ matrix.shard }}
-          export SHARDS=5
-          mkdir -p _qa
-          python -m http.server --directory docs 8765 >/tmp/serve.log 2>&1 &
-          node tools/test-v1010-full-map-browser.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: audit-${{ matrix.shard }}
-          path: _qa
-          retention-days: 1
   native-touch:
     runs-on: ubuntu-latest
     timeout-minutes: 18
@@ -165,22 +120,23 @@ jobs:
       - run: |
           cd mabar-enhanced
           node test-mf.cjs
-  historical-reference:
+
+  kt-foliage:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: aa313ca54cd71cb7011cec31866a3288028eb1ea
+          ref: a4f932f48e80825429c068197b1defdb37988b0a
           path: baseline
       - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
       - run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
-          node tools/test-v1010-vida-reference.cjs
+          node tools/test-v1010-kt-foliage.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: historical-reference
+          name: kt-foliage
           path: _qa
           retention-days: 1

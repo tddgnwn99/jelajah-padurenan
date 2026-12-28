@@ -28,6 +28,10 @@ function buildRetained108(){
  const x=5.75,z=-1.2,r=18;
  retained108=null;retainedYardStats1010={plants:0,leaves:0};
  Fusion108.retainedLandmarkConflict=retainedConflict108;
+ // Cosmetic generated foliage only. Keep source/retained collision and actual
+ // mapped fixtures untouched. Parked fleet placements must not be overgrown.
+ Fusion108.cosmeticClearance1011=(X,Z,R=0)=>!fleet.some(v=>v!==vehicle&&Number.isFinite(v.x+v.z)&&Math.hypot(X-v.x,Z-v.z)<Math.max(0,R)+(isBike9(v.type)?1.15:v.type===5?3.0:2.8));
+ Fusion108.cosmeticRevision1011=(X,Z)=>fleet.filter(v=>v!==vehicle&&Number.isFinite(v.x+v.z)&&Math.hypot(X-v.x,Z-v.z)<65).map(v=>Math.round(v.x*2)+':'+Math.round(v.z*2)+':'+v.type).sort().join('|');
  if(!Fusion108.roadClear(x,z,r)||Fusion108.sourceBuildingCollision(x,z,r))return;
  retained108={x,z,r,label:'K Teknik · landmark V10.7 ilustratif'};
  house(x,z,-PI/2,13.4,7.55,0x9fc397,'pin');
