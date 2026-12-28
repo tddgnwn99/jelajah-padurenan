@@ -4,7 +4,8 @@ const at=p=>path.join(__dirname,'../docs',p),read=p=>JSON.parse(zlib.gunzipSync(
 const env=require(at('environment108.js')),network=require(at('fusion108-network.js')),landmarks=require(at('landmarks109.js'));
 const f=network.Fusion108;f.sourceEverywhere=true;f.setSources(read('network'),read('terrain'),read('environment'),env.parseEnvironment108);f.enabled=true;
 const api=landmarks.createLandmarks109(f);
-assert.equal(api.rows.length,219);assert.equal(new Set(api.rows.map(p=>p.id)).size,219);
+assert.equal(api.rows.length,221);assert.equal(new Set(api.rows.map(p=>p.id)).size,221);
+assert.equal(api.get("approach:mosque").sourceId,"439090947");assert.ok(api.get("approach:school").accessDistance===0);
 assert.equal(api.get('approach:vida').sourceId,'573343610');assert.equal(api.get('approach:pangkalan2').sourceId,'264713255');
 assert.equal(api.get('osm-node:12334118423').name,'Masjid At Taqwa');
 assert.equal(api.rows.filter(p=>p.kind==='parking').length,0);

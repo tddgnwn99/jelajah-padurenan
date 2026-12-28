@@ -4,7 +4,13 @@
 
 Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.7 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
 
-## V10.10 • Jelajah 5 km (opsional)
+## V10.11 · Peta 5 km
+
+**[Buka V10.11 langsung](https://tddgnwn99.github.io/jelajah-padurenan/docs/?fusion=1)** · [Sumber, cara uji dan keterbatasan](REFERENCES-1011.md)
+
+Pemain baru mulai di Rumah Hijau dengan Stylo krem. Pilih Lokasi untuk pergi ke Al-Muhtadin, masjid atau Vida. Untuk HP, coba preset Eco terlebih dahulu. Dunia klasik dan simpanannya tetap tersedia di halaman depan. Cakupan sumber dipertahankan, sedangkan detail lingkungan diperbarui bertahap sesuai bukti yang tersedia.
+
+## Arsip V10.10 • Jelajah 5 km (opsional)
 
 - **Mulai Jelajah** tetap membuka dunia detail V10.7 dan simpanan aslinya. **Jelajah 5 km · V10.10 (opsional)** membuka 76.590 ruas sumber OSM, elevasi perkiraan Copernicus DSM, 63.010 OSM footprint plus 51.768 screened ML roofprint dari Overture (20 footprint OSM konflik dikeluarkan dari opaque render/collision), simpanan terpisah, kontrol Modern/Classic, kendaraan, navigasi, cuaca, traffic/NPC. 114.758 model sumber yang memenuhi syarat diuji render dan collider.
 - Bentuk tapak dari sumber; tinggi, fasad, warna, lebar jalan dan dekorasi yang tidak bertag merupakan estimasi, bukan survei atau rekonstruksi akurat semua bangunan. Material/fungsi bersumber dari tag yang tersedia, infrastruktur terpetakan dan koreksi lanskap Vida berdasarkan foto KartaView 2019 berlisensi CC BY-SA4.0 dengan atribusi. Sumber lengkap, QA dan batas akurasi: [matrik V10.10](data108/V1010-FULL-MASTER-SCOPE.md).

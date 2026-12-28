@@ -168,6 +168,15 @@ function create(fusion,options={}){
    let wanted=foot?.72+(a.uid%5)*.13:car?3.5+(a.uid%4)*.5:2.65+(a.uid%5)*.46;
    if(foot&&a.turn){const target=vergePose(a.e,a.t,a.turn,a.side).yaw,delta=angle(target,a.yaw);a.vel=0;a.pace=Math.max(0,(a.pace||0)-dt*4);if(a.wait>0){a.wait-=dt;continue}a.yaw+=clamp(delta,-2.9*dt,2.9*dt);if(Math.abs(delta)<=2.9*dt){a.dir=a.turn;a.turn=0;stats.turns++}continue}
    if(car)wanted=Math.min(wanted,1.0+.42*(a.dir===1?1-a.t:a.t)*a.e.length);
+   // Ease off before tight curves. Steering interpolation is visual
+   // only; collision and road matching keep their exact path heading.
+   if(!foot&&a.e.length>1){
+    const end=(a.dir===1?1-a.t:a.t)*a.e.length;
+    if(end<5){const next=choices(a)[0];if(next){
+     const heading=Math.atan2(next.e.dx*next.dir,-next.e.dz*next.dir);
+     if(Math.abs(angle(heading,a.yaw))>.48)wanted=Math.min(wanted,1.14+.5*end)
+    }}
+   }
    const cruise=Math.min(wanted,a.vel+(foot?1.35:.95)*dt);
    let dir=a.dir,e=a.e,step=cruise*dt,t=a.t+dir*step/e.length,change=false;
    if(foot){if(t>a.hi||t<a.lo){a.turn=-dir;a.wait=.22+.38*hash(a.uid*131+Math.round(a.t*100));a.vel=0;continue}}
@@ -187,6 +196,7 @@ function create(fusion,options={}){
     a.vel=0;if(!foot){a.v=0;a.brake=true}stats.blocked++;continue
    }
    const dist=hypot(p.x-a.x,p.z-a.z);
+   if(!foot){const old=a.drawYaw??a.yaw;a.drawYaw=old+angle(p.yaw,old)*(1-Math.exp(-13*dt))}
    a.e=e;a.dir=dir;a.t=t;a.x=p.x;a.z=p.z;a.yaw=p.yaw;
    a.vel=cruise;a.stalled=0;
    if(foot){a.phase+=dist*6.2;a.pace=clamp(a.vel/.9,0,1.4);}
@@ -207,7 +217,7 @@ let sourceLife108=null,sourceLifeView1010=null;
 function resetSourceLife108(){sourceLife108?.reset();sourceLifeView1010=null}
 function tickSourceLife108(dt){
  if(!fusionActive108())return;
- if(!sourceLife108)sourceLife108=makeSourceLife108(Fusion108,{retained:retainedNear108});
+ if(!sourceLife108)sourceLife108=makeSourceLife108(Fusion108,{retained:(x,z,r)=>retainedNear108(x,z,r)||districtHit1011(x,z,r)});
  const old=sourceLife108.actors.length;
  sourceLife108.update(dt,{player:{x:pos.x,z:pos.z,radius:vehicle?(isBike9(vehicle.type)?1.08:vehicle.type===5?3.25:2.4):.35},fleet:fleet.filter(v=>v!==vehicle),traffic:!!cars7&&prefs103.traffic>0,people:!!peopleOn&&prefs103.people>0,eco:economy107()||saving107(),visible:sourceLifeView1010});
  if(old||sourceLife108.actors.length)dirty=true;
@@ -226,13 +236,13 @@ function drawSourceLife108(c){
   if(Math.hypot(v.x-pos.x,v.z-pos.z)<(vehicle?1.5:.55))continue;
   walkersVisible=true;
   if(v.kind==='bike'||v.kind==='car'){
-   at(v.x,v.z,-v.yaw);platform=surface5(v.x,v.z,false);contact101(v,d);v.slot103=slot++;
+   at(v.x,v.z,-(v.drawYaw??v.yaw));platform=surface5(v.x,v.z,false);contact101(v,d);v.slot103=slot++;
    if(d<21)fetch101(v.type);
    if(d<25&&library101[v.type][0])draw101(v,false,d,true);
    else{instantiate(v,false,d,d>(economy107()?22:38));if(d<25)vehicleLights7(v)}
    at();
   }else if(actors102<actorLimit102()&&d<(economy107()?33:50)){
-   actors102++;walker(v.uid,v.x,v.z,Math.PI-v.yaw,v.phase,[0x4c887d,0xb86f55,0xcea44d,0x597889,0x806593][v.uid%5],0x394653,v.uid%3,d>18,{pace:v.pace||0,glance:0,task:0});at()
+   actors102++;walker(v.uid,v.x,v.z,Math.PI-v.yaw,v.phase,[0x4c887d,0xb86f55,0xcea44d,0x597889,0x806593][v.uid%5],0x394653,v.uid%3,d>18,{pace:v.pace||0,glance:.32*sin(v.phase*.17+v.uid)*(v.turn?1:.34),task:0});at()
   }
  }
 }

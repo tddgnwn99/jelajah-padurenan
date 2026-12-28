@@ -4,6 +4,7 @@ const prefs103={traffic:1,people:1,events:1,weekend:0,animals:1,engines:70};
 const rain103=()=>weather9===3||weather9===4;
 function tier103(){
  if(!gl)return 0;
+ if(quality6==='mid'&&fusionActive108()&&adaptive1011.step>=2)return 0;
  return quality6==='auto'?(budget6<450000?0:budget6>900000?2:1):({eco:0,low:0,mid:1,high:2,ultra:3}[quality6]??1)
 }
 function hash103(n){let k=Math.imul(n^0x9e3779b9,0x27d4eb2d);k=Math.imul(k^(k>>>16),0x85ebca6b);return ((k^(k>>>13))>>>0)/4294967296}

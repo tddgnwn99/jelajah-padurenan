@@ -33,6 +33,7 @@ function blendClock104(){
  dirty=true
 }
 function pixelLimit6(moving){
+ if(quality6==='mid'&&fusionActive108()&&matchMedia('(pointer: coarse)').matches&&!photo9)return balancedPixels1011();
  if(quality6!=='auto')return {eco:209000,low:328000,mid:780000,high:1620000,ultra:2580000}[quality6];
  const max=matchMedia('(pointer: coarse)').matches?735000:1540000;
  if(!budget6)budget6=max;
@@ -197,4 +198,19 @@ function showroom6(){
  };
  stage.onpointerup=stage.onlostpointercapture=stage.onpointercancel=()=>grab=null;
  stage.onkeydown=v=>{if(v.key==='ArrowLeft'||v.key==='ArrowRight'){v.stopPropagation();v.preventDefault();a+=v.key==='ArrowRight'?.24:-.24;paint()}}
+}
+
+// Seimbang on touchscreens: respond to sustained render pressure only.
+// Remain at the current resolution through menus, avoid resize oscillation.
+let adaptive1011={last:0,slow:0,fast:0,step:0};
+function balancedPixels1011(){
+ const p=adaptive1011,now=performance.now(),dt=now-p.last;p.last=now;
+ if(dt>0&&dt<220&&!gpu?.outer108?.stats.pendingTiles){
+  p.slow=dt>39?p.slow+1:Math.max(0,p.slow-1);
+  p.fast=dt<24?p.fast+1:dt>38?Math.max(0,p.fast-2):p.fast;
+  if(p.slow>=9){p.step=Math.min(3,p.step+1);p.slow=p.fast=0}
+  if(p.fast>=100){p.step=Math.max(0,p.step-1);p.slow=p.fast=0}
+ }
+ const pixels=Math.min(780000,innerWidth*innerHeight*Math.min(1.85,devicePixelRatio)**2);
+ return Math.max(206000,pixels*[1,.79,.63,.5][p.step])
 }

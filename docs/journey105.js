@@ -118,6 +118,7 @@ function restore105(o){
  $('#weather9').value=forecastAuto104?'6':String(weather9);$('#cycle10').value=String(cycle10);$('#jacket10').value=String(jacket10);
  villagers7.forEach((v,i)=>v.met104=!!o.met[i]);lightStep10=-1;blendClock104();refreshClock10?.();
  selected=-1;startOff105=false;
+ if(fusionActive108())recoverDistrict1011(o.active);
  if(o.active>=0){board(fleet[o.active]);startOff105=startOff105||o.off;head101=o.beam&&!startOff105;passenger101=riding107()&&isBike9(vehicle.type)}
  setPin105(o.pin);updateUI();dirty=true;return true
 }

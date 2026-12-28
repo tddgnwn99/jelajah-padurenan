@@ -67,7 +67,7 @@ function benchFrame105(now,dt){
 function skip105(now){
  const tier=tier103();
  // An automatic low tier must still be able to measure recovery above 30 Hz.
- const probing=quality6==='auto'&&gl&&tier===0&&now%6500<580;
+ const probing=(quality6==='auto'||quality6==='mid'&&fusionActive108())&&gl&&tier===0&&now%6500<580;
  const limit=economy107()?30:cap105||(probing?60:rates106[tier]);
  const fps=!bench105&&!stats9&&idle106>4?Math.min(limit,20):limit;
  if(!fps||shutter9)return false;

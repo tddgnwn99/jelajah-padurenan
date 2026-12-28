@@ -11,6 +11,8 @@
  rows.push({id:'osm-node:'+p.id,source:'OSM node',sourceId:p.id,kind:p.kind,name:p.name,x:p.x,z:p.z,roadX:road.x,roadZ:road.z,accessDistance:road.d,roadWay:road.e.way});
  }
  const anchor=(id,name,x,z,way)=>{const road=fusion.nearestRoad(x,z,8);if(!road||road.d>2||way&&road.e.way!==way)return;rows.push({id,source:'OSM road reference',sourceId:road.e.way,kind:'road_reference',name,x:road.x,z:road.z,roadX:road.x,roadZ:road.z,accessDistance:0,roadWay:road.e.way})};
+ anchor('approach:school','Al-Muhtadin · akses perkiraan',-624.7,325);
+ anchor('approach:mosque','Masjid Al-Ikhlas · akses perkiraan',-631.7,318.4,'439090947');
  anchor('approach:vida','Akses Vida (titik rute uji)',-360,-138,'573343610');
  anchor('approach:pangkalan2','Pangkalan 2 (titik rute uji)',3210.8,1647,'264713255');
  const get=id=>rows.find(p=>p.id===id)||null;

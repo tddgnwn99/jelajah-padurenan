@@ -54,7 +54,7 @@ function open81(x,z,r){
  return fusionActive108()?Math.hypot(x,z)+Math.max(0,r)<=5000:x>=-960+r&&x<=640-r&&z>=-640+r&&z<=760-r
 }
 function free81(x,z,r){
- if(!open81(x,z,r)||occupied(x,z,r)||(!fusionActive108()||retainedNear108(x,z,r))&&hit9(x,z,r,vehicle?surface5(x,z,pos.deck):here5()))return false;
+ if(!open81(x,z,r)||occupied(x,z,r)||(!fusionActive108()||(retainedNear108(x,z,r)||Math.hypot(x,z)<40))&&hit9(x,z,r,vehicle?surface5(x,z,pos.deck):here5()))return false;
  if(fusionActive108())return !fusionLayerBlocked108(x,z,r)&&!sourceLifeHit108(x,z,r);
  if(!pos.deck&&x> -30-r&&x< -18+r&&abs(z+239.35)<.48+r)return false;
  return true

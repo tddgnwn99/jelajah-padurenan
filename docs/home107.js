@@ -1,6 +1,6 @@
 'use strict';
 const economy107=()=>quality6==='low'||quality6==='eco';
-const saving107=()=>quality6==='eco'||quality6==='auto'&&gl&&budget6>0&&budget6<300000;
+const saving107=()=>quality6==='eco'||quality6==='mid'&&fusionActive108()&&adaptive1011.step>=2||quality6==='auto'&&gl&&budget6>0&&budget6<300000;
 const riding107=()=>step105()?.[2]==='ride'&&play105.job.step===1;
 const scenes107=[['Pagi habis hujan',6.5,5],['Siang terik',12,0],['Sore keemasan',17.5,0],['Malam gerimis',20,3]];
 const hour107=()=>mix(hours104[time6],hours104[time6+1],phase10)%24;

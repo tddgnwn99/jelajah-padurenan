@@ -129,3 +129,15 @@ body.mobile109 #wheel109:focus-visible{outline:3px solid #fff0a5;outline-offset:
   top:calc(var(--hudRow) + 215px);
  }
 }
+/* Keep primary location buttons readable above the data notes. */
+#fusionPoints108 { gap:7px; display:flex; flex-wrap:wrap }
+#fusionPoints108 button { min-height:44px; padding:9px 12px; line-height:1.25 }
+#fusionPoints108 button:nth-child(-n+3) { background:#145548;color:#fff;border-color:#145548 }
+#places details.fusion-note108 { padding:7px 3px;line-height:1.48 }
+#places details.fusion-note108 summary { cursor:pointer;font-weight:700;min-height:36px }
+@media (orientation:landscape) and (max-height:500px) {
+ body.fusion108-mode.mobile109:not(.atHome) #fusionAttribution108 {
+  background:rgb(18 47 40 / .75);border-radius:9px;padding:3px 6px;
+  max-width:calc(100vw - 308px);pointer-events:none;
+ }
+}

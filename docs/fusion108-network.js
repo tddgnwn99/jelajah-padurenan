@@ -14,7 +14,7 @@
  function parseNetwork(raw){
   if(raw?.format!=='padurenan-road-network-v1'||raw.radius!==RADIUS||!Number.isFinite(raw.scale)||raw.scale<=0||!Array.isArray(raw.nodes)||!Array.isArray(raw.edges)||!Array.isArray(raw.kinds))throw Error('Fusion108: format jaringan OSM tidak valid');
   const nodes=raw.nodes.map(p=>({x:p[0]/raw.scale,z:p[1]/raw.scale,out:[]}));
-  const edges=[],tiles=new Map();
+  const edges=[],tiles=new Map(),proximity=new Map();
   for(const row of raw.edges){
    const [a,b,w,kind,flags,way]=row,n=nodes[a],m=nodes[b];
    if(!n||!m||![n.x,n.z,m.x,m.z,w].every(Number.isFinite)||!Number.isSafeInteger(flags))throw Error('Fusion108: segmen rusak');
@@ -22,6 +22,12 @@
    if(hypot(n.x,n.z)>RADIUS+.2||hypot(m.x,m.z)>RADIUS+.2)throw Error('Fusion108: segmen luar radius');
    const e={id:edges.length,a,b,ax:n.x,az:n.z,bx:m.x,bz:m.z,dx,dz,length,width:clamp(w/10,.75,35),kind:raw.kinds[kind]||'unknown',flags:flags|0,way:String(way),name:raw.names?.[String(way)]||''};
    e.core=edgeCore(e);edges.push(e);
+   // Compact proximity index for thousands of 1–32 m clearance samples.
+   // Source endpoints, routing and the streaming tile index stay untouched.
+   for(let i=Math.floor(Math.min(n.x,m.x)/48);i<=Math.floor(Math.max(n.x,m.x)/48);i++)
+    for(let j=Math.floor(Math.min(n.z,m.z)/48);j<=Math.floor(Math.max(n.z,m.z)/48);j++){
+     const k=i*512+j;if(!proximity.has(k))proximity.set(k,[]);proximity.get(k).push(e)
+    }
    // Keep exact source adjacency for both modes. Default core-mask routing gates
    // crossing edges at query time; opt-in sourceEverywhere uses OSM everywhere.
    if(usable(e)){if(forward(e))n.out.push({e,to:b,dir:1});if(backward(e))m.out.push({e,to:a,dir:-1})}
@@ -31,7 +37,7 @@
    }
   }
   if(!edges.some(e=>usable(e)&&!e.core))throw Error('Fusion108: jaringan luar tidak tersedia');
-  return {raw,nodes,edges,tiles};
+  return {raw,nodes,edges,tiles,proximity};
  }
  function localRoads(g,x,z,range){
   const out=[],seen=new Set();
@@ -39,9 +45,26 @@
    if(seen.has(e.id))continue;seen.add(e.id);out.push(e);
   }return out;
  }
+ function nearby1011(g,x,z,r){
+  if(!g.proximity||r>48)return localRoads(g,x,z,r);
+  const a=Math.floor((x-r)/48),b=Math.floor((x+r)/48),c=Math.floor((z-r)/48),d=Math.floor((z+r)/48);
+  if(a===b&&c===d)return g.proximity.get(a*512+c)||[];
+  const edges=[];
+  for(let i=a;i<=b;i++)for(let j=c;j<=d;j++)for(const e of g.proximity.get(i*512+j)||[])edges.push(e);
+  return edges
+ }
  function nearest(g,x,z,max=256,r=0,predicate=()=>true,allowRestricted=false){
-  let best=null;
-  for(const e of localRoads(g,x,z,max)){if((!allowRestricted&&!usable(e))||e.width*.5<r||!predicate(e))continue;const p=project(e,x,z);if(p.d>max)continue;if(!best||p.d<best.d)best=p}return best;
+  let best=null,tied=false;
+  for(const e of nearby1011(g,x,z,max)){
+   if((!allowRestricted&&!usable(e))||e.width*.5<r||!predicate(e))continue;
+   const p=project(e,x,z);if(p.d>max)continue;
+   if(!best||p.d<best.d){best=p;tied=false}
+   else if(p.d===best.d&&p.e.id!==best.e.id)tied=true
+  }
+  // At a shared endpoint, preserve the original 256 m tile traversal
+  // tie-break. Otherwise an unchanged snap can flip the selected way.
+  if(tied&&g.proximity&&max<=48)return nearest({tiles:g.tiles},x,z,max,r,predicate,allowRestricted);
+  return best;
  }
  function radiusHitsRoad(g,x,z,r=0){
   for(const e of localRoads(g,x,z,18+r)){if(!usable(e)||e.width*.5<r)continue;const p=project(e,x,z);
@@ -279,7 +302,7 @@ function rebuildMass1010(f){
   // Landmark/decoration placement must clear every actual source road strip,
   // even where bridge height or legal access is still unresolved.
   roadClear(x,z,r=0){r=Math.max(0,r);if(!this.ready||!within(x,z,r))return false;
-   for(const e of localRoads(this.network,x,z,18+r))if(project(e,x,z).d<=e.width*.5+r+1e-5)return false;return true},
+   for(const e of nearby1011(this.network,x,z,18+r))if(project(e,x,z).d<=e.width*.5+r+1e-5)return false;return true},
   nearestRoad(x,z,maxDistance=256){return this.ready&&within(x,z)?nearest(this.network,x,z,clamp(maxDistance,0,512),0,()=>true,true):null},
   open(x,z,r=.35){return this.enabled&&this.ready&&within(x,z,Math.max(0,r))&&!this.occupied(x,z,r)},
   laneMatch(x,z,maxDistance=256){

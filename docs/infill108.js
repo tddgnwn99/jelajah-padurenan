@@ -10,7 +10,7 @@ const GREEN=new Set([0x78956d,0x8ca27b,0xa4b38a,0xb2ba91,0xa4b78d]);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const key=(x,z)=>x+':'+z;
 const hash=(a,b,salt=0)=>{let h=Math.imul(a|0,73856093)^Math.imul(b|0,19349663)^Math.imul(salt|0,83492791);h=Math.imul(h^(h>>>16),0x45d9f3b);return ((h^(h>>>16))>>>0)/4294967295};
-function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnabled=false){
+function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnabled=false,network=null){
  if(typeof height!=='function'||typeof roadClear!=='function'||typeof nearestRoad!=='function'||!env?.tiles||typeof env.colorAt!=='function')throw Error('Layer ilustratif membutuhkan jaringan jalan dan data OSM.');
  const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.95,flatShading:true});
  const C=(hex,s=1)=>new T.Color(hex).multiplyScalar(s);
@@ -26,7 +26,7 @@ function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnable
  function add(group,x,z){
   const stat={houses:0,trees:0,poles:0,grassClumps:0,bushes:0,vergeClumps:0,plantVertices:0,vertices:0,rejectedRoad:0,rejectedSource:0,rejectedLanduse:0,rejectedInfill:0,roadsideStones:0,propVertices:0,kteknikTrees109:0,streetProfileTrees109:0,streetProfileVerges109:0,auditClusters110:0,auditShrubs110:0,auditLeafPatches110:0,auditLowProps110:0,auditVertices110:0,understory110:0,vergeBands110:0,utilityPairs110:0,stallAccents110:0,ambienceVertices110:0,streetGardenPockets111:0,frontageAprons111:0,streetLifeVertices111:0};
   if(!Number.isFinite(x+z))return stat;
-  const P=[],K=[],placed=[];
+  const P=[],K=[],placed=[];stat.shoulders1011=stat.drainage1011=0;
   const dryDisk=(X,Z,r)=>[[0,0],...Array.from({length:12},(_,i)=>[Math.cos(i*Math.PI/6)*r,Math.sin(i*Math.PI/6)*r])].every(([a,b])=>!water(X+a,Z+b));
   const enough=n=>P.length/3+n<=LIMIT;
   const tri=(a,b,c,col)=>{P.push(...a,...b,...c);for(let i=0;i<3;i++)K.push(col.r,col.g,col.b)};
@@ -73,6 +73,60 @@ function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnable
   // Cluster trunk positions and foliage shapes are approximate, not a survey.
   // Fixed 16k overall near cap is shared by Eco and Seimbang; this pass reserves
   // 4.8k maximum for canopy and 1.4k for low cover, never increases draw calls.
+  // Dress shoulders only along actual, at-grade edges. Use source
+  // land cover or nearby footprints for built context. The inset drainage
+  // treatment is limited to reviewed corridors, never connected as topology.
+  if(network?.tiles){
+   const queue=[],seen=new Set();
+   for(let i=Math.floor((x-60)/SIZE);i<=Math.floor((x+60)/SIZE);i++)
+    for(let j=Math.floor((z-60)/SIZE);j<=Math.floor((z+60)/SIZE);j++)
+     for(const e of network.tiles.get(key(i,j))||[]){
+      if(seen.has(e.id)||e.flags&12||e.length<2||e.width<1.35)continue;
+      seen.add(e.id);
+      const t=clamp(((x-e.ax)*e.dx+(z-e.az)*e.dz)/(e.length*e.length),0,1);
+      const d=Math.hypot(e.ax+e.dx*t-x,e.az+e.dz*t-z);
+      if(d<=51)queue.push({e,d,t})
+     }
+   queue.sort((a,b)=>a.d-b.d||a.e.id-b.e.id);
+   const start=P.length/3;
+   for(const {e,t} of queue){
+    const dx=e.dx/e.length,dz=e.dz/e.length,N=Math.ceil(e.length/3.3),L=e.length/N;
+    for(let i=Math.max(0,Math.floor(t*N-52/L));i<Math.min(N,t*N+52/L);i++){
+     if(P.length/3-start>3000)break;
+     const X=e.ax+dx*(i+.5)*L,Z=e.az+dz*(i+.5)*L;
+     if(!inside(X,Z))continue;
+     const profile=typeof root.streetProfile109At==='function'?root.streetProfile109At(e,X,Z,2):null;
+     const vida=['1387813710','573343610','573343271','573343323'].includes(e.way)&&Math.hypot(X+384,Z+136)<95;
+     const channel=profile?.verge==='drain'||e.way==='573373492'&&Z>=-27&&Z<86||e.way==='1287547671'&&Math.abs(X-226)<31;
+     const built=vida||channel||profile||!clearSource(X,Z,e.width/2+10);
+     if(!built)continue;
+     for(const s of [-1,1]){
+      const a=e.width*.5,b=vida?1.49:channel?.91:.35+Math.min(.45,a*.13);
+      const pt=(u,v,h)=>{const A=X+dx*u-dz*(a+v)*s,B=Z+dz*u+dx*(a+v)*s;return [A,height(A,B)+h,B]};
+      const strip=(u,v,h,k,color,cut=.008)=>quad(pt(-L/2+cut,u,h),pt(L/2-cut,u,h),pt(L/2-cut,v,k),pt(-L/2+cut,v,k),color);
+      let ok=true;
+      for(const u of [-.49,0,.49]){
+       const [A,,B]=pt(u*L,b*.5,0);
+       if(water(A,B)||!clearSource(A,B,.43*b)||!roadClear(A,B,.41*b)){ok=false;break}
+      }
+      if(!ok||!enough(60))continue;
+      const q=hash(e.id,i,s),concrete=C(0xb5ac98,.79+.24*q);
+      if(channel){
+       strip(0,.19,.135,.185,concrete);strip(.19,.24,.185,.071,C(0x786c58));
+       strip(.24,.69,.071,.071,C(0x3a473d));strip(.69,.75,.071,.18,C(0x5b5340));strip(.75,b,.18,.15,concrete);
+       if((e.id+i+(s>0?1:0))%3===1)strip(.09,b,.192,.201,C(0xc2b59e),L*.21);
+       stat.drainage1011++
+      }else if(vida||profile?.verge==='landscape'){
+       strip(0,.05,.13,.217,C(0x817c70));strip(.05,.21,.217,.217,C(0xd5cdbb));strip(.21,b,.2,.159,concrete,.027);
+       strip(b,b+.06,.159,.023,C(0x847864))
+      }else{
+       strip(0,b,.135,.043,C(profile?.verge==='soil'?0x997656:0xa9987b,.76+q*.25))
+      }
+      stat.shoulders1011++;
+     }
+    }
+   }
+  }
   const auditStart=P.length/3,trees=[];
   const safe=(X,Z,r,padding=.3)=>{
    if(!inside(X,Z)||!dryDisk(X,Z,r+.3))return false;
@@ -83,11 +137,11 @@ function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnable
   };
   if(streetProfilesEnabled&&typeof root.vidaLandscape112==='function'){const detail=root.vidaLandscape112({x,z,height,nearestRoad,safe,placed,tri,quad,C,enough});Object.assign(stat,detail)}
   const localAudit=(X,Z,r=0)=>{const road=getRoad(X,Z);return {road,p:profileAt(road,X,Z,r)}};
-  grid(9.4,11001,(X,Z,seed,i,j)=>{
+  grid(network?7.4:9.4,11001,(X,Z,seed,i,j)=>{
    if(Math.hypot(X,Z)<67)return;
    const {road,p}=localAudit(X,Z,4);
    if(!road||!p||road.distance<2.7||road.distance>13||p.canopy==='sparse'||!p.canopy)return;
-   if(p.canopy==='moderate'&&seed<.75)return;
+   if(p.canopy==='moderate'&&seed<(network ? .47 : .75))return;
    trees.push({X,Z,seed,i,j,p,road});
   });
   trees.sort((a,b)=>Math.hypot(a.X-x,a.Z-z)-Math.hypot(b.X-x,b.Z-z)||a.seed-b.seed);
@@ -105,7 +159,7 @@ function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnable
    placed.push({x:X,z:Z,r:r+.1});stat.streetProfileTrees109++;stat.trees++;return true;
   }
   for(const q of trees){
-   if(stat.streetProfileTrees109>=7||stat.auditClusters110>=4)break;
+   if(stat.streetProfileTrees109>=(network?10:7)||stat.auditClusters110>=4)break;
    const {X,Z,seed,i,j,p,road}=q;
    const id=(Math.imul(i,73856093)^Math.imul(j,19349663)^11001)>>>0;
    const dense=p.canopy==='dense',sx=dense?1.35+seed*.4:1.08+seed*.22,sy=dense?1.5+seed*.55:1.25+seed*.35;

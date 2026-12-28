@@ -384,8 +384,8 @@ function createEnvironment108(T,raw,height){
  // Call into a separate disposable group, refreshed only after player motion
  // (e.g. ~12m threshold, at most near tiles). Forest decorations require the
  // caller's explicit road-clearance callback; no callback means no new trees.
- function addNearDetail(group,tx,tz,x,z,isClear,profileNearestRoad=null,signBudget=0){
-  const q=env.tiles.get(key(tx,tz)),pbuf=[],cbuf=[],kbuf=[],LIMIT=15000,R=50;
+ function addNearDetail(group,tx,tz,x,z,isClear,profileNearestRoad=null,signBudget=0,maxVertices=15000){
+  const q=env.tiles.get(key(tx,tz)),pbuf=[],cbuf=[],kbuf=[],LIMIT=Math.min(15000,maxVertices),R=50;
   const result={buildings:0,windows:0,doors:0,shutters:0,facadeBands:0,forestDecorations:0,vertices:0,sourceSigns111:0,facadeProjections112:0,roadFacing112:0};
   const maxSigns=Math.min(2,Math.max(0,Math.floor(Number(signBudget)||0)));
   // Label the verified source name, not an alleged recreation of a real sign.
@@ -533,8 +533,8 @@ function createEnvironment108(T,raw,height){
     // road-facing source facade, no new footprint or solid gameplay collider.
     // Every exterior sample must clear actual roads and neighboring footprints.
     // Skip on unknown road clearance, adjacent rowhouses, low buildings, or cap.
-    if(front&&hit?.e&&H>=3.05&&L>=3.5&&L<=20&&result.facadeProjections112<12&&enough(30)&&typeof isClear==='function'&&['house','shop','shed'].includes(typ)){
-     const l=.25,r=L-.25,depth=typ==='shop'?.24:.16,yy=top-.18,outer=OFF+depth;
+    if(front&&hit?.e&&H>=2.67&&L>=3.5&&L<=20&&result.facadeProjections112<12&&enough(30)&&typeof isClear==='function'&&['house','shop','shed'].includes(typ)){
+     const l=.25,r=L-.25,depth=typ==='shop'?.83:.49+seed*.31,yy=Math.min(wallBase+2.94,top-.14),outer=OFF+depth;
      const projection=(s,y,o)=>[a[0]+ux*s+nx*o,y,a[1]+uz*s+nz*o];
      const neighbors=[];
      const bx=b.b;for(let tx0=Math.floor((bx[0]-1)/SIZE)-1;tx0<=Math.floor((bx[2]+1)/SIZE)+1;tx0++)for(let tz0=Math.floor((bx[1]-1)/SIZE)-1;tz0<=Math.floor((bx[3]+1)/SIZE)+1;tz0++)for(const other of env.tiles.get(key(tx0,tz0))?.buildings||[]){const B=other.b;if(other.id!==b.id&&!(other.flags&8)&&B[0]<=bx[2]+1&&B[2]>=bx[0]-1&&B[1]<=bx[3]+1&&B[3]>=bx[1]-1)neighbors.push(B)}
@@ -547,6 +547,21 @@ function createEnvironment108(T,raw,height){
      const count=Math.ceil((r-l)/.50);let ok=true;
      for(let k=0;k<=count&&ok;k++){const s=l+(r-l)*k/count;ok=clear(s,OFF+.04)&&clear(s,outer)}
      if(ok){
+      // Corrugated eave, fascia and soffit on the same batch. Keep all
+      // additional projections above the door and off adjacent lots.
+      if(enough(180)&&!sourceUse1010(b)?.name){
+       const bands=12,accent=color([0x925439,0x647777,0x934736,0x557061,0x876451][Math.floor(seed*5)%5]);
+       for(let n=0;n<bands;n++){
+        const u=l+(r-l)*n/bands,v=l+(r-l)*(n+1)/bands;
+        quad(projection(u,yy+.08,OFF),projection(v,yy+.08,OFF),projection(v,yy-.07,outer),projection(u,yy-.07,outer),n%2?accent:color(fc,.55),8)
+       }
+       quad(projection(l,yy-.069,outer+.012),projection(r,yy-.069,outer+.012),projection(r,yy-.188,outer+.012),projection(l,yy-.188,outer+.012),accent,8);
+       quad(projection(l,yy-.18,outer),projection(r,yy-.18,outer),projection(r,yy-.09,OFF),projection(l,yy-.09,OFF),color(fc,.3));
+       for(const d of [l,r-.13]){
+        quad(projection(d,yy-.45,OFF),projection(d+.09,yy-.45,OFF),projection(d+.09,yy-.15,outer-.1),projection(d,yy-.15,outer-.1),color(0x4e4137),8)
+       }
+       result.facadeProjections112++;
+      }else{
       const topInk=color(fc,.81),edgeInk=color(fc,.66),underInk=color(fc,.43),Hlip=.075;
       quad(projection(l,yy,OFF),projection(r,yy,OFF),projection(r,yy-.02,outer),projection(l,yy-.02,outer),topInk);
       quad(projection(l,yy-Hlip,OFF),projection(l,yy-Hlip-.02,outer),projection(r,yy-Hlip-.02,outer),projection(r,yy-Hlip,OFF),underInk);
@@ -554,6 +569,7 @@ function createEnvironment108(T,raw,height){
       quad(projection(l,yy,OFF),projection(l,yy-.02,outer),projection(l,yy-Hlip-.02,outer),projection(l,yy-Hlip,OFF),underInk);
       quad(projection(r,yy,OFF),projection(r,yy-Hlip,OFF),projection(r,yy-Hlip-.02,outer),projection(r,yy-.02,outer),edgeInk);
       result.facadeProjections112++;
+      }
      }
     }
     if(willDoor&&enough(72)){
@@ -565,6 +581,18 @@ function createEnvironment108(T,raw,height){
       const w=(r-l-.13)/4;
       for(let k=0;k<4;k++){const a=l+.065+w*k;panel(a,a+w*.19,lo+.24,hi-.25,trim);panel(a+w*.19,a+w,lo+.24,hi-.25,door)}
      }else framed(l,r,lo,hi,l+.08,r-.08,lo+.03,hi-.10,trim,door);
+     if(hit?.e&&enough(60)){
+      const F=(u,y,d)=>[a[0]+ux*u+nx*d,y,a[1]+uz*u+nz*d];
+      // A threshold, hardware and two bays of high transom vents.
+      const trimFace=(u,v,y,h,d,C)=>quad(F(u,y,d),F(v,y,d),F(v,h,d),F(u,h,d),C);
+      trimFace(l+.12,l+.17,lo+.86,lo+1.17,.083,color(0xd9bd85));
+      if(H>2.7)for(let k=-2;k<=2;k++)trimFace(dc+k*.2-.075,dc+k*.2+.075,hi+.064,hi+.169,.066,glass);
+      const inset=F(dc,0,.45);
+      if(isClear&&isClear(inset[0],inset[2],.42)){
+       quad(F(l-.09,lo+.035,.02),F(r+.09,lo+.035,.02),F(r+.09,lo+.02,.39),F(l-.09,lo+.02,.39),sill);
+       trimFace(l-.09,r+.09,lo-.14,lo+.02,.39,baseTrim)
+      }
+     }
      result.doors++;did=true;
     }
     // Windows are smaller and fewer on secondary sides; upper stories use
@@ -585,6 +613,17 @@ function createEnvironment108(T,raw,height){
       if(sign&&cx+ww*.5+.11>sign.l&&cx-ww*.5-.11<sign.r&&hi+.07>sign.lo&&lo-.12<sign.hi)continue;
       framed(cx-ww*.5-.075,cx+ww*.5+.075,lo-.065,hi+.06,cx-ww*.5+.04,cx+ww*.5-.04,lo+.035,hi-.035,trim,glass,ww>.75);
       panel(cx-ww*.5-.10,cx+ww*.5+.10,lo-.115,lo-.065,sill);
+      if(front&&floor===0&&enough(48)&&hit?.d<25){
+       // Sunshades, transom vents and painted grilles with an inset highlight.
+       const face=(u,v,y,h,C,k=11)=>{
+        const F=(q,t)=>[a[0]+ux*q+nx*.074,t,a[1]+uz*q+nz*.074];
+        quad(F(u,y),F(v,y),F(v,h),F(u,h),C,k)
+       };
+       face(cx-ww*.44,cx+ww*.44,hi-.19,hi-.05,color(0x708e91),9);
+       face(cx-ww*.5,cx+ww*.5,hi-.24,hi-.19,dark);
+       if(seed>.46)for(let j=-1;j<2;j++)face(cx+j*.23-.017,cx+j*.23+.017,lo,hi,trim);
+       if(hi+.31<top-.16&&!sign)for(let j=-1;j<2;j++)face(cx+j*.31-.12,cx+j*.31+.12,hi+.145,hi+.265,glass)
+      }
       result.windows++;did=true;
      }
     }
