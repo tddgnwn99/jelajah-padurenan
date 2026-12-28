@@ -326,7 +326,12 @@ function gradeView81(c){
  return Math.atan2(surface5(pos.x+a,pos.z+b,pos.deck)-surface5(pos.x-a,pos.z-b,pos.deck),4.4)*.82
 }
 function chase(c){
- if(reborn1012&&crew15?.riding){const car=!isBike9(crew15.riding.last.vehicle),d=car?6.7:4.2;armDistance=d;c.x-=d*sin(c.yaw)*cos(c.pitch);c.z+=d*cos(c.yaw)*cos(c.pitch);c.y+=.38-d*sin(c.pitch);return c}
+ if(reborn1012&&crew15?.riding){const car=!isBike9(crew15.riding.last.vehicle),d=car?6.7:4.2;const a=sin(c.yaw)*cos(c.pitch),b=cos(c.yaw)*cos(c.pitch);let dist=d;
+  for(let s=.65;s<=d;s+=.3){
+   const x=c.x-a*s,z=c.z+b*s,y=c.y+.38-s*sin(c.pitch);
+   if(!open81(x,z,.18)||hit9(x,z,.16,y)||y<level(z,x)+.3||occupied(x,z,.2)&&floor81(x,z)>y-.2){dist=Math.max(.45,s-.32);break}
+  }
+  armDistance=dist;c.x-=dist*a;c.z+=dist*b;c.y+=.38-dist*sin(c.pitch);return c}
  if(orbit||flying||auto)return c;
  if(!tps){
  if(vehicle){

@@ -88,7 +88,7 @@
   }
   function sample(t=now()){
    const out=[];
-   for(const[id,v]of peers){if(!hosted&&t-v.tSeen>5000)continue;out.push({id,...lerpPose(v.a,v.b,(t-v.at)/delay)})}
+   for(const[id,v]of peers){if(!hosted&&t-v.tSeen>5000)continue;out.push({id,age:t-v.at,...lerpPose(v.a,v.b,(t-v.at)/delay)})}
    return out;
   }
   return {get contract(){return contract},connect,close:()=>{if(hosted)error='';close()},retry:()=>{if(!resumeToken||!resumeURL)throw Error('Sesi tidak tersedia');connect(resumeURL,resumeCode,true)},get canResume(){return hosted&&!!resumeToken&&phase==='offline'&&now()<resumeUntil},update,sample,get phase(){return phase},get code(){return code},get own(){return own},get count(){return peers.size+(own?1:0)}};

@@ -1,7 +1,7 @@
 'use strict';
 // Cache only this walkthrough and same-scope assets actually used by the player.
 // Online requests always see the latest Pages response.
-const root=self.registration.scope,key='jelajah-padurenan-v1015r1-'+root;
+const root=self.registration.scope,key='jelajah-padurenan-v1016r1-'+root;
 const knownSource={
  'data108/network.json.gz':'83a01e63c5533ed2f213741f3e0abe853f161e09ee9e56ef6aa381ed6daa4ed9',
  'data108/terrain.json.gz':'de7b1010e973bd4d7e8b3d591ee726b61f8f2c40d1110c61e1f76fe620e7583a',
@@ -32,7 +32,7 @@ self.addEventListener('install',ev=>ev.waitUntil((async()=>{
  if(!doc.ok)throw new Error('Halaman belum tersedia');
  const html=await doc.clone().text();
  const files=[...html.matchAll(/(?:src|href)="([\w.\/?=-]+)"/g)].map(m=>m[1]).filter(f=>!f.startsWith('/'));
- await cache.addAll([...new Set([...files,'icon9.svg','sky7.webp','atlas7.webp','stylo8.glb.gz?v=8','walker9.glb.gz?v=90'])]);
+ await cache.addAll([...new Set([...files,'map-worker16.js?v=1016r1','icon9.svg','sky7.webp','atlas7.webp','stylo8.glb.gz?v=8','walker9.glb.gz?v=90'])]);
  await cache.put(root,doc);await migrateKnownPacks(cache);await self.skipWaiting()
 })()));
 self.addEventListener('activate',ev=>ev.waitUntil((async()=>{
@@ -60,4 +60,4 @@ self.addEventListener('fetch',ev=>{
 });
 
 // Diagnostic version response; never changes storage or gameplay state.
-self.addEventListener('message',ev=>{if(ev.data==='PADURENAN_VERSION'&&ev.ports?.[0])ev.ports[0].postMessage({build:'v1015r1',key})});
+self.addEventListener('message',ev=>{if(ev.data==='PADURENAN_VERSION'&&ev.ports?.[0])ev.ports[0].postMessage({build:'v1016r1',key})});

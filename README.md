@@ -4,9 +4,16 @@
 
 Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.7 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
 
-## V10.15 Reborn · Bekasi Open World
+## V10.16 · Living Bekasi
 
-[Mulai Reborn](https://tddgnwn99.github.io/jelajah-padurenan/docs/?release=1015r1) · [Klasik V10.7](https://tddgnwn99.github.io/jelajah-padurenan/docs/?classic=1) · [Geografis V10.11 dan Mabar](https://tddgnwn99.github.io/jelajah-padurenan/docs/?fusion=1)
+Reborn mempertahankan kawasan inti V10.7 dan perluasan 5 km. Detail baru mencakup garis lapangan Gempol, pos ronda, kios, bengkel, akses sekolah dan masjid. Di luar kawasan inti, bentuk fasad mengikuti jenis bangunan dan variasi lokal. Detail tambahan bersifat ilustratif.
+
+- Aktifkan suara untuk mendengar aktivitas di sekitar lokasi. Efek ini dibuat dengan Web Audio dan mengikuti jarak serta penghalang.
+- Mode Hemat dan Seimbang melewati pascaproses baru. Mode Tinggi dan Ultra menambahkan penyesuaian warna dan penghalusan tepi. Kecepatan di HP bergantung pada perangkat.
+- Paket peta besar dapat didekompresi di worker. Cache geometri terbatas membantu saat kembali melewati ruas yang sama.
+- Boncengan memeriksa beda ketinggian, kecepatan dan pembaruan posisi. Jika posisi pengemudi berhenti diperbarui selama sekitar 4,5 detik, penumpang dilepas.
+
+[Mulai Reborn](https://tddgnwn99.github.io/jelajah-padurenan/docs/?release=1016r1) · [Klasik V10.7](https://tddgnwn99.github.io/jelajah-padurenan/docs/?classic=1) · [Geografis V10.11 dan Mabar](https://tddgnwn99.github.io/jelajah-padurenan/docs/?fusion=1)
 
 **Main bersama** membuka Mabar dari halaman awal. Gunakan nama panggilan hingga 8 karakter dan pilih warna. Ketuk **Buat ruang** lalu bagikan kode R-XXXXXX hanya ke teman di versi yang sama. Teman memilih **Gabung**. **Tutup** menyembunyikan panel dan **Keluar** memutus koneksi. Jika koneksi internet hilang sebentar, klien mencoba menyambung kembali ketika sesi masih berlaku.
 

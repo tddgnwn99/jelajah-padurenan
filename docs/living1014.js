@@ -18,12 +18,39 @@ function effects1014(T,renderer,scene,camera,u,sky){
    vec3 lamp(vec2 p){vec3 c=texture2D(src,p).rgb;return c*smoothstep(.67,.95,max(max(c.r,c.g),c.b));}
    void main(){vec2 k=px*.25;gl_FragColor=vec4(.25*(lamp(v+k)+lamp(v-k)+lamp(v+vec2(k.x,-k.y))+lamp(v+vec2(-k.x,k.y))),1.);}`,
    {src:{value:base.texture},px:step});
-  const mix=quad(`varying vec2 v; uniform sampler2D src,lights;uniform vec2 px;
-   void main(){vec3 c=texture2D(src,v).rgb;vec3 halo=vec3(0.);
-    for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){
-     vec2 o=vec2(float(i),float(j));halo+=texture2D(lights,v+o*px*1.35).rgb*exp(-.42*dot(o,o));}
-    gl_FragColor=vec4(c+.062*halo*(1.-c),1.);}`,{src:{value:base.texture},lights:{value:bright.texture},px:step});
-  return {base,bright,cut,mix,step,dispose(){base.dispose();bright.dispose();for(const m of [cut,mix]){m.geometry.dispose();m.material.dispose()}}}
+  // 16^3 split-tone LUT laid out as sixteen horizontal blue slices.
+  const data=new Uint8Array(16384);
+  for(let b=0;b<16;b++)for(let g=0;g<16;g++)for(let r=0;r<16;r++){
+   const k=(g*256+b*16+r)*4,y=(.2126*r+.7152*g+.0722*b)/15;
+   const channel=(v,offset)=>Math.round(255*clamp((v/15-.5)*1.028+.5+offset,0,1));
+   data[k]=channel(r,.028*y-.009);data[k+1]=channel(g,.006);
+   data[k+2]=channel(b,.024-.049*y);data[k+3]=255
+  }
+  const lut=new T.DataTexture(data,256,16);lut.magFilter=lut.minFilter=T.LinearFilter;lut.needsUpdate=true;
+  const lit={value:0},texel={value:new T.Vector2()};
+  const mix=quad(`varying vec2 v;uniform sampler2D src,lights,grade;uniform vec2 px,texel;uniform float lit;
+   float lum(vec2 p){return dot(texture2D(src,p).rgb,vec3(.299,.587,.114));}
+   vec3 aa(){
+    vec3 c=texture2D(src,v).rgb;
+    float a=lum(v-texel),b=lum(v+texel*vec2(1.,-1.)),d=lum(v+texel*vec2(-1.,1.)),e=lum(v+texel);
+    float lo=min(min(a,b),min(d,e)),hi=max(max(a,b),max(d,e));
+    if(hi-lo<max(.053,.14*hi))return c;
+    vec2 dir=vec2(d+e-a-b,a+d-b-e);
+    dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+.03125*(a+b+d+e)+.008),-6.,6.)*texel;
+    vec3 soft=.5*(texture2D(src,v-dir/6.).rgb+texture2D(src,v+dir/6.).rgb);
+    vec3 wide=.5*soft+.25*(texture2D(src,v-dir*.5).rgb+texture2D(src,v+dir*.5).rgb);
+    float l=dot(wide,vec3(.299,.587,.114));
+    return mix(c,l<lo||l>hi?soft:wide,.76);
+   }
+   void main(){
+    vec3 c=aa();float z=c.b*15.;
+    vec2 point=vec2((floor(z)*16.+c.r*15.+.5)/256.,(c.g*15.+.5)/16.);
+    c=mix(texture2D(grade,point).rgb,texture2D(grade,point+vec2(.0625,0.)).rgb,fract(z));
+    vec3 halo=vec3(0.);
+    if(lit>.0)for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+     vec2 o=vec2(float(i),float(j));halo+=texture2D(lights,v+o*px*1.72).rgb*(1.-.32*dot(o,o));}
+    gl_FragColor=vec4(c+lit*.091*halo*(1.-c),1.);}`,{src:{value:base.texture},lights:{value:bright.texture},px:step,grade:{value:lut},texel,lit});
+  return {base,bright,cut,mix,step,texel,lit,dispose(){lut.dispose();base.dispose();bright.dispose();for(const m of [cut,mix]){m.geometry.dispose();m.material.dispose()}}}
  }
  const frame=(tier,night,wet)=>{
   if(rearPass101){const old=u.mirrorMode.value;u.mirrorMode.value=0;renderer.render(scene,camera);u.mirrorMode.value=old;return}
@@ -48,17 +75,18 @@ function effects1014(T,renderer,scene,camera,u,sky){
    }
    u.waterView.value=mirror.texture;u.mirrorMode.value=1
   }else if(mirror&&tier<3){u.waterView.value=null;mirror.dispose();mirror=null}
-  if(tier<2||night<.29){
+  if(tier<2||quality6==='auto'&&night<.29){
    if(bloom){bloom.dispose();bloom=null}
    renderer.render(scene,camera)
   }else{
    if(!bloom)bloom=post();
-   const {base,bright,cut,mix,step}=bloom;
+   const {base,bright,cut,mix,step,texel,lit}=bloom;
+   texel.value.set(1/W,1/H);lit.value=clamp((night-.28)*3,0,1);
    base.setSize(W,H);bright.setSize(Math.ceil(W/4),Math.ceil(H/4));step.value.set(1/bright.width,1/bright.height);
    try{
     renderer.setRenderTarget(base);renderer.render(scene,camera);account();
-    renderer.setRenderTarget(bright);renderer.render(cut,camera);account();
-    renderer.setRenderTarget(out);renderer.render(mix,camera);stats.bloom++
+    if(lit.value>0){renderer.setRenderTarget(bright);renderer.render(cut,camera);account();stats.bloom++}
+    renderer.setRenderTarget(out);renderer.render(mix,camera)
    }finally{renderer.setRenderTarget(out)}
   }
   info.calls+=stats.extraCalls;info.triangles+=stats.extraTris

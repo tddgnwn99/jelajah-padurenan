@@ -92,6 +92,13 @@ void main(){
  #ifdef LIVING14
  float duskBand=(1.-smoothstep(.01,.42,abs(p.y-.07)))*sunset*(1.-night);
  sky=mix(sky,vec3(1.,.60,.35),duskBand*(.09+.18*sun));
+ // Radial slivers in the original sky image, fading at high noon.
+ #ifndef RB_LIGHT
+ vec2 shaft=normalize(p.xz+.00001);
+ float edge16=dot(shaft,normalize(sun104.xz+.00001));
+ float shafts=texture2D(cloudArt,vec2(u,.73)).r;
+ sky+=vec3(.13,.095,.059)*smoothstep(.5,1.,edge16)*smoothstep(.45,.96,shafts)*duskBand*(1.-cloud9);
+ #endif
  sky+=vec3(1.,.88,.59)*(1.-night)*(1.-cloud9)*.43*smoothstep(.9991,.99989,sun);
  #endif
  sky=mix(sky*tint,sky*vec3(.057,.12,.24),night);
@@ -249,6 +256,13 @@ void main(){
  }else if(abs(kind-9.)<.2){
   vec3 reflection=texture2D(cloudArt,vec2(.46+ray.x*.39,clamp(.85+ray.y*1.5,0.,1.))).rgb;
   paint=mix(col,reflection,.17+.17*max(0.,ray.y));
+  #ifdef LIVING14
+  // Offset the back wall relative to the window plane at oblique angles.
+  vec2 back16=fract(vec2(world.x+world.z,world.y)*vec2(.63,.79)+vec2(ray.x+ray.z,ray.y)*.37);
+  float slat=smoothstep(.31,.36,abs(back16.x-.5));
+  float shelf=1.-smoothstep(.01,.038,abs(back16.y-.32));
+  paint=mix(paint,vec3(.47,.38,.27)*(.6+.4*slat-.35*shelf),.31*detailFactor);
+  #endif
   paint+=vec3(.13,.12,.08)*detailFactor*smoothstep(.91,.995,cos((world.x+world.z+world.y*.36)*3.1));
  }else if(abs(kind-4.)<.2){
   paint=mix(col,art(world.xz*.185,vec2(0.,1.))*.91,.36*detailFactor);
@@ -289,6 +303,12 @@ void main(){
  #ifdef LIVING14
  vec3 lightDir=normalize(sun104);
  float grazing=1.-min(1.,abs(ray.y));
+ #ifndef RB_LIGHT
+ // Hemispheric fill over the warm ground, cooler open sky.
+ vec3 area16=cross(dFdx(world),dFdy(world));
+ float slope16=area16.y*inversesqrt(max(.000000001,dot(area16,area16)));
+ paint*=mix(vec3(1.028,.987,.946),vec3(.973,1.,1.037),.5+.5*slope16);
+ #endif
  if(leaf){
   paint*=mix(vec3(.92,1.,1.04),vec3(1.05,1.015,.88),clamp(.49+wash+.09*world.y,0.,1.));
   float through=pow(max(0.,dot(ray,lightDir)),3.)*(1.-night)*(1.-cloud9);
@@ -508,7 +528,7 @@ function initThree7(gl){
   uniforms.blockShade={value:mono(new Uint8Array(384*384),384,384)};
   uniforms.blockOrigin={value:new T.Vector2(1e5,1e5)}
  }
- const material=new T.ShaderMaterial({uniforms,vertexShader:vertex7,fragmentShader:fragment7,side:T.DoubleSide});
+ const material=new T.ShaderMaterial({uniforms,vertexShader:vertex7,fragmentShader:fragment7,side:T.DoubleSide,extensions:{derivatives:true}});
  const lightMode=()=>reborn1012&&(quality6==='eco'||quality6==='auto'&&matchMedia('(pointer: coarse)').matches);
  if(lightMode())material.defines.RB_LIGHT=1;
  const skybox=new T.Mesh(new T.BoxGeometry(2,2,2),new T.ShaderMaterial({

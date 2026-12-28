@@ -225,6 +225,7 @@ function frontage1013(b,low,residents){
  const east=Math.hypot(x-4348,z-731)<670,west=Math.hypot(x+1068,z-1795)<520;
  const works=/industrial|warehouse/.test(b.kind);
  const market=Math.hypot(x-3211,z-1647)<590;
+ facade16(b,W,h,d,shop,east,west,market,works,low,face,accent,home);
  if(shop&&W>3.1&&depth>1.87&&h>2.55&&(!low||b.id%2===0)){
   const [X,Y,Z]=P(0,.17,.38);
   if(f.roadClear(X,Z,.36)&&!f.sourceBuildingCollision(X,Z,.29))
@@ -245,10 +246,12 @@ function frontage1013(b,low,residents){
    for(const sign of [-1,1])for(let j=0;j<5;j++)face(sign*(half-.4),.36+j*.135,.47,.085,wood,depth-.094)
   }
  }
+ if(!home&&!shop)localUse16(b,tag,W,h,face);
  const named=sourceUse1010(b)?.name?.toUpperCase().trim();
  if(shop||named&&tag!=='house'){
   face(0,h-.34,W,.46,accent,d+.035);
-  const label=named||(market?pick(['SOTO','KOPI','NASI UDUK','ES TEH']):east?pick(['LAUNDRY','ROTI','KEDAI']):west?pick(['BIBIT','BUAH','WARUNG']):pick(['WARUNG','KOPI','BAKSO','NASI','TOKO','SOTO']));
+  const use=sourceUse1010(b),special=({fuel:'POM',marketplace:'PASAR',cafe:'KEDAI',restaurant:'RUMAH MAKAN',car_wash:'CUCI MOBIL'})[use?.amenity]||({convenience:'MINI MART',supermarket:'SWALAYAN',motorcycle_repair:'BENGKEL',laundry:'LAUNDRY',bakery:'ROTI'})[use?.shop];
+  const label=named||special||(market?pick(['SOTO','WARMINDO','NASI UDUK','ES TEH','WARTEG','PECEL LELE']):east?pick(['LAUNDRY','ROTI','KEDAI']):west?pick(['BIBIT','BUAH','WARUNG']):pick(['WARUNG','KOPI','BAKSO','NASI','TOKO','SOTO']));
   if(W>3.2&&label.length<=32&&/^[A-Z0-9 .-]+$/.test(label))panelText(label,0,h-.112,d+.061,Math.min(.069,(W-.19)/(4*label.length)),ivory)
  }
  // Preserve the silhouette in oblique views and give corner lots a
@@ -381,19 +384,32 @@ function roadside1013(x0,z0,low,env){
 }
 function streetStream1013(T,parent,material,env){
  const live=new Map(),sun=districtShadow1013(material);
- let stamp='',queue=[],lastX=NaN,lastZ=NaN;
+ let stamp='',queue=[],lastX=NaN,lastZ=NaN,bytes=0;
+ const cache=new Map();
+ function evict(){
+  const [key,tile]=cache.entries().next().value;bytes-=tile.cost;cache.delete(key);drop(tile)
+ }
+ function retain(o,low){
+  if(!o.mesh||o.low!==low)return drop(o);
+  parent.remove(o.mesh);
+  const a=o.mesh.geometry.attributes;
+  o.cost=a.position.array.byteLength+a.pigment.array.byteLength;
+  bytes+=o.cost;cache.set(o.k,o);
+  while(cache.size>(low?8:16)||bytes>(low?1800000:4500000))evict()
+ }
  const drop=o=>{if(o.mesh){parent.remove(o.mesh);o.mesh.geometry.dispose()}};
- const clear=()=>{sun.reset();lamps1014.length=vendors1014.length=0;for(const o of live.values())drop(o);live.clear();queue=[];stamp=''};
+ const clear=()=>{while(cache.size)evict();sun.reset();lamps1014.length=vendors1014.length=0;for(const o of live.values())drop(o);live.clear();queue=[];stamp=''};
  function update(c,low,range,stats){
   const x=c.x,z=c.z,alt=Math.max(0,c.y-height1012(x,z));
   const R=Math.min(range,low?(range<=75?47:64):92),key=[Math.floor(x/8),Math.floor(z/8),low,R,Math.floor(alt/25)].join(':');
   if(key!==stamp){
-   const step=Math.hypot(x-lastX,z-lastZ),lead=step>0&&step<28?14/step:0;
+   const step=Math.hypot(x-lastX,z-lastZ),lead=step>0&&step<28?(12+Math.min(12,Math.abs(speed)*.72))/step:0;
    const px=lead?(x-lastX)*lead:0,pz=lead?(z-lastZ)*lead:0;
    lastX=x;lastZ=z;stamp=key;queue=[];
+   if(step>120||alt>160)while(cache.size)evict();
    for(const [k,o] of live){
     const d=Math.hypot(o.x-x,o.z-z);
-    if(d>R+68||low!==o.low||alt>160){drop(o);live.delete(k)}
+    if(d>R+68||low!==o.low||alt>160){if(step<120&&alt<=160)retain(o,low);else drop(o);live.delete(k)}
     else if(o.mesh)o.mesh.visible=d<R+36
    }
    for(let i=Math.floor((x-R)/32)-1;i<=Math.floor((x+R)/32)+1;i++)
@@ -407,14 +423,20 @@ function streetStream1013(T,parent,material,env){
   // At most one cell per frame. Nearest first even on a cold teleport.
   let fresh;
   if(queue.length){
-   const o=queue.shift(),X=o.x-16,Z=o.z-16;
+   let o=queue.shift();const X=o.x-16,Z=o.z-16,cached=cache.get(o.k);
+   if(cached){cache.delete(o.k);bytes-=cached.cost}
+   if(cached&&cached.low===low){
+    o=cached;o.mesh.visible=true;stats.cacheHits16=(stats.cacheHits16||0)+1
+   }else{
+   if(cached)drop(cached);
    o.mesh=mesh1013(T,material,X,Z,()=>{
     const rows=Fusion108.collisionTiles.get(Math.floor(X/64)+':'+Math.floor(Z/64));
     o.blocks=rows.filter(b=>b.cx>=X&&b.cx<X+32&&b.cz>=Z&&b.cz<Z+32&&!(b.flags&8));
     for(const b of o.blocks)if(frontage1013(b,low,o.residents))o.homes++;
     Object.assign(o,roadside1013(X,Z,low,env))
    });
-   if(o.mesh){o.mesh.name='V10.13 · '+o.k;parent.add(o.mesh)}
+   }
+   if(o.mesh){o.mesh.name='V10.16 · '+o.k;parent.add(o.mesh)}
    live.set(o.k,o);fresh=o
   }
   lamps1014.length=vendors1014.length=0;
@@ -422,7 +444,7 @@ function streetStream1013(T,parent,material,env){
    lamps1014.push(...o.lamps);vendors1014.push(...o.residents)
   }
   sun.update(x,z,live,fresh);
-  stats.pendingDetails=queue.length;stats.districtCells=live.size;
+  stats.cacheBytes16=bytes;stats.pendingDetails=queue.length;stats.districtCells=live.size;
   stats.nearBuildings=stats.trees1013=stats.poles1013=stats.nearVertices=0;
   for(const o of live.values())if(o.mesh?.visible){stats.nearBuildings+=o.homes;stats.trees1013+=o.trees;stats.poles1013+=o.fixtures;stats.nearVertices+=o.mesh.geometry.attributes.position.count}
  }

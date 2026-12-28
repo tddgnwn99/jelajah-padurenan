@@ -47,8 +47,8 @@ function initCrew15(ui){
  const hostBox=make(body,'div','','p15'),sun=choice(hostBox,'Jam ruang',lights6.map(q=>q.hr)),climate=choice(hostBox,'Cuaca ruang',['Cerah','Berawan','Mendung','Gerimis','Hujan','Seusai hujan']);
  btn(hostBox,'Atur suasana',()=>{time6=+sun.value;cycle10=0;resetCycle10();blendClock104();chooseWeather104(+climate.value);dirty=true});
  const tip=make(document.body,'button','','ride15');tip.hidden=body.hidden=true;
- const reserved=new Map(),pins=new Map(),labels=new Map(),known=new Map(),guests=new Map();
- let peers=[],mine=false,room='',command=null,ride=null,chatId=0,until=0,n=0,cache='',poseKey='',grantCar=null,retryAt=0,lastRide=0,wantOpen=false;
+ const wheel15=new Map(),reserved=new Map(),pins=new Map(),labels=new Map(),known=new Map(),guests=new Map();
+ let peers=[],mine=false,room='',command=null,ride=null,chatId=0,until=0,n=0,cache='',poseKey='',grantCar=null,retryAt=0,heartbeat=0,wantOpen=false;
  const self=()=>client().own;
  const find=id=>peers.find(p=>p.id===id);
  const matches=(v,id)=>!!id&&tag(id)===v&&[self(),...peers.map(p=>p.id)].filter(x=>x&&tag(x)===v).length===1;
@@ -77,22 +77,23 @@ function initCrew15(ui){
     (!outside1012(x,z)||!MapRefine109.waterBlocked108(Fusion108.environment.raw,x,z,.25)))q={x,z}
   }
   if(!q&&!force)return notice('Cari tempat lebih lapang untuk turun');
-  document.body.classList.remove('seated15');const back=ride.back;ride=null;command=null;cache='';lastRide=Date.now();
+  document.body.classList.remove('seated15');const back=ride.back;ride=null;command=null;cache='';
   Object.assign(pos,q||back,{deck:q?!!p.deck:back.deck});resetFeet81();resetInput();armDistance=0;dirty=true;updateUI();notice('Sudah turun');tip.hidden=true
  }
  function clear(){
   poseKey='';dress10(jacket10);
   if(ride)leave(true);
-  room='';reserved.clear();peers=[];command=null;guests.clear();known.clear();pins.clear();cache='';body.hidden=tip.hidden=true;
+  room='';reserved.clear();wheel15.clear();peers=[];command=null;guests.clear();known.clear();pins.clear();cache='';body.hidden=tip.hidden=true;
   for(const l of labels.values())l.remove();labels.clear()
  }
  function request(p,mode){
   if(ride||vehicle||flying||orbit||auto)return notice('Turun dan berdiri dulu');
-  if(mode===1&&(range(p)>6||Math.abs(p.speed)>.45||p.vehicle<0))return notice('Dekati kendaraan yang berhenti');
+  if(mode===1&&(Math.abs(p.y-here5())>2.1||range(p)>6||Math.abs(p.speed)>.45||p.vehicle<0))return notice('Dekati kendaraan yang berhenti');
   send(mode,p.id);notice('Menunggu persetujuan '+person(p))
  }
  function accept(p){
-  if(!vehicle||range(p)>6||Math.abs(speed)>.45||dropping8||p.vehicle>=0||p.fly)return notice('Berhenti dan tunggu teman mendekat');
+  if(p.m?.action!==1||!matches(p.m.target,self())||p.age>4000||[...guests.values()].some(g=>g.id===p.id))return;
+  if(!vehicle||Math.abs(p.y-here5())>2.1||range(p)>6||Math.abs(speed)>.45||dropping8||p.vehicle>=0||p.fly)return notice('Berhenti dan tunggu teman mendekat');
   for(let i=1;i<=capacity(vehicle.type);i++)if(!guests.has(i)){
    guests.set(i,{id:p.id,at:Date.now()});grantCar=vehicle;passenger101=false;cache='';notice('Kursi '+i+' untuk '+person(p));return
   }
@@ -103,7 +104,7 @@ function initCrew15(ui){
   if(grantCar!==vehicle||!vehicle)guests.clear();
   for(const [i,g] of guests){
    const p=find(g.id);
-   if(!p||!matches(p.m?.target,self())||!(seatAt(p,self())===i||p.m.action===1&&now-g.at<6000))guests.delete(i)
+   if(!p||p.age>4800||!matches(p.m?.target,self())||!(seatAt(p,self())===i||p.m.action===1&&now-g.at<6000))guests.delete(i)
   }
   const leader=peers.filter(p=>p.m?.host).sort((a,b)=>a.id.localeCompare(b.id))[0];
   if(!mine&&leader){
@@ -116,13 +117,13 @@ function initCrew15(ui){
    command=null;setPin105({x:p.x+1.8*Math.cos(p.yaw),z:p.z+1.8*Math.sin(p.yaw)});$('#teleport109').click();shut()
   }
   if(command?.action===1&&p?.m?.seat&&matches(p.m.grant,self())&&p.vehicle>=0&&p.m.seat<=capacity(p.vehicle)&&
-    !vehicle&&!flying&&!auto&&!orbit&&range(p)<6&&Math.abs(p.speed)<.5){
+    !vehicle&&!flying&&!auto&&!orbit&&Math.abs(p.y-here5())<2.1&&p.age<3500&&range(p)<6&&Math.abs(p.speed)<.5){
    document.body.classList.add('seated15');ride={yaw:p.yaw,id:p.id,last:p,seat:p.m.seat,back:{...pos},at:now};command=null;stop();resetInput();tps=true;armDistance=0;
    pos.yaw=p.yaw;pos.pitch=-.22;walking6=[0,0];shut();notice('Ikut '+person(p)+' · geser untuk melihat')
   }
   if(ride){
    const d=find(ride.id);
-   if(d?.m?.seat===ride.seat&&matches(d.m.grant,self()))ride.at=now;
+   if(d?.m?.seat===ride.seat&&matches(d.m.grant,self()))ride.at=now-d.age;
    if(!d||d.vehicle!==ride.last.vehicle||d.fly||now-ride.at>4500||range(d)>45)leave(true);
    else ride.last=d
   }
@@ -136,7 +137,7 @@ function initCrew15(ui){
   const key=[ride?.id,command?.action,guests.size,vehicle?.type,...peers.map(p=>[p.id,person(p),p.vehicle,p.m?.action,p.m?.target,p.m?.chat,pins.get(p.id)?.at,Math.round(range(p)/5)])].join('|');
   if(cache===key)return;cache=key;roster.replaceChildren();
   make(roster,'small',mine?'HOST · '+(peers.length+1)+'/8':'TIM · '+(peers.length+1)+'/8');
-  if(!peers.length)make(roster,'p','Bagikan kode ruang ke teman yang memakai V10.15.');
+  if(!peers.length)make(roster,'p','Bagikan kode ruang ke teman yang memakai V10.16.');
   if(command)btn(roster,'Batalkan',()=>command=null);
   if(ride)btn(roster,'Turun dari kendaraan',()=>leave());
   for(const p of peers){
@@ -165,7 +166,7 @@ function initCrew15(ui){
    return
   }
   if(room!==c.code){clear();tint.onchange();room=c.code;body.hidden=false;hostBox.hidden=!mine;sun.value=time6;climate.value=weather9}
-  peers=c.sample();
+  peers=c.sample();for(const id of wheel15.keys())if(!find(id))wheel15.delete(id);
   for(const [id,v] of reserved)if(find(id)?.vehicle!==v.type)reserved.delete(id);
   for(const p of peers)if(p.vehicle>=0&&!reserved.has(p.id)){
    const v=fleet.find(o=>o.type===p.vehicle&&o!==vehicle&&Math.hypot(p.x-o.x,p.z-o.z)<1.85);if(v)reserved.set(p.id,v)
@@ -188,7 +189,8 @@ function initCrew15(ui){
    seat:g?.[0]||0,grant:g?tag(g[1].id):0,chat:until>now?chatId:0,pin:command?.pin};
   const key=JSON.stringify(m);
   if(ride){pose.speed=0;pose.deck=!!ride.last.deck}
-  const sent=c.update(CrewPose15.encode(pose,m),key!==poseKey);if(sent)poseKey=key
+  const pulse=!!(ride||command||guests.size)&&now-heartbeat>900;
+  if(c.update(CrewPose15.encode(pose,m),key!==poseKey||pulse)){poseKey=key;heartbeat=now}
  }
  function follow(){
   if(!ride)return false;
@@ -218,12 +220,22 @@ function initCrew15(ui){
   }
  }
  function passengers(id){
+  if(!id)return [];
   if(id===self())return [...guests].flatMap(([i,q])=>{const a=find(q.id);return seatAt(a,id)===i?[{i,color:palette[a.m.color]}]:[]});
   const list=peers.filter(p=>seatAt(p,id)).map(p=>({i:seatAt(p,id),color:palette[p.m.color]}));
   if(ride?.id===id)list.push({i:ride.seat,color:palette[+tint.value]});return list
  }
  function renderCar(p,d){
-  const v={type:p.vehicle,x:p.x,z:p.z,yaw:p.yaw,deck:p.deck,sample:true,bank:0,handle:0,uid:tag(p.id),v:Math.abs(p.speed),bounce:0,odometer:p.speed*townTime,slot103:32+peers.findIndex(a=>a.id===p.id),peer15:p.id,shirt15:palette[p.m?.color||0]};
+  const stamp=performance.now();
+  let state=wheel15.get(p.id);
+  if(!state||state.type!==p.vehicle){state={type:p.vehicle,t:stamp,yaw:p.yaw,bank:0,s:0};wheel15.set(p.id,state)}
+  const dt=Math.min(.18,(stamp-state.t)/1000);
+  if(dt>0){
+   const turn=clamp(deltaAngle(p.yaw-state.yaw)/dt,-1.2,1.2);
+   state.bank+=(-turn*clamp(Math.abs(p.speed)*.046,0,.36)-state.bank)*(1-Math.exp(-dt*8));
+   state.s+=dt*p.speed;state.t=stamp;state.yaw=p.yaw
+  }
+  const v={type:p.vehicle,x:p.x,z:p.z,yaw:p.yaw,deck:p.deck,sample:true,bank:state.bank,handle:-state.bank*.6,uid:tag(p.id),v:Math.abs(p.speed),bounce:0,odometer:state.s,slot103:32+peers.findIndex(a=>a.id===p.id),peer15:p.id,shirt15:palette[p.m?.color||0]};
   if(d<28)fetch101(v.type);
   at(v.x,v.z,-v.yaw);platform=p.y;contact101(v,d);
   if(library101[v.type]?.[0]&&gl)draw101(v,false,d,true);else instantiate(v,false,d,d>20);

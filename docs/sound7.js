@@ -56,11 +56,22 @@ function environmentAudio7(){
   if(!v.active)continue;const dx=v.x-listener.x,dz=v.z-listener.z,d=Math.hypot(dx,dz);
   if(d<closest){closest=d;passer=v;side=(cos(heading)*dx+sin(heading)*dz)/Math.max(1,d)}
  }
+ const riding16=reborn1012&&crew15?.riding?.last;
+ if(reborn1012){
+  function near(v,type,velocity){
+   if(type<0)return;
+   const dx=v.x-listener.x,dz=v.z-listener.z,d=Math.hypot(dx,dz);
+   if(d>=closest)return;
+   closest=d;passer={x:v.x,z:v.z,yaw:v.yaw,type,v:Math.abs(velocity)};side=(cos(heading)*dx+sin(heading)*dz)/Math.max(1,d)
+  }
+  if(cars7&&sourceLife108)for(const a of sourceLife108.actors)if(a.kind!=='foot')near(a,a.type,a.v||0);
+  for(const p of crew15?.peers()||[])near(p,p.vehicle,p.speed)
+ }
  const cabin=vehicle&&!isBike9(vehicle.type)&&!tps&&!orbit;
  const surface8=groundType104(pos.x,pos.z),blocked=passer?acoustics104(listener,passer):1;
  hum7.filter.setTargetAtTime(135+(cabin?140:315)*blocked,t,.092);
  road8.filter.setTargetAtTime([1430,610,1080,390][surface8]+790*wet104,t,.12);
- const drift8=vehicle&&!orbit?Math.min(1,abs(speed)/13):0;
+ const drift8=(vehicle||riding16)&&!orbit?Math.min(1,abs(riding16?riding16.speed:speed)/13):0;
  road8.g.setTargetAtTime((cabin?.54:1)*drift8*([.031,.069,.047,.078][surface8]+wet104*.032),t,.19);
  road8.o.playbackRate.setTargetAtTime([.81,.34,.51,.21][surface8]+drift8*.39,t,.13);
  const factor=orbit?.14:flying?.32:1;
@@ -68,10 +79,11 @@ function environmentAudio7(){
  hum7.p?.setTargetAtTime(side,t,.08);
  if(passer){
   const radial=((listener.x-passer.x)*sin(passer.yaw)-(listener.z-passer.z)*cos(passer.yaw))*passer.v/Math.max(1,closest);
-  hum7.o.frequency.setTargetAtTime((isBike9(passer.type)?82:44)+4.6*passer.v+radial*1.36,t,.095)
+  hum7.o.frequency.setTargetAtTime((reborn1012?[77,95,48,52,59,37,89,74,54][passer.type]||59:isBike9(passer.type)?82:44)+4.6*passer.v+radial*1.36,t,.095)
  }
  const lake=Math.min(distanceTo5(water5,listener.x,listener.z),distanceTo5(pond10,listener.x,listener.z));
  const rain=rain104*.128,under=cabin||floor81(listener.x,listener.z)>(listener.y??here5()+1.84);
+ if(reborn1012)soundscape16(listener,heading,under);
  rainfall10.filter.setTargetAtTime(under?1120:4600,t,.23);
  if(under&&rain>.02&&Math.random()<rain*1.4)cue7(1800,510,.078,rain*.13,Math.random()-.5,0,'noise');
  rainfall10.g.setTargetAtTime(rain*(rain&&under?.28:1),t,.46);

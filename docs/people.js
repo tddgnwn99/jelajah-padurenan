@@ -101,6 +101,7 @@ function walkers(c){
  if(reborn1012&&typeof window.drawMabar109==='function')window.drawMabar109(c);
  if(reborn1012&&sourceLife108){drawSourceLife108(c);market1014(c)}
  localScene104(c);
+ if(reborn1012)vergeLife16(c);
  if(Math.hypot(c.x-5,c.z+12)<38){flutter7();walkersVisible=true}
  if(peopleOn&&survey9===null)life7(c);
 

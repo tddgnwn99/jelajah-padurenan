@@ -32,7 +32,7 @@ async function main(){
    }
    return route.fulfill({body,contentType:mime[path.extname(f)]})
   });
-  await page.goto(base+'?release=1015r1');
+  await page.goto(base+'?release=1016r1');
   await page.locator('#startGame').click();
   await page.waitForFunction(()=>!onHome&&loadedWorld);
   const check=await page.evaluate(()=>{

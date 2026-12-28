@@ -373,11 +373,29 @@ function rebuildMass1010(f){
    })();return this.loading;
   }
  };
+ // One inflater at a time, retain compressed blobs for a main-thread fallback.
+ let inflate16=Promise.resolve();
+ function decode16(blob){
+  const local=()=>new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  if(typeof Worker==='undefined'||typeof reborn1012==='undefined'||!reborn1012||blob.size<110000)return local();
+  const task=inflate16.then(()=>new Promise(resolve=>{
+   let w,done=false;const timeout=setTimeout(()=>finish(null),16000);
+   function finish(buf){
+    if(done)return;done=true;clearTimeout(timeout);w?.terminate();
+    if(buf)root.inflated16=(root.inflated16||0)+1;
+    resolve(buf||local())
+   }
+   try{w=new Worker('map-worker16.js?v=1016r1');w.onmessage=e=>finish(e.data);
+    w.onerror=e=>{e.preventDefault();finish(null)};w.postMessage(blob)
+   }catch{finish(null)}
+  }));
+  inflate16=task.then(()=>{},()=>{});return task
+ }
  async function readGzip(path,fingerprints){
   const r=await fetch(path);if(!r.ok)throw Error('Fusion108: '+path+' HTTP '+r.status);
   let b=await r.arrayBuffer(),a=new Uint8Array(b);
   if(fingerprints){try{if(!root.crypto?.subtle)fingerprints[path]=null;else fingerprints[path]=Array.from(new Uint8Array(await root.crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('')}catch{fingerprints[path]=null}}
-  if(a[0]===31&&a[1]===139){if(typeof DecompressionStream==='undefined')throw Error('Fusion108: dekompresi gzip tidak tersedia');b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+  if(a[0]===31&&a[1]===139){if(typeof DecompressionStream==='undefined')throw Error('Fusion108: dekompresi gzip tidak tersedia');b=await decode16(new Blob([b]))}
   return JSON.parse(new TextDecoder().decode(b));
  }
  const API={Fusion108,parseNetwork,localRoads,nearest,clip,project,routeGraph,collisionIndex,obstructed,lineBlocked,sampleDSM,insideCore,radiusHitsRoad,buildSupplement108,mergeFullSupplement1011,polygonGap108,segmentGap108};

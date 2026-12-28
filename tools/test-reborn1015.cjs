@@ -34,6 +34,12 @@ const {chromium}=require('playwright-core'),{createServer109}=require('./mabar10
  const z=await a.evaluate(()=>pos.z);
  await b.waitForFunction(z=>Math.abs(pos.z-z)<.15,z);
  console.log('riding OK');
+ await a.evaluate(()=>{cancelAnimationFrame(loopId);speed=3});
+ await b.waitForFunction(()=>crew15.riding.last.speed>1);
+ await b.locator('.ride15').tap();assert(await b.evaluate(()=>!!crew15.riding));
+ await a.evaluate(()=>{speed=0;loopId=requestAnimationFrame(frame)});
+ await b.waitForFunction(()=>Math.abs(crew15.riding.last.speed)<.45);
+ console.log('moving dismount blocked');
  await b.locator('.ride15').tap();await b.waitForFunction(()=>!crew15.riding);
  await b.locator('#mabar109 > button').tap();
  await a.waitForFunction(()=>crew15.passengers(mabar109Client.own).length===0);
