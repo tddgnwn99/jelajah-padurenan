@@ -1,0 +1,47 @@
+name: Bounded 5km open Overture footprint acquisition
+on:
+  push:
+    branches: [v1010-5km-source-acquire]
+    paths: [.github/workflows/padurenan-5km-source-acquire-once.yml]
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Official source client and geometry audit tools
+        run: python -m pip install --disable-pip-version-check overturemaps pyarrow shapely
+      - name: Confirm pinned release and test bounded local sample
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _5km
+          curl --fail --silent --show-error --max-time 30 https://stac.overturemaps.org/catalog.json > _5km/stac-before.json
+          python -c "import json; assert json.load(open('_5km/stac-before.json'))['latest']=='2026-12-16.0'"
+          (ulimit -f 8192; timeout 90s overturemaps download --bbox=106.980479,-6.328187,106.990421,-6.318240 -f geoparquet --type=building -o /tmp/overture-sample.parquet)
+          python -c "import pyarrow.parquet as p, os; q=p.ParquetFile('/tmp/overture-sample.parquet'); assert 100<q.metadata.num_rows<10000; print('SAMPLE',q.metadata.num_rows,os.stat('/tmp/overture-sample.parquet').st_size)"
+      - name: One bounded 5km area building extraction
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Exact 5km project-center bounding box; extra ~15m for edge polygons.
+          (ulimit -f 98304; timeout 360s overturemaps download --bbox=106.94293,-6.37063,107.03361,-6.27989 -f geoparquet --type=building -o _5km/building.parquet)
+          python -c "import pyarrow.parquet as p, os; q=p.ParquetFile('_5km/building.parquet'); assert 10000<q.metadata.num_rows<400000; print('FULL',q.metadata.num_rows,os.stat('_5km/building.parquet').st_size)"
+          # Optional parts, bounded separately; never block completed building acquisition.
+          (ulimit -f 16384; timeout 90s overturemaps download --bbox=106.94293,-6.37063,107.03361,-6.27989 -f geoparquet --type=building_part -o _5km/building_part.parquet) || rm -f _5km/building_part.parquet
+          curl --fail --silent --show-error --max-time 30 https://stac.overturemaps.org/catalog.json > _5km/stac-after.json
+          python -c "import json; assert json.load(open('_5km/stac-after.json'))['latest']=='2026-12-16.0'"
+          cp docs/data108/supplement-ml.json.gz _5km/existing-664.json.gz
+      - name: Audit source geometry/providers/coverage against current packs
+        run: timeout 180s python tools/audit-overture-5km.py _5km
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: padurenan-overture-5km-source
+          path: _5km/
+          retention-days: 1
+          if-no-files-found: ignore
