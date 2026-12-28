@@ -32,7 +32,7 @@ async function main(){
    }
    return route.fulfill({body,contentType:mime[path.extname(f)]})
   });
-  await page.goto(base+'?release=1012r1');
+  await page.goto(base+'?release=1013r1');
   await page.locator('#startGame').click();
   await page.waitForFunction(()=>!onHome&&loadedWorld);
   const check=await page.evaluate(()=>{
@@ -55,10 +55,19 @@ async function main(){
     const bike=fleet[0];Object.assign(bike,{x:end[0]-dx*5/L,z:end[1]-dz*5/L,yaw});
     board(bike);mount8=1;for(let i=0;i<135;i++)drive(1/60,1,0);
     const crossed=outside1012(pos.x,pos.z);park(false);
-    return {id,clear,crossed,maxGrade,gap:Fusion108.nearestRoad(...end,6)?.d}
+    Object.assign(bike,{x:end[0]+dx*4/L,z:end[1]+dz*4/L,yaw:yaw+Math.PI});
+    board(bike);mount8=1;for(let i=0;i<135;i++)drive(1/60,1,0);
+    const back=inside1012(pos.x,pos.z);park(false);
+    return {id,clear,crossed,back,maxGrade,gap:Fusion108.nearestRoad(...end,6)?.d}
    });
    result.stops=places.filter((p,i)=>{go(i);return Number.isFinite(here5())}).length;
    result.outer=[];
+   result.parcels=0;
+   for(const k of Object.keys(parcels1013)){
+    const rows=Fusion108.parcels1013(k);result.parcels+=rows.length;
+    const b=rows[0];
+    if(!Fusion108.sourceBuildingCollision(b.cx,b.cz,.1)||!Number.isFinite(roofSource108(b.cx,b.cz)))throw Error('Missing collision or landing '+k)
+   }
    for(const [x,z] of [[3210.8,1647],[4348.6,730.85],[-1068,1794]]){
     const arrived=sourceStart108(x,z,false);tickSourceLife108(.02);minimap();
     const bike=!!spawn(0),eye={...pos,y:here5()+1.7,zoom:1},outer=gpu.outer108;
@@ -67,7 +76,7 @@ async function main(){
      if(!stats.pendingTiles&&!stats.pendingDetails)break
     }
     draw(eye,false);
-    result.outer.push({arrived,bike,tiles:outer.stats.activeTiles,roads:outer.stats.roadVertices,ground:outer.stats.terrainVertices});
+    result.outer.push({arrived,bike,tiles:outer.stats.activeTiles,roads:outer.stats.roadVertices,ground:outer.stats.terrainVertices,details:outer.stats.nearBuildings,cells:outer.stats.districtCells,trees:outer.stats.trees1013,pending:outer.stats.pendingDetails,tri:gpu.renderer.info.render.triangles,calls:gpu.renderer.info.render.calls});
     park(false)
    }
    go(0);fly();move(0,-5);tickFeet81(.03);result.flight=flying&&Number.isFinite(here5());
@@ -81,8 +90,9 @@ async function main(){
   assert(check.flight&&check.returned&&check.renderer&&check.bounds&&check.stops===52);
   assert(check.save==='jp1012-1'&&check.stylo===0&&check.travel>6);
   assert(check.edges===76590&&check.source===51104&&Math.abs(check.drop-5.86)<.15);
-  assert(check.links.length===10&&check.links.every(a=>a.crossed&&a.clear&&a.maxGrade<.12&&a.gap<.01));
-  assert(check.outer.every(a=>a.arrived&&a.bike&&a.tiles>0&&a.tiles<=9&&a.roads&&a.ground));
+  assert(check.links.length===10&&check.links.every(a=>a.crossed&&a.back&&a.clear&&a.maxGrade<.12&&a.gap<.01));
+  assert(check.parcels===69744);
+  assert(check.outer.every(a=>a.arrived&&a.bike&&a.tiles>0&&a.tiles<=9&&a.roads&&a.ground&&a.cells>0&&a.trees&&a.details&&a.pending===0));
   assert.deepEqual(errors,[])
  }finally{await browser.close()}
 }

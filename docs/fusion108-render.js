@@ -99,7 +99,7 @@ function endpointDisc(x,z,w,angle=null){
  if(angle===null)return Array.from({length:n},(_,i)=>{const t=i*Math.PI*2/n;return [x+Math.cos(t)*w,0,z+Math.sin(t)*w]});
  const count=Math.ceil(n/2);return Array.from({length:count+1},(_,i)=>{const t=angle-Math.PI*.5+i*Math.PI/count;return [x+Math.cos(t)*w,0,z+Math.sin(t)*w]});
 }
-function roadSurface(network,rects,r,tx,tz,low){
+function roadSurface(network,rects,r,tx,tz,low,district=false){
  const edgeSet=new Set(),parts=[],nodeEdges=new Map();
  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const q of network?.tiles?.get?.(key(tx+dx,tz+dz))||[])edgeSet.add(typeof q==='number'?network.edges[q]:q);
  for(const e of edgeSet)if(e)for(const node of [e.a,e.b])if(Number.isSafeInteger(node)){if(!nodeEdges.has(node))nodeEdges.set(node,[]);nodeEdges.get(node).push(e)}
@@ -141,8 +141,9 @@ function roadSurface(network,rects,r,tx,tz,low){
   if(!candidates.length)continue;candidates.sort((a,b)=>b.width-a.width||roadPaint(b).rank-roadPaint(a).rank||((Number(a.id)||0)-(Number(b.id)||0)));
   const e=candidates[0],atStart=e.a===node,x=atStart?e.ax:e.ax+e.dx,z=atStart?e.az:e.az+e.dz,w=e.width*.5,paint=roadPaint(e),heading=Math.atan2(e.dz,e.dx)+(atStart?Math.PI:0);
   if(x+w<r.x0||x-w>r.x1||z+w<r.z0||z-w>r.z1)continue;
-  if(e.length>=w&&straightContinuation(e,node,x,z,heading,w,paint))continue;
-  add(e,endpointDisc(x,z,w,candidates.length===1?heading:null),paint,-1,1);
+  if((!district||candidates.length<3)&&e.length>=w&&straightContinuation(e,node,x,z,heading,w,paint))continue;
+  const through=district&&candidates.some(q=>q.width<e.width-.25)&&candidates.length>2;
+  add(e,endpointDisc(x,z,w,candidates.length===1?heading:null),through?{...paint,rank:paint.rank+.05}:paint,-1,1);
  }
  // Visual priority only. Unresolved layer warnings stay visible; this does
  // not establish their elevations or permit travel across them.
@@ -234,6 +235,8 @@ function terrainColor(style,x,z){
  const base=ch(mixSoil(color>>16&255,0x93),n*.9)<<16|ch(mixSoil(color>>8&255,0x84),n*1.15)<<8|ch(mixSoil(color&255,0x6d),n*.6);
  const weight=kteknikSoilWeight109(x,z);return weight?blendColor109(base,kind===4?0x8c7761:0x8f6d52,weight*.92):base;
 }
+const lut1013=Uint8Array.from({length:4097},(_,i)=>srgb(i/4096));
+const byte1013=x=>lut1013[Math.min(4096,Math.max(0,Math.round(x*4096)))];
 function legacyEnvironmentKind(r,g,b,ny,nearStyle){
  if(g>r*1.14&&g>b*1.18)return 6;
  if(nearStyle)return 0;
@@ -376,6 +379,8 @@ function createFusionRenderer108(T,scene,fusion){
  const roadClear=(x,z,r)=>(everywhere||coreDistance(x,z)>r+.05)&&!(typeof fusion.retainedLandmarkConflict==='function'&&fusion.retainedLandmarkConflict({type:'infill',x,z,radius:r})===true)&&typeof fusion.roadClear==='function'&&fusion.roadClear(x,z,r)===true;
  const sceneryClear1011=(x,z,r)=>roadClear(x,z,r)&&(typeof fusion.cosmeticClearance1011!=='function'||fusion.cosmeticClearance1011(x,z,r));
  const nearestRoad=(x,z)=>typeof fusion.nearestRoad==='function'?fusion.nearestRoad(x,z,44):null;
+ const district=mask&&legacy&&typeof reborn1012!=='undefined'&&reborn1012;
+ let stream=null;
  function setupEnv(){
   const source=fusion.environment,raw=source?.raw||source;
   if(source===dataRef&&conflictRef===fusion.retainedLandmarkConflict&&conflictVersion===fusion.retainedLandmarkVersion&&env)return;
@@ -384,7 +389,9 @@ function createFusionRenderer108(T,scene,fusion){
   if(typeof root.createEnvironment108!=='function')return;
   const conflict=typeof fusion.retainedLandmarkConflict==='function'?fusion.retainedLandmarkConflict.bind(fusion):null,ready=parsedOutside(source,mask,conflict),filtered=ready||sourceOutside(raw,mask,conflict);if(!filtered)return;
   stats.withheldCoreBuildings=mask?filtered.withheld.buildings:0;stats.withheldCoreTrees=mask?filtered.withheld.trees:0;stats.withheldLandmarkBuildings=everywhere?filtered.withheld.buildings:0;stats.withheldLandmarkTrees=everywhere?filtered.withheld.trees:0;
+  if(district&&ready&&fusion.parcels1013){decorateTiles1013(ready.parsed.tiles,fusion.parcels1013);ready.parsed.district1013=true}
   env=root.createEnvironment108(T,ready?ready.parsed:filtered.raw,H);
+  if(district)stream=streetStream1013(T,outer,legacy,env);
   if(originalSurfaceShader){env.fusionContactWide=[];for(const q of env.tiles.values())for(const b of q.buildings||[])if(b.b&&(b.b[2]-b.b[0]>SIZE||b.b[3]-b.b[1]>SIZE))env.fusionContactWide.push(b)}
   if(typeof root.createInfill108==='function'&&typeof fusion.roadClear==='function'&&typeof fusion.nearestRoad==='function')infill=root.createInfill108(T,env,H,sceneryClear1011,nearestRoad,true,fusion.network);
  }
@@ -403,7 +410,7 @@ function createFusionRenderer108(T,scene,fusion){
   if(keep&&near&&near.visible&&near.children.length){retireNear();previousNear=near;near=null}
   else if(!keep)retireNear();
   stats.facadeProjections112=0;stats.roadFacing112=0;restoreInferredContacts();if(near){disposeGroup(near);near=null;lastNear=null}nearPending=[];stats.pendingDetails=0;stats.nearVertices=0;stats.nearBuildings=0;stats.inferredHouses=0;stats.kteknikTrees109=0;stats.streetProfileTrees109=0;stats.streetProfileVerges109=0;stats.kt1010Plants=stats.kt1010Leaves=stats.kt1010SoilPatches=stats.kt1010Vertices=stats.kt1010Cap=stats.kt1010BroadLeafClumps=stats.kt1010Hedges=0;stats.auditClusters110=stats.auditShrubs110=stats.auditLeafPatches110=stats.auditLowProps110=stats.auditVertices110=stats.understory110=stats.vergeBands110=stats.utilityPairs110=stats.stallAccents110=stats.ambienceVertices110=stats.streetGardenPockets111=stats.frontageAprons111=stats.streetLifeVertices111=0;stats.facadeDoors110=stats.facadeShutters110=stats.facadeBands110=stats.sourceSigns111=0}
- function clearTiles(){clearNear();for(const o of installed.values()){disposeGroup(o.group);stats.disposedTiles++}installed.clear();pending=[];stats.pendingTiles=0;stats.activeTiles=0;stats.terrainVertices=stats.roadVertices=stats.environmentVertices=stats.contactTiles=stats.contactPixels=stats.contactBuildings=stats.contactTrees=stats.mlActiveBuildings=0;stats.illustrativeActiveBuildings=0;stats.patternedRoofs1010=0;stats.sourceTaggedRoofs1010=0;stats.sourceTaggedWalls1010=0;stats.sourceActiveBuildings111=0;stats.sourceTaggedUses111=0;stats.sourceNamedBuildings111=0;stats.sourceTaggedAmenities111=0;stamp=''}
+ function clearTiles(){stream?.clear();clearNear();for(const o of installed.values()){disposeGroup(o.group);stats.disposedTiles++}installed.clear();pending=[];stats.pendingTiles=0;stats.activeTiles=0;stats.terrainVertices=stats.roadVertices=stats.environmentVertices=stats.contactTiles=stats.contactPixels=stats.contactBuildings=stats.contactTrees=stats.mlActiveBuildings=0;stats.illustrativeActiveBuildings=0;stats.patternedRoofs1010=0;stats.sourceTaggedRoofs1010=0;stats.sourceTaggedWalls1010=0;stats.sourceActiveBuildings111=0;stats.sourceTaggedUses111=0;stats.sourceNamedBuildings111=0;stats.sourceTaggedAmenities111=0;stamp=''}
  function baseMesh(group,pos,colors,kinds,name){
   if(!pos.length)return 0;
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
@@ -428,17 +435,18 @@ function createFusionRenderer108(T,scene,fusion){
    if(Math.hypot(clamp(0,x,X),clamp(0,z,Z))>RADIUS)continue;
    const style=terrainStyle(env?.colorAt(cx,cz)),kind=group.userData?.fusionSurface?(style[1]===0?17:style[1]===4?19:style[1]):style[1];
    const shape=clipCircle([pt(x,z),pt(X,z),pt(X,Z),pt(x,Z)]);
-   if(shape.every(p=>Number.isFinite(p[1])))v.poly(shape,p=>terrainColor(style,p[0],p[2]),kind);
+   if(shape.every(p=>Number.isFinite(p[1])))v.poly(shape,p=>district?districtGround1013(terrainColor(style,p[0],p[2]),coreDistance(p[0],p[2])):terrainColor(style,p[0],p[2]),kind);
   }
   return baseMesh(group,v.P,v.C,v.K,'fusion108-terrain')
  }
  function roads(group,rects,r,tx,tz,low){
-  const v=batch(),litter=batch(),surface=roadSurface(fusion.network,rects,r,tx,tz,low);let leafN=0;
+  const v=batch(),litter=batch(),surface=roadSurface(fusion.network,rects,r,tx,tz,low,district);let leafN=0;
  // A bounded leaf decal batch follows the same authored road triangles and
  // elevation. No obstacle/collision geometry, no random state, no photo texture.
   for(const q of surface.pieces){const p=q.p.map(a=>[a[0],H(a[0],a[2])+.13,a[2]]);
-   const profile=everywhere&&typeof root.streetProfile109Polygon==='function'?root.streetProfile109Polygon(q.e,q.p):null;
-   const paint=!q.paint.sourceSurfaceLocked&&profile&&typeof root.streetProfile109Paint==='function'?root.streetProfile109Paint(profile,q.paint):q.paint;
+   const profile=(everywhere||district)&&typeof root.streetProfile109Polygon==='function'?root.streetProfile109Polygon(q.e,q.p):null;
+   let paint=!q.paint.sourceSurfaceLocked&&profile&&typeof root.streetProfile109Paint==='function'?root.streetProfile109Paint(profile,q.paint):q.paint;
+   if(district)paint=districtPaint1013(q.e,paint);
    const kind=group.userData?.fusionSurface?(paint.enhancedKind??(paint.kind===4?19:paint.kind===0?17:18)):paint.kind;
    if(!p.every(a=>Number.isFinite(a[1])))continue;
    v.poly(p,paint.color,kind);
@@ -487,7 +495,7 @@ function createFusionRenderer108(T,scene,fusion){
    if(legacy){
     const bytes=new Uint8Array(pp.count*4);
     for(let i=0;i<pp.count;i++){
-     const r=srgb(cc.getX(i)),g=srgb(cc.getY(i)),b=srgb(cc.getZ(i));
+     const r=district?byte1013(cc.getX(i)):srgb(cc.getX(i)),g=district?byte1013(cc.getY(i)):srgb(cc.getY(i)),b=district?byte1013(cc.getZ(i)):srgb(cc.getZ(i));
      const k=sk?.count===pp.count?Math.round(sk.getX(i)):-1;const type=Number.isInteger(k)&&k>=0&&k<=19?k:legacyEnvironmentKind(r,g,b,nn?.getY(i),nearStyle);
      bytes[i*4]=r;bytes[i*4+1]=g;bytes[i*4+2]=b;bytes[i*4+3]=type;
     }
@@ -569,7 +577,8 @@ function createFusionRenderer108(T,scene,fusion){
   if(!rects.length||Math.hypot(clamp(0,r.x0,r.x1),clamp(0,r.z0,r.z1))>RADIUS)return;
   const group=new T.Group();group.name='fusion108:'+id;installSurface(group,tx,tz,low);
   const terr=terrain(group,rects,low),road=roads(group,rects,r,tx,tz,low);
-  outer.add(group);installed.set(id,{group,tx,tz,terr,road,objectsN:0,mlObjects:0,objectsReady:!env});stats.createdTiles++;
+  const cuts=district?group.children.map(m=>cutBatch1013(T,m)).filter(Boolean):[];
+  outer.add(group);installed.set(id,{group,tx,tz,terr,road,cuts,objectsN:0,mlObjects:0,objectsReady:!env});stats.createdTiles++;
  }
  let infraSource1011=null,infraMaterial1011=null;
  function appendInfraTile1011(g,tx,tz){
@@ -592,9 +601,7 @@ function createFusionRenderer108(T,scene,fusion){
   const o=installed.get(key(tx,tz));if(!o||o.objectsReady)return;
   const objects=new T.Group(),result=env?env.addTile(objects,tx,tz):null;o.mlObjects=Number(result?.mlBuildings)||0;o.illustrativeObjects=Number(result?.illustrativeBuildings)||0;o.patternedRoofs=Number(result?.patternedRoofs)||0;o.sourceTaggedRoofs=Number(result?.sourceTaggedRoofs)||0;o.sourceTaggedWalls=Number(result?.sourceTaggedWalls)||0;o.sourceTaggedUses=Number(result?.sourceTaggedUses)||0;o.sourceNamedBuildings=Number(result?.sourceNamedBuildings)||0;o.sourceTaggedAmenities=Number(result?.sourceTaggedAmenities)||0;o.sourceObjects=Math.max(0,(Number(result?.buildings)||0)-o.mlObjects-o.illustrativeObjects);
   const infra=appendInfraTile1011(objects,tx,tz);o.infraCount1011=infra.count;o.infraVertices1011=infra.vertices;o.objectsN=adaptGroup(objects);
-  if(mask&&typeof verges1012==='function'&&reborn1012){
-   o.objectsN+=verges1012(T,objects,legacy,tx,tz,env);o.verges=objects.userData.verges1012
-  }
+  if(district)for(const m of objects.children){const cut=cutBatch1013(T,m);if(cut)o.cuts.push(cut)}
   if(objects.children.length)o.group.add(objects);o.objectsReady=true;
  }
  function updateNear(x,z,low,signMax=1){
@@ -667,15 +674,15 @@ function createFusionRenderer108(T,scene,fusion){
   stats.kteknikLeaves109=0;for(const o of installed.values()){stats.infraCount1011+=(o.infraCount1011||0);stats.infraVertices1011+=(o.infraVertices1011||0);const leaf=o.group.getObjectByName('fusion108-kteknik-litter');if(leaf){leaf.visible=fusion.inferred!==false;if(leaf.visible)stats.kteknikLeaves109+=o.group.userData.kteknikLeaves109||0}stats.mlActiveBuildings+=o.mlObjects||0;stats.illustrativeActiveBuildings+=o.illustrativeObjects||0;stats.patternedRoofs1010+=o.patternedRoofs||0;stats.sourceTaggedRoofs1010+=o.sourceTaggedRoofs||0;stats.sourceTaggedWalls1010+=o.sourceTaggedWalls||0;stats.sourceActiveBuildings111+=o.sourceObjects||0;stats.sourceTaggedUses111+=o.sourceTaggedUses||0;stats.sourceNamedBuildings111+=o.sourceNamedBuildings||0;stats.sourceTaggedAmenities111+=o.sourceTaggedAmenities||0;stats.terrainVertices+=o.terr;stats.roadVertices+=o.road;stats.environmentVertices+=o.objectsN;const a=o.group.userData?.fusionSurface;if(a){stats.contactTiles++;stats.contactPixels+=a.shadedPixels;stats.contactBuildings+=a.buildings;stats.contactTrees+=a.trees}}
   // Don't submit preloaded tiles completely past the opaque fog.
   // Keep data and collision resident, including the rear camera.
+  const clipRange=district?range+Math.max(0,c.y-H(x,z))*.56:range;
   for(const o of installed.values()){
    const d=Math.hypot(clamp(x,o.tx*SIZE,(o.tx+1)*SIZE)-x,clamp(z,o.tz*SIZE,(o.tz+1)*SIZE)-z);
    o.group.visible=d<=Math.max(range,Math.min(225,range*1.75))+50;
-   if(o.group.visible&&o.verges)for(const mesh of o.verges){
-    const b=mesh.geometry.boundingSphere;
-    mesh.visible=(x-b.center.x)**2+(z-b.center.z)**2<=(range+Math.max(0,c.y||0)*.64+b.radius+6)**2
-   }
+   if(o.group.visible&&district)for(const cut of o.cuts)cut(x,z,clipRange);
+
   }
   if(pending.length&&pending[0].d<51)return stats;
+  if(stream){stream.update(c,low,range,stats);return stats}
   updateNear(Number.isFinite(L.player?.x)?L.player.x:x,Number.isFinite(L.player?.z)?L.player.z:z,low,qualityTier<=0?1:2);
   return stats;
  }

@@ -257,7 +257,8 @@ function createEnvironment108(T,raw,height){
   const q=env.tiles.get(key(tx,tz));if(!q)return {buildings:0,trees:0,waterwayParts:0};
   const positions=[],colors=[],kinds=[];
   const result={buildings:0,mlBuildings:0,illustrativeBuildings:0,trees:0,waterwayParts:0,vertices:0,illustrativeRoofs:0,patternedRoofs:0,sourceTaggedRoofs:0,sourceTaggedWalls:0,sourceTaggedUses:0,sourceNamedBuildings:0,sourceTaggedAmenities:0,facadeEaves112:0};
-  const available=n=>positions.length/3+n<=MAX_TILE_VERTICES;
+  const available=n=>positions.length/3+n<=MAX_TILE_VERTICES+(env.district1013?extra:0);
+  const extra=env.district1013?q.buildings.reduce((sum,b)=>sum+(b.illustrative?114:0),0):0;
   function tri(a,b,c,col,kind=11){positions.push(...a,...b,...c);for(let i=0;i<3;i++){colors.push(col.r,col.g,col.b);kinds.push(kind)}}
   function triColors(a,b,c,C,kind=11){positions.push(...a,...b,...c);for(const col of C){colors.push(col.r,col.g,col.b);kinds.push(kind)}}
   function quad(a,b,c,d,col,kind=11){tri(a,b,c,col,kind);tri(a,c,d,col,kind)}
@@ -275,11 +276,11 @@ function createEnvironment108(T,raw,height){
    if(!available(needed)){env.stats.droppedBuildings++;continue}
    // Reserve the base building budget; small integrated wall-head fascia
    // first on modest source rectangles, not at the cost of a dropped building.
-   const trimEave=n<=8&&b.h>=2.3&&b.h<=14&&q.buildings.length<=170&&result.facadeEaves112<95&&available(needed+6*n);
+   const trimEave=n<=8&&b.h>=2.3&&b.h<=14&&(q.buildings.length<=170||env.district1013&&b.illustrative)&&result.facadeEaves112<95&&available(needed+6*n);
    const base=p.map(v=>height(v[0],v[1]));
    if(!base.every(Number.isFinite)){env.stats.badTerrainBuildings++;continue}
    // Height cap remains exactly the source/estimated conservative top.
-   const top=Math.max(...base)+b.h,eave=top-(style?.rise||0),cf=facadeHex(b),seed=hash(b.id);
+   const top=Math.max(...base)+b.h,eave=top-(style?.rise||0),cf=env.district1013?districtWall1013(b,facadeHex(b)):facadeHex(b),seed=hash(b.id);
    const taggedRoof=sourceMaterial1010(b)?.roofMaterial||null;
    // The authored roof atlas is terracotta. Non-tile source materials must not
    // be recolored by that atlas; neutral legacy kind retains explicit material
@@ -314,7 +315,7 @@ function createEnvironment108(T,raw,height){
     // Shaded nonoverlapping strips partition the original roof triangles.
     // No plates at epsilon height: no z-fight or altered roof/collision cap.
     // Dense tiles keep the previous silhouette/vertex cost.
-    const patterned=taggedRoof!=='concrete'&&q.buildings.length<=160&&result.patternedRoofs<64&&available(90);
+    const patterned=!env.district1013&&taggedRoof!=='concrete'&&q.buildings.length<=160&&result.patternedRoofs<64&&available(90);
     const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
     const slope=(a,b,c,d,shade)=>{
      if(!patterned){roofTri(a,b,c,color(roofBase,shade));roofTri(a,c,d,color(roofBase,shade));return}
@@ -375,7 +376,7 @@ function createEnvironment108(T,raw,height){
    roundedTree(t.x,t.z,ground,t.id,tri,quad);
    result.trees++;
   }
-  if(positions.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setAttribute('surfaceKind1010',new T.Float32BufferAttribute(kinds,1));g.computeVertexNormals();const mesh=new T.Mesh(g,material);mesh.name='osm-environment:'+tx+':'+tz;group.add(mesh)}
+  if(positions.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setAttribute('surfaceKind1010',new T.Float32BufferAttribute(kinds,1));if(!env.district1013)g.computeVertexNormals();const mesh=new T.Mesh(g,material);mesh.name='osm-environment:'+tx+':'+tz;group.add(mesh)}
   result.vertices=positions.length/3;env.stats.tilesGenerated++;return result;
  }
 

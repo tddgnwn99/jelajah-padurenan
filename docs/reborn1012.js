@@ -37,6 +37,7 @@ function prepare1012(){
   const rows=bin.filter(({b})=>b[2]<-672||b[0]>528||b[3]<-528||b[1]>528);
   if(rows.length!==bin.length){if(rows.length)f.collisionTiles.set(k,rows);else f.collisionTiles.delete(k)}
  }
+ districtIndex1013(f);
  // Source-only layer toggles and alternate-room geometry live in Geographic.
  f.baseCollisionTiles=f.baseEnvironment=f.legacySupplement1010=f.supplement=null;
  // Parsed nodes and polygons are already resident. Discard duplicate JSON
@@ -106,10 +107,21 @@ function connect1012(){
  for(const [id,w,end] of links1012){
   const a=paths[id].at(-1),dx=end[0]-a[0],dz=end[1]-a[1],L=Math.hypot(dx,dz);
   segments.push([...a,...end,w,false]);paths.push([a,end]);
-  const point=(s,off,y)=>P(a[0]+(dx*s+dz*off)/L,y+.1*clamp((s-L+9)/9,0,1),a[1]+(dz*s-dx*off)/L);
+  const e=Fusion108.nearestRoad(...end,6)?.e,side=end[0]===528;
+  // The width of an oblique road on the cut plane is wider than the
+  // perpendicular width. End both verges on that same plane.
+  const reach=e?Math.min(1.8,e.length/Math.max(.01,abs(side?e.dx:e.dz)))*e.width*.5:w;
+  const point=(s,off,y)=>{
+   const t=clamp((s-L+13)/13,0,1),f=t*t*(3-2*t),k=off*reach/w;
+   const u=mix(off*dz/L,side?0:k*Math.sign(dz),f),v=mix(-off*dx/L,side?-k*Math.sign(dx):0,f);
+   return P(a[0]+dx*s/L+u,y+.099*t,a[1]+dz*s/L+v)
+  };
   const strip=(s,t,k,h,y,color)=>quad(point(s,k-h,y),point(s,k+h,y),point(t,k+h,y),point(t,k-h,y),color);
-  strip(0,L,0,w+.4,.019,0xa18b71);
-  strip(-.22,L+.16,0,w,.031,w>3?0x616368:0xb9ad99);
+  for(let s=0;s<L;s+=3){
+   const t=Math.min(L,s+3);
+   strip(s,t,0,w+.4,.019,0xa18b71);
+   strip(s===0?-.22:s,t===L?L+.12:t,0,w,.031,w>2.62?0x616368:0xb9ad99)
+  }
   for(let s=1;s<L-1;s+=w>3?9:3.5)if(w>3)strip(s,Math.min(L,s+3),0,.062,.042,0xe8d8aa);else strip(s,s+.035,0,w,.038,0x938778);
  }
  groundPass=false;detail=oldDetail;shadow=oldShadow;seed=oldSeed;
@@ -123,7 +135,7 @@ function outerMap1012(g,x,z,range,k){
 }
 function rebornMenu1012(){
  document.body.classList.add('reborn');
- document.querySelector('.version').textContent='V10.12 Reborn · 5 km';
+ document.querySelector('.version').textContent='V10.13 Reborn · 5 km';
  document.querySelector('#startGame span').textContent='Mulai Reborn';
  document.querySelector('#ring102').textContent='5 km';
  const attribution=document.getElementById('fusionAttribution108');
@@ -131,13 +143,13 @@ function rebornMenu1012(){
  attribution.lastElementChild.textContent='Copernicus · Overture';
  const panel=document.querySelector('#places'),box=document.createElement('div');
  box.className='row9';
- for(const [name,x,z] of [['Pangkalan 2',3210.8,1647],['Mirah 4',4348.6,730.85]]){
+ for(const [name,x,z] of [['Pangkalan 2',3210.8,1647],['Mirah 4',4348.6,730.85],['Pangkalan 4',-1068.1,1794.9]]){
   const btn=document.createElement('button');btn.textContent=name;
   btn.onclick=()=>onHome?enterGame(()=>sourceStart108(x,z,false)):sourceStart108(x,z,false);
   box.append(btn)
  }
  const info=document.createElement('p');info.className='fusion-note108';
- info.textContent='Kampung V10.7 · Kontur Copernicus dihaluskan. Jalan penghubung merupakan perkiraan. Di luar kampung gunakan peta dan kemudi manual.';
+ info.textContent='Kampung V10.7 · Kontur Copernicus dihaluskan. Rumah tambahan, kios, dan jalan penghubung bersifat ilustratif. Di luar kampung gunakan peta dan kemudi manual.';
  panel.append(box,info)
 }
 // Extend the hand-built street vocabulary through the transition, keeping
@@ -175,61 +187,26 @@ function streets1012(){
    prev=p
   }
  }
- at();detail=oldDetail;seed=oldSeed
-}
-// Reuse the actual V10.7 foliage builders once per streamed roadside tile.
-// No per-frame scatter, materials or shadow maps. Cosmetic, like distant V10.7 trees.
-function verges1012(T,group,material,tx,tz,env){
- const roads=Fusion108.network.tiles.get(tx+':'+tz);
- if(!roads?.length||!material)return 0;
- const placed=[],bins=new Map(),limit=42;
- let trials=0;
- const seen=(x,z)=>placed.some(p=>(p[0]-x)**2+(p[1]-z)**2<56);
- for(const e of roads){
-  if(e.flags&12||e.width<2||e.length<5)continue;
-  const u=e.dx/e.length,v=e.dz/e.length;
-  for(let s=4;s<e.length;s+=15){
-   const n=hash103(e.id*919+Math.round(s));
-   for(const side of [-1,1]){
-    if(placed.length>=limit||trials>=210)break;
-    const k=side*(e.width*.5+3.25+3.5*hash103(e.id*391+side*113+s));
-    const x=e.ax+s*u-k*v,z=e.az+s*v+k*u;
-    if(Math.floor(x/256)!==tx||Math.floor(z/256)!==tz||inside1012(x,z,-5)||Math.hypot(x,z)>4994||seen(x,z))continue;
-    trials++;
-    if(env.colorAt(x,z)===0x6c9ca9||!Fusion108.roadClear(x,z,2.45)||Fusion108.sourceBuildingCollision(x,z,2.65))continue;
-    if((env.tiles.get(tx+':'+tz)?.trees||[]).some(t=>(t.x-x)**2+(t.z-z)**2<14))continue;
-    placed.push([x,z]);
-    const key=Math.floor(x/96)*256+Math.floor(z/96);
-    if(!bins.has(key))bins.set(key,[]);
-    bins.get(key).push(()=>{
-     if(n<.15&&side>0)banana(x,z,3.45);
-     else tree(x,z,5.2+n*3.4,2.15+n*1.05);
-     if(n>.55)plant(x+.65,z+.39,.9);
-     groundPass=true;spot(x,z,1.65,1.22,0x757b47,.012,7);groundPass=false
-    })
-   }
-   if(trials>=210||placed.length>=limit)break
-  }
-  if(trials>=210||placed.length>=limit)break
+ // Continue the V10.7 street on the approach to Surya Kencana.
+ const north=survey([[24,-427],[16,-504],[23.54,-528]]);
+ for(const k of [-1,1])for(let s=8;s<96;s+=11.4){
+  const off=k*11.15,[x,z]=north(s,off);
+  if(!inside1012(x,z,5.6)||occupied(x,z,5.3)||segments.some(([a,b,c,d,h])=>distLine(x,z,a,b,c,d)<h+5))continue;
+  if(s<20||s>65&&k<0)verandah(north,s,off,7.5,6.3,pick(palette),s>65?'kiosk':'gable');
+  else if(s<48||k>0)verandah(north,s,off,7.9,6.5,pick(palette));
+  else tree(x,z,7.2,3.2);
+  at();const [u,v]=north(s,k*5.7);if(!occupied(u,v,1))plant(u,v,1.3)
  }
- let total=0;
- const foliage=group.userData.verges1012=[];
- for(const [key,items] of bins){
-  const cells=bake102({x:tx+key,z:tz,items});
-  let count=0;for(const b of cells.values())count+=b.used*3;
-  const xyz=new Float32Array(count*3),rgba=new Uint8Array(count*4);let a=0,c=0;
-  for(const b of cells.values())for(let i=0;i<b.used;i++){
-   const col=b.data[i*10+9];
-   for(let j=0;j<3;j++){
-    const p=i*10+j*3;
-    xyz[a++]=b.data[p];xyz[a++]=b.data[p+1];xyz[a++]=b.data[p+2];
-    rgba[c++]=col>>16;rgba[c++]=col>>8;rgba[c++]=col;rgba[c++]=b.mat[i]
-   }
+ // Break up bare inner corners with the original broadleaf and shrub models.
+ for(const [id,w,end] of links1012){
+  for(let i=0;i<58;i++){
+   const x=end[0]+rn(-37,37),z=end[1]+rn(-37,37);
+   if(!inside1012(x,z,2.3)||occupied(x,z,1.7)||segments.some(([a,b,c,d,h])=>distLine(x,z,a,b,c,d)<h+1.25))continue;
+   at();
+   if(i%6===0)tree(x,z,rn(5.1,8.7),rn(2.45,3.91));
+   else if(i%8===0)banana(x,z,3.2);
+   else plant(x,z,rn(.71,1.45))
   }
-  const geo=new T.BufferGeometry();
-  geo.setAttribute('position',new T.BufferAttribute(xyz,3));geo.setAttribute('pigment',new T.BufferAttribute(rgba,4,true));
-  const mesh=new T.Mesh(geo,material);mesh.name='V10.7 · Pepohonan';geo.computeBoundingSphere();
-  group.add(mesh);foliage.push(mesh);total+=count
  }
- return total
+ at();aprons1013();detail=oldDetail;seed=oldSeed
 }

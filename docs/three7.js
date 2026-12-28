@@ -116,6 +116,7 @@ uniform vec3 mist,tint;
 uniform float clock,night,sunset,reach,clipLeaves9;
 ${rainShader9}
 uniform sampler2D sh,atlas,grain,cloudArt;
+${reborn1012?'uniform sampler2D blockShade; uniform vec2 blockOrigin;':''}
 uniform vec3 lamps[4];
 uniform vec3 beam,beamGrade;
 float rng(vec2 v){return texture2D(grain,v).r-.5;}
@@ -144,6 +145,14 @@ void main(){
   }
   #endif
  }
+ ${reborn1012?`
+ if(west){
+  vec2 suv=(world.xz+vec2(.53,-.32)*world.y-blockOrigin)/192.;
+  if(min(suv.x,suv.y)>0.&&max(suv.x,suv.y)<1.){
+   float h=texture2D(blockShade,suv).r*255.;
+   shade=max(shade,.92*smoothstep(2.4,5.,h-world.y*4.-80.));
+  }
+ }`:''}
  vec2 p=world.xz+vec2(.63,.41)*world.y;
  float grit=rng(p*.187),wash=rng(p*.009);
  // Keep the leaf shadows on the exterior floor. No extra light pass.
@@ -407,6 +416,10 @@ function initThree7(gl){
   sh:mono(shade,S,2*S),atlas:image(1),cloudArt:image(0),grain,
   flash107:0,house107:0,wind105:1,depth104:0,sun104:new T.Vector3(),clipLeaves9:0,cloud9:0,rain9:0,wetness9:0,clock:0,sunset:0,night:0,mist:new T.Vector3(),tint:new T.Vector3(),reach:112,lamps:points,beam:new T.Vector3(),beamGrade:new T.Vector3()
  }))uniforms[key]={value};
+ if(reborn1012){
+  uniforms.blockShade={value:mono(new Uint8Array(384*384),384,384)};
+  uniforms.blockOrigin={value:new T.Vector2(1e5,1e5)}
+ }
  const material=new T.ShaderMaterial({uniforms,vertexShader:vertex7,fragmentShader:fragment7,side:T.DoubleSide});
  const lightMode=()=>reborn1012&&(quality6==='eco'||quality6==='auto'&&matchMedia('(pointer: coarse)').matches);
  if(lightMode())material.defines.RB_LIGHT=1;

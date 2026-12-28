@@ -42,7 +42,7 @@ function staticTri(a,b,c,col,light){
 function quad(a,b,c,d,col,l){tri(a,b,c,col,l);tri(a,c,d,col,l)}
 let surfaceKind7=0;
 let buffer,depth,W,H,fx,CX,CY,ctx,gl,gpu,canvas=document.createElement('canvas'),sx,cz,sp,cp,cam;
-function raster(x0,y0,v0,x1,y1,v1,x2,y2,v2,col,w,h,buf,bake){
+function raster(x0,y0,v0,x1,y1,v1,x2,y2,v2,col,w,h,buf,bake,encoded=false){
  if(y1<y0){let t=y1;y1=y0;y0=t;t=x1;x1=x0;x0=t;t=v1;v1=v0;v0=t}
  if(y2<y0){let t=y2;y2=y1;y1=y0;y0=t;t=x2;x2=x1;x1=x0;x0=t;t=v2;v2=v1;v1=v0;v0=t}
  else if(y2<y1){let t=y1;y1=y2;y2=t;t=x1;x1=x2;x2=t;t=v1;v1=v2;v2=t}
@@ -54,7 +54,7 @@ function raster(x0,y0,v0,x1,y1,v1,x2,y2,v2,col,w,h,buf,bake){
  let a=x0+dx*(y-y0),b=y<y1?x0+left*(y-y0):x1+right*(y-y1);
  let start=Math.max(0,Math.ceil(Math.min(a,b))),end=Math.min(w,Math.ceil(Math.max(a,b)));
  let v=v0+dv*(y-y0)+dd*(start-a),i=y*w+start;
- if(bake){if(reborn1012){v=v*.625+96;dv*=.625}for(let x=start;x<end;x++,i++,v+=dd)if(v>buf[i])buf[i]=Math.min(255,v+.5)}
+ if(bake){if(reborn1012&&!encoded){v=v*.625+96;dv*=.625}for(let x=start;x<end;x++,i++,v+=dd)if(v>buf[i])buf[i]=Math.min(255,v+.5)}
  else if((col>>>24)===12){
   const a=1-(col&255)/255;
   for(let x=start;x<end;x++,i++,v+=dd){

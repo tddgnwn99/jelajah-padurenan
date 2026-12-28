@@ -4,17 +4,21 @@
 
 Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.7 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
 
-## V10.12 Reborn · Dunia utama
+## V10.13 Reborn · Dunia utama
 
-[Mulai Reborn](https://tddgnwn99.github.io/jelajah-padurenan/docs/?release=1012r1) · [Klasik V10.7](https://tddgnwn99.github.io/jelajah-padurenan/docs/?classic=1) · [Geografis V10.11 dan Mabar](https://tddgnwn99.github.io/jelajah-padurenan/docs/?fusion=1)
+[Mulai Reborn](https://tddgnwn99.github.io/jelajah-padurenan/docs/?release=1013r1) · [Klasik V10.7](https://tddgnwn99.github.io/jelajah-padurenan/docs/?classic=1) · [Geografis V10.11 dan Mabar](https://tddgnwn99.github.io/jelajah-padurenan/docs/?fusion=1)
 
 Pilih **Mulai Reborn** untuk menjelajah kampung dengan susunan V10.7. Mode ini menggunakan seluruh rangkaian pembangun V10.7. Kontur mengikuti data Copernicus V10.11 pada kisi lokal 16 m dengan perataan di teras, lapangan dan halaman sekolah. Resolusi data asli sekitar 30 m. Detail dan tinggi tanah merupakan perkiraan.
 
-Sepuluh jalan penghubung ilustratif menyambungkan kampung ke jaringan luar sampai radius 5 km dari titik awal. Gunakan kemudi manual di perbatasan dan di luar kampung. GPS lokal dan rute luar terpisah. Buka peta lalu pilih **5 km** atau gunakan menu Lokasi untuk menuju Pangkalan 2 dan Mirah 4. Area perluasan mengikuti data geografis dengan tingkat detail yang bervariasi.
+Sepuluh jalan penghubung ilustratif menyambungkan kampung ke jaringan luar sampai radius 5 km dari titik awal. Gunakan kemudi manual di perbatasan dan di luar kampung. GPS lokal dan rute luar terpisah. Buka peta lalu pilih **5 km** atau gunakan menu Lokasi untuk menuju Pangkalan 2, Mirah 4 dan Pangkalan 4.
+
+Di luar kampung, jaringan jalan dan bangunan sumber dilengkapi 69.744 rumah dan kios ilustratif di 1.181 petak. Data tambahan disusun secara deterministik dengan `node tools/plan1013.cjs`. Proses ini mempertimbangkan jarak ke jalan, bangunan, aliran air, penggunaan lahan, kemiringan, dan profil lokal yang sudah tersedia. Bentuk fasad, tanaman, papan kios dan posisi tambahan merupakan interpretasi artistik. Lahan terbuka tetap lebih renggang. Sebagian jalan samping berakhir di halaman dekat batas kampung.
+
+Bentuk dasar dimuat per petak 256 m. Detail teras, kanopi, etalase, pot, jemuran, drainase, pohon, tiang dan kabel memakai material V10.7 dalam petak 32 m di dekat kamera. Bayangan sekitar mengikuti proyeksi matahari kampung. Eco mengurangi detail jauh. Manifest petak sudah disertakan. Pemain tidak perlu memasang alat pengembang.
 
 Reborn membutuhkan WebGL dan memiliki slot simpanan sendiri. Pilih **Eco** jika HP terasa berat. Unduhan data peta pertama memerlukan koneksi. Untuk mengakses simpanan versi lain, gunakan tautan mode masing-masing di atas. [Sumber dan atribusi data](REFERENCES-1011.md).
 
-Uji dari direktori utama dengan `node tools/check.cjs` untuk regresi klasik dan `node tools/test-reborn1012.cjs` untuk Reborn. Uji kedua menggunakan playwright-core serta Chromium melalui CHROME_PATH. Pemeriksaan mencakup kecocokan koordinat V10.7, kontur Vida, sepuluh sambungan, kendaraan, mode terbang, dan pemuatan ulang petak luar. Pengujian browser emulasi layar sentuh tidak mengukur kemampuan GPU HP fisik.
+Uji dari direktori utama dengan `node tools/check.cjs` untuk regresi klasik dan `node tools/test-reborn1012.cjs` untuk Reborn. Uji kedua menggunakan playwright-core serta Chromium melalui CHROME_PATH. Pemeriksaan mencakup kecocokan koordinat V10.7, kontur Vida, sepuluh sambungan dua arah, pemeriksaan tabrakan dan atap pada setiap petak tambahan, kendaraan, mode terbang, dan pemuatan ulang petak luar. Pengujian browser emulasi layar sentuh tidak mengukur kemampuan GPU HP fisik.
 
 ## V10.11 · Peta 5 km
 
