@@ -1,4 +1,4 @@
-name: V10.10 full-map geo QA
+name: V10.10 full-map final QA
 on:
   push:
     branches: [v10.10-full-map-review]
@@ -23,8 +23,9 @@ jobs:
           node tools/test-roadtags1010.cjs
           node tools/test-handling109.cjs
           node tools/test-source-life108.cjs
+          node tools/test-kt-guard1011.cjs
           node tools/audit-v1010-full-map.cjs _qa
-          node tools/mabar1010-map-token.cjs --policy=v1010r6-source-full-guard-20261228 network=docs/data108/network.json.gz dsm=docs/data108/terrain.json.gz base=docs/data108/environment.json.gz supplement=docs/data108/supplement-ml.json.gz full=docs/data108/supplement-full1011.json.gz height=docs/supplement-height1010-data.js collision=docs/fusion108-network.js parser=docs/environment108.js > _qa/map-token.json
+          node tools/mabar1010-map-token.cjs --policy=v1010r7-source-full-kt-guard-20261228 network=docs/data108/network.json.gz dsm=docs/data108/terrain.json.gz base=docs/data108/environment.json.gz supplement=docs/data108/supplement-ml.json.gz full=docs/data108/supplement-full1011.json.gz height=docs/supplement-height1010-data.js kt=docs/data108/supplement-kt-guard1011.json.gz collision=docs/fusion108-network.js parser=docs/environment108.js > _qa/map-token.json
           node -e "const a=require('./_qa/map-token.json'),b=require('./data108/full1011-map-token.json');require('assert').deepStrictEqual(a,b);console.log('PASS exact staged room map token')"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -164,3 +165,22 @@ jobs:
       - run: |
           cd mabar-enhanced
           node test-mf.cjs
+  historical-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: aa313ca54cd71cb7011cec31866a3288028eb1ea
+          path: baseline
+      - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
+      - run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node tools/test-v1010-vida-reference.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical-reference
+          path: _qa
+          retention-days: 1

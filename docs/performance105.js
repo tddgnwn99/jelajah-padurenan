@@ -1,5 +1,27 @@
 'use strict';
 let bench105=null,lost105=false,result105='',cap105=0,due105=0;
+// Source-world physical-device diagnostic. Uses real gameplay main draws,
+// not an automatic camera or software submit-only count. User moves manually.
+let sourceBench1011=null;
+function beginSourceBench1011(duration=60000){
+ if(!fusionActive108()||onHome||!gpu||!gl||sourceBench1011)return false;
+ hide();const target=gpu,original=target.render,begin=performance.now(),b={target,original,begin,last:0,gaps:[],calls:0,tris:0,peakTiles:0,peakQueue:0,x:pos.x,z:pos.z,travel:0,quality:quality6,timer:null};
+ const wrapper=function(...args){const result=original.apply(this,args);if(sourceBench1011!==b||rearPass101||document.hidden)return result;const now=performance.now();if(b.last){const gap=now-b.last;if(gap>0&&Number.isFinite(gap)){b.gaps.push(gap);const info=this.renderer.info.render;b.calls+=info.calls;b.tris+=info.triangles;const s=this.outer108?.stats;b.peakTiles=Math.max(b.peakTiles,s?.activeTiles||0);b.peakQueue=Math.max(b.peakQueue,(s?.pendingTiles||0)+(s?.pendingDetails||0));const d=Math.hypot(pos.x-b.x,pos.z-b.z);if(d<100)b.travel+=d}}b.last=now;b.x=pos.x;b.z=pos.z;return result};
+ b.wrapper=wrapper;sourceBench1011=b;target.render=wrapper;
+ const indicator=$('#benchmark105');indicator.hidden=false;indicator.textContent='Hentikan uji HP · 0 / '+Math.round(duration/1000)+' dtk';indicator.onclick=()=>stopSourceBench1011(false);
+ b.timer=setInterval(()=>{if(sourceBench1011!==b)return;if(document.hidden||onHome||!fusionActive108()||gpu!==target||quality6!==b.quality){stopSourceBench1011(false);return}const elapsed=performance.now()-begin;if(elapsed>=duration)stopSourceBench1011(true);else indicator.textContent='Hentikan uji HP · '+Math.floor(elapsed/1000)+' / '+Math.round(duration/1000)+' dtk'},250);
+ return true
+}
+function stopSourceBench1011(report){
+ const b=sourceBench1011;if(!b)return null;sourceBench1011=null;clearInterval(b.timer);if(b.target.render===b.wrapper)b.target.render=b.original;
+ $('#benchmark105').hidden=true;dirty=true;
+ if(!report||!b.gaps.length)return null;
+ const n=b.gaps.length,elapsed=b.gaps.reduce((a,v)=>a+v,0),slow=Math.max(1,Math.ceil(n*.01)),sorted=[...b.gaps].sort((a,z)=>z-a),low=1000*slow/sorted.slice(0,slow).reduce((a,v)=>a+v,0),fps=n*1000/elapsed;
+ const result={fps,low,elapsed,n,travel:b.travel,quality:b.quality,draws:b.calls/n,triangles:b.tris/n,peakTiles:b.peakTiles,peakQueue:b.peakQueue,width:W,height:H};window.lastSourceBench1011=result;
+ result105='Peta 5 km · '+b.quality+' · '+fps.toFixed(1)+' fps · 1% low '+low.toFixed(1)+' · '+(elapsed/n).toFixed(1)+' ms · '+Math.round(b.calls/n)+' draw calls · '+Math.round(b.tris/n)+' segitiga · '+W+'×'+H+' · '+b.travel.toFixed(0)+' m bergerak';
+ phone105(9);return result
+}
+
 // Fixed benchmark paths avoid changing the tested camera every run; V10.7 geometry only.
 function benchmarkPoint108(path,t){
  let total=0;const lengths=[];
@@ -9,6 +31,7 @@ function benchmarkPoint108(path,t){
  return {x:path.at(-1)[0],z:path.at(-1)[1],yaw:0};
 }
 function beginBench105(kind='gang'){
+ if(fusionActive108()){beginSourceBench1011(60000);return}
  const route=kind==='vida'?[...sili,...tirta.slice(1)]:kind==='timur'?routes102[2][2]:null;
  hide();resetInput();speed=0;pilot=false;
  if(!gl)slowCPU105=0;

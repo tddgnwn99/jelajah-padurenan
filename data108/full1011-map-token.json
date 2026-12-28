@@ -1,7 +1,7 @@
 {
-  "token": "padurenan-v1010-geo-sha256:166e1060de8805562082ad58f4113121dd708b2d25ba151463f42aea3f2cf031",
+  "token": "padurenan-v1010-geo-sha256:05e84629b504877a7fd5610990f4566f5e1ae84f11ba7ed95153d7b390a61ecf",
   "schema": "padurenan-enhanced-collision-v1",
-  "policy": "v1010r6-source-full-guard-20261228",
+  "policy": "v1010r7-source-full-kt-guard-20261228",
   "mode": {
     "source": true,
     "allSourceRoofprints": true,
@@ -13,8 +13,8 @@
       "bytes": 1473187
     },
     "collision": {
-      "sha256": "e621e4949f785e6c360bdb7b62c90e5728d88715f9d4379df452cca32406a74b",
-      "bytes": 46412
+      "sha256": "4b7c8dcc0f917867fe6d61711dd33a9d4639c19e4b5df0379491825ce4903982",
+      "bytes": 47219
     },
     "dsm": {
       "sha256": "de7b1010e973bd4d7e8b3d591ee726b61f8f2c40d1110c61e1f76fe620e7583a",
@@ -27,6 +27,10 @@
     "height": {
       "sha256": "b8f9a973043429580eed0314e8398a465e3c5f076daa80ccce5b3a999f29c4bf",
       "bytes": 3072
+    },
+    "kt": {
+      "sha256": "5e352a212ca1ef1ce0da3085ff1f96fb51626efd49c087da4d170e6d9e4d24ca",
+      "bytes": 1239
     },
     "network": {
       "sha256": "83a01e63c5533ed2f213741f3e0abe853f161e09ee9e56ef6aa381ed6daa4ed9",

@@ -81,6 +81,7 @@ function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnable
    if(!clearPlaced(X,Z,r+.25)){stat.rejectedInfill++;return false}
    return true;
   };
+  if(streetProfilesEnabled&&typeof root.vidaLandscape112==='function'){const detail=root.vidaLandscape112({x,z,height,nearestRoad,safe,placed,tri,quad,C,enough});Object.assign(stat,detail)}
   const localAudit=(X,Z,r=0)=>{const road=getRoad(X,Z);return {road,p:profileAt(road,X,Z,r)}};
   grid(9.4,11001,(X,Z,seed,i,j)=>{
    if(Math.hypot(X,Z)<67)return;

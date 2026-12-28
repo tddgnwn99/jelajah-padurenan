@@ -236,19 +236,19 @@ function composeMass1010(base,index,rows,extraStats={}){
 // road/building/water/retained geometry and audited vertex budgets. Runtime
 // admits only the exact pinned digest + row count, then all parsed rows share
 // the SAME polygon instances in visual and collision indices.
-function mergeFullSupplement1011(base,index,earlier,raw,parseEnv,verification){
- if(verification!=='verified'||!raw||raw.format!=='padurenan-environment-v1'||raw.scale!==10||!Array.isArray(raw.buildings)||raw.buildings.length!==51087||['areas','waterways','trees','pois'].some(k=>!Array.isArray(raw[k])||raw[k].length))throw Error('Full-map roofprint digest/format mismatch');
+function mergeFullSupplement1011(base,index,earlier,raw,parseEnv,verification,expected=51087,guard=80){
+ if(verification!=='verified'||!raw||raw.format!=='padurenan-environment-v1'||raw.scale!==10||!Array.isArray(raw.buildings)||raw.buildings.length!==expected||['areas','waterways','trees','pois'].some(k=>!Array.isArray(raw[k])||raw[k].length))throw Error('Full-map roofprint digest/format mismatch');
  const parsed=parseEnv(raw);if(parsed.stats.validBuildings!==raw.buildings.length||parsed.stats.invalidBuildings)throw Error('Full-map roofprint parse counts mismatch');
  const previous=earlier?.all||[],all=[...previous],ids=new Set([...base.tiles.values()].flatMap(q=>q.buildings.map(b=>b.id)).concat(previous.map(b=>b.id)));
  for(const q of parsed.tiles.values())for(const b of q.buildings){
-  if(ids.has(b.id)||b.id>=0||!(b.flags&16)||(b.flags&~17)||b.h<2||b.h>100||b.p.length>80||!within(b.cx,b.cz)||b.p.some(p=>!within(...p)||hypot(p[0]-5.75,p[1]+1.2)<80))throw Error('Full-map roofprint row/guard mismatch');
+  if(ids.has(b.id)||b.id>=0||!(b.flags&16)||(b.flags&~17)||b.h<2||b.h>100||b.p.length>80||!within(b.cx,b.cz)||b.p.some(p=>!within(...p)||hypot(p[0]-5.75,p[1]+1.2)<guard)||(guard===26&&hypot(clamp(5.75,b.b[0],b.b[2])-5.75,clamp(-1.2,b.b[1],b.b[3])+1.2)<26))throw Error('Full-map roofprint row/guard mismatch');
   // Exact geometry was screened offline and pinned. Triangulation is verified
   // by full-map QA before release; no changed row is admitted via network load.
   ids.add(b.id);b.mlProvider='Overture source (screened full-map)';all.push(b)
  }
- if(all.length!==previous.length+51087)throw Error('Full-map source counts mismatch');
+ if(all.length!==previous.length+expected)throw Error('Full-map source counts mismatch');
  const supIndex=new Map();for(const b of all)for(let i=Math.floor(b.b[0]/64);i<=Math.floor(b.b[2]/64);i++)for(let j=Math.floor(b.b[1]/64);j<=Math.floor(b.b[3]/64);j++){const k=key(i,j);if(!supIndex.has(k))supIndex.set(k,[]);supIndex.get(k).push(b)}
- const composed=composeMass1010(base,index,all,{mlBuildings:all.length,fullMLBuildings:51087});return {...composed,all,supIndex,counts:{...earlier.counts,full:51087,accepted:all.length}};
+ const fullCount=(earlier.counts?.full||0)+expected;const composed=composeMass1010(base,index,all,{mlBuildings:all.length,fullMLBuildings:fullCount});return {...composed,all,supIndex,counts:{...earlier.counts,full:fullCount,accepted:all.length}};
 }
 
 function rebuildMass1010(f){
@@ -315,7 +315,7 @@ function rebuildMass1010(f){
    this.supplementEnabled=on;rebuildMass1010(this);return true
   },
   // Test-only pure initialization also useful for explicit caller-provided sources.
-  setSources(net,dem,envRaw,parseEnv=root.parseEnvironment108,supRaw=null,sourceVerification='unavailable',fullRaw=null,fullVerification='unavailable'){
+  setSources(net,dem,envRaw,parseEnv=root.parseEnvironment108,supRaw=null,sourceVerification='unavailable',fullRaw=null,fullVerification='unavailable',ktRaw=null,ktVerification='unavailable'){
    if(typeof parseEnv!=='function')throw Error('Fusion108: load environment108.js first');
    const n=parseNetwork(net),d=validateDEM(dem),env=parseEnv(envRaw),ci=collisionIndex(env);
    this.network=n;this.roadTiles=n.tiles;this.terrain=d;this.environment=this.baseEnvironment=env;this.collisionTiles=this.baseCollisionTiles=ci;this.supplementEnabled=false;this.supplement=null;this.supplementError=null;this.illustrative=null;this.illustrativeEnabled=false;this.illustrativeError=null;this.legacySupplement1010=null;this.mabarCompatibility1010=false;this.mabarRestoreBlocked1010=false;this.fullSupplementError1011=null;this.fullSupplementCount1011=0;
@@ -326,8 +326,8 @@ function rebuildMass1010(f){
     this.legacySupplement1010={...part,all,supIndex:rawIndex}
    }
    if(fullRaw&&this.supplement?.all.length===664)try{
-    this.supplement=mergeFullSupplement1011(env,ci,this.supplement,fullRaw,parseEnv,fullVerification);this.fullSupplementCount1011=51087;if(this.sourceEverywhere)this.setSupplementEnabled(true);
-   }catch(e){this.fullSupplementError1011=String(e)}
+    this.supplement=mergeFullSupplement1011(env,ci,this.supplement,fullRaw,parseEnv,fullVerification);this.fullSupplementCount1011=51087;if(ktRaw){this.supplement=mergeFullSupplement1011(env,ci,this.supplement,ktRaw,parseEnv,ktVerification,17,26);this.fullSupplementCount1011=51104;}else this.fullSupplementError1011='K Teknik verified data pack unavailable';if(this.sourceEverywhere)this.setSupplementEnabled(true);
+   }catch(e){this.fullSupplementError1011=String(e);if(this.sourceEverywhere&&this.supplement?.all?.length)this.setSupplementEnabled(true)}
    else if(fullRaw===null)this.fullSupplementError1011='Full-map source pack unavailable';
    // The older approximate layer may overlap real new source polygons.
    // Only keep it when full source data is unavailable (fallback, OFF).
@@ -343,9 +343,9 @@ function rebuildMass1010(f){
    this.loading=(async()=>{
     try{
      const expected={"data108/network.json.gz":"83a01e63c5533ed2f213741f3e0abe853f161e09ee9e56ef6aa381ed6daa4ed9","data108/terrain.json.gz":"de7b1010e973bd4d7e8b3d591ee726b61f8f2c40d1110c61e1f76fe620e7583a","data108/environment.json.gz":"babf08c8764d7b97abd685a3f227e4ecdeaa4ffa4eb646a5a1d293d8d39974f3","data108/supplement-ml.json.gz":"29edb227dd70331eba588493a0825029e6c02fccc7afe06b30f6d18f6b80ec9f"},fingerprints={};
-     const [n,d,e,s,full]=await Promise.all([...['data108/network.json.gz','data108/terrain.json.gz','data108/environment.json.gz'].map(p=>readGzip(p,fingerprints)),readGzip('data108/supplement-ml.json.gz',fingerprints).catch(()=>null),readGzip('data108/supplement-full1011.json.gz',fingerprints).catch(()=>null)]);
+     const [n,d,e,s,full,kt]=await Promise.all([...['data108/network.json.gz','data108/terrain.json.gz','data108/environment.json.gz'].map(p=>readGzip(p,fingerprints)),readGzip('data108/supplement-ml.json.gz',fingerprints).catch(()=>null),readGzip('data108/supplement-full1011.json.gz',fingerprints).catch(()=>null),readGzip('data108/supplement-kt-guard1011.json.gz',fingerprints).catch(()=>null)]);
      const keys=Object.keys(expected),state=keys.some(p=>fingerprints[p]!==null&&fingerprints[p]!==expected[p])?'mismatch':keys.every(p=>fingerprints[p]===expected[p])?'verified':'unavailable';
-     const fullState=state==='verified'&&fingerprints['data108/supplement-full1011.json.gz']==='1dcd8294466d4ff284f5db9b100e0be1e95e907796f701464db0f0e7b36d9720'?'verified':'mismatch';return this.setSources(n,d,e,root.parseEnvironment108,s,state,full,fullState);
+     const fullState=state==='verified'&&fingerprints['data108/supplement-full1011.json.gz']==='1dcd8294466d4ff284f5db9b100e0be1e95e907796f701464db0f0e7b36d9720'?'verified':'mismatch';const ktState=fullState==='verified'&&fingerprints['data108/supplement-kt-guard1011.json.gz']==='5e352a212ca1ef1ce0da3085ff1f96fb51626efd49c087da4d170e6d9e4d24ca'?'verified':'mismatch';return this.setSources(n,d,e,root.parseEnvironment108,s,state,full,fullState,kt,ktState);
     }catch(error){this.ready=false;this.enabled=false;this.error=error;throw error}finally{this.loading=null}
    })();return this.loading;
   }

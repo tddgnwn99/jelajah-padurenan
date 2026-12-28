@@ -87,7 +87,7 @@ const path=require('node:path');
   const saveA0=await saveState(a),saveB0=await saveState(b);
   assert.equal(saveA0.source.active>=0,true);assert.equal(saveB0.source.active,-1);
   mark('verified source arrivals and own saves',{road:points.way,length:points.length,A:beforeA,B:beforeB});
-  const initialLayers=await a.evaluate(()=>({approx:Fusion108.illustrativeEnabled,ml:Fusion108.environment.stats.mlBuildings,base:Fusion108.mabarCompatibility1010,build:document.querySelector('meta[name=padurenan-build]').content}));assert.deepEqual(initialLayers,{approx:false,ml:51751,base:false,build:'v1010r6'});assert.equal(await b.evaluate(()=>document.querySelector('meta[name=padurenan-build]').content),'v1092');
+  const initialLayers=await a.evaluate(()=>({approx:Fusion108.illustrativeEnabled,ml:Fusion108.environment.stats.mlBuildings,base:Fusion108.mabarCompatibility1010,build:document.querySelector('meta[name=padurenan-build]').content}));assert.deepEqual(initialLayers,{approx:false,ml:51768,base:false,build:'v1010r7'});assert.equal(await b.evaluate(()=>document.querySelector('meta[name=padurenan-build]').content),'v1092');
   await a.bringToFront();await a.locator('#mabar109 > button').click();await a.getByRole('button',{name:'Buat ruang'}).click();await a.waitForFunction(()=>mabar109Client.phase==='joined',{},{timeout:120000});
   const room=await a.evaluate(()=>mabar109Client.code);
   await b.bringToFront();await b.locator('#mabar109 > button').click();await b.getByRole('textbox',{name:'Kode ruang mabar'}).fill(room);await b.getByRole('button',{name:'Gabung'}).click();await b.waitForFunction(()=>mabar109Client.phase==='joined',{},{timeout:120000});
@@ -134,7 +134,7 @@ const path=require('node:path');
   mark('save partitions preserved',{Aactive:saveA1.source.active,Bactive:saveB1.source.active,Bfleet:saveB1.source.cars.length});
   // Actual leave button, remote removal, then offline source gameplay.
   await a.bringToFront();await a.locator('#mabar109 > button').click();await a.getByRole('button',{name:'Keluar'}).click();
-  await a.waitForFunction(()=>mabar109Client.phase==='offline'&&!Fusion108.mabarCompatibility1010&&!Fusion108.illustrativeEnabled&&Fusion108.environment.stats.mlBuildings===51751);mark('solo detail restored after actual leave');await b.waitForFunction(()=>mabar109Client.count===1&&mabar109Client.sample().length===0,{},{timeout:20000});
+  await a.waitForFunction(()=>mabar109Client.phase==='offline'&&!Fusion108.mabarCompatibility1010&&!Fusion108.illustrativeEnabled&&Fusion108.environment.stats.mlBuildings===51768);mark('solo detail restored after actual leave');await b.waitForFunction(()=>mabar109Client.count===1&&mabar109Client.sample().length===0,{},{timeout:20000});
   await b.bringToFront();await b.locator('#mabar109 > button').click();await b.getByRole('button',{name:'Keluar'}).click();await b.waitForFunction(()=>mabar109Client.phase==='offline');
   await b.locator('#mabar109 > button').click();
   const beforeOffline=await playerState(b);await b.keyboard.down('w');try{await b.waitForFunction(p=>Math.hypot(pos.x-p.x,pos.z-p.z)>.3,beforeOffline,{timeout:40000})}finally{await b.keyboard.up('w')}

@@ -58,7 +58,7 @@ require('../docs/environment108.js');require('../docs/fusion108-network.js');req
 syntheticTraffic();
 const read=n=>JSON.parse(zlib.gunzipSync(fs.readFileSync('docs/data108/'+n+'.json.gz')));
 const fusion=globalThis.Fusion108;
-fusion.enabled=true;fusion.sourceEverywhere=true;fusion.setSources(read('network'),read('terrain'),read('environment'),globalThis.parseEnvironment108,read('supplement-ml'),'verified',read('supplement-full1011'),'verified');assert.equal(fusion.fullSupplementCount1011,51087);
+fusion.enabled=true;fusion.sourceEverywhere=true;fusion.setSources(read('network'),read('terrain'),read('environment'),globalThis.parseEnvironment108,read('supplement-ml'),'verified',read('supplement-full1011'),'verified',read('supplement-kt-guard1011'),'verified');assert.equal(fusion.fullSupplementCount1011,51104);
 const edges=fusion.network.edges.filter(e=>SourceLife108Pure.carMotor(e)&&e.length>20&&Math.hypot((e.ax+e.bx)/2,(e.az+e.bz)/2)<4700).sort((a,b)=>b.width-a.width||b.length-a.length),seen=new Set(),extra=[];
 for(const e of edges){if(seen.has(e.way))continue;seen.add(e.way);const x=(e.ax+e.bx)/2,z=(e.az+e.bz)/2;if(!fusion.usableRoad(x,z,1))continue;extra.push([e.name||('OSM '+e.way),x,z]);if(extra.length>=6)break}
 assert.ok(extra.length>=3,'actual source does not contain enough legal wide sample roads');
