@@ -5,7 +5,7 @@ const {parseEnvironment108}=require('../docs/environment108.js'),{Fusion108:f,po
 const pack=n=>JSON.parse(z.gunzipSync(fs.readFileSync('docs/data108/'+n+'.json.gz')));
 f.sourceEverywhere=true;f.setSources(pack('network'),pack('terrain'),pack('environment'),parseEnvironment108,pack('supplement-ml'),'verified',pack('supplement-full1011'),'verified',pack('supplement-kt-guard1011'),'verified');
 const a=f.installReimagined1012(()=>true);assert.ok(a?.all.length>0);assert.equal(f.network.edges.length,76590);assert.equal(f.supplement.all.length,51768);assert.equal(a.counts.accepted,a.all.length);
-assert.ok(a.meta.every(q=>q.shift<=6.01&&[1,.83].includes(q.scale)));
+assert.ok(a.meta.every(q=>q.way?Number.isFinite(q.roadOffset)&&q.roadOffset>2:q.shift<=6.01&&[1,.83].includes(q.scale)));
 const second=f.installReimagined1012(()=>true);assert.deepEqual(second.meta,a.meta);assert.ok(f.setIllustrativeEnabled(true));assert.equal(f.environment.stats.illustrativeBuildings,a.all.length);
 for(const b of a.all)assert.ok(f.sourceBuildingCollision(b.cx,b.cz,.15));
 assert.ok(f.setMabarCompatibility1010(true).ok);assert.equal(f.environment.stats.mlBuildings,424);assert.equal(f.illustrativeEnabled,false);for(const b of a.all)assert.ok(!f.sourceBuildingCollision(b.cx,b.cz,.15));

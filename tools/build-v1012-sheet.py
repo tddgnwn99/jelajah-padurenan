@@ -16,7 +16,7 @@ for root in roots:
   key=v['q'],v['id'],v['stage']
   file=root/f'{v["stage"]}-{v["q"]}-{v["id"]}.jpg'
   if file.exists():rows[key]=(v,file)
-views=['rumah-hijau','k-teknik-road','saung-jemuran','feeder-simpang','feeder-south','vida-control']
+views=['rumah-hijau','k-teknik-road','saung-jemuran','feeder-simpang','feeder-south','teras-jemuran','vida-control']
 cols=['classic','baseline','candidate'];labels=['V10.7 · authored reference','V10.11 · exact baseline','V10.12 · candidate']
 f='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';fb='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def font(size,bold=False):

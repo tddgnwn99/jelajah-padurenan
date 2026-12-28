@@ -1,4 +1,4 @@
-name: V10.12 Reimagined pilot QA
+name: V10.12 Reimagined r2 pilot QA
 on:
   push:
     branches: [v10.12-reimagined-review]
@@ -16,6 +16,7 @@ jobs:
           node tools/test-v1012-art-lots.cjs > _qa/art-lots.log
           node tools/test-reimagined1012-architecture.cjs > _qa/architecture.log
           node tools/test-slice-life1012.cjs > _qa/life.log
+          node tools/test-source-culling1012.cjs > _qa/culling.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -214,15 +214,15 @@ root.makeSourceLife108=create;
 root.SourceLife108Pure={roadPose,vergePose,motor,allowed,localEdges,carMotor,carAllowed,vehicleDiscs,actorDiscs,discsOverlap};
 })(globalThis);
 let sourceLife108=null,sourceLifeView1010=null;
-function resetSourceLife108(){sourceLife108?.reset();sourceLifeView1010=null}
+function resetSourceLife108(){sourceLife108?.reset();sourceLifeView1010=null;if(typeof resetYardLife1012==='function')resetYardLife1012()}
 function tickSourceLife108(dt){
  if(!fusionActive108())return;
  if(!sourceLife108)sourceLife108=makeSourceLife108(Fusion108,{retained:(x,z,r)=>retainedNear108(x,z,r)||districtHit1011(x,z,r)});
  const old=sourceLife108.actors.length;
  sourceLife108.update(dt,{player:{x:pos.x,z:pos.z,radius:vehicle?(isBike9(vehicle.type)?1.08:vehicle.type===5?3.25:2.4):.35},fleet:fleet.filter(v=>v!==vehicle),traffic:!!cars7&&prefs103.traffic>0,people:!!peopleOn&&prefs103.people>0,eco:economy107()||saving107(),visible:sourceLifeView1010});
- if(old||sourceLife108.actors.length)dirty=true;
+ if(typeof tickYardLife1012==='function')tickYardLife1012(dt);if(old||sourceLife108.actors.length)dirty=true;
 }
-function sourceLifeHit108(x,z,r){return !!sourceLife108?.hit(x,z,r)}
+function sourceLifeHit108(x,z,r){return !!sourceLife108?.hit(x,z,r)||!!(typeof yardLifeHit1012==='function'&&yardLifeHit1012(x,z,r))}
 function drawSourceLife108(c){
  if(!sourceLife108||survey9!==null||c.y>39){sourceLifeView1010=null;return}
  const far=economy107()?46:72,view={x:c.x,z:c.z,y:c.y,sx,cz,CX,fx};

@@ -37,6 +37,7 @@ VIEWS=[
  {'id':'saung-jemuran','label':'Saung simpang / angkot dan jemuran (local authored)','x':-1.66,'z':42.86,'yaw':-.28,'pitch':-.13,'legacy':32,'way':'573343613'},
  {'id':'feeder-simpang','label':'Simpang kampung / feeder road','x':130.93,'z':128.86,'yaw':0,'pitch':-.13,'legacy':39,'way':'573373492'},
  {'id':'feeder-south','label':'Padurenan Baru feeder near access','x':101.26,'z':-43.06,'yaw':-0.58,'pitch':-.13,'legacy':36,'way':'573373492'},
+ {'id':'teras-jemuran','label':'Teras Jemuran · eastern local corridor','x':217.85,'z':135.39,'yaw':-2.08,'pitch':-.13,'legacy':39,'authoredPoint':[217,145],'way':'1287547671'},
  {'id':'vida-control','label':'Vida approach / terrain and outside-slice control','x':-360,'z':-138,'yaw':1.63,'pitch':-.13,'legacy':18,'way':'573343610'},
 ]
 report={'baselineExpected':'v1011r1','archiveCommit':'f43d16dff9835abed01f50874ed01e35f5cc4a7a','scope':'actual Chromium software rendering, not physical phone; local archive unless baseline-url is provided','views':[],'benchmarks':[],'touch':[],'errors':[]}
@@ -65,7 +66,7 @@ def quality(p,q,source):
 def camera(p,r,source):
  v=p.evaluate("""({r,source})=>{
   if(source){if(!sourceStart108(r.x,r.z,false))return null;}
-  else go(r.legacy);
+  else {go(r.legacy);if(r.authoredPoint&&valid(...r.authoredPoint)){pos.x=r.authoredPoint[0];pos.z=r.authoredPoint[1];resetFeet81();}}
   tps=false;pos.yaw=r.yaw;pos.pitch=r.pitch;dirty=true;
   return {x:pos.x,z:pos.z,yaw:pos.yaw,pitch:pos.pitch,y:level(pos.z,pos.x),way:source?String(Fusion108.nearestRoad(pos.x,pos.z,80)?.e.way):null,exactYard:source&&Math.hypot(pos.x-r.x,pos.z-r.z)<.05,collision:source?Fusion108.sourceBuildingCollision(pos.x,pos.z,.4):false}
  }""",{'r':r,'source':source})
@@ -76,13 +77,14 @@ def camera(p,r,source):
 def capture(p,stage,q,r,source):
  v=camera(p,r,source)
  # Force a consistent stationary frame only for still captures, not benchmark.
- p.wait_for_timeout(1400)
- stat=p.evaluate("""async source=>{const samples=[],f=gpu.render;gpu.render=function(...a){const t=performance.now(),res=f.apply(this,a),i=this.renderer.info.render;if(samples.length<9)samples.push({ms:performance.now()-t,tri:i.triangles,calls:i.calls});return res};try{let t=performance.now();while(samples.length<7&&performance.now()-t<12000){dirty=true;await new Promise(r=>requestAnimationFrame(r));}}finally{gpu.render=f};return {samples,quality:quality6,stats:source?{...gpu.outer108.stats}:null,edges:source?Fusion108.network.edges.length:null,ml:source?Fusion108.environment.stats.mlBuildings??0:null,illustrativeEnabled:source?Fusion108.illustrativeEnabled:null,illustrativeAvailable:source?Fusion108.illustrative?.all.length??0:null,illustrativeActive:source?Fusion108.environment.stats.illustrativeBuildings??0:null,full:source?Fusion108.fullSupplementCount1011:null,legacy:segments.length,life:source&&typeof sourceLife108!=='undefined'?{...sourceLife108.stats}:null}}""",source)
+ p.wait_for_timeout(3200 if stage=='candidate' and r['id']=='rumah-hijau' else 1400)
+ stat=p.evaluate("""async source=>{const samples=[],f=gpu.render;gpu.render=function(...a){const t=performance.now(),res=f.apply(this,a),i=this.renderer.info.render;if(samples.length<9)samples.push({ms:performance.now()-t,tri:i.triangles,calls:i.calls});return res};try{let t=performance.now();while(samples.length<7&&performance.now()-t<12000){dirty=true;await new Promise(r=>requestAnimationFrame(r));}}finally{gpu.render=f};return {samples,quality:quality6,stats:source?{...gpu.outer108.stats}:null,edges:source?Fusion108.network.edges.length:null,ml:source?Fusion108.environment.stats.mlBuildings??0:null,illustrativeEnabled:source?Fusion108.illustrativeEnabled:null,illustrativeAvailable:source?Fusion108.illustrative?.all.length??0:null,illustrativeActive:source?Fusion108.environment.stats.illustrativeBuildings??0:null,full:source?Fusion108.fullSupplementCount1011:null,legacy:segments.length,life:source&&typeof sourceLife108!=='undefined'?{...sourceLife108.stats}:null,yard:source&&typeof yardLife1012!=='undefined'?{actors:yardLife1012.actors.length,visible:yardLife1012.visible,steps:yardLife1012.steps,spawned:yardLife1012.spawned,blocked:yardLife1012.blocked,clear:yardLife1012.actors.every(a=>yardStaticClear1012(a.x,a.z,.29))}:null}}""",source)
  assert stat['quality']==q and len(stat['samples'])>=3,stat
  if source:
   assert stat['edges']==76590 and stat['legacy']==0 and stat['full']==51104,stat
   if stage=='candidate':assert stat['illustrativeEnabled'] and stat['illustrativeAvailable']>0 and stat['illustrativeActive']==stat['illustrativeAvailable'],stat
   else:assert not stat['illustrativeEnabled'],stat
+  if stage=='candidate' and r['id']=='rumah-hijau':assert stat['yard'] and stat['yard']['actors']>0 and stat['yard']['clear'],stat
  p.screenshot(path=str(A.output/f'{stage}-{q}-{r["id"]}.jpg'),type='jpeg',quality=92,timeout=90000)
  stat['medianTriangles']=statistics.median(s['tri'] for s in stat['samples'][1:]);stat['medianCalls']=statistics.median(s['calls'] for s in stat['samples'][1:])
  stat['medianSubmitMs']=statistics.median(s['ms'] for s in stat['samples'][1:])

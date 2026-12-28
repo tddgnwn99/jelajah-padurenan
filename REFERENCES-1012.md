@@ -11,3 +11,7 @@ Baseline live V10.11 commit `f43d16dff9835abed01f50874ed01e35f5cc4a7a`; V10.7 or
 - Actual HP FPS not verified. Existing 60-second phone diagnostics retained; use same route and compare Eco/Mid in continuous motion. Headless SwiftShader QA is comparative, not real phone performance.
 
 Source provenance and licences: unchanged from REFERENCES-1011.md and data108/V1010-FULL-MASTER-SCOPE.md. Existing OSM road widths mostly estimated; Copernicus DSM not measured pavement. Reimagined appearance and new artistic lot height/colour/shape are estimates.
+
+## R2 frontage refinement
+
+Fixed local source-oriented frontage (ordinary artistic lot motifs) and a few thin boundary segments recall the V10.7 feeder wall and narrower residential visual corridors, with unchanged mapped roads/terrain. Each footprint is screened against actual source and existing authored geometry, protected spaces and collision. Additional fictional courtyard residents use existing rig/animation, only when the actual static paths and entity spacing are clear; legacy Mabar disables the local residents and opaque artistic overlay. Dense source triangle batches may be partitioned into 128m frustum-culled groups, preserving every vertex, pigment, and source collider exactly; actual software and device performance are separately evaluated.

@@ -284,7 +284,7 @@ function createEnvironment108(T,raw,height){
    // The authored roof atlas is terracotta. Non-tile source materials must not
    // be recolored by that atlas; neutral legacy kind retains explicit material
    // palette and existing bounded patterned geometry without changing shape.
-   const roofKind=taggedRoof?(taggedRoof==='tile'?7:0):style?(style.variant==='terrace'||style.finish==='metal'?0:7):(['industrial','warehouse','commercial','school','apartments'].includes(kindKey(b.kind))?0:7);
+   const roofKind=b.reimagined1012&&b.kind==='reimagined-wall'?0:taggedRoof?(taggedRoof==='tile'?7:0):style?(style.variant==='terrace'||style.finish==='metal'?0:7):(['industrial','warehouse','commercial','school','apartments'].includes(kindKey(b.kind))?0:7);
    const tone=.92+seed*.08,roofBase=roofMaterialHex1010(b)??(style?(style.variant==='terrace'?0x99998f:style.finish==='tile'?(seed<.30?0xa56b4b:0x8d5846):(seed<.76?0x7d8986:0x83969a)):['industrial','warehouse','commercial'].includes(kindKey(b.kind))?0x7c898d:['school','apartments'].includes(kindKey(b.kind))?0x989382:0x847e74),roofColor=color(roofBase,.93+seed*.13);
    for(let i=0;i<n;i++){const j=(i+1)%n,a=p[i],c=p[j],side=.93+.07*Math.sin(Math.atan2(c[1]-a[1],c[0]-a[0])+1.4),low=color(cf,tone*side*.78),high=color(cf,tone*side);
     const useBand=trimEave&&eave-Math.max(base[i],base[j])>1.5,wallTop=useBand?eave-clamp(b.h*.035,.095,.22):eave;
@@ -419,7 +419,7 @@ function createEnvironment108(T,raw,height){
    const p=b.p,base=p.map(v=>height(v[0],v[1]));
    if(!base.every(Number.isFinite))continue;
    const top=Math.max(...base)+b.h-(roofStyle108(b)?.rise||0),seed=hash(b.id);
-   if(b.h<2||kindKey(b.kind)==='roof')continue;
+   if((b.h<2&&!b.reimagined1012)||kindKey(b.kind)==='roof')continue;
    const fc=facadeHex(b),bk=kindKey(b.kind),cx=(b.b[0]+b.b[2])*.5,cz=(b.b[1]+b.b[3])*.5;
    // Match road only at an existing footprint; require its full bounding extent
    // inside the local audit radius and never override a conflicting source class.
@@ -470,6 +470,11 @@ function createEnvironment108(T,raw,height){
     // The selected long facade gets one distinct ground-level treatment.
     // No geometry is moved between footprints and no surveyed facade is implied.
     const front=i===frontIndex;
+    if(b.reimagined1012&&b.kind==='reimagined-wall'&&L>2.5&&H>1&&enough(84)){
+     const col=facadeHex(b),n=Math.max(1,Math.round(L/1.65)),unit=L/n;
+     for(let k=0;k<n&&enough(24);k++){const x=k*unit;panel(x+.02,x+.14,wallBase+.07,top-.08,color(col,1.06));panel(x+.15,x+unit-.04,wallBase+.12,wallBase+.24,color(col,.83));panel(x+.15,x+unit-.04,wallBase+.27,top-.15,color(col,.95));panel(x+.15,x+unit-.04,top-.13,top-.04,color(col,.75))}
+     result.facades1012++;did=true;continue;
+    }
     if(root.ReimaginedArchitecture1012?.decorateWall({b,front,wallBase,top,L,panel,available:enough,color,sourceKind:typ,sourceWallColor:sourceMaterial1010(b)?.wallColor??b.reimaginedPaint1012,detailLevel,cameraDistance:distBBox(b.b)})){result.facades1012++;did=true;continue;}
     const shopfront=front&&typ==='shop'&&L>=4.2&&H>=3.2,
      shedfront=front&&typ==='shed'&&L>=4&&H>=3.2,

@@ -33,7 +33,7 @@
  const dist=Math.hypot;
  function buildReimagined1012({net,dem,base,supplement,parseEnv,helpers,districtClear,parked=[]}){
   const {localRoads,polygonGap108,segmentGap108,contains,buildingRing108,sampleDSM,collisionIndex}=helpers;
-  const geom=[],own=[],areas=[],streams=[],props=[],rows=[],meta=[],counts={requested:motifs.length,accepted:0,keptPosition:0,shifted:0,rejected:{},source:'V10.7 authored ordinary-lot motif only'};
+  const geom=[],own=[],areas=[],streams=[],props=[],rows=[],meta=[],counts={requested:motifs.length,accepted:0,keptPosition:0,shifted:0,rejected:{},frontage:0,wallPanels:0,source:'V10.7 authored ordinary-lot and perimeter motifs; source-oriented art only'};
   const near=(b,pad=0)=>b[0]<center[0]+radius+pad&&b[2]>center[0]-radius-pad&&b[1]<center[1]+radius+pad&&b[3]>center[1]-radius-pad;
   const reject=k=>{counts.rejected[k]=(counts.rejected[k]||0)+1;return false};
   const mark=(list,b)=>{if(near(b.b,20))list.push(b)};
@@ -78,6 +78,51 @@
     const h=43+(i%5)*2;
     rows.push([b.id,h,33,'house',ring.flat().map(v=>Math.round(v*10))]);meta.push({id:b.id,anchor:[x0,z0],center:[x,z],rotation:r,dimensions:[w,d],paint,shift:dist(dx,dz),scale:shrink,source:'V10.7 authored artistic lot (not mapped identity)'});own.push(b);accepted=true;counts.accepted++;if(dx===0&&dz===0)counts.keptPosition++;else counts.shifted++;
    }
+  }
+
+  // Second artistic pass: face the *actual* source road, rather than
+  // blindly placing the old world coordinates far behind the road camera.
+  // The open Rumah Hijau yard, mapped water/land and the planned loop east
+  // of the feeder remain protected by clear() and deliberate seed omission.
+  const fronts=[
+   ['573343298',26,23],['573343298',40,19],['573343298',54,15],['573343298',68,10],['573343298',82,5],['573343298',96,0],
+   ['573343613',-19,36],['573343613',-33,36],['573343613',-47,36],['573343613',-61,35],
+   ['573373492',91,-57],['573373492',79,-74],['573373492',66,-92],['573373492',54,-109],
+   ['573373492',142,18],['573373492',141,43],['573373492',138,71],['573373492',135,98],
+   ['1287547671',183,131],['1287547671',200,134],['1287547671',220,135],['1287547671',243,139]
+  ];
+  function project(p,way){
+   let q=null;for(const e of localRoads(net,...p,55)){if(String(e.way)!==way||e.flags&12||e.length<1.1)continue;
+    const t=Math.max(0,Math.min(1,((p[0]-e.ax)*e.dx+(p[1]-e.az)*e.dz)/(e.length*e.length))),x=e.ax+t*e.dx,z=e.az+t*e.dz,D=dist(x-p[0],z-p[1]);if(!q||D<q.D)q={e,x,z,D}}
+   return q&&q.D<24?q:null
+  }
+  const colors=[0xe4c4a2,0x97b6a1,0xadb9b8,0xe8d9b2,0xb69079,0xd3c2b0,0xbdc991,0xc38b71];
+  function rowAt(q,i,side,w,d,extra,height,kind,paint){
+   const e=q.e,u=e.dx/e.length,v=e.dz/e.length,r=Math.atan2(-v,u),off=e.width*.5+2.0+d*.5+extra;
+   const x=q.x-v*side*off,z=q.z+u*side*off;
+   const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[Math.round((x+Math.cos(r)*w*a*.5+Math.sin(r)*d*b*.5)*10)/10,Math.round((z-Math.sin(r)*w*a*.5+Math.cos(r)*d*b*.5)*10)/10]);
+   const id=ID+1000+i,b={id,p:ring,b:bounds(ring),cx:x,cz:z};
+   if(!clear(b,w,d,r,x,z))return false;
+   rows.push([id,height,33,kind,ring.flat().map(v=>Math.round(v*10))]);meta.push({id,center:[x,z],rotation:r,dimensions:[w,d],paint,way:String(e.way),roadPoint:[q.x,q.z],roadOffset:off,source:'artistic street-front interpretation aligned to existing OSM road, not a mapped building'});
+   own.push(b);counts.accepted++;if(kind==='reimagined-wall')counts.wallPanels++;else counts.frontage++;return true
+  }
+  for(const [i,[way,X,Z]] of fronts.entries()){
+   if(counts.frontage>=18)break;
+   const q=project([X,Z],way);if(!q)continue;
+   // At the feeder's southern approach keep its open side; V10.7's
+   // enclosure motif is on only one side, not a fictional new suburb.
+   const sides=i>=10&&i<=13?[(q.e.dz>0?-1:1)]:[i%2?1:-1,i%2?-1:1];
+   let ok=false;for(const side of sides)for(const [w,d,extra] of [[6.8,6.2,.6],[5.3,5.6,.6],[5.3,5.6,2.7]]){
+    if(ok)break;
+    ok=rowAt(q,i,side,w,d,extra,45+i%5*2,'house',colors[i%colors.length]);
+   }
+  }
+  // The V10.7 feeder-wall motif is a designed boundary, not an observed
+  // exact wall coordinate. Render/collision use the same thin polygons.
+  for(const [i,[X,Z]] of [[97,-49],[90,-61],[83,-73],[76,-85],[69,-97],[62,-109]].entries()){
+   const q=project([X,Z],'573373492');if(!q)continue;
+   const side=q.e.dz>0?-1:1; // place on positive-X side
+   rowAt(q,100+i,side,7.6,.4,.15,18,'reimagined-wall',0xc9b59b)
   }
   const raw={format:'padurenan-environment-v1',scale:10,buildings:rows,areas:[],waterways:[],trees:[],pois:[],source:{type:'artistic-v107-local-lot',radius,center},stats:{illustrative:rows.length}};
   const parsed=parseEnv(raw),all=[],byId=new Map(meta.map(m=>[m.id,m]));
