@@ -155,7 +155,7 @@ function roofMaterialHex1010(b){const k=sourceMaterial1010(b)?.roofMaterial;
  // OSM records material, not colour; tones are representative, not surveyed paint.
  return ({tile:0x9c6749,asbestos:0x8b8d87,tin:0x89969d,concrete:0xaaa59a})[k]??null;
 }
-function facadeHex(b){const explicit=sourceMaterial1010(b)?.wallColor;if(explicit!=null)return explicit;const k=kindKey(b.kind),h=hash(b.id^0x5bc1),typ=observedBuildingClass1010(b);
+function facadeHex(b){const explicit=sourceMaterial1010(b)?.wallColor;if(explicit!=null)return explicit;if(b.reimagined1012&&Number.isFinite(b.reimaginedPaint1012))return b.reimaginedPaint1012;const k=kindKey(b.kind),h=hash(b.id^0x5bc1),typ=observedBuildingClass1010(b);
  if(typ==='worship')return 0xd1c9b0;if(typ==='institution')return 0xb7b4a3;if(typ==='shop')return walls[k]??0xb0aaa0;if(typ==='shed')return walls[k]??0xa4ada7;return ['house','residential','yes','detached','terrace'].includes(k)?housePalette[Math.min(housePalette.length-1,Math.floor(h*housePalette.length))]:(walls[k]??0xaeb8aa)}
 function hash(id){let n=Math.imul(id>>>0,2654435761);n^=n>>>16;return (n>>>0)/4294967295}
 
@@ -384,9 +384,9 @@ function createEnvironment108(T,raw,height){
  // Call into a separate disposable group, refreshed only after player motion
  // (e.g. ~12m threshold, at most near tiles). Forest decorations require the
  // caller's explicit road-clearance callback; no callback means no new trees.
- function addNearDetail(group,tx,tz,x,z,isClear,profileNearestRoad=null,signBudget=0,maxVertices=15000){
+ function addNearDetail(group,tx,tz,x,z,isClear,profileNearestRoad=null,signBudget=0,maxVertices=15000,detailLevel="mid"){
   const q=env.tiles.get(key(tx,tz)),pbuf=[],cbuf=[],kbuf=[],LIMIT=Math.min(15000,maxVertices),R=50;
-  const result={buildings:0,windows:0,doors:0,shutters:0,facadeBands:0,forestDecorations:0,vertices:0,sourceSigns111:0,facadeProjections112:0,roadFacing112:0};
+  const result={buildings:0,windows:0,doors:0,shutters:0,facadeBands:0,forestDecorations:0,vertices:0,sourceSigns111:0,facadeProjections112:0,roadFacing112:0,facades1012:0};
   const maxSigns=Math.min(2,Math.max(0,Math.floor(Number(signBudget)||0)));
   // Label the verified source name, not an alleged recreation of a real sign.
   // Separate disposable mesh; the renderer owns texture/material cleanup.
@@ -469,7 +469,9 @@ function createEnvironment108(T,raw,height){
     };
     // The selected long facade gets one distinct ground-level treatment.
     // No geometry is moved between footprints and no surveyed facade is implied.
-    const front=i===frontIndex,shopfront=front&&typ==='shop'&&L>=4.2&&H>=3.2,
+    const front=i===frontIndex;
+    if(root.ReimaginedArchitecture1012?.decorateWall({b,front,wallBase,top,L,panel,available:enough,color,sourceKind:typ,sourceWallColor:sourceMaterial1010(b)?.wallColor??b.reimaginedPaint1012,detailLevel,cameraDistance:distBBox(b.b)})){result.facades1012++;did=true;continue;}
+    const shopfront=front&&typ==='shop'&&L>=4.2&&H>=3.2,
      shedfront=front&&typ==='shed'&&L>=4&&H>=3.2,
      residential=front&&typ==='house'&&L>=3.2&&H>2.45;
     const institutional=front&&typ==='institution'&&L>=4.2&&H>=3.1, worship=front&&typ==='worship'&&L>=4&&H>=3.2;

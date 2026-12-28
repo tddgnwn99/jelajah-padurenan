@@ -101,7 +101,13 @@ function buildRetainedYard1010(cx,cz,r){
  }finally{detail=prior;seed=priorSeed;at()}
  return stats
 }
-function fusionStages108(){return [buildRetained108,buildDistrict1011,indexLots10,indexFloors81];}
+function buildReimaginedStage1012(){
+ const has=Fusion108.installReimagined1012?.((x,z,r)=>!retainedNear108(x,z,r)&&!districtHit1011(x,z,r)&&!occupied(x,z,r),[]);
+ if(!has?.all.length)return;
+ let enabled=true;try{enabled=localStorage.getItem('jp1012-reimagined')!=='off'}catch{}
+ Fusion108.setIllustrativeEnabled(enabled,[]);refreshSupplement108();
+}
+function fusionStages108(){return [buildRetained108,buildDistrict1011,buildReimaginedStage1012,indexLots10,indexFloors81];}
 function roofSource108(x,z,ceiling=Infinity){
  if(!fusionActive108())return -Infinity;
  let y=-Infinity;
@@ -235,7 +241,7 @@ function fusionTestPosition108(x,z,ride=false){return sourceStart108(x,z,ride);}
 
 // Optional ML roofprints: preference belongs only to the candidate mode,
 // not V10.7. Keep collision and rendered environment switched together.
-const mlPref108='jp108-ml-layer',illustrativePref1010='jp1010-illustrative-buildings';
+const mlPref108='jp108-ml-layer',illustrativePref1010='jp1012-reimagined';
 function sourceLayerGuards1010(){return [{x:pos.x,z:pos.z,r:vehicle?(isBike9(vehicle.type)?1:2.1):.45},...fleet.map(v=>({x:v.x,z:v.z,r:isBike9(v.type)?.85:v.type===5?2.4:1.9}))]}
 function invalidateSourceLayers1010(){gpu?.outer108?.invalidateEnvironment?.();resetSourceLife108();mapBase106=null;cached106=null;dirty=true;refreshSupplement108()}
 function sourceIllustrativeToggle1010(on,blockers=null,quiet=false){if(!fusionSelected108||!Fusion108.illustrative?.all.length||Fusion108.mabarCompatibility1010||Fusion108.enhancedRoom1011)return false;if(!Fusion108.setIllustrativeEnabled(on,blockers||sourceLayerGuards1010())){if(!quiet)notice('Pindahkan pemain dan kendaraan dari tapak ilustratif sebelum mengaktifkannya.');return false}invalidateSourceLayers1010();try{localStorage.setItem(illustrativePref1010,on?'on':'off')}catch{}return true}
@@ -243,12 +249,12 @@ function sourceRoomCompatibility1010(on){if(!fusionActive108()||!Fusion108.ready
 function refreshSupplement108(){
  const b=document.getElementById('mlToggle108'),d=document.getElementById('illustrativeToggle1010'),a=document.getElementById('fusionAttribution108'),s=Fusion108.supplement,room=!!Fusion108.mabarCompatibility1010,n=room?424:s?.all.length;
  if(b){b.disabled=!s?.all.length||room||!!Fusion108.enhancedRoom1011;b.textContent=s?.all.length?'Atap ML · '+(Fusion108.supplementEnabled?'ON':'OFF')+' ('+n+')'+(room?' · Mabar dasar':''):'Atap ML · tidak tersedia';b.setAttribute('aria-pressed',String(!!Fusion108.supplementEnabled))}
- if(d){d.disabled=!Fusion108.illustrative?.all.length||room||!!Fusion108.enhancedRoom1011;d.textContent=room?'Bangunan ilustratif · OFF (Mabar)':Fusion108.illustrative?.all.length?'Bangunan ilustratif · '+(Fusion108.illustrativeEnabled?'ON':'OFF')+' ('+Fusion108.illustrative.all.length+')':'Bangunan ilustratif · tidak tersedia';d.setAttribute('aria-pressed',String(!!Fusion108.illustrativeEnabled))}
- if(a)a.textContent='Jelajah 5 km · © OpenStreetMap contributors · ODbL · Copernicus WorldDEM-30'+(Fusion108.supplementEnabled?' · Overture/Google & Microsoft Open Buildings (ML, estimasi)':' · sumber, tinggi & dekorasi estimasi')+(Fusion108.illustrativeEnabled?' · bangunan ilustratif, bukan tapak akurat':'')+(room?' · Mabar: collision V10.9':Fusion108.enhancedRoom1011?' · Mabar peta penuh (versi sama)':'')+(Fusion108.fullSupplementError1011?' · data peta penuh belum tersedia':'');
+ if(d){d.disabled=!Fusion108.illustrative?.all.length||room||!!Fusion108.enhancedRoom1011;d.textContent=room?'Reimagined · OFF (Mabar lama)':Fusion108.illustrative?.all.length?'Reimagined lokal · '+(Fusion108.illustrativeEnabled?'ON':'OFF')+' ('+Fusion108.illustrative.all.length+')':'Reimagined lokal · tidak tersedia';d.setAttribute('aria-pressed',String(!!Fusion108.illustrativeEnabled))}
+ if(a)a.textContent='Jelajah 5 km · © OpenStreetMap contributors · ODbL · Copernicus WorldDEM-30'+(Fusion108.supplementEnabled?' · Overture/Google & Microsoft Open Buildings (ML, estimasi)':' · sumber, tinggi & dekorasi estimasi')+(Fusion108.illustrativeEnabled?' · Reimagined lokal, lot artistik':'')+(room?' · Mabar: collision V10.9':Fusion108.enhancedRoom1011?' · Mabar peta penuh (versi sama)':'')+(Fusion108.fullSupplementError1011?' · data peta penuh belum tersedia':'');
 }
 function prepareSupplement108(){
  let on=true;try{on=localStorage.getItem(mlPref108)!=='off'}catch{}
- Fusion108.setSupplementEnabled(on);let illustrated=false;try{illustrated=localStorage.getItem(illustrativePref1010)==='on'}catch{}Fusion108.setIllustrativeEnabled?.(illustrated,[]);
+ Fusion108.setSupplementEnabled(on);Fusion108.setIllustrativeEnabled?.(false,[]);
  refreshSupplement108()
 }
 function sourceSupplementToggle108(on,blockers=null,quiet=false){
@@ -272,7 +278,7 @@ function checkSupplementRestore108(o){
   sourceSupplementToggle108(false,[],true);
   notice('Atap ML dimatikan agar posisi simpanan lama tetap aman.')
  }
- if(Fusion108.illustrativeEnabled&&guards.some(p=>Fusion108.illustrativeCollision(p.x,p.z,p.r))){sourceIllustrativeToggle1010(false,[],true);notice('Bangunan ilustratif dimatikan agar posisi simpanan lama tetap aman.')}
+ if(Fusion108.illustrativeEnabled&&guards.some(p=>Fusion108.illustrativeCollision(p.x,p.z,p.r))){sourceIllustrativeToggle1010(false,[],true);notice('Reimagined dimatikan agar posisi simpanan lama tetap aman.')}
 }
 
 function setupFusionMenus108(){
@@ -280,21 +286,21 @@ function setupFusionMenus108(){
  if(b){
   b.onclick=()=>location.assign(fusionSelected108?'index.html':'index.html?fusion=1');
   if(fusionSelected108)b.lastChild.textContent='Kembali ke V10.7';
-  else b.lastChild.textContent='Jelajah 5 km · V10.11';
+  else b.lastChild.textContent='Jelajah 5 km · V10.12 Reimagined';
  }
  if(!fusionSelected108)return;
  document.body.classList.add('fusion108-mode');
- const version=document.querySelector('.version');if(version)version.textContent='V10.11 · 5 km';
+ const version=document.querySelector('.version');if(version)version.textContent='V10.12 Reimagined · 5 km';
  const panel=document.getElementById('places'),box=document.createElement('div');box.id='fusionPoints108';box.className='row9';
- for(const [label,x,z] of [['Rumah Hijau',-2.758,-20.211],['Al-Muhtadin',-633,324],['Masjid Al-Ikhlas',-631.7,318.4],['K Teknik · akses OSM',0,0],['Vida / Tirta Utama',-360,-138],['Pangkalan 2',3210.8,1647],['Mirah 4',4348.6,730.85]]){
-  const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.onclick=()=>{const run=()=>sourceStart108(x,z,!['Rumah Hijau','Al-Muhtadin','Masjid Al-Ikhlas'].includes(label));if(onHome)enterGame(run);else{hide();run()}};box.append(btn);
+ for(const [label,x,z] of [['Rumah Hijau',-2.758,-20.211],['Al-Muhtadin',-633,324],['Masjid Al-Ikhlas',-631.7,318.4],['Saung simpang · Gang Jemuran',-1,42.98],['Simpang kampung',131,129],['Teras jemuran',217,145],['K Teknik · akses OSM',0,0],['Vida / Tirta Utama',-360,-138],['Pangkalan 2',3210.8,1647],['Mirah 4',4348.6,730.85]]){
+  const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.onclick=()=>{const run=()=>sourceStart108(x,z,!['Rumah Hijau','Al-Muhtadin','Masjid Al-Ikhlas','Saung simpang · Gang Jemuran','Teras jemuran'].includes(label));if(onHome)enterGame(run);else{hide();run()}};box.append(btn);
  }
  const decor=document.createElement('button');decor.type='button';decor.textContent='Detail ilustratif ON';decor.onclick=()=>{Fusion108.inferred=Fusion108.inferred===false;decor.textContent=Fusion108.inferred?'Detail ilustratif ON':'Dekorasi tambahan OFF';dirty=true};box.append(decor);
- const ml=document.createElement('button');ml.id='mlToggle108';ml.type='button';ml.textContent='Atap ML · menunggu data';ml.disabled=true;ml.onclick=()=>sourceSupplementToggle108(!Fusion108.supplementEnabled);box.append(ml);const dense=document.createElement('button');dense.id='illustrativeToggle1010';dense.type='button';dense.textContent='Bangunan ilustratif · menunggu data';dense.disabled=true;dense.onclick=()=>sourceIllustrativeToggle1010(!Fusion108.illustrativeEnabled);box.append(dense);panel?.append(box);
+ const ml=document.createElement('button');ml.id='mlToggle108';ml.type='button';ml.textContent='Atap ML · menunggu data';ml.disabled=true;ml.onclick=()=>sourceSupplementToggle108(!Fusion108.supplementEnabled);box.append(ml);const dense=document.createElement('button');dense.id='illustrativeToggle1010';dense.type='button';dense.textContent='Reimagined lokal · menunggu data';dense.disabled=true;dense.onclick=()=>sourceIllustrativeToggle1010(!Fusion108.illustrativeEnabled);box.append(dense);panel?.append(box);
  const info=document.createElement('details');info.className='fusion-note108';
  const title=document.createElement('summary');title.textContent='Tentang peta 5 km dan akurasi lokasi';
  const note=document.createElement('p');
- note.textContent='Jalan mengikuti OpenStreetMap. Kontur berasal dari Copernicus WorldDEM-30. Lebar jalan, tinggi, tampilan bangunan dan vegetasi banyak yang masih perkiraan. Rumah Hijau, Al-Muhtadin, masjid dan beberapa teras dibuat berdasarkan referensi lokal. Navigasi manual. Tur dan pekerjaan lokal tersedia di mode V10.7. Data tapak Solo mencakup Overture 2026-12-16.0 dari Google dan Microsoft Open Buildings. Mabar dasar memakai 424 tapak tambahan yang kompatibel. Mainkan versi yang sama agar objek sekitar terlihat serupa.';
+ note.textContent='Jalan mengikuti OpenStreetMap. Kontur berasal dari Copernicus WorldDEM-30. Lebar jalan, tinggi, tampilan bangunan dan vegetasi banyak yang masih perkiraan. Rumah Hijau, Al-Muhtadin, masjid dan beberapa teras dibuat berdasarkan referensi lokal. Navigasi manual. Tur dan pekerjaan lokal tersedia di mode V10.7. Data tapak Solo mencakup Overture 2026-12-16.0 dari Google dan Microsoft Open Buildings. Reimagined menambah lot artistik lokal dari gaya V10.7, bukan bangunan terpetakan. Jalan, kontur dan tapak sumber tidak diubah. Mabar dasar memakai 424 tapak tambahan yang kompatibel; lot artistik solid hanya Solo. Mainkan versi yang sama agar objek sekitar terlihat serupa.';
  info.append(title,note);panel?.append(info);
 }
 

@@ -4,6 +4,10 @@
 
 Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan desktop. V10.7 mencakup sembilan kendaraan, Garasi 360°, tur, kamera orang pertama dan ketiga, terbang, dan pilihan suasana. Rute dan bangunan merupakan rekonstruksi ilustratif. Gunakan peta resmi untuk navigasi.
 
+## Kandidat V10.12 · Padurenan Reimagined (belum live)
+
+Pilot 245 m yang mengembalikan kepadatan artistik ala V10.7 sambil menjaga peta dan kontur 5 km. [Metode dan batas akurasi](REFERENCES-1012.md). Mode V10.7 dan versi live V10.11 tetap tersedia.
+
 ## V10.11 · Peta 5 km
 
 **[Buka V10.11 langsung](https://tddgnwn99.github.io/jelajah-padurenan/docs/?fusion=1)** · [Sumber, cara uji dan keterbatasan](REFERENCES-1011.md)

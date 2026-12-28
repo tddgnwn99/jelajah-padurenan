@@ -314,6 +314,13 @@ function rebuildMass1010(f){
   route(x,z,tx,tz,r=.35){return this.enabled&&this.ready?routeGraph(this.network,this.collisionTiles,x,z,tx,tz,Math.max(0,r),this.sourceEverywhere):[]},
   supplementCollision(x,z,r=0){return obstructed((this.mabarCompatibility1010?this.legacySupplement1010:this.supplement)?.supIndex,x,z,Math.max(0,r),true)},
   illustrativeCollision(x,z,r=0){return obstructed(this.illustrative?.index,x,z,Math.max(0,r),true)},
+  installReimagined1012(districtClear,parked=[]){
+   if(!this.ready||!this.sourceEverywhere||this.fullSupplementCount1011!==51104||this.fullSupplementError1011||typeof root.buildReimagined1012!=='function')return null;
+   try{
+    this.illustrative=root.buildReimagined1012({net:this.network,dem:this.terrain,base:this.baseEnvironment,supplement:this.supplement,parseEnv:root.parseEnvironment108,districtClear,parked,helpers:{localRoads,polygonGap108,segmentGap108,contains,buildingRing108,sampleDSM,collisionIndex}});
+    this.illustrativeError=null;return this.illustrative;
+   }catch(e){this.illustrativeError=String(e);return null}
+  },
   setIllustrativeEnabled(on,blockers=[]){
    on=!!on;if(on&&(!this.illustrative?.all.length||!this.sourceEverywhere||this.mabarCompatibility1010))return false;
    if(on&&blockers.some(p=>this.illustrativeCollision(p.x,p.z,p.r||0)))return false;
