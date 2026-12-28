@@ -9,7 +9,7 @@ for(const [label,x,z] of [['K Teknik',-.433,33.633],['Vida',-360,-138],['Pangkal
  const start=Date.now();let peak=0,peakBike=0,peakCar=0,peakFoot=0,move=0,carMove=0,carTransitions=0;const tracks=new Map();
  for(let n=0;n<1000;n++){
   life.update(.05,ctx);peak=Math.max(peak,life.actors.length);peakBike=Math.max(peakBike,life.stats.bikes);peakCar=Math.max(peakCar,life.stats.cars);peakFoot=Math.max(peakFoot,life.stats.walkers);
-  assert.ok(life.actors.length<=4&&life.stats.bikes+life.stats.cars<=2&&life.stats.cars<=1&&life.stats.walkers<=2);
+  assert.ok(life.actors.length<=6&&life.stats.bikes+life.stats.cars<=3&&life.stats.cars<=1&&life.stats.walkers<=3);
   const actor=life.actors;
   for(let i=0;i<actor.length;i++){
    const a=actor[i],body=actorDiscs(a);assert.ok(!discsOverlap(body,[{x,z,r:1}]),'player overlap');
@@ -19,7 +19,7 @@ for(const [label,x,z] of [['K Teknik',-.433,33.633],['Vida',-360,-138],['Pangkal
    }else if(a.kind==='bike'){
     assert.ok(motor(a.e)&&allowed(a.e,a.dir));assert.ok(fusion.usableRoad(a.x,a.z,.52),'motor off source road');assert.equal(fusion.sourceBuildingCollision(a.x,a.z,.52),false)
    }else{assert.ok(fusion.roadClear(a.x,a.z,.32),'foot on source road');assert.equal(fusion.sourceBuildingCollision(a.x,a.z,.32),false)}
-   for(let j=i+1;j<actor.length;j++)assert.ok(!discsOverlap(body,actorDiscs(actor[j])),'actor overlap');
+   for(let j=i+1;j<actor.length;j++){const b=actor[j];assert.ok(!discsOverlap(body,actorDiscs(b)),'actor overlap');if(a.kind==='bike'&&b.kind==='bike'&&(a.e.width<3.2||b.e.width<3.2)&&a.e.way===b.e.way)assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>=36,'duplicate nearby scooter on narrow way at '+label);}
    const old=tracks.get(a.uid);
    if(old){const d=Math.hypot(a.x-old.x,a.z-old.z);move+=d;if(a.kind==='car'){carMove+=d;assert.ok(d<.65,'car teleported');assert.ok(Math.abs(Math.atan2(Math.sin(a.yaw-old.yaw),Math.cos(a.yaw-old.yaw)))<.06,'car snapped yaw');if(a.e.id!==old.edge)carTransitions++;}}
    tracks.set(a.uid,{x:a.x,z:a.z,yaw:a.yaw,edge:a.e.id})
@@ -47,7 +47,7 @@ function syntheticTraffic(){
  ctx.fleet=[block];let stopped=false,travel=0;
  for(let i=0;i<500;i++){const a=life.actors.find(a=>a.uid===uid),p={x:a.x,z:a.z};life.update(.05,ctx);const b=life.actors.find(a=>a.uid===uid);assert.ok(b);travel+=Math.hypot(b.x-p.x,b.z-p.z);assert.ok(!discsOverlap(actorDiscs(b),vehicleDiscs(block,block.type)),'car body hit parked fleet');if(b.brake&&b.vel===0&&Math.hypot(b.x-block.x,b.z-block.z)<8)stopped=true}
  assert.ok(stopped&&travel>.2,'did not stop before actual parked fleet envelope');
- ctx.fleet=[];ctx.eco=false;ctx.people=true;for(let i=0;i<100;i++)life.update(.05,ctx);assert.ok(life.stats.bikes+life.stats.cars<=4&&life.stats.cars<=1&&life.stats.walkers<=4);ctx.eco=true;life.update(.05,ctx);assert.ok(life.actors.length<=4&&life.stats.bikes+life.stats.cars<=2);
+ ctx.fleet=[];ctx.eco=false;ctx.people=true;for(let i=0;i<100;i++)life.update(.05,ctx);assert.ok(life.stats.bikes+life.stats.cars<=5&&life.stats.cars<=1&&life.stats.walkers<=5);ctx.eco=true;life.update(.05,ctx);assert.ok(life.actors.length<=6&&life.stats.bikes+life.stats.cars<=3);
  console.log('Synthetic vehicle body/parked fleet/quality caps PASS');
 }
 

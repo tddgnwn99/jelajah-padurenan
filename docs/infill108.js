@@ -24,7 +24,7 @@ function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnable
  };
  const profileAt=(road,X,Z,margin=0)=>streetProfilesEnabled&&road&&road.distance<=18&&typeof root.streetProfile109At==='function'?root.streetProfile109At(road,X,Z,margin):null;
  function add(group,x,z){
-  const stat={houses:0,trees:0,poles:0,grassClumps:0,bushes:0,vergeClumps:0,plantVertices:0,vertices:0,rejectedRoad:0,rejectedSource:0,rejectedLanduse:0,rejectedInfill:0,roadsideStones:0,propVertices:0,kteknikTrees109:0,streetProfileTrees109:0,streetProfileVerges109:0,auditClusters110:0,auditShrubs110:0,auditLeafPatches110:0,auditLowProps110:0,auditVertices110:0,understory110:0,vergeBands110:0,utilityPairs110:0,stallAccents110:0,ambienceVertices110:0};
+  const stat={houses:0,trees:0,poles:0,grassClumps:0,bushes:0,vergeClumps:0,plantVertices:0,vertices:0,rejectedRoad:0,rejectedSource:0,rejectedLanduse:0,rejectedInfill:0,roadsideStones:0,propVertices:0,kteknikTrees109:0,streetProfileTrees109:0,streetProfileVerges109:0,auditClusters110:0,auditShrubs110:0,auditLeafPatches110:0,auditLowProps110:0,auditVertices110:0,understory110:0,vergeBands110:0,utilityPairs110:0,stallAccents110:0,ambienceVertices110:0,streetGardenPockets111:0,frontageAprons111:0,streetLifeVertices111:0};
   if(!Number.isFinite(x+z))return stat;
   const P=[],K=[],placed=[];
   const dryDisk=(X,Z,r)=>[[0,0],...Array.from({length:12},(_,i)=>[Math.cos(i*Math.PI/6)*r,Math.sin(i*Math.PI/6)*r])].every(([a,b])=>!water(X+a,Z+b));
@@ -281,6 +281,86 @@ function createInfill108(T,env,height,roadClear,nearestRoad,streetProfilesEnable
    });
   }
   stat.ambienceVertices110=P.length/3-ambStart;
+  // Coherent cosmetic pockets from source landuse/actual mapped roads only.
+  // This pass is available in both source solo and Mabar, does not query or
+  // depend on the optional solo-only illustrative building mass. Road/water/
+  // retained/source clearance still checks these props; no collision is added.
+  // Unlike random isolated symbols, several scales of greenery share a small
+  // planter-like patch; commercial frontage is strictly a flat visual apron.
+  const lifeStart=P.length/3,life=[];
+  if(streetProfilesEnabled){
+   grid(6.1,11151,(X,Z,seed,i,j)=>{
+    if(Math.hypot(X,Z)<67)return;
+    const c=env.colorAt(X,Z),commercial=c===0xb4b0a1,residential=c===0xb8baa7,green=GREEN.has(c);
+    if(!commercial&&!residential&&!green)return;
+    const road=getRoad(X,Z);
+    if(!road||road.distance<3.1||road.distance>12.5||/^(motorway|trunk|proposed|construction|steps|footway|cycleway|path)/.test(road.kind||''))return;
+    // The near scene should not look like a regular array of identical pots.
+    if(seed<(commercial?.40:residential?.50:.24))return;
+    life.push({X,Z,seed,i,j,road,c,commercial,residential});
+   });
+   life.sort((a,b)=>Math.hypot(a.X-x,a.Z-z)-Math.hypot(b.X-x,b.Z-z)||a.seed-b.seed);
+   for(const q of life){
+    if(P.length/3-lifeStart>=2640)break;
+    const {X,Z,seed,i,j,road,c,commercial,residential}=q;
+    const radius=commercial?1.48:1.62,needed=commercial?54:132;
+    if(!enough(needed)||P.length/3-lifeStart+needed>2750||P.length/3+needed>LIMIT-900||
+       !safe(X,Z,radius,.30))continue;
+    if(commercial?stat.frontageAprons111>=15:stat.streetGardenPockets111>=18)continue;
+    // Whole envelope must remain inside the actual mapped landuse; the loose
+    // foliage must not bridge an unknown area, ditch, street or water boundary.
+    if(!Array.from({length:12},(_,k)=>env.colorAt(X+Math.cos(k*Math.PI/6)*radius,Z+Math.sin(k*Math.PI/6)*radius)).every(v=>commercial?v===c:(residential?v===c:GREEN.has(v))))continue;
+    const y=height(X,Z),ux=road.dx,uz=road.dz,vx=-uz,vz=ux;
+    const groundLocal=(a,b,h=.027)=>{
+     const xx=X+ux*a+vx*b,zz=Z+uz*a+vz*b;
+     return[xx,height(xx,zz)+h,zz];
+    };
+    const corners=[groundLocal(-1.34,-.57),groundLocal(1.34,-.57),groundLocal(1.34,.57),groundLocal(-1.34,.57)];
+    if(![y,...corners.map(v=>v[1])].every(Number.isFinite)||Math.max(...corners.map(v=>Math.abs(v[1]-y)))>.28)continue;
+    if(commercial){
+     // Low driveway/parking edge accents. These are decorative flat paint,
+     // not fabricated businesses, signs, curbs, cars or blocked parking bays.
+     // Partition patch into tonal pavers without overlapped/z-fighting panels.
+     for(let k=0;k<3;k++)for(let l=0;l<3;l++){
+      const a=(k-1)*.83,b=(l-1)*.33,w=.40,d=.15;
+      const A=groundLocal(a-w,b-d,.029),B=groundLocal(a+w,b-d,.029),C0=groundLocal(a+w,b+d,.029),D=groundLocal(a-w,b+d,.029);
+      const col=[0xabaa9b,0xb8ae9a,0x888e82,0xc1b39c][Math.floor(hash(i,j,11400+k*3+l)*4)];
+      if([A,B,C0,D].every(v=>Number.isFinite(v[1])))quad(A,B,C0,D,C(col,.87+seed*.16));
+     }
+     stat.frontageAprons111++;
+    }else{
+     // Six low fans as a single verge group, with dark mulch between them
+     // and varying leaf width/height. All leaf extents lie in cleared disk.
+     // Soft foliage only, no new rigid fence, pot, wall or opaque obstacle.
+     const clr=residential?0x746e56:0x7a7954;
+     for(let k=0;k<6;k++){
+      const a=-.9+(k%3)*.86+(hash(i,j,11420+k)-.5)*.14,
+       b=(k<3?-.28:.30)+(hash(i,j,11430+k)-.5)*.12,
+       root0=groundLocal(a,b,.02),xx=root0[0],zz=root0[2],hy=root0[1];
+      if(!Number.isFinite(hy))continue;
+      // A low triangular leaf-litter patch, no raised geometry.
+      const m=groundLocal(a-.22,b-.15,.022),n=groundLocal(a+.20,b-.15,.022),o=groundLocal(a+.02,b+.19,.022);
+      if([m,n,o].every(v=>Number.isFinite(v[1])))tri(m,n,o,C(clr,.83+seed*.18));
+      for(let l=0;l<2;l++){
+       const theta=hash(i,j,11442+k*7+l)*Math.PI*2,
+        dx=Math.cos(theta),dz=Math.sin(theta),nx=-dz,nz=dx,
+        len=.26+hash(i,j,11490+k*7+l)*.12,
+        H=.29+hash(i,j,11500+k*7+l)*.30,w=.09+hash(i,j,11550+k*7+l)*.045;
+       const L=[xx+dx*len*.47+nx*w,hy+H*.76,zz+dz*len*.47+nz*w],
+        R=[xx+dx*len*.47-nx*w,hy+H*.76,zz+dz*len*.47-nz*w],
+        M=[xx+dx*len*.46,hy+H*.88,zz+dz*len*.46],
+        tip=[xx+dx*len,hy+H*.36,zz+dz*len];
+       const leaf=C([0x558541,0x68974d,0x829d49,0x4f7940][(k+l)%4],.86+seed*.16);
+       tri(root0,L,M,leaf);tri(root0,M,R,leaf);tri(L,R,tip,C(0x8aa658,.88+seed*.17));
+      }
+     }
+     stat.streetGardenPockets111++;
+    }
+    placed.push({x:X,z:Z,r:radius});
+   }
+  }
+  stat.streetLifeVertices111=P.length/3-lifeStart;
+
 
   // Existing noncolliding opaque houses are legacy-preview decoration only.
   // Expanded source mode now receives the vetted collidable inferred mass layer.

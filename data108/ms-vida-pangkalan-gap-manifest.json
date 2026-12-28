@@ -1,0 +1,1749 @@
+{
+  "archive_sha256": "cfcec340bbf2cfc1ac4fb9cbca232ff04a0f384c2a6b90b8e6d043621b1e98c2",
+  "selection": "previous reviewed Microsoft candidate polygons, point-to-footprint <=150m actual anchor, source and quantized",
+  "status": "bounded Microsoft-only research candidate; low-confidence ML roofprints not surveyed real walls/height/identity; no game mutation",
+  "release": "2026-12-16.0",
+  "source_acquired_utc": "2026-12-26T08:58:10.811839+00:00",
+  "audit_utc": "2026-12-28T01:26:46.120190+00:00",
+  "threshold": null,
+  "confidence_policy": "Microsoft Overture records have no provided score; optional lower-confidence roofprints, not Google >=.80",
+  "bbox_wsen": {
+    "vida": [
+      106.980479,
+      -6.328187,
+      106.990421,
+      -6.31824
+    ],
+    "pangkalan2": [
+      107.0074,
+      -6.3522,
+      107.0174,
+      -6.3422
+    ]
+  },
+  "anchors_lonlat": {
+    "vida": [
+      106.9854736,
+      -6.3232434
+    ],
+    "pangkalan2": [
+      107.0124544,
+      -6.3471575
+    ]
+  },
+  "pockets": {
+    "vida": {
+      "bbox_wsen": [
+        106.980479,
+        -6.328187,
+        106.990421,
+        -6.31824
+      ],
+      "raw_bytes": 1042206,
+      "raw_sha256": "e645fca51f524e3dbcdc18950f130c20ab32e3f7c713aef3dab8570d9e5fa9f2",
+      "counts": {
+        "raw": 1902,
+        "archived_prior_candidate_within150": 21,
+        "pre_supplement_clearance": 21,
+        "accepted": 21
+      },
+      "rejections": {},
+      "new_point_to_footprint_counts": {
+        "25": 1,
+        "50": 1,
+        "100": 9,
+        "150": 21
+      },
+      "nearest_new_point_to_footprint_m": 10.09,
+      "existing613_point_to_footprint_counts": {
+        "25": 0,
+        "50": 0,
+        "100": 3,
+        "150": 10
+      }
+    },
+    "pangkalan2": {
+      "bbox_wsen": [
+        107.0074,
+        -6.3522,
+        107.0174,
+        -6.3422
+      ],
+      "raw_bytes": 1062379,
+      "raw_sha256": "bcc5d0cedf83531d4a4be02345d2a6ee107db07b3beea8c6ae23698e494615e8",
+      "counts": {
+        "raw": 1941,
+        "archived_prior_candidate_within150": 30,
+        "pre_supplement_clearance": 30,
+        "accepted": 30
+      },
+      "rejections": {},
+      "new_point_to_footprint_counts": {
+        "25": 1,
+        "50": 5,
+        "100": 17,
+        "150": 30
+      },
+      "nearest_new_point_to_footprint_m": 10.036,
+      "existing613_point_to_footprint_counts": {
+        "25": 0,
+        "50": 2,
+        "100": 7,
+        "150": 9
+      }
+    }
+  },
+  "accepted_total": 51,
+  "pack_gzip_sha256": "8dd518c9aa2da004811f5c6a108f9ddea3aed204bf540003ca63fd98ee2a8d57",
+  "pack_gzip_bytes": 1886,
+  "old_supplement_sha256": "4b081876fd8d29327d423d100d23f70f1f0a4ab86567fcf28121382622e5eb34",
+  "original_osm_zip_sha256": "c4c8fb1ced7dc613a231a58911e8ad580d35cbc062527387c37bd4e3be561236",
+  "road_pack_sha256": "83a01e63c5533ed2f213741f3e0abe853f161e09ee9e56ef6aa381ed6daa4ed9",
+  "clearance": {
+    "osm_footprints": 783,
+    "road_strips": 5757,
+    "mapped_water_polygons": 2,
+    "old_supplement": 613,
+    "osm_gap_m": 0.75,
+    "road_halfwidth_plus_m": 0.8,
+    "water_gap_m": 0.1,
+    "supplement_gap_m": 0.1,
+    "origin_buffer_m": 80
+  },
+  "source": "https://docs.overturemaps.org/guides/buildings/",
+  "license": "Overture Buildings ODbL; Microsoft ML Buildings provider attribution https://docs.overturemaps.org/attribution/#buildings",
+  "candidate_records_by_id": {
+    "-43313308611601": {
+      "pocket": "vida",
+      "gers_id": "1cc67b46-ff69-424e-b0f4-b0807756350e",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "175d33e86a08b097f4b754a5d032adf3a2304dbcc9a70c3ed30df7385eab1d2a",
+      "quantized_flat_sha256": "4c101b53b343839fa7e4176575dd05ea693015631e2b912463b38c066928dd10",
+      "source_area_m2": 120.513,
+      "render_height_dm": 30,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -459.589,
+        -231.727
+      ],
+      "distance_to_review_anchor_m": 140.96,
+      "point_to_footprint_m": 133.256,
+      "source_point_to_footprint_m": 133.266
+    },
+    "-75977126644402": {
+      "pocket": "vida",
+      "gers_id": "2ece64dd-7959-424f-9d73-068115ac5b4f",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "825c67c415cfe53d08fdb7266c75ee28fe5e49198bc6890f7de1444f0fdf1c16",
+      "quantized_flat_sha256": "0c5accc146ef8d87eaf95765d64a99d7ee0647ae2be2b0ec475c10444a15e47f",
+      "source_area_m2": 36.017,
+      "render_height_dm": 34,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -466.1,
+        -183.9
+      ],
+      "distance_to_review_anchor_m": 119.721,
+      "point_to_footprint_m": 115.88,
+      "source_point_to_footprint_m": 115.906
+    },
+    "-93840405943184": {
+      "pocket": "vida",
+      "gers_id": "73992474-5743-47ec-a8a5-cfe91e22837c",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "7ea4ed52df28412515bdc154238a7034dd5bd90476dfd31967fc886f21bfd06b",
+      "quantized_flat_sha256": "29a56953d02ad78835380eb9aab0ec63c940f0d5b886d5160014cdf6215cf58f",
+      "source_area_m2": 65.049,
+      "render_height_dm": 35,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -440.022,
+        -162.494
+      ],
+      "distance_to_review_anchor_m": 87.679,
+      "point_to_footprint_m": 82.018,
+      "source_point_to_footprint_m": 82.071
+    },
+    "-53798387181804": {
+      "pocket": "vida",
+      "gers_id": "ad1bc929-a410-4a8b-857d-98f5754a0be6",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "e4a9af6ac78966e261d87b374f617b8b5bf79abe44e66980eb47b2037a3deb3c",
+      "quantized_flat_sha256": "fcfdbd729e4c16b54844142f0922472415368eb0f11180a484e2314155b0107a",
+      "source_area_m2": 84.604,
+      "render_height_dm": 36,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -452.4,
+        -161.65
+      ],
+      "distance_to_review_anchor_m": 99.301,
+      "point_to_footprint_m": 92.329,
+      "source_point_to_footprint_m": 92.308
+    },
+    "-222034124466831": {
+      "pocket": "vida",
+      "gers_id": "370bbd2e-d964-4cf9-8dc0-06ea8d662592",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "586827a49de709b598b8c3cdbd060dac61754ba7750631593176da50c30bb92b",
+      "quantized_flat_sha256": "7ab1cb90867ec70c894aa61e7711c1fd67cbf4908a1bac861ee129a7dd6fbb63",
+      "source_area_m2": 133.386,
+      "render_height_dm": 35,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -465.35,
+        -173.25
+      ],
+      "distance_to_review_anchor_m": 115.114,
+      "point_to_footprint_m": 107.298,
+      "source_point_to_footprint_m": 107.271
+    },
+    "-76552340666523": {
+      "pocket": "vida",
+      "gers_id": "a6bf69fa-3410-4b80-b52f-7ad7f6e879a5",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "8ad0071882cb85ca177f862a97bf08a77f04eeae16559de6af443ee0f4bb7fe4",
+      "quantized_flat_sha256": "05ab467f0b4bb21f85d5ab5e0ca69bfc4706911d52ef08a419c79ac7550edb56",
+      "source_area_m2": 33.12,
+      "render_height_dm": 31,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -467.95,
+        -156.45
+      ],
+      "distance_to_review_anchor_m": 113.297,
+      "point_to_footprint_m": 110.223,
+      "source_point_to_footprint_m": 110.192
+    },
+    "-218907775371455": {
+      "pocket": "vida",
+      "gers_id": "ec64e7c7-e1f8-44f4-8946-10f3033bca66",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "e764796e4b6aeae9470b86350323c67f17d868a26638a1b1c9f36c058d52889a",
+      "quantized_flat_sha256": "3a1bdc8a9d6d102143e627b3cbb205475a8ad0c73813c732c5b39f2c7cbefa09",
+      "source_area_m2": 243.994,
+      "render_height_dm": 32,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -467.2,
+        -90.75
+      ],
+      "distance_to_review_anchor_m": 119.287,
+      "point_to_footprint_m": 108.959,
+      "source_point_to_footprint_m": 108.961
+    },
+    "-162613349964658": {
+      "pocket": "vida",
+      "gers_id": "6b001175-d1f8-4e32-a013-825b4b763c96",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "b271e4f72e87948de7faeb3146f2311906f09fcd227c37a3a5c0bc338b60e318",
+      "quantized_flat_sha256": "d91ac2b1812a10b38a2cd75238bdd09ff37e489a42148ece5891122fe3dbe00b",
+      "source_area_m2": 83.923,
+      "render_height_dm": 35,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -471.525,
+        -54.395
+      ],
+      "distance_to_review_anchor_m": 140.633,
+      "point_to_footprint_m": 133.796,
+      "source_point_to_footprint_m": 133.771
+    },
+    "-78735106710018": {
+      "pocket": "vida",
+      "gers_id": "bd94348a-c090-4325-b395-20099896e0c1",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "2f3d8f78889143194b4fb2043b04c6c6d46ef47ed1919ac63f6b0ced0c1f2235",
+      "quantized_flat_sha256": "647fbc1d43125e0841e97f21b660df318d20b79b3961c995e870331db41d3611",
+      "source_area_m2": 166.721,
+      "render_height_dm": 33,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -471.875,
+        -41.44
+      ],
+      "distance_to_review_anchor_m": 148.751,
+      "point_to_footprint_m": 139.731,
+      "source_point_to_footprint_m": 139.693
+    },
+    "-279066946724583": {
+      "pocket": "vida",
+      "gers_id": "38941a70-092d-4958-a698-448c2a95a5f8",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "cae09aa42373b2a64270366d696d2a4c9262bbae6f8e59bafe71e2efb71d0124",
+      "quantized_flat_sha256": "67164db4293f0190d73476780075ae29b651aa2a6e5d96bc1623e052c4e7e086",
+      "source_area_m2": 465.284,
+      "render_height_dm": 33,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -387.843,
+        -150.865
+      ],
+      "distance_to_review_anchor_m": 34.819,
+      "point_to_footprint_m": 10.09,
+      "source_point_to_footprint_m": 10.067
+    },
+    "-2689022480649": {
+      "pocket": "vida",
+      "gers_id": "249a7c53-e20f-49f0-8e50-8c93bc4ca259",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "51528ae637f28e8aa53bf1ace48138f37da15260f5b3322da9ca1985e0924db5",
+      "quantized_flat_sha256": "d9b3f17ff6551ec97837ce9bf9fd962eda4418fa45a13a7379058a1049dd34a6",
+      "source_area_m2": 65.996,
+      "render_height_dm": 31,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -255.7,
+        -122.55
+      ],
+      "distance_to_review_anchor_m": 101.736,
+      "point_to_footprint_m": 94.823,
+      "source_point_to_footprint_m": 94.793
+    },
+    "-182139454518924": {
+      "pocket": "vida",
+      "gers_id": "ea5071da-95e6-4d1a-a6bd-dc9fbb2e5de4",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "396eed18f157e64f304c84ecc894cec52fce4d492e3a9f063426956ede6bf1f0",
+      "quantized_flat_sha256": "53feead9cc335c6e7f784c7a7e50a8becaf84fcc4fa59c07c649f7f9684e995d",
+      "source_area_m2": 118.145,
+      "render_height_dm": 30,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -241.4,
+        -155.2
+      ],
+      "distance_to_review_anchor_m": 116.89,
+      "point_to_footprint_m": 108.589,
+      "source_point_to_footprint_m": 108.553
+    },
+    "-209884203239878": {
+      "pocket": "vida",
+      "gers_id": "01c31fb5-3f91-4618-b00e-91b15de0ff3c",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "f629b1ead74d0d847ccc3551f2117d4f3afb241d443c7501b3cc37d7e1c68f0e",
+      "quantized_flat_sha256": "a74fb70492b2fe9fd90966e16b69672c644b0f52075ef383bf090bedd3d85209",
+      "source_area_m2": 55.382,
+      "render_height_dm": 36,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -238.985,
+        -149.549
+      ],
+      "distance_to_review_anchor_m": 118.468,
+      "point_to_footprint_m": 110.668,
+      "source_point_to_footprint_m": 110.708
+    },
+    "-13034326977631": {
+      "pocket": "vida",
+      "gers_id": "561cab5c-f6f6-431a-88ce-fc4802c1fdd3",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "9705bbd764581231cd872b4c2c37678b7daba4d433fb2387b57677971a8d6917",
+      "quantized_flat_sha256": "1d14ce6dbca7321f401f7c88124f320a45657de5e4e74204a73985bdb5a08f6e",
+      "source_area_m2": 84.233,
+      "render_height_dm": 31,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -254.298,
+        -132.182
+      ],
+      "distance_to_review_anchor_m": 102.367,
+      "point_to_footprint_m": 96.513,
+      "source_point_to_footprint_m": 96.498
+    },
+    "-12925596294738": {
+      "pocket": "vida",
+      "gers_id": "59b98c66-c85d-4ecd-a03a-0761c4ce5a63",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "1c438bf63cc22c6df7fb0e6b628f84511a202f3cd4d92b57891531b4ad93e709",
+      "quantized_flat_sha256": "750bfbe235ea4a455bc04209fd2fc8467f46bebb8d4d44a816eb165e6d326573",
+      "source_area_m2": 60.852,
+      "render_height_dm": 31,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -356.979,
+        -261.987
+      ],
+      "distance_to_review_anchor_m": 126.519,
+      "point_to_footprint_m": 121.858,
+      "source_point_to_footprint_m": 121.845
+    },
+    "-168446052987744": {
+      "pocket": "vida",
+      "gers_id": "509db1bf-a6c6-4ac6-a802-e84500bb513e",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "f4aaa8d9e50c7999acbf110f9a01bbcc3073fd6b36293675cd65afa97a479b6e",
+      "quantized_flat_sha256": "bd6af1904f16162da6696341f84c849221080cd75d4786feb63d09d413f814af",
+      "source_area_m2": 76.206,
+      "render_height_dm": 30,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -405.85,
+        -223.65
+      ],
+      "distance_to_review_anchor_m": 100.997,
+      "point_to_footprint_m": 96.087,
+      "source_point_to_footprint_m": 96.121
+    },
+    "-241745982387868": {
+      "pocket": "vida",
+      "gers_id": "623b4eff-0f9b-415d-ac19-5c46db67a330",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "37c6e2df6d7493145909181fd0f0b18fbb5ed090c0765d215106419c2197630a",
+      "quantized_flat_sha256": "9424f8fde963f961045da335b989d209baad061ec06069dcf51190b9d31f80f3",
+      "source_area_m2": 111.532,
+      "render_height_dm": 30,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -403.3,
+        -212.85
+      ],
+      "distance_to_review_anchor_m": 90.375,
+      "point_to_footprint_m": 83.025,
+      "source_point_to_footprint_m": 83.015
+    },
+    "-274831456739447": {
+      "pocket": "vida",
+      "gers_id": "d157c1d8-b3b4-4122-a44a-737fea3677d0",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "a5c2b08281861c223e63008d6687de8ca58c2fa1d3f8a2db08ccd8795801983e",
+      "quantized_flat_sha256": "fc5dde40e7d88380fcc29878cdf7e66aa79e7c26bcd4fa6ad2e3c36ceca69f99",
+      "source_area_m2": 103.529,
+      "render_height_dm": 36,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -406.55,
+        -181.25
+      ],
+      "distance_to_review_anchor_m": 67.747,
+      "point_to_footprint_m": 60.336,
+      "source_point_to_footprint_m": 60.37
+    },
+    "-50490804271355": {
+      "pocket": "vida",
+      "gers_id": "87280d57-c14e-4705-9d81-0116a15f4e64",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "27fbfc6144c4e0d69f75747ee8536d300b62977dec437eee89fa15591eb707a1",
+      "quantized_flat_sha256": "46bb5f6e49388b34b1c94598c32f712e5fe4eda9f471af49fabf27488a234a64",
+      "source_area_m2": 50.364,
+      "render_height_dm": 30,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -435.897,
+        -185.127
+      ],
+      "distance_to_review_anchor_m": 93.553,
+      "point_to_footprint_m": 88.318,
+      "source_point_to_footprint_m": 88.348
+    },
+    "-141722635388508": {
+      "pocket": "vida",
+      "gers_id": "2a38fbee-de44-4e62-a8dc-2a3f250857b6",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "9336c7c6f53e363eb47abaf19e78e80d9c3a2f2c7d6b97eff3c823cc71c95c7f",
+      "quantized_flat_sha256": "79383ad21e7bda2995da8438e4f7cbc1aa4c2a7e09c01b4a4d7116b15c926fb3",
+      "source_area_m2": 92.51,
+      "render_height_dm": 36,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -384.95,
+        -265.8
+      ],
+      "distance_to_review_anchor_m": 133.377,
+      "point_to_footprint_m": 126.386,
+      "source_point_to_footprint_m": 126.425
+    },
+    "-179056064486822": {
+      "pocket": "vida",
+      "gers_id": "43eaf71c-9ac3-482b-98b1-29055f97b749",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "f57fb7b8561d7e8b839d9aea5d48b61c3b1b949c241ab2ac8c778cad96ba2987",
+      "quantized_flat_sha256": "533eebb8a6659ef956e2800638011472622733e0685761b430b9eae22d9cf048",
+      "source_area_m2": 186.643,
+      "render_height_dm": 35,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        -395.592,
+        -272.574
+      ],
+      "distance_to_review_anchor_m": 142.539,
+      "point_to_footprint_m": 133.666,
+      "source_point_to_footprint_m": 133.669
+    },
+    "-105019085404557": {
+      "pocket": "pangkalan2",
+      "gers_id": "09f57047-546f-4ba5-91ba-a4288e80228d",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "f4f7876712c0c354ce4d29140476d350199ac7ee84fddf6a3b54768faaf6ba27",
+      "quantized_flat_sha256": "eb68ef771f4b5ced4f7233740f62c043eb0bdb70cac5bf2c92312f85a91232a2",
+      "source_area_m2": 45.722,
+      "render_height_dm": 32,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3355.303,
+        1692.428
+      ],
+      "distance_to_review_anchor_m": 151.049,
+      "point_to_footprint_m": 148.114,
+      "source_point_to_footprint_m": 148.118
+    },
+    "-263226217546666": {
+      "pocket": "pangkalan2",
+      "gers_id": "66fc4c82-53bb-4c34-bf59-1de582402c68",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "53ce3eeb089e17fb4abc8710be169526bf71e6ae2a8b5cf48b9f9a5791baabb2",
+      "quantized_flat_sha256": "3ff3ea3a6e78e1bea6f9e9e0b5b3678a38071ca12dcc48d14beffc099a6c975e",
+      "source_area_m2": 131.796,
+      "render_height_dm": 33,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3327.6,
+        1692.3
+      ],
+      "distance_to_review_anchor_m": 124.919,
+      "point_to_footprint_m": 118.412,
+      "source_point_to_footprint_m": 118.398
+    },
+    "-119224068233769": {
+      "pocket": "pangkalan2",
+      "gers_id": "f853cc74-a9fc-4267-bdce-bbba58daf188",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "7a22b4a605a48c1c1591128f04a6ab26615c7b4722d8394382b0ba8988ea8784",
+      "quantized_flat_sha256": "8490cf56e24fb9fff0ad743e6f04f384c3e693914757c8971cfef0809050e895",
+      "source_area_m2": 180.615,
+      "render_height_dm": 32,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3335.725,
+        1714.703
+      ],
+      "distance_to_review_anchor_m": 141.867,
+      "point_to_footprint_m": 132.819,
+      "source_point_to_footprint_m": 132.793
+    },
+    "-104706681640911": {
+      "pocket": "pangkalan2",
+      "gers_id": "452fe173-c43c-49e4-b004-31080244679a",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "27309884b44bddafcf3369701cee861612881d83b9d4acdbbec933e4618827a5",
+      "quantized_flat_sha256": "c6677a0487c4cc182ccd1ddb681ca40879cc0b6e09a7595743c9ee1bc0b9ab60",
+      "source_area_m2": 122.334,
+      "render_height_dm": 30,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3314.3,
+        1697.7
+      ],
+      "distance_to_review_anchor_m": 114.984,
+      "point_to_footprint_m": 107.87,
+      "source_point_to_footprint_m": 107.902
+    },
+    "-162776706668991": {
+      "pocket": "pangkalan2",
+      "gers_id": "bedd8034-444c-4a56-82da-194c40c610f2",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "0291846a4a75ba755e74e7c1b775be240b32362945751fed16db0544ecc85413",
+      "quantized_flat_sha256": "e2b8f100e1f37a63e9652ad52239ed292b3ba7c48d62d8e133869feb2c418d07",
+      "source_area_m2": 178.609,
+      "render_height_dm": 32,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3297.75,
+        1705.95
+      ],
+      "distance_to_review_anchor_m": 104.935,
+      "point_to_footprint_m": 94.98,
+      "source_point_to_footprint_m": 94.998
+    },
+    "-184810636656093": {
+      "pocket": "pangkalan2",
+      "gers_id": "8eb73fb7-5438-491b-abf2-b58a5dc038ea",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "b8e343bd4329c41f7f13bd462f49bfb745a899bf929887d9e2c558b9597d8349",
+      "quantized_flat_sha256": "2b8c26abd76cbbfc607b65fccf3002bd002799fdee3de5c472b492b436ca86be",
+      "source_area_m2": 19.335,
+      "render_height_dm": 30,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3290.005,
+        1743.326
+      ],
+      "distance_to_review_anchor_m": 124.907,
+      "point_to_footprint_m": 121.702,
+      "source_point_to_footprint_m": 121.64
+    },
+    "-224582229720714": {
+      "pocket": "pangkalan2",
+      "gers_id": "b383cdce-0fba-4057-a97f-875c31c3caf0",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "66bcc4b4be17475a679e84a2314bcb11bb8bdd97efaa7d5aa0e27ae6da001958",
+      "quantized_flat_sha256": "d5df5cec01293039d5617f5bdd4461d14beae6fa8c7adfe6d3749630d3b0270f",
+      "source_area_m2": 117.946,
+      "render_height_dm": 35,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3297.574,
+        1746.136
+      ],
+      "distance_to_review_anchor_m": 131.914,
+      "point_to_footprint_m": 123.753,
+      "source_point_to_footprint_m": 123.759
+    },
+    "-274971930831702": {
+      "pocket": "pangkalan2",
+      "gers_id": "bc622224-c6b7-4da6-8935-9bbb48803ff9",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "12497465a124dda5abd5c5171606db9c8e508b771f65f79a4ecfd6d039e51084",
+      "quantized_flat_sha256": "b71abe45541a20f12e60519e15d1b5b33e6f23ebba9d2c4969c6616b3486450f",
+      "source_area_m2": 251.717,
+      "render_height_dm": 36,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3312.539,
+        1739.268
+      ],
+      "distance_to_review_anchor_m": 137.386,
+      "point_to_footprint_m": 126.205,
+      "source_point_to_footprint_m": 126.171
+    },
+    "-65223159508729": {
+      "pocket": "pangkalan2",
+      "gers_id": "828ee410-e0fa-4e4a-80c0-85628871042c",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "827e301fefb2e14b77487f4078bc208489a9dba6e4bb2542102ca7444cfef0cf",
+      "quantized_flat_sha256": "2d43b4cec2caee1e19d87a63b54d9325d9a208c28f2900bc810509c0bf5a9518",
+      "source_area_m2": 47.571,
+      "render_height_dm": 35,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3231.7,
+        1778.0
+      ],
+      "distance_to_review_anchor_m": 133.375,
+      "point_to_footprint_m": 129.691,
+      "source_point_to_footprint_m": 129.657
+    },
+    "-140196985162973": {
+      "pocket": "pangkalan2",
+      "gers_id": "23244b4a-a601-4178-8066-bce64a957402",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "921f690adbff0fce9fbc516355a6193d0786902df2163736ba5b75c81b6ed1ff",
+      "quantized_flat_sha256": "63c881994628dbc8170db70c1d3aaa393e8f912669292b133f15b9ddb51f4778",
+      "source_area_m2": 26.191,
+      "render_height_dm": 34,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3263.05,
+        1749.2
+      ],
+      "distance_to_review_anchor_m": 115.208,
+      "point_to_footprint_m": 111.887,
+      "source_point_to_footprint_m": 111.912
+    },
+    "-21833529044984": {
+      "pocket": "pangkalan2",
+      "gers_id": "35ee7a21-c3f8-45ad-8923-ea48be84e764",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "595fddce071d0763544b8725ce9d71b8182208b899ca7d53737c111206c1ee7f",
+      "quantized_flat_sha256": "798dd3ae6893773510d119d1163036804e618f16783b24aed96064c2e23128b1",
+      "source_area_m2": 22.594,
+      "render_height_dm": 36,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3122.65,
+        1731.85
+      ],
+      "distance_to_review_anchor_m": 123.447,
+      "point_to_footprint_m": 120.117,
+      "source_point_to_footprint_m": 120.087
+    },
+    "-33986010758327": {
+      "pocket": "pangkalan2",
+      "gers_id": "05ab8879-f975-4bc2-96cf-1c16d4cf87fa",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "c5cc73e9d97ecb5608245978ccb3d6a2a2718762bf95610f684ee199f13b705c",
+      "quantized_flat_sha256": "b273296c85db3a1c2f569a16400223b983475469aedaa27f3077f51fa6c9d004",
+      "source_area_m2": 12.458,
+      "render_height_dm": 35,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3151.9,
+        1722.2
+      ],
+      "distance_to_review_anchor_m": 96.621,
+      "point_to_footprint_m": 94.241,
+      "source_point_to_footprint_m": 94.23
+    },
+    "-119474034195986": {
+      "pocket": "pangkalan2",
+      "gers_id": "e6cc2c80-8710-496b-8618-4388b13d6c46",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "70a5d2a05637a1805f6cf70dd8260fd7bf01154da3f4de0b5dbc4e3818554bbd",
+      "quantized_flat_sha256": "5dd7d479b01196c59ec03b27be15bb1d01ba16a07acf7aba6656f56898ea95ed",
+      "source_area_m2": 101.561,
+      "render_height_dm": 31,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3119.479,
+        1668.79
+      ],
+      "distance_to_review_anchor_m": 94.775,
+      "point_to_footprint_m": 88.178,
+      "source_point_to_footprint_m": 88.217
+    },
+    "-50217805196656": {
+      "pocket": "pangkalan2",
+      "gers_id": "1a47a2b7-14e1-46e8-b033-187a0fdcfde8",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "32a7b29c03b605c5ec61ab05d335ead47a8d8da2d9933a4826276d2e5e75ea1d",
+      "quantized_flat_sha256": "c647902a6a8abd9fc1fd3f7208e6ad9c777eb92fe9bc0e0a6222293980e06caf",
+      "source_area_m2": 94.468,
+      "render_height_dm": 36,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3121.175,
+        1657.269
+      ],
+      "distance_to_review_anchor_m": 91.019,
+      "point_to_footprint_m": 81.956,
+      "source_point_to_footprint_m": 81.998
+    },
+    "-197540563407993": {
+      "pocket": "pangkalan2",
+      "gers_id": "cf02badb-e71a-4d4d-84bc-bb2d3ff4f284",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "5332bc849c6f4d5a8acdae34757d5816b2631db59efac0fd5c0f8bce5c97160e",
+      "quantized_flat_sha256": "ff7e0460a08f9da5f9942919b7dd8b1e8e9fe2b80ee05df2c73e2109523cab9e",
+      "source_area_m2": 377.569,
+      "render_height_dm": 31,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3115.634,
+        1643.439
+      ],
+      "distance_to_review_anchor_m": 95.918,
+      "point_to_footprint_m": 81.802,
+      "source_point_to_footprint_m": 81.827
+    },
+    "-233044797647760": {
+      "pocket": "pangkalan2",
+      "gers_id": "52d69935-894f-4345-ab6a-9a99ffd9e0ca",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "f694530c16ce67e05375ac9eb3caa68690737b4b4704147f8d6f391fed1fc140",
+      "quantized_flat_sha256": "6f6b9f8c7235e3a6f033f8be1bd7e51cd9a51e5f81ee8ae724befb04f18d47b6",
+      "source_area_m2": 730.34,
+      "render_height_dm": 30,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3111.312,
+        1598.94
+      ],
+      "distance_to_review_anchor_m": 110.771,
+      "point_to_footprint_m": 91.481,
+      "source_point_to_footprint_m": 91.452
+    },
+    "-2937787715380": {
+      "pocket": "pangkalan2",
+      "gers_id": "6a447449-b8b8-4841-bd58-eecab88680dc",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "642fd3cacf987ed4fd4fc1fdf61b41ee40b48a93560019d7954c019de729ccc9",
+      "quantized_flat_sha256": "206b60a73d0b6fc9bb6a5169e8a5bd6764eb44cfd88fef54689d1d84760db3c8",
+      "source_area_m2": 175.504,
+      "render_height_dm": 30,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3142.027,
+        1594.219
+      ],
+      "distance_to_review_anchor_m": 86.755,
+      "point_to_footprint_m": 76.928,
+      "source_point_to_footprint_m": 76.967
+    },
+    "-234390838352074": {
+      "pocket": "pangkalan2",
+      "gers_id": "11256917-1667-4b29-9dbf-165a1f1a9675",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "26bb43fdf174e6eeb129300f8dd48deec7ed4bc8f40b710e04fa8991d82c01e7",
+      "quantized_flat_sha256": "d983336b3dd30d227d5cf02f46496cb04ff61a5a123bfb43f8c05272fba12a6c",
+      "source_area_m2": 56.656,
+      "render_height_dm": 35,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3183.223,
+        1630.455
+      ],
+      "distance_to_review_anchor_m": 32.358,
+      "point_to_footprint_m": 26.874,
+      "source_point_to_footprint_m": 26.901
+    },
+    "-155430706853774": {
+      "pocket": "pangkalan2",
+      "gers_id": "3b5dd967-0d8d-46e8-aa11-74b29f7c8c1b",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "293e21154dfcf6b8ca4cacd12de32fee69c713adda75459bc36133f4924be835",
+      "quantized_flat_sha256": "502d0ac0709bb76ad8ca65a33c4f5743f590f0191e1a488282097d92248fd049",
+      "source_area_m2": 178.493,
+      "render_height_dm": 32,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3168.804,
+        1591.427
+      ],
+      "distance_to_review_anchor_m": 69.426,
+      "point_to_footprint_m": 59.142,
+      "source_point_to_footprint_m": 59.163
+    },
+    "-168952391566581": {
+      "pocket": "pangkalan2",
+      "gers_id": "9bcd95ea-004a-4e6f-a455-f64784be8277",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "b40f1f808ea52940114dfdc317386f1750c028779ee4b13b6bfa189f54e65dd8",
+      "quantized_flat_sha256": "17f0a3be86e3bff5a86217beec3e0cb3338beebc6209398ac2022d4a8453f30f",
+      "source_area_m2": 104.29,
+      "render_height_dm": 30,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3234.505,
+        1603.122
+      ],
+      "distance_to_review_anchor_m": 48.795,
+      "point_to_footprint_m": 41.269,
+      "source_point_to_footprint_m": 41.259
+    },
+    "-92743609825667": {
+      "pocket": "pangkalan2",
+      "gers_id": "0b64dc04-aa68-476a-ab05-1d0445d7812a",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "9fd9277429abc27d278f4da0bd8f05e89a2b0c153a5bfa79550a8659a0e36e25",
+      "quantized_flat_sha256": "422018c5310c91fbd820d97269f42cc4cdf32e2bf22d24e97e4443f9344a049e",
+      "source_area_m2": 38.938,
+      "render_height_dm": 33,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3214.8,
+        1615.2
+      ],
+      "distance_to_review_anchor_m": 31.135,
+      "point_to_footprint_m": 26.484,
+      "source_point_to_footprint_m": 26.475
+    },
+    "-169384953517953": {
+      "pocket": "pangkalan2",
+      "gers_id": "a339837b-4582-41ff-a103-579edbf60ebd",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "ae47f936e3ae75d832b8de926c79662ec6484ad17a4a0e7ad7129d862c77803a",
+      "quantized_flat_sha256": "c468ff1376e7fb62e475e32b1e6b68dfc43fa6b9d9aa3aa7180123c831665219",
+      "source_area_m2": 99.107,
+      "render_height_dm": 35,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3214.217,
+        1629.626
+      ],
+      "distance_to_review_anchor_m": 16.755,
+      "point_to_footprint_m": 10.036,
+      "source_point_to_footprint_m": 10.044
+    },
+    "-131288935135102": {
+      "pocket": "pangkalan2",
+      "gers_id": "0048f8e6-6b20-4441-9cf9-0f4eca04d13f",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "4383657b60ff97eb97b96cdbe2d0f778629e72986b1312ac2c49288ea247f526",
+      "quantized_flat_sha256": "a01327179a0771f9341852353a62580ebc9843eac1acb41ab28cef6aa820daa5",
+      "source_area_m2": 123.136,
+      "render_height_dm": 33,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3258.095,
+        1627.727
+      ],
+      "distance_to_review_anchor_m": 50.096,
+      "point_to_footprint_m": 44.29,
+      "source_point_to_footprint_m": 44.284
+    },
+    "-39029274165057": {
+      "pocket": "pangkalan2",
+      "gers_id": "bdd711a4-0c95-47bb-a146-28af07e60802",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "94d4b53150519bb4feb8c35420a464fde643014b46d65d396b904f95fff88d2f",
+      "quantized_flat_sha256": "2811fe67407f33606fd6f268ba8b799b6bd812c7e42f529b06584ded86660177",
+      "source_area_m2": 49.303,
+      "render_height_dm": 31,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3279.873,
+        1627.195
+      ],
+      "distance_to_review_anchor_m": 70.941,
+      "point_to_footprint_m": 66.069,
+      "source_point_to_footprint_m": 66.085
+    },
+    "-278000722812187": {
+      "pocket": "pangkalan2",
+      "gers_id": "730753c2-8b45-49ef-9973-0be06a67036d",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "805d832e0b3ae34c7fbf0d04fbf1cb0b57468809c6b19a3c517ef38dd506484e",
+      "quantized_flat_sha256": "bccc0552a3240192d4fd5f256b0c3e9ae8900eeedf2e78e9483e578c62d43651",
+      "source_area_m2": 74.409,
+      "render_height_dm": 34,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3345.16,
+        1668.627
+      ],
+      "distance_to_review_anchor_m": 135.522,
+      "point_to_footprint_m": 130.553,
+      "source_point_to_footprint_m": 130.509
+    },
+    "-113638241466622": {
+      "pocket": "pangkalan2",
+      "gers_id": "05b91a08-0556-4a2b-af7d-f0f96b511fbf",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "f9ba8e5a3c0dc95f590d5d791dabbfa94638b809bc74ac31de35e1e0c9d9b99e",
+      "quantized_flat_sha256": "cb421802e4fd59a79b6ac6e8b20d528ba65c1aee24d8618181f939ba28450cf4",
+      "source_area_m2": 332.34,
+      "render_height_dm": 35,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3289.751,
+        1613.55
+      ],
+      "distance_to_review_anchor_m": 84.762,
+      "point_to_footprint_m": 74.721,
+      "source_point_to_footprint_m": 74.689
+    },
+    "-113489505929440": {
+      "pocket": "pangkalan2",
+      "gers_id": "1c57c3a7-a851-44b0-9eda-011df6de1e86",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "71db7b022bef3eb438ddef3b62580669c95235ef11e678811121d937393bc5c5",
+      "quantized_flat_sha256": "7ccc57ba45028a0dc403a7720d532a3f253e5617c7dfb17f7bb05266bf6506fa",
+      "source_area_m2": 160.657,
+      "render_height_dm": 34,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3287.218,
+        1585.452
+      ],
+      "distance_to_review_anchor_m": 97.04,
+      "point_to_footprint_m": 88.907,
+      "source_point_to_footprint_m": 88.913
+    },
+    "-181497092104397": {
+      "pocket": "pangkalan2",
+      "gers_id": "01d1a99f-4691-44e8-a9db-d3467d96bddf",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "a7e7852e9ee65cdaa5f6315a69841a7bed1f623af4f97f00c0d4e4f26fc8ebb5",
+      "quantized_flat_sha256": "1654b8b3416020d0b5f11ec04170564bfddfaa78d6afb677df66305867c257cf",
+      "source_area_m2": 64.685,
+      "render_height_dm": 36,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3131.6,
+        1556.6
+      ],
+      "distance_to_review_anchor_m": 120.031,
+      "point_to_footprint_m": 114.411,
+      "source_point_to_footprint_m": 114.353
+    },
+    "-4693044799633": {
+      "pocket": "pangkalan2",
+      "gers_id": "fb7677c4-6cf3-489d-8632-d96d93081685",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "ddab50305fe906cd0e0807612ad425b9dc5aa901629ae345ff98f662c9fa5460",
+      "quantized_flat_sha256": "7deb640697bd1870a0200fb5f5af4b37567c1759299dc7c2d208bd192cbc881d",
+      "source_area_m2": 37.532,
+      "render_height_dm": 31,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3141.75,
+        1575.6
+      ],
+      "distance_to_review_anchor_m": 99.226,
+      "point_to_footprint_m": 94.878,
+      "source_point_to_footprint_m": 94.902
+    },
+    "-15085681549208": {
+      "pocket": "pangkalan2",
+      "gers_id": "2e4f45e4-fa40-48e3-9239-c849d58ac85d",
+      "geometry_source": [
+        {
+          "property": "",
+          "dataset": "Microsoft ML Buildings",
+          "license": "ODbL-1.0",
+          "record_id": null,
+          "update_time": null,
+          "confidence": null,
+          "between": null,
+          "provider": "microsoft",
+          "resource": "ml_buildings",
+          "version": "2026-12-04"
+        }
+      ],
+      "geometry_confidence": null,
+      "source_geometry_sha256": "828850d09fbce948884bbb6d49117488603c7dd50cd84383df195a221f6c21ed",
+      "quantized_flat_sha256": "2734d6b6def0eeea5605232793f75506aff3628b54e753b0dd538da0d876aa44",
+      "source_area_m2": 56.144,
+      "render_height_dm": 34,
+      "height_source": "illustrative estimate only",
+      "kind": "yes (unknown building use)",
+      "local_centroid": [
+        3078.371,
+        1680.159
+      ],
+      "distance_to_review_anchor_m": 137.415,
+      "point_to_footprint_m": 132.528,
+      "source_point_to_footprint_m": 132.487
+    }
+  }
+}

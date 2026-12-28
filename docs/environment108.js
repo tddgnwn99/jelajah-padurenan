@@ -141,11 +141,22 @@ const walls={residential:0xb6b19c,house:0xb9aa91,apartments:0xb2bbb7,detached:0x
 const housePalette=[0xb8b298,0x91aca6,0xc18e73,0xa2b185,0xb69796,0x94aab7,0xd2bea0,0xc9b26e,0x9dbc97,0xc2a383,0xa29a8b,0xb5bc9d,0x9fae76,0xd4bb85];
 // Exact IDs only. ML/synthetic masses must never inherit an OSM tag by coincidence.
 function sourceMaterial1010(b){return b.id>0&&!(b.flags&48)&&!b.illustrative&&typeof root.buildingTags1010?.lookup==='function'?root.buildingTags1010.lookup(b.id):null}
+function sourceUse1010(b){return b.id>0&&!(b.flags&48)&&!b.illustrative&&typeof root.buildingUse1010?.lookup==='function'?root.buildingUse1010.lookup(b.id):null}
+function observedBuildingClass1010(b){
+ const a=sourceUse1010(b),k=kindKey(b.kind),u=a?.use||'',m=a?.amenity||'',t=a?.building||k;
+ // Exact source tags, not inferences from a nearby POI or a name.
+ if(m==='place_of_worship'||u==='place_of_worship'||['mosque','church','temple','shrine','chapel'].includes(t))return 'worship';
+ if(['school','hospital','clinic','police','townhall','community_centre','post_office','bank'].includes(m)||['education','government'].includes(u)||['school','hospital','apartments','university','civic','public'].includes(t))return 'institution';
+ if(a?.shop||['restaurant','fast_food','cafe','marketplace','food_court','fuel','car_wash'].includes(m)||['shop','ruko','commercial','retail','supermarket'].includes(u)||['retail','commercial','shop'].includes(t))return 'shop';
+ if(u==='storage'||['industrial','warehouse'].includes(t))return 'shed';
+ return 'house';
+}
 function roofMaterialHex1010(b){const k=sourceMaterial1010(b)?.roofMaterial;
  // OSM records material, not colour; tones are representative, not surveyed paint.
  return ({tile:0x9c6749,asbestos:0x8b8d87,tin:0x89969d,concrete:0xaaa59a})[k]??null;
 }
-function facadeHex(b){const explicit=sourceMaterial1010(b)?.wallColor;if(explicit!=null)return explicit;const k=kindKey(b.kind),h=hash(b.id^0x5bc1);return ['house','residential','yes','detached','terrace'].includes(k)?housePalette[Math.min(housePalette.length-1,Math.floor(h*housePalette.length))]:(walls[k]??0xaeb8aa)}
+function facadeHex(b){const explicit=sourceMaterial1010(b)?.wallColor;if(explicit!=null)return explicit;const k=kindKey(b.kind),h=hash(b.id^0x5bc1),typ=observedBuildingClass1010(b);
+ if(typ==='worship')return 0xd1c9b0;if(typ==='institution')return 0xb7b4a3;if(typ==='shop')return walls[k]??0xb0aaa0;if(typ==='shed')return walls[k]??0xa4ada7;return ['house','residential','yes','detached','terrace'].includes(k)?housePalette[Math.min(housePalette.length-1,Math.floor(h*housePalette.length))]:(walls[k]??0xaeb8aa)}
 function hash(id){let n=Math.imul(id>>>0,2654435761);n^=n>>>16;return (n>>>0)/4294967295}
 
 // Roof appearance is illustrative only. Restrict to simple convex near-rectangles
@@ -237,7 +248,7 @@ function createEnvironment108(T,raw,height){
  function addTile(group,tx,tz){
   const q=env.tiles.get(key(tx,tz));if(!q)return {buildings:0,trees:0,waterwayParts:0};
   const positions=[],colors=[],kinds=[];
-  const result={buildings:0,mlBuildings:0,illustrativeBuildings:0,trees:0,waterwayParts:0,vertices:0,illustrativeRoofs:0,patternedRoofs:0,sourceTaggedRoofs:0,sourceTaggedWalls:0};
+  const result={buildings:0,mlBuildings:0,illustrativeBuildings:0,trees:0,waterwayParts:0,vertices:0,illustrativeRoofs:0,patternedRoofs:0,sourceTaggedRoofs:0,sourceTaggedWalls:0,sourceTaggedUses:0,sourceNamedBuildings:0,sourceTaggedAmenities:0};
   const available=n=>positions.length/3+n<=MAX_TILE_VERTICES;
   function tri(a,b,c,col,kind=11){positions.push(...a,...b,...c);for(let i=0;i<3;i++){colors.push(col.r,col.g,col.b);kinds.push(kind)}}
   function triColors(a,b,c,C,kind=11){positions.push(...a,...b,...c);for(const col of C){colors.push(col.r,col.g,col.b);kinds.push(kind)}}
@@ -318,7 +329,7 @@ function createEnvironment108(T,raw,height){
    }else{
     for(const ijk of roof){let [a,b,c]=ijk.map(i=>p[i]);if(orient(a,b,c)>0)[b,c]=[c,b];tri([a[0],top,a[1]],[b[0],top,b[1]],[c[0],top,c[1]],roofColor,roofKind)}
    }
-   if(taggedRoof)result.sourceTaggedRoofs++;if(sourceMaterial1010(b)?.wallColor!=null)result.sourceTaggedWalls++;
+   if(taggedRoof)result.sourceTaggedRoofs++;const use=sourceUse1010(b);if(use?.use)result.sourceTaggedUses++;if(use?.name)result.sourceNamedBuildings++;if(use?.amenity)result.sourceTaggedAmenities++;if(sourceMaterial1010(b)?.wallColor!=null)result.sourceTaggedWalls++;
    result.buildings++;if(b.flags&16)result.mlBuildings++;if(b.illustrative||(b.flags&32))result.illustrativeBuildings++;
   }
   // Waterway centerlines: source geometry; illustrative widths only
@@ -354,9 +365,30 @@ function createEnvironment108(T,raw,height){
  // Call into a separate disposable group, refreshed only after player motion
  // (e.g. ~12m threshold, at most near tiles). Forest decorations require the
  // caller's explicit road-clearance callback; no callback means no new trees.
- function addNearDetail(group,tx,tz,x,z,isClear,profileNearestRoad=null){
+ function addNearDetail(group,tx,tz,x,z,isClear,profileNearestRoad=null,signBudget=0){
   const q=env.tiles.get(key(tx,tz)),pbuf=[],cbuf=[],kbuf=[],LIMIT=15000,R=50;
-  const result={buildings:0,windows:0,doors:0,shutters:0,facadeBands:0,forestDecorations:0,vertices:0};
+  const result={buildings:0,windows:0,doors:0,shutters:0,facadeBands:0,forestDecorations:0,vertices:0,sourceSigns111:0};
+  const maxSigns=Math.min(2,Math.max(0,Math.floor(Number(signBudget)||0)));
+  // Label the verified source name, not an alleged recreation of a real sign.
+  // Separate disposable mesh; the renderer owns texture/material cleanup.
+  function addSourceSign(b,a,ux,uz,nx,nz,L,lo,hi){
+   if(result.sourceSigns111>=maxSigns||typeof document==='undefined'||!T.CanvasTexture||!T.MeshBasicMaterial||!T.PlaneGeometry)return null;
+   const source=sourceUse1010(b),name=source?.name?.trim(),typ=observedBuildingClass1010(b);
+   if(!name||name.length>150||!['shop','institution','worship','shed'].includes(typ)||hi-lo<.24||L<2.6)return null;
+   const W=Math.min(3.8,L-.9),H=Math.min(.48,hi-lo),d=L*.5,cy=(lo+hi)*.5;
+   let texture=null,mat=null,geom=null;
+   try{
+    const cv=document.createElement('canvas');cv.width=512;cv.height=96;const c=cv.getContext('2d');if(!c)return null;
+    c.fillStyle='#242d29';c.fillRect(0,0,512,96);c.strokeStyle='#a3b39a';c.lineWidth=4;c.strokeRect(3,3,506,90);
+    c.fillStyle='#bbcaac';c.font='bold 18px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('OSM • LABEL PETA',256,20);
+    let label=Array.from(name).slice(0,42).join('');if(label.length<name.length)label+='…';c.fillStyle='#f6efdc';c.font='bold 32px sans-serif';
+    while(c.measureText(label).width>476&&label.length>4)label=label.slice(0,-2)+'…';c.fillText(label,256,59,476);
+    texture=new T.CanvasTexture(cv);if(T.SRGBColorSpace)texture.colorSpace=T.SRGBColorSpace;
+    mat=new T.MeshBasicMaterial({map:texture,transparent:false,side:T.FrontSide,depthWrite:true});geom=new T.PlaneGeometry(W,H);
+    const mesh=new T.Mesh(geom,mat);mesh.position.set(a[0]+ux*d+nx*.06,cy,a[1]+uz*d+nz*.06);mesh.rotation.y=Math.atan2(nx,nz);mesh.name='OSM label: '+name;mesh.userData=mesh.userData||{};mesh.userData.sourceSignMaterial111=true;group.add(mesh);result.sourceSigns111++;
+    return {l:d-W*.5,r:d+W*.5,lo:cy-H*.5,hi:cy+H*.5};
+   }catch(e){texture?.dispose();mat?.dispose();geom?.dispose();return null}
+  }
   if(!Number.isFinite(x+z)||Math.hypot(clamp(x,tx*SIZE,(tx+1)*SIZE)-x,clamp(z,tz*SIZE,(tz+1)*SIZE)-z)>R+2)return result;
   const distBBox=b=>Math.hypot(clamp(x,b[0],b[2])-x,clamp(z,b[1],b[3])-z);
   const enough=n=>pbuf.length/3+n<=LIMIT;
@@ -378,7 +410,7 @@ function createEnvironment108(T,raw,height){
    const compatible=profile?.facade==='commercial'&&['retail','commercial','shop'].includes(bk)?'commercial':profile?.facade==='industrial'&&['industrial','warehouse'].includes(bk)?'industrial':profile?.facade==='residential'&&['house','residential','detached','terrace','apartments'].includes(bk)?'residential':null;
    // Only tagged retail/commercial/industrial types receive distinct commercial
    // or workshop morphology; unknown polygons are not reclassified by vicinity.
-   const typ=['industrial','warehouse'].includes(bk)?'shed':['retail','commercial','shop'].includes(bk)?'shop':['apartments','school'].includes(bk)?'institution':'house';
+   const typ=observedBuildingClass1010(b),knownLevels=sourceMaterial1010(b)?.levels||null;
    const trim=color(compatible==='industrial'?0xa0a7a5:compatible==='commercial'?0xc5b6a3:['industrial','warehouse'].includes(bk)?0xa5b7b3:0xd6cbb3,.95+seed*.1);
    const glass=color(compatible==='commercial'?0x58696c:seed>.47?0x344f57:0x46586b,.88+seed*.14),sill=color(0xa6a393,.92+seed*.12),baseTrim=color(fc,.67);
    const door=color(compatible==='commercial'?0x566c75:compatible==='residential'?0x6f7866:seed>.5?0x735846:0x535e5a,.92+seed*.12);
@@ -407,7 +439,8 @@ function createEnvironment108(T,raw,height){
     const front=i===longest,shopfront=front&&typ==='shop'&&L>=4.2&&H>=3.2,
      shedfront=front&&typ==='shed'&&L>=4&&H>=3.2,
      residential=front&&typ==='house'&&L>=3.2&&H>2.45;
-    const special=(shopfront||shedfront)&&enough(144);
+    const institutional=front&&typ==='institution'&&L>=4.2&&H>=3.1, worship=front&&typ==='worship'&&L>=4&&H>=3.2;
+    const special=(shopfront||shedfront||institutional||worship)&&enough(144);
     const willDoor=!special&&residential&&enough(114),dc=clamp(L*.22,.9,L-.9);
     if(enough(willDoor?18:12)){
      if(willDoor){
@@ -426,7 +459,24 @@ function createEnvironment108(T,raw,height){
      // Shutter / garage bays on verified non-residential source classes.
      // Segmented shutter strips are coplanar; no protruding eaves, no logos.
      const l=.38,r=L-.38,lo=wallBase+.12,hi=wallBase+Math.min(2.72,H-.64),hh=hi-lo;
-     if(shopfront){
+     if(institutional||worship){
+      // Inferred entrance treatment centered on actual tagged use. No new
+      // named sign, dome, roof shape, columns/awning outside the mapped wall.
+      const cx=(l+r)*.5,w=Math.min(2.4,(r-l)*.65),left=cx-w*.5,right=cx+w*.5;
+      if(worship){
+       const split=hi-.34,half=w*.5;
+       panel(left,right,lo,split,door);
+       // Seven trapezoidal arch segments as colored triangles in the wall
+       // plane, not a claimed original window shape.
+       const arcH= Math.min(.46,hi-split),N=7;
+       for(let q=0;q<N;q++){const t=q*Math.PI/N,u=(q+1)*Math.PI/N;const p0=pt(cx-Math.cos(t)*half,split+Math.sin(t)*arcH),p1=pt(cx-Math.cos(u)*half,split+Math.sin(u)*arcH);tri(pt(cx,split),p0,p1,door)}
+       panel(left-.09,left,lo,split,trim);panel(right,right+.09,lo,split,trim);
+      }else framed(left,right,lo,hi,left+.10,right-.10,lo+.10,hi-.10,trim,glass,true);
+      // Secondary glazing colored panels either side of entrance.
+      if(left-l>.5)framed(l,left-.15,wallBase+.75,hi-.12,l+.07,left-.22,wallBase+.82,hi-.19,trim,glass);
+      if(r-right>.5)framed(right+.15,r,wallBase+.75,hi-.12,right+.22,r-.07,wallBase+.82,hi-.19,trim,glass);
+      result.doors++;
+     }else if(shopfront){
       const split=l+(r-l)*.54,post=.09;
       framed(l,split-post,lo,hi,l+.11,split-post-.11,lo+.10,hi-.10,trim,glass,true);
       framed(split+post,r,lo,hi,split+post+.11,r-.11,lo+.10,hi-.10,trim,door,true);
@@ -458,7 +508,8 @@ function createEnvironment108(T,raw,height){
     }
     // Windows are smaller and fewer on secondary sides; upper stories use
     // source-estimated height and wide facade bands, not fabricated floors.
-    const floors=Math.min(3,Math.max(1,Math.floor((H-.45)/2.7)));
+    const sign=front&&maxSigns>result.sourceSigns111?addSourceSign(b,a,ux,uz,nx,nz,L,Math.max(wallBase+2.22,top-.67,special?wallBase+Math.min(2.72,H-.64)+.33:0),top-.15):null;
+    const floors=Math.min(3,knownLevels||3,Math.max(1,Math.floor((H-.45)/2.7)));
     const columns=Math.min(front?7:3,Math.max(1,Math.floor((L-.5)/(typ==='shed'?3.6:2.25))));
     const spacing=L/(columns+1),ww=clamp(spacing*.53,.57,1.15),wh=clamp(b.h*.28,.67,1.08);
     for(let floor=0;floor<floors;floor++){
@@ -470,6 +521,7 @@ function createEnvironment108(T,raw,height){
       if(floor===0&&willDoor&&Math.abs(cx-dc)<(ww*.5+.64)||!enough(48))continue;
       if(cx-ww*.5<.37||cx+ww*.5>L-.37)continue;
       const lo=cy-wh*.5,hi=cy+wh*.5;
+      if(sign&&cx+ww*.5+.11>sign.l&&cx-ww*.5-.11<sign.r&&hi+.07>sign.lo&&lo-.12<sign.hi)continue;
       framed(cx-ww*.5-.075,cx+ww*.5+.075,lo-.065,hi+.06,cx-ww*.5+.04,cx+ww*.5-.04,lo+.035,hi-.035,trim,glass,ww>.75);
       panel(cx-ww*.5-.10,cx+ww*.5+.10,lo-.115,lo-.065,sill);
       result.windows++;did=true;
@@ -524,7 +576,7 @@ async function loadEnvironment108(path='data108/environment.json.gz'){
  const raw=JSON.parse(new TextDecoder().decode(buf));if(raw.format!=='padurenan-environment-v1')throw Error('Format lingkungan OSM tidak valid');
  return raw;
 }
-const API={loadEnvironment108,createEnvironment108,parseEnvironment108:parse,polygon108:polygon,clipLine108:clipLine,roofStyle108,wallStyle108,sourceMaterial1010,roofMaterialHex1010};
+const API={loadEnvironment108,createEnvironment108,parseEnvironment108:parse,polygon108:polygon,clipLine108:clipLine,roofStyle108,wallStyle108,sourceMaterial1010,roofMaterialHex1010,sourceUse1010,observedBuildingClass1010};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 Object.assign(root,API);
 })(typeof globalThis!=='undefined'?globalThis:this);

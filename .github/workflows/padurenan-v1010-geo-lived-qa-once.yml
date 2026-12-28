@@ -1,0 +1,108 @@
+name: V10.10 geo-lived review QA
+on:
+  push:
+    branches: [v10.10-geo-lived-review]
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p _qa
+          node tools/test-streetprofile109.cjs
+          node tools/test-buildingtags1010.cjs
+          node tools/test-illustrative1010.cjs
+          node tools/test-buildinguse1010.cjs
+          node tools/test-roadtags1010.cjs
+          node tools/test-source-life108.cjs
+          node tools/audit-v1010-footprint-density.cjs _qa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometry
+          path: _qa
+          retention-days: 1
+  triple:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 92be8e686865eb443f64cb2d8bc94c9c49050121
+          path: live
+      - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
+      - run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          export AUTHORIZED_MABAR_WSS=wss://padurenan-mabar-beta.tddgnwn99.workers.dev/room109
+          mkdir -p _qa
+          node tools/test-v1010-geo-triple.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: triple
+          path: _qa
+          retention-days: 1
+  migration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 92be8e686865eb443f64cb2d8bc94c9c49050121
+          path: baseline
+      - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
+      - run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          export AUTHORIZED_MABAR_WSS=wss://padurenan-mabar-beta.tddgnwn99.workers.dev/room109
+          mkdir -p _qa
+          node tools/test-v1010-geo-migration.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: migration
+          path: _qa
+          retention-days: 1
+  mixed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 92be8e686865eb443f64cb2d8bc94c9c49050121
+          path: live
+      - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
+      - run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          export AUTHORIZED_MABAR_WSS=wss://padurenan-mabar-beta.tddgnwn99.workers.dev/room109
+          mkdir -p _qa
+          node tools/test-v1010-geo-cross-mabar.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mixed
+          path: _qa
+          retention-days: 1
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --prefix /tmp/padurenan-qa --no-save --ignore-scripts playwright-core@1.55.0
+      - run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          export AUTHORIZED_MABAR_WSS=wss://padurenan-mabar-beta.tddgnwn99.workers.dev/room109
+          mkdir -p _qa
+          python -m http.server --directory docs 8765 >/tmp/serve.log 2>&1 &
+          node tools/test-v1010-geo-quality.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality
+          path: _qa
+          retention-days: 1

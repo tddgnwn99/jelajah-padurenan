@@ -6,7 +6,9 @@
 const PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hypot=Math.hypot;
 const km=new Set(['residential','living_street','unclassified','service','tertiary','tertiary_link','secondary','secondary_link','primary','primary_link','road']);
 const hash=n=>{n=Math.imul((n|0)^0x73a9f1,0x27d4eb2d);n^=n>>>15;return (n>>>0)/4294967296};
-const motor=e=>!(e.flags&12)&&km.has(e.kind)&&e.width>=3.6&&e.length>.7;
+// A narrow legal residential lane may support a single scooter, not a car.
+// The actual source road half-width and swept actor body still gate every pose.
+const motor=e=>!(e.flags&12)&&km.has(e.kind)&&e.width>=2.15&&e.length>.7;
 const allowed=(e,dir)=>motor(e)&&!(e.flags&(dir===1?2:1));
 // Compact real-model traffic only on wide legal OSM edges; no car traffic
 // is asserted for the real location. Widths are the source import's estimates.
@@ -31,7 +33,7 @@ function fleetDiscs(a){
  if(Number.isFinite(a.yaw)&&dims[a.type])return vehicleDiscs(a,a.type);
  const [L,w]=dims[a.type]||dims[5];return [{x:a.x,z:a.z,r:hypot(L,w)+.1}]
 }
-const footEligible=e=>!(e.flags&12)&&km.has(e.kind)&&e.width>=1.8&&e.length>=8;
+const footEligible=e=>!(e.flags&12)&&km.has(e.kind)&&e.width>=1.8&&e.length>=4.8;
 const angle=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 function roadPose(e,t,dir,car=false){
  const yaw=Math.atan2(e.dx*dir,-e.dz*dir);
@@ -83,10 +85,11 @@ function create(fusion,options={}){
   for(let i=1;i<=n;i++){const t=i/n,q={x:a.x+(p.x-a.x)*t,z:a.z+(p.z-a.z)*t,yaw:a.yaw+turn*t};if(!safeCar(q,a.type,a,ctx,.55))return false}
   return true
  }
+ function narrowBusy(e,ignore){return actors.some(v=>v!==ignore&&isMotor(v)&&v.e.way===e.way&&(e.width<3.2||v.e.width<3.2))}
  function choices(a){
   const e=a.e,dir=a.dir,node=fusion.network.nodes[dir===1?e.b:e.a],yaw=roadPose(e,.5,dir).yaw;
   const car=a.kind==='car';
-  const out=(node?.out||[]).filter(q=>car?carAllowed(q.e,q.dir)&&q.e!==e&&Math.abs(angle(roadPose(q.e,.5,q.dir).yaw,yaw))<=.75:allowed(q.e,q.dir)&&(q.e!==e||q.dir!==dir));
+  const out=(node?.out||[]).filter(q=>car?carAllowed(q.e,q.dir)&&q.e!==e&&Math.abs(angle(roadPose(q.e,.5,q.dir).yaw,yaw))<=.75:allowed(q.e,q.dir)&&(q.e!==e||q.dir!==dir)&&!narrowBusy(q.e,a));
   return out.sort((u,v)=>{
    const score=q=>Math.abs(angle(roadPose(q.e,.5,q.dir).yaw,yaw))+(q.e===e?3.3:0)+(q.e.way===e.way?-.28:0)+hash(q.e.id+a.uid*71+a.trip*393)*.32;
    return score(u)-score(v)
@@ -97,7 +100,8 @@ function create(fusion,options={}){
    const e=edges[(Math.floor(rng*edges.length)+k*17)%edges.length];if(!e||!motor(e)||e.length<6)continue;
    const dir=allowed(e,1)&&allowed(e,-1)?(hash(seq+e.id)>.5?1:-1):allowed(e,1)?1:-1; if(!allowed(e,dir))continue;
    const t=.22+.56*hash(e.id+seq*109),p=roadPose(e,t,dir),d=hypot(p.x-ctx.player.x,p.z-ctx.player.z);
-   if(d<19||d>67||!safe(p,.52,'bike')||occupied(p,.76,null,ctx,2.3))continue;
+   const min=ctx.eco?13:17,max=ctx.eco?42:64;
+   if(d<min||d>max||narrowBusy(e,null)||!safe(p,.52,'bike')||occupied(p,.76,null,ctx,2.3))continue;
    const v={...p,e,dir,t,kind:'bike',uid:++seq,type:[1,6,7][seq%3],trip:0,deck:false,v:2.2,vel:2.2,odometer:0,tilt:0,handle:0,bank:0,signal102:0,brake:false,wait:0,stop103:0,job:'',sample:true,slot103:1,active:true};
    actors.push(v);stats.spawned++;return true
   }return false
@@ -107,7 +111,7 @@ function create(fusion,options={}){
    const e=edges[(Math.floor(rng*edges.length)+k*17)%edges.length];if(!e||!carMotor(e)||e.length<9)continue;
    const dir=carAllowed(e,1)&&carAllowed(e,-1)?(hash(seq+e.id)>.5?1:-1):carAllowed(e,1)?1:-1;if(!carAllowed(e,dir))continue;
    const type=carTypes[Math.floor(hash(e.id+seq*872+31)*carTypes.length)],t=.28+.44*hash(e.id+seq*109),p=roadPose(e,t,dir,true),d=hypot(p.x-ctx.player.x,p.z-ctx.player.z);
-   if(d<29||d>74||!safeCar(p,type,null,ctx,2.2))continue;
+   if(d<(ctx.eco?23:29)||d>(ctx.eco?52:74)||!safeCar(p,type,null,ctx,2.2))continue;
    const a={...p,e,dir,t,kind:'car',uid:seq+1,type,trip:0,deck:false,v:1.3,vel:1.3,odometer:0,tilt:0,handle:0,bank:0,signal102:0,brake:false,wait:0,stop103:0,job:'',sample:true,slot103:1,active:true};
    // Don't place cars on dead-end fragments where they'd just stop on spawn.
    if(!choices(a).length)continue;
@@ -116,14 +120,22 @@ function create(fusion,options={}){
   return false
  }
  function spawnFoot(edges,ctx,rng){
-  for(let k=0;k<Math.min(edges.length,100);k++){
-   const e=edges[(Math.floor(rng*edges.length)+k*11)%edges.length];if(!e||!footEligible(e)||e.length>95||e.width>11)continue;
-   const side=hash(seq+e.id*3)>.5?1:-1,dir=hash(seq+e.id*7)>.5?1:-1;
-   const lo=.18,hi=.82,t=lo+(hi-lo)*hash(e.id+seq*47),p=vergePose(e,t,dir,side),d=hypot(p.x-ctx.player.x,p.z-ctx.player.z);
-   if(d<13||d>54||occupied(p,.27,null,ctx,1.25))continue;
-   let ok=true,n=Math.max(6,Math.min(50,Math.ceil(e.length*(hi-lo)/1.2)));for(let u=0;u<=n;u++)if(!safe(vergePose(e,lo+(hi-lo)*u/n,dir,side),.32,'foot')){ok=false;break}
-   if(!ok)continue;
-   actors.push({...p,e,dir,t,side,lo,hi,kind:'foot',uid:++seq,vel:.76,phase:hash(seq)*PI*2,active:true});stats.spawned++;return true
+  for(let k=0;k<Math.min(edges.length,115);k++){
+   const e=edges[(Math.floor(rng*edges.length)+k*11)%edges.length];if(!e||!footEligible(e)||e.width>12)continue;
+   const first=hash(seq+e.id*3)>.5?1:-1,dir=hash(seq+e.id*7)>.5?1:-1;
+   // A short local, reversible pedestrian path is more realistic in dense
+   // kampung streets than requiring an entire long way to have a clear verge.
+   // Both sides are checked; no invented sidewalk or crossing a building.
+   const t=.16+.68*hash(e.id+seq*47),a0=clamp(t-6/e.length,.08,.82),b0=clamp(t+6/e.length,.18,.92);
+   if((b0-a0)*e.length<3.1)continue;
+   for(const side of [first,-first]){
+    const p=vergePose(e,t,dir,side),d=hypot(p.x-ctx.player.x,p.z-ctx.player.z);
+    if(d<(ctx.eco?8.5:11)||d>(ctx.eco?32:48)||occupied(p,.27,null,ctx,1.25))continue;
+    let ok=true,n=Math.max(4,Math.min(24,Math.ceil(e.length*(b0-a0)/.95)));
+    for(let u=0;u<=n;u++)if(!safe(vergePose(e,a0+(b0-a0)*u/n,dir,side),.32,'foot')){ok=false;break}
+    if(!ok)continue;
+    actors.push({...p,e,dir,t,side,lo:a0,hi:b0,kind:'foot',uid:++seq,vel:.76,phase:hash(seq)*PI*2,active:true});stats.spawned++;return true
+   }
   }return false
  }
  function update(dt,ctx){
@@ -133,14 +145,14 @@ function create(fusion,options={}){
   // and actual mapped road/terrain are never changed.
   if(Number.isFinite(last.x)&&hypot(ctx.player.x-last.x,ctx.player.z-last.z)>80)reset();
   last={x:ctx.player.x,z:ctx.player.z};
-  const eco=!!ctx.eco,nb=ctx.traffic?eco?2:4:0,nf=ctx.people?eco?2:4:0;stats.cap=nb+nf;
+  const eco=!!ctx.eco,nb=ctx.traffic?eco?3:5:0,nf=ctx.people?eco?3:5:0;stats.cap=nb+nf;
   for(let i=actors.length-1;i>=0;i--){const a=actors[i],d=hypot(a.x-last.x,a.z-last.z);
    if(!ctx.people&&a.kind==='foot'||!ctx.traffic&&isMotor(a)||d>100){actors.splice(i,1);stats.removed++}
   }
   // Cap each actor class immediately on a quality change; keep nearest ones.
   for(const [predicate,cap] of [[isMotor,nb],[a=>a.kind==='foot',nf]]){const group=actors.filter(predicate).sort((a,b)=>hypot(a.x-last.x,a.z-last.z)-hypot(b.x-last.x,b.z-last.z));for(const a of group.slice(cap)){actors.splice(actors.indexOf(a),1);stats.removed++}}
   delay-=dt;
-  if(delay<=0){delay=.62;const edges=localEdges(fusion.network,last.x,last.z,74);
+  if(delay<=0){delay=eco?.85:.7;const edges=localEdges(fusion.network,last.x,last.z,74);
    const count=k=>actors.filter(a=>a.kind===k).length;
    if(actors.filter(isMotor).length<nb){
     const rng=hash(++revision*119);
@@ -198,7 +210,7 @@ function tickSourceLife108(dt){
 function sourceLifeHit108(x,z,r){return !!sourceLife108?.hit(x,z,r)}
 function drawSourceLife108(c){
  if(!sourceLife108||survey9!==null||c.y>39)return;
- const far=economy107()?42:72,visible=sourceLife108.actors.filter(v=>Math.hypot(v.x-c.x,v.z-c.z)<far)
+ const far=economy107()?46:72,visible=sourceLife108.actors.filter(v=>Math.hypot(v.x-c.x,v.z-c.z)<far)
  .sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z));
  let slot=1;
  for(const v of visible){
@@ -212,7 +224,7 @@ function drawSourceLife108(c){
    if(d<25&&library101[v.type][0])draw101(v,false,d,true);
    else{instantiate(v,false,d,d>(economy107()?22:38));if(d<25)vehicleLights7(v)}
    at();
-  }else if(actors102<actorLimit102()&&d<(economy107()?31:48)){
+  }else if(actors102<actorLimit102()&&d<(economy107()?33:50)){
    actors102++;walker(v.uid,v.x,v.z,Math.PI-v.yaw,v.phase,[0x4c887d,0xb86f55,0xcea44d,0x597889,0x806593][v.uid%5],0x394653,v.uid%3,d>18,{pace:v.vel>0?1:0,glance:0,task:0});at()
   }
  }

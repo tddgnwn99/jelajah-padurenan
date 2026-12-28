@@ -426,7 +426,11 @@ function initThree7(gl){
   if(!rearPass101)shade104=mix(shade104,covered?1.065:1,.12);
   uniforms.flash107.value=photo9?0:flash107;uniforms.house107.value=play105.lamp?1:0;
   uniforms.clock.value=townTime;uniforms.night.value=m.night;uniforms.sunset.value=m.sun;
-  uniforms.reach.value=range;uniforms.tint.value.fromArray(m.rgb).multiplyScalar(shade104);uniforms.mist.value.fromArray(m.fog);
+  // Source world uses a gentler haze falloff over already-streamed tiles.
+  // This changes only the fog uniform, not tile radius, LOD, geometry or the
+  // original authored V10.7 view. Keep Super Hemat conservative.
+  const sourceReach=fusionActive108()&&!rearPass101?Math.min(225,range*(saving107()?1.3:tier<=0?1.72:1.63)):range;
+  uniforms.reach.value=sourceReach;if(outer108&&fusionActive108()&&!rearPass101)outer108.stats.sourceFogReach111=sourceReach;uniforms.tint.value.fromArray(m.rgb).multiplyScalar(shade104);uniforms.mist.value.fromArray(m.fog);
   if(m.night){
    nearby.length=0;
    for(const l of streetLights7){
