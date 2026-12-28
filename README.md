@@ -6,7 +6,7 @@ Walkthrough 3D Padurenan, Bekasi yang bisa dimainkan lewat browser di HP dan des
 
 ## Kandidat V10.12 · Padurenan Reimagined (belum live)
 
-Pilot 245 m yang mengembalikan kepadatan artistik ala V10.7 sambil menjaga peta dan kontur 5 km. [Metode dan batas akurasi](REFERENCES-1012.md). Mode V10.7 dan versi live V10.11 tetap tersedia.
+Pilot 245 m yang mengembalikan kepadatan artistik ala V10.7 sambil menjaga peta dan kontur 5 km. [Metode dan batas akurasi](REFERENCES-1012.md) · [QA aktual dan cara review lokal](V1012-QA.md). Mode V10.7 dan versi live V10.11 tetap tersedia.
 
 ## V10.11 · Peta 5 km
 
